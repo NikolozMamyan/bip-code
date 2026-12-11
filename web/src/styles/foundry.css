@@ -1,0 +1,109 @@
+/* ---------- Fonderie Orbitale : machines, tourelles, drones, fusée ---------- */
+.machine { position: absolute; left: 2px; right: 2px; top: -6px; bottom: 10px; border-radius: 11px; background: #3A3190; box-shadow: inset 0 2px 0 rgba(255,255,255,.18), 0 12px 0 #241D6B; display: flex; align-items: center; justify-content: center; }
+
+/* Roue dentée : tourne quand le moteur est lancé */
+.gear-cell { background: #4A3A1E; box-shadow: inset 0 2px 0 rgba(255,255,255,.18), 0 12px 0 #2C220F; }
+.gear-svg { filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
+.gear-cell.on .gear-svg { animation: spin 1.1s linear infinite; }
+.gear-cell.on { box-shadow: inset 0 2px 0 rgba(255,255,255,.18), 0 12px 0 #2C220F, 0 0 22px rgba(255,181,71,.55); }
+
+/* Moteur : pistons et fumée */
+.motor { gap: 6px; background: #2E2A5E; }
+.motor-piston { width: 9px; height: 26px; border-radius: 3px; background: linear-gradient(#C9C3FF, #6156D6); }
+.motor-led { position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: #FF5D73; box-shadow: 0 0 6px #FF5D73; }
+.motor.on .motor-led { background: #B6F36B; box-shadow: 0 0 8px #B6F36B; }
+.motor.on .motor-piston { animation: piston .22s ease-in-out infinite alternate; }
+.motor.on .motor-piston + .motor-piston { animation-delay: .11s; }
+.motor.on { animation: rumble .12s linear infinite; }
+@keyframes piston { to { transform: translateY(-6px); } }
+@keyframes rumble { 50% { transform: translate(.6px, -.6px); } }
+.motor-smoke { position: absolute; top: -10px; left: 50%; }
+.motor-smoke i { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: rgba(201,195,255,.5); animation: smoke 1.4s ease-out infinite; }
+.motor-smoke i:nth-child(2) { animation-delay: .45s; left: -8px; }
+.motor-smoke i:nth-child(3) { animation-delay: .9s; left: 6px; }
+@keyframes smoke { from { transform: translateY(0) scale(.5); opacity: .8; } to { transform: translateY(-26px) scale(1.6); opacity: 0; } }
+
+/* Tourelle : tête orientée, voyant selon l'état */
+.turret { background: #2A1F3D; box-shadow: inset 0 2px 0 rgba(255,255,255,.15), 0 12px 0 #160F22; }
+.turret-head { position: relative; width: 30px; height: 30px; border-radius: 50%; background: #5B4A7A; border: 3px solid #1A1230; transition: transform .3s; }
+.turret-barrel { position: absolute; left: 22px; top: 8px; width: 16px; height: 8px; border-radius: 3px; background: #1A1230; }
+.turret-led { position: absolute; top: 5px; left: 6px; width: 8px; height: 8px; border-radius: 50%; background: #4A4470; }
+.turret.st-charge .turret-led { background: #FFD25E; box-shadow: 0 0 8px #FFD25E; animation: blink .3s steps(1) infinite; }
+.turret.st-fire .turret-led { background: #FF5D73; box-shadow: 0 0 10px #FF5D73; }
+.turret.st-fire .turret-head { border-color: #FF5D73; box-shadow: 0 0 14px rgba(255,93,115,.8); }
+
+/* Rayon : pointillés en charge, plein en tir */
+.beam { position: absolute; z-index: 4; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+.beam::before { content: ''; display: block; border-radius: 6px; }
+.beam.h::before { width: 100%; height: 8px; }
+.beam.v::before { height: 100%; width: 8px; }
+.beam.charge::before { background: repeating-linear-gradient(90deg, rgba(255,210,94,.85) 0 8px, transparent 8px 16px); animation: charge .4s linear infinite; }
+.beam.v.charge::before { background: repeating-linear-gradient(0deg, rgba(255,210,94,.85) 0 8px, transparent 8px 16px); }
+.beam.fire::before { background: #FF5D73; box-shadow: 0 0 10px #FF5D73, 0 0 24px rgba(255,93,115,.8), inset 0 0 0 2px #FFD0D7; animation: fire .12s linear infinite alternate; }
+@keyframes charge { to { opacity: .45; } }
+@keyframes fire { to { filter: brightness(1.35); } }
+
+/* Aire d'atterrissage et fusée */
+.pad-ring { position: absolute; left: 9px; top: 6px; width: 42px; height: 34px; border-radius: 50%; border: 3px dashed #5FD3FF; box-shadow: 0 0 12px rgba(95,211,255,.5); }
+.rocket { position: absolute; left: 13px; top: -16px; z-index: 3; }
+.rocket-flame { position: absolute; left: 11px; top: 44px; width: 12px; height: 0; border-radius: 0 0 50% 50%; background: linear-gradient(#FFD25E, #FF7E67 60%, transparent); transition: height .3s; }
+.rocket.ready .rocket-flame { height: 14px; animation: flame .1s linear infinite alternate; }
+@keyframes flame { to { transform: scaleY(1.3); } }
+.rocket.fly { animation: fly .9s ease-in forwards; }
+.rocket.fly .rocket-flame { height: 26px; }
+@keyframes fly { 20% { transform: translateY(4px); } 100% { transform: translateY(-260px); opacity: 0; } }
+.rocket.landed.arrive { animation: land .7s cubic-bezier(.2,1.2,.4,1); }
+@keyframes land { from { transform: translateY(-240px); opacity: 0; } }
+
+/* Drone : hélices, œil qui pulse */
+.drone { position: absolute; left: 0; top: 0; width: 60px; height: 60px; z-index: 5; pointer-events: none; }
+.drone-body { animation: hover-drone 1s ease-in-out infinite; }
+.drone-prop { transform-box: fill-box; transform-origin: center; animation: prop .12s linear infinite alternate; }
+.drone-eye { animation: pulse 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.drone.gone { opacity: 0; transform-origin: center; transition: opacity .5s .15s !important; }
+@keyframes hover-drone { 50% { transform: translateY(-3px); } }
+@keyframes prop { to { transform: scaleX(.3); } }
+
+/* Explosion et éclair */
+.boom { position: absolute; width: 60px; height: 60px; z-index: 7; pointer-events: none; }
+.boom i { position: absolute; left: 27px; top: 22px; width: 7px; height: 7px; border-radius: 50%; background: #FFD25E; box-shadow: 0 0 8px #FF7E67; animation: boom .6s ease-out forwards; transform: rotate(var(--a)); }
+@keyframes boom { to { transform: rotate(var(--a)) translateX(34px) scale(.3); opacity: 0; } }
+.zap-bolt { position: absolute; left: 44px; top: 25px; height: 10px; z-index: 6; transform-origin: left center; background: linear-gradient(90deg, #FFF, #5FD3FF); clip-path: polygon(0 40%, 20% 0, 35% 60%, 55% 10%, 70% 70%, 85% 20%, 100% 50%, 85% 90%, 70% 40%, 55% 90%, 35% 30%, 20% 100%, 0 60%); filter: drop-shadow(0 0 6px #5FD3FF); animation: bolt .45s ease-out forwards; }
+@keyframes bolt { from { transform: scaleX(0); } 40% { transform: scaleX(1); opacity: 1; } to { opacity: 0; } }
+
+/* Effets de Bip */
+.fx-hit { animation: hit .5s ease; }
+@keyframes hit { 0%, 100% { filter: none; transform: none; } 20%, 60% { filter: brightness(1.6) drop-shadow(0 0 10px #FF5D73); transform: translateX(-4px) rotate(-6deg); } 40%, 80% { transform: translateX(4px) rotate(6deg); } }
+.fx-activate { animation: nudge .35s ease; }
+@keyframes nudge { 40% { transform: scale(1.08, .94); } }
+.fx-launch { animation: fly .9s ease-in forwards; }
+.fx-land { animation: land .7s cubic-bezier(.2,1.2,.4,1); }
+
+/* Fond du monde Fonderie : lueur de forge */
+.bd-forge { position: absolute; inset: 0; background: radial-gradient(120% 60% at 50% 110%, color-mix(in srgb, var(--lv) 45%, transparent), transparent 70%); animation: forge 4s ease-in-out infinite; }
+@keyframes forge { 50% { opacity: .65; } }
+
+/* Mini-scènes de présentation des nouveaux blocs (BlockIntro) */
+.d-gear-ic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #FFB547; }
+.d-cell.d-gear { background: #4A3A1E !important; box-shadow: 0 4px 0 #2C220F; top: -10px; height: 54px; }
+.demo-activate .d-gear-ic { animation: d-gear 3.6s ease-in-out infinite; }
+@keyframes d-gear { 0%, 30% { transform: rotate(0); } 70%, 100% { transform: rotate(360deg); } }
+.d-rocket { position: absolute; left: 150px; top: 54px; font-size: 26px; animation: d-rocket 3.6s ease-in infinite; }
+@keyframes d-rocket { 0%, 60% { transform: none; opacity: 1; } 90% { transform: translateY(-80px); opacity: 0; } 100% { opacity: 0; } }
+.demo-activate .d-bip { animation: d-push 3.6s ease-in-out infinite; }
+@keyframes d-push { 20% { transform: none; } 28% { transform: translateX(6px); } 36%, 100% { transform: none; } }
+.d-beam { position: absolute; left: 58px; top: 0; width: 8px; height: 106px; margin-left: 14px; border-radius: 4px; background: #FF5D73; box-shadow: 0 0 12px #FF5D73; animation: d-beam 3.6s steps(1) infinite; z-index: 1; }
+@keyframes d-beam { 0% { opacity: 1; } 15% { opacity: .2; } 25% { opacity: 1; } 40%, 100% { opacity: 0; } }
+.demo-wait .d-bip, .demo-c-laserA .d-bip { animation: d-wait 3.6s ease-in-out infinite; }
+@keyframes d-wait { 0%, 45% { transform: none; } 80%, 100% { transform: translateX(144px); } }
+.demo-c-laserA .d-bubble { animation: d-bubble 3.6s ease-in-out infinite; }
+.d-drone { position: absolute; left: 152px; top: 36px; width: 36px; height: 24px; border-radius: 12px; background: #2A2466; border: 2px solid #FF5D73; animation: d-drone 3.6s ease-in-out infinite; z-index: 2; }
+.d-drone i { position: absolute; left: 12px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: #FF5D73; }
+@keyframes d-drone { 0%, 40% { transform: none; opacity: 1; } 50% { transform: scale(1.4); opacity: 0; } 100% { opacity: 0; } }
+.d-bolt { position: absolute; left: 44px; top: 46px; width: 108px; height: 8px; background: linear-gradient(90deg, #FFF, #5FD3FF); box-shadow: 0 0 10px #5FD3FF; transform-origin: left; opacity: 0; animation: d-bolt 3.6s ease-out infinite; z-index: 2; }
+@keyframes d-bolt { 0%, 30% { transform: scaleX(0); opacity: 0; } 36% { transform: scaleX(1); opacity: 1; } 46%, 100% { opacity: 0; } }
+.demo-c-droneA .d-bubble { animation: d-bubble 3.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gear-cell.on .gear-svg, .motor.on, .motor.on .motor-piston, .motor-smoke i, .beam::before, .drone-body, .drone-prop, .drone-eye, .bd-forge { animation: none !important; }
+}

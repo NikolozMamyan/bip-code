@@ -1,0 +1,406 @@
+<?php
+
+namespace App\Game;
+
+/**
+ * Exécute un programme dans un monde. Portage fidèle du simulateur du client
+ * (web/src/game/engine.ts) : toute modification des règles doit être faite des deux côtés.
+ */
+final class Simulator
+{
+    private const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+    private const MAX_STEPS = 300;
+    private const DEFAULT_PATTERN = '-~*';
+    private const ZAP_RANGE = 3;
+
+    private array $map;
+    private array $start;
+    private int $doorCode;
+    private array $world;
+    private int $x;
+    private int $y;
+    private int $dir;
+    private bool $door;
+    private array $got;
+    private array $vars;
+    private int $steps;
+    private int $total;
+    /** Temps du monde : une unité par action de Bip (drones et tourelles bougent avec). */
+    private int $t;
+    private bool $power;
+    private bool $launched;
+    private array $zapped;
+    private array $turrets;
+    private array $drones;
+
+    /** Vrai seulement si le programme réussit dans TOUS les mondes (tirages) du niveau. */
+    public function runAllWorlds(array $definition, array $program): SimulationResult
+    {
+        foreach ($definition['worlds'] ?? [[]] as $world) {
+            $result = $this->run($definition, $program, $world);
+            if (!$result->success) {
+                return $result;
+            }
+        }
+
+        return new SimulationResult(true);
+    }
+
+    public function run(array $definition, array $program, array $world): SimulationResult
+    {
+        $this->map = $definition['map'];
+        $this->start = $definition['start'];
+        $this->doorCode = $world['code'] ?? $definition['doorCode'] ?? 0;
+        $this->world = $world;
+        [$this->x, $this->y] = $this->start;
+        $this->dir = 0;
+        $this->door = false;
+        $this->got = [];
+        $this->vars = [];
+        $this->steps = 0;
+        $this->total = substr_count(implode('', $this->map), 'c');
+        $this->t = 0;
+        $this->power = false;
+        $this->launched = false;
+        $this->zapped = [];
+        $this->turrets = $definition['turrets'] ?? [];
+        $this->drones = $definition['drones'] ?? [];
+
+        try {
+            $this->runList($program);
+            if ($this->at($this->x, $this->y) === 'exit') {
+                return new SimulationResult(false, sprintf('Il manque %d cristal(aux). Bip doit tous les ramasser avant la sortie.', $this->total - \count($this->got)));
+            }
+
+            return new SimulationResult(false, "Le programme est fini… mais Bip n'est pas sur la sortie. Il manque des instructions ?");
+        } catch (SimulationEnd $end) {
+            return new SimulationResult($end->success, $end->getMessage());
+        }
+    }
+
+    public static function cellType(array $map, array $start, array $world, int $x, int $y): string
+    {
+        $row = $map[$y] ?? null;
+        if ($row === null || $x < 0 || $x >= \strlen($row)) {
+            return 'void';
+        }
+
+        return match ($row[$x]) {
+            ' ' => 'void',
+            '#' => 'wall',
+            'T' => 'term',
+            'E' => 'exit',
+            'D' => 'door',
+            'c' => 'crystal',
+            'S' => 'signal',
+            'G' => 'gear',
+            'M' => 'motor',
+            'X' => 'turret',
+            'F' => 'rocket',
+            'P' => 'pad',
+            'u' => ($world['safe'] ?? null) === 'haut' ? 'floor' : 'pit',
+            'd' => ($world['safe'] ?? null) === 'bas' ? 'floor' : 'pit',
+            default => (isset($world['traps']) && $y === $start[1] && \in_array($x, $world['traps'], true))
+                || \in_array([$x, $y], $world['trapsAt'] ?? [], true) ? 'trap' : 'floor',
+        };
+    }
+
+    public static function isSolid(string $t): bool
+    {
+        return \in_array($t, ['wall', 'term', 'gear', 'motor', 'turret'], true);
+    }
+
+    private function turretState(array $tu, int $t): string
+    {
+        $p = ($tu['pattern'] ?? '') !== '' ? $tu['pattern'] : self::DEFAULT_PATTERN;
+        $n = \strlen($p);
+        $i = ((($t + ($tu['phase'] ?? 0) + ($this->world['phase'] ?? 0)) % $n) + $n) % $n;
+
+        return $p[$i];
+    }
+
+    /** @return list<array{0: int, 1: int}> */
+    private function beamCells(array $tu): array
+    {
+        [$dx, $dy] = self::DIRS[$tu['dir']];
+        [$x, $y] = $tu['at'];
+        $out = [];
+        while (true) {
+            $x += $dx;
+            $y += $dy;
+            if ($y < 0 || $y >= \count($this->map) || $x < 0 || $x >= \strlen($this->map[$y])) {
+                break;
+            }
+            $c = $this->at($x, $y);
+            if (self::isSolid($c) || ($c === 'door' && !$this->door)) {
+                break;
+            }
+            $out[] = [$x, $y];
+        }
+
+        return $out;
+    }
+
+    /** @return array{0: int, 1: int} */
+    private function dronePos(array $d, int $t): array
+    {
+        [$fx, $fy] = $d['from'];
+        [$tx, $ty] = $d['to'];
+        $n = max(abs($tx - $fx), abs($ty - $fy));
+        if ($n === 0) {
+            return [$fx, $fy];
+        }
+        $k = ((($t + ($d['phase'] ?? 0) + ($this->world['phase'] ?? 0)) % (2 * $n)) + 2 * $n) % (2 * $n);
+        $i = $k <= $n ? $k : 2 * $n - $k;
+
+        return [$fx + ($tx <=> $fx) * $i, $fy + ($ty <=> $fy) * $i];
+    }
+
+    /** @param callable(string): bool $active */
+    private function inBeam(int $x, int $y, callable $active): bool
+    {
+        foreach ($this->turrets as $tu) {
+            if ($active($this->turretState($tu, $this->t)) && \in_array([$x, $y], $this->beamCells($tu), true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function droneAt(int $x, int $y): ?int
+    {
+        foreach ($this->drones as $i => $d) {
+            if (!\in_array($i, $this->zapped, true) && $this->dronePos($d, $this->t) === [$x, $y]) {
+                return $i;
+            }
+        }
+
+        return null;
+    }
+
+    /** Premier drone en ligne droite devant Bip, à ZAP_RANGE cases au plus. */
+    private function droneInSight(): ?int
+    {
+        [$dx, $dy] = self::DIRS[$this->dir];
+        for ($k = 1; $k <= self::ZAP_RANGE; ++$k) {
+            $x = $this->x + $dx * $k;
+            $y = $this->y + $dy * $k;
+            $c = $this->at($x, $y);
+            if (self::isSolid($c) || ($c === 'door' && !$this->door)) {
+                return null;
+            }
+            $i = $this->droneAt($x, $y);
+            if ($i !== null) {
+                return $i;
+            }
+        }
+
+        return null;
+    }
+
+    private function danger(?int $px = null, ?int $py = null): void
+    {
+        if ($this->inBeam($this->x, $this->y, static fn (string $st) => $st === '*')) {
+            $this->stop(false, 'Bip a été touché par le rayon de la tourelle. Observe quand elle tire.');
+        }
+        $crossed = false;
+        if ($px !== null) {
+            foreach ($this->drones as $i => $d) {
+                if (!\in_array($i, $this->zapped, true) && $this->dronePos($d, $this->t) === [$px, $py] && $this->dronePos($d, $this->t - 1) === [$this->x, $this->y]) {
+                    $crossed = true;
+                }
+            }
+        }
+        if ($this->droneAt($this->x, $this->y) !== null || $crossed) {
+            $this->stop(false, 'Le drone a attrapé Bip ! Observe sa ronde avant de passer.');
+        }
+    }
+
+    private function pass(?int $px = null, ?int $py = null): void
+    {
+        ++$this->t;
+        $this->danger($px, $py);
+    }
+
+    /** @return array{0: int, 1: int} */
+    private function ahead(): array
+    {
+        [$dx, $dy] = self::DIRS[$this->dir];
+
+        return [$this->x + $dx, $this->y + $dy];
+    }
+
+    private function at(int $x, int $y): string
+    {
+        return self::cellType($this->map, $this->start, $this->world, $x, $y);
+    }
+
+    private function front(): string
+    {
+        [$dx, $dy] = self::DIRS[$this->dir];
+
+        return $this->at($this->x + $dx, $this->y + $dy);
+    }
+
+    private function stop(bool $success, string $message = ''): never
+    {
+        throw new SimulationEnd($success, $message);
+    }
+
+    private function tick(): void
+    {
+        if (++$this->steps > self::MAX_STEPS) {
+            $this->stop(false, "Boucle infinie ! Bip répète sans jamais s'arrêter. Vérifie ce qu'il y a dans ta boucle.");
+        }
+    }
+
+    private function enter(int $x, int $y): void
+    {
+        $t = $this->at($x, $y);
+        if (self::isSolid($t)) {
+            $this->stop(false, 'Bip a foncé dans un mur. Vérifie le nombre de pas et le sens des virages.');
+        }
+        if ($t === 'door' && !$this->door) {
+            $this->stop(false, 'La porte est encore fermée ! Appelle ouvrir_porte() quand Bip est juste devant elle.');
+        }
+        [$px, $py] = [$this->x, $this->y];
+        $this->x = $x;
+        $this->y = $y;
+        match ($t) {
+            'void' => $this->stop(false, 'Bip est tombé dans le vide… Compte bien les cases avant de tourner.'),
+            'pit' => $this->stop(false, 'Le pont était cassé ! Bip doit regarder la couleur du feu avant de choisir son chemin.'),
+            'trap' => $this->stop(false, "Bip a marché sur un piège. Quand il y en a un devant lui, il faut sauter() par-dessus."),
+            default => null,
+        };
+        $this->danger();
+        $this->pass($px, $py);
+        if ($t === 'crystal') {
+            $this->got["$x,$y"] = true;
+        }
+        if ($t === 'rocket' && $this->power && !$this->launched) {
+            $this->launched = true;
+            foreach ($this->map as $py2 => $row) {
+                $px2 = strpos($row, 'P');
+                if ($px2 !== false) {
+                    [$this->x, $this->y] = [$px2, $py2];
+                    break;
+                }
+            }
+            $this->danger();
+        }
+        if ($t === 'exit' && \count($this->got) === $this->total) {
+            $this->stop(true);
+        }
+    }
+
+    private function cond(string $c): bool
+    {
+        return match ($c) {
+            'sigG' => ($this->world['signal'] ?? null) === 'vert',
+            'sigR' => ($this->world['signal'] ?? null) === 'rouge',
+            'trapA' => $this->front() === 'trap',
+            'clearA' => $this->front() !== 'trap',
+            'notArr' => $this->at($this->x, $this->y) !== 'exit',
+            'wallA' => self::isSolid($this->front()) || ($this->front() === 'door' && !$this->door),
+            'laserA' => $this->inBeam(...[...$this->ahead(), static fn (string $st) => $st !== '-']),
+            'droneA' => $this->droneInSight() !== null,
+            default => false,
+        };
+    }
+
+    private function runList(array $list): void
+    {
+        foreach ($list as $block) {
+            $this->exec($block);
+        }
+    }
+
+    private function exec(array $b): void
+    {
+        $this->tick();
+        [$dx, $dy] = self::DIRS[$this->dir];
+        switch ($b['k']) {
+            case 'move':
+                for ($i = 0; $i < $b['n']; ++$i) {
+                    [$mx, $my] = self::DIRS[$this->dir];
+                    $this->enter($this->x + $mx, $this->y + $my);
+                }
+                break;
+            case 'left':
+                $this->dir = ($this->dir + 3) % 4;
+                $this->pass();
+                break;
+            case 'right':
+                $this->dir = ($this->dir + 1) % 4;
+                $this->pass();
+                break;
+            case 'jump':
+                $mid = $this->at($this->x + $dx, $this->y + $dy);
+                if (self::isSolid($mid) || ($mid === 'door' && !$this->door)) {
+                    $this->stop(false, 'Impossible de sauter par-dessus un mur ou une porte fermée.');
+                }
+                $this->enter($this->x + 2 * $dx, $this->y + 2 * $dy);
+                break;
+            case 'read':
+                $this->vars['code'] = $this->doorCode;
+                $this->pass();
+                break;
+            case 'setvar':
+                $this->vars['code'] = $b['v'];
+                $this->pass();
+                break;
+            case 'activate':
+                if ($this->front() !== 'gear') {
+                    $this->stop(false, "Il n'y a pas de roue dentée juste devant Bip.");
+                }
+                $this->power = true;
+                $this->pass();
+                break;
+            case 'wait':
+                for ($i = 0; $i < $b['n']; ++$i) {
+                    $this->pass();
+                }
+                break;
+            case 'zap':
+                $i = $this->droneInSight();
+                if ($i === null) {
+                    $this->stop(false, 'Zap dans le vide : aucun drone en vue devant Bip.');
+                }
+                $this->zapped[] = $i;
+                $this->pass();
+                break;
+            case 'open':
+                if ($this->front() !== 'door') {
+                    $this->stop(false, "Il n'y a pas de porte juste devant Bip. Avance d'abord jusqu'à elle.");
+                }
+                if (!\array_key_exists('code', $this->vars)) {
+                    $this->stop(false, "Erreur : la variable code n'existe pas encore. Déclare-la (code = …) avant d'ouvrir la porte.");
+                }
+                if ($this->vars['code'] !== $this->doorCode) {
+                    $this->stop(false, sprintf('Code refusé : la variable code vaut %d, mais la porte attend %d.', $this->vars['code'], $this->doorCode));
+                }
+                $this->door = true;
+                $this->pass();
+                break;
+            case 'repeat':
+                for ($r = 1; $r <= $b['n']; ++$r) {
+                    $this->tick();
+                    $this->runList($b['body']);
+                }
+                break;
+            case 'cond':
+                $this->runList($this->cond($b['c']) ? $b['then'] : $b['other']);
+                break;
+            case 'loopwhile':
+                while (true) {
+                    $this->tick();
+                    if (!$this->cond($b['c'])) {
+                        break;
+                    }
+                    $this->runList($b['body']);
+                }
+                break;
+        }
+    }
+}

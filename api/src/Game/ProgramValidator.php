@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Game;
+
+use App\Entity\Level;
+
+/**
+ * Vérifie et nettoie un programme envoyé par un client (web, Flutter…).
+ *
+ * Format d'un bloc : {"id"?: string, "k": string, "n"?: int, "v"?: int, "c"?: string,
+ *                     "body"?: Bloc[], "then"?: Bloc[], "other"?: Bloc[]}
+ */
+final class ProgramValidator
+{
+    public const MAX_NODES = 60;
+    public const MAX_DEPTH = 5;
+    public const CONDITIONS = ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA'];
+
+    /** @return array{0: array, 1: int} programme nettoyé et nombre de blocs */
+    public function validate(Level $level, mixed $program): array
+    {
+        if (!\is_array($program) || !array_is_list($program)) {
+            throw new InvalidProgramException('program.not_a_list');
+        }
+        $def = $level->getDefinition();
+        $count = 0;
+        $clean = $this->list($program, $def['palette'], $def['conds'] ?? [], 1, $count);
+        if ($count === 0) {
+            throw new InvalidProgramException('program.empty');
+        }
+
+        return [$clean, $count];
+    }
+
+    private function list(mixed $list, array $palette, array $conds, int $depth, int &$count): array
+    {
+        if (!\is_array($list) || !array_is_list($list)) {
+            throw new InvalidProgramException('program.bad_branch');
+        }
+        if ($depth > self::MAX_DEPTH) {
+            throw new InvalidProgramException('program.too_deep');
+        }
+        $out = [];
+        foreach ($list as $node) {
+            if (++$count > self::MAX_NODES) {
+                throw new InvalidProgramException('program.too_many_nodes');
+            }
+            $out[] = $this->node($node, $palette, $conds, $depth, $count);
+        }
+
+        return $out;
+    }
+
+    private function node(mixed $node, array $palette, array $conds, int $depth, int &$count): array
+    {
+        if (!\is_array($node) || !\is_string($node['k'] ?? null)) {
+            throw new InvalidProgramException('program.bad_block');
+        }
+        $k = $node['k'];
+        if (!\in_array($k, $palette, true)) {
+            throw new InvalidProgramException('program.block_unavailable', ['%block%' => $k]);
+        }
+        $clean = ['k' => $k];
+        if (\is_string($node['id'] ?? null) && \strlen($node['id']) <= 40) {
+            $clean['id'] = $node['id'];
+        }
+        switch ($k) {
+            case 'move':
+            case 'wait':
+                $clean['n'] = $this->int($node, 'n', 1, 9);
+                break;
+            case 'setvar':
+                $clean['v'] = $this->int($node, 'v', 0, 999);
+                break;
+            case 'repeat':
+                $clean['n'] = $this->int($node, 'n', 1, 9);
+                $clean['body'] = $this->list($node['body'] ?? null, $palette, $conds, $depth + 1, $count);
+                break;
+            case 'loopwhile':
+                if (($node['c'] ?? null) !== 'notArr') {
+                    throw new InvalidProgramException('program.bad_loop_condition');
+                }
+                $clean['c'] = 'notArr';
+                $clean['body'] = $this->list($node['body'] ?? null, $palette, $conds, $depth + 1, $count);
+                break;
+            case 'cond':
+                if (!\in_array($node['c'] ?? null, $conds, true)) {
+                    throw new InvalidProgramException('program.bad_condition');
+                }
+                $clean['c'] = $node['c'];
+                $clean['then'] = $this->list($node['then'] ?? null, $palette, $conds, $depth + 1, $count);
+                $clean['other'] = $this->list($node['other'] ?? null, $palette, $conds, $depth + 1, $count);
+                break;
+        }
+
+        return $clean;
+    }
+
+    private function int(array $node, string $key, int $min, int $max): int
+    {
+        $v = $node[$key] ?? null;
+        if (!\is_int($v) || $v < $min || $v > $max) {
+            throw new InvalidProgramException('program.out_of_range', ['%key%' => $key, '%min%' => $min, '%max%' => $max]);
+        }
+
+        return $v;
+    }
+}

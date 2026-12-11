@@ -1,0 +1,15 @@
+parameters:
+    app.access_token_ttl: 3600        # 1 h
+    app.refresh_token_ttl: 2592000    # 30 jours
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            int $accessTokenTtl: '%app.access_token_ttl%'
+            int $refreshTokenTtl: '%app.refresh_token_ttl%'
+            string $contentDir: '%kernel.project_dir%/content'
+
+    App\:
+        resource: '../src/'

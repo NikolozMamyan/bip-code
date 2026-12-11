@@ -1,0 +1,110 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { ApiError } from '../api/client'
+import { useAuth } from '../auth/AuthContext'
+import { useTrans } from '../i18n/useTrans'
+
+export type AuthMode = 'login' | 'register'
+
+interface Props {
+  mode: AuthMode
+  onClose: () => void
+  /** Appelé après une connexion qui a importé la progression d'invité. */
+  onMerged?: (levels: number) => void
+}
+
+export function AuthDialog({ mode: initialMode, onClose, onMerged }: Props) {
+  const { user, login, register } = useAuth()
+  const { t } = useTrans()
+  const [mode, setMode] = useState<AuthMode>(initialMode)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [displayName, setDisplayName] = useState(user?.guest ? '' : user?.displayName ?? '')
+  const [error, setError] = useState<ApiError | null>(null)
+  const [pending, setPending] = useState(false)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const isGuest = !!user?.guest
+
+  useEffect(() => {
+    const d = dialogRef.current
+    if (d && !d.open) d.showModal()
+  }, [])
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setPending(true)
+    setError(null)
+    try {
+      if (mode === 'login') {
+        const merged = await login(email, password)
+        if (merged > 0) onMerged?.(merged)
+      } else {
+        await register(email, password, displayName)
+      }
+      onClose()
+    } catch (err) {
+      setError(err instanceof ApiError ? err : new ApiError(0, 'unknown', t('common.genericError')))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  const field = (name: string) => error?.fieldError(name)
+  const generalError = error && error.violations.length === 0 ? error.message : null
+
+  return (
+    <dialog ref={dialogRef} className="auth-dialog" onClose={onClose} aria-labelledby="auth-title">
+      <form className="auth-card" onSubmit={submit} noValidate>
+        <div className="auth-head">
+          <h2 id="auth-title">
+            {mode === 'login' ? t('auth.titleLogin') : isGuest ? t('auth.titleSave') : t('auth.titleRegister')}
+          </h2>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('common.close')}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9C4EE" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+
+        <div className="auth-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'on' : ''} onClick={() => { setMode('register'); setError(null) }}>
+            {t('auth.tabRegister')}
+          </button>
+          <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'on' : ''} onClick={() => { setMode('login'); setError(null) }}>
+            {t('auth.tabLogin')}
+          </button>
+        </div>
+
+        {isGuest && (
+          <p className="auth-info">
+            {mode === 'register'
+              ? t('auth.infoRegisterGuest')
+              : t('auth.infoLoginGuest')}
+          </p>
+        )}
+
+        {mode === 'register' && (
+          <label className="field">
+            <span>{t('auth.displayName')}</span>
+            <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={24} autoComplete="nickname" required aria-invalid={!!field('displayName')} />
+            {field('displayName') && <small className="field-error">{field('displayName')}</small>}
+          </label>
+        )}
+        <label className="field">
+          <span>{t('auth.email')}</span>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required aria-invalid={!!field('email')} />
+          {field('email') && <small className="field-error">{field('email')}</small>}
+        </label>
+        <label className="field">
+          <span>{t('auth.password')}</span>
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={mode === 'register' ? 8 : undefined} aria-invalid={!!field('password')} />
+          {mode === 'register' && !field('password') && <small className="field-hint">{t('auth.passwordHint')}</small>}
+          {field('password') && <small className="field-error">{field('password')}</small>}
+        </label>
+
+        {generalError && <p className="form-error" role="alert">{generalError}</p>}
+
+        <button type="submit" className="hov btn-primary" disabled={pending}>
+          {pending ? t('auth.pending') : mode === 'login' ? t('auth.submitLogin') : isGuest ? t('auth.submitSave') : t('auth.submitRegister')}
+        </button>
+      </form>
+    </dialog>
+  )
+}

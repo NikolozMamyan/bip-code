@@ -1,0 +1,1230 @@
+{
+  "track": "world2",
+  "levels": [
+    {
+      "slug": "f-fusee",
+      "optimalBlocks": 4,
+      "definition": {
+        "map": [
+          "   M    ",
+          "R..G  P ",
+          "  F   E "
+        ],
+        "start": [
+          0,
+          1
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "activate"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ],
+        "requires": "world1"
+      },
+      "content": {
+        "num": "01",
+        "color": "#FFB547",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "activate"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Cause et effet",
+            "name": "La salle des machines",
+            "sector": "Fonderie Orbitale · Salle des machines",
+            "intro": "Bienvenue à la Fonderie ! Ici, rien ne bouge tout seul : il faut lancer la machine.",
+            "mission": "Active la roue dentée pour démarrer le moteur, monte dans la fusée et rejoins la sortie de l'autre plateforme.",
+            "conceptTitle": "Une action déclenche une réaction",
+            "conceptText": "activer() fait tourner la roue dentée devant Bip. La roue entraîne le moteur, le moteur allume la fusée : une seule instruction, toute une chaîne de réactions !",
+            "example": [
+              {
+                "t": "avancer(2)",
+                "d": 0
+              },
+              {
+                "t": "activer()",
+                "d": 0
+              },
+              {
+                "t": "# la fusée est prête !",
+                "d": 0
+              }
+            ],
+            "learned": "Une instruction peut déclencher toute une chaîne d'événements. Les programmeurs appellent ça la cause et l'effet.",
+            "hints": [
+              "La roue dentée est juste au bout du quai : Bip doit être face à elle pour l'activer.",
+              "Après activer(), la fusée est sous Bip, en bas à gauche. Tourne vers elle.",
+              "Solution : avancer(2), activer(), droite(), avancer(2)."
+            ],
+            "checks": [
+              "Utilise activer()",
+              "Rejoins la sortie de l'autre plateforme"
+            ]
+          },
+          "en": {
+            "concept": "Cause and effect",
+            "name": "The engine room",
+            "sector": "Orbital Foundry · Engine room",
+            "intro": "Welcome to the Foundry! Nothing moves by itself here: you have to start the machine.",
+            "mission": "Activate the gear to start the engine, board the rocket and reach the exit on the other platform.",
+            "conceptTitle": "One action triggers a reaction",
+            "conceptText": "activate() spins the gear in front of Bip. The gear drives the engine, the engine powers the rocket: one instruction, a whole chain reaction!",
+            "example": [
+              {
+                "t": "move(2)",
+                "d": 0
+              },
+              {
+                "t": "activate()",
+                "d": 0
+              },
+              {
+                "t": "# the rocket is ready!",
+                "d": 0
+              }
+            ],
+            "learned": "One instruction can trigger a whole chain of events. Programmers call it cause and effect.",
+            "hints": [
+              "The gear is at the end of the dock: Bip must face it to activate it.",
+              "After activate(), the rocket is below Bip, on the left. Turn towards it.",
+              "Solution: move(2), activate(), right(), move(2)."
+            ],
+            "checks": [
+              "Use activate()",
+              "Reach the exit on the other platform"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "f-tourelle",
+      "optimalBlocks": 3,
+      "maxBlocks": 3,
+      "definition": {
+        "map": [
+          "   X   ",
+          "R.....E"
+        ],
+        "start": [
+          0,
+          1
+        ],
+        "palette": [
+          "move",
+          "wait"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ],
+        "turrets": [
+          {
+            "at": [
+              3,
+              0
+            ],
+            "dir": 1
+          }
+        ]
+      },
+      "content": {
+        "num": "02",
+        "color": "#FF7E67",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "wait"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          },
+          {
+            "rule": {
+              "type": "maxBlocks",
+              "max": 3
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Le bon moment",
+            "name": "Le couloir laser",
+            "sector": "Fonderie Orbitale · Couloir de tir",
+            "intro": "Une tourelle surveille le couloir. Elle s'éteint, se charge, puis tire… en boucle.",
+            "mission": "Traverse le rayon de la tourelle sans te faire toucher, avec 3 blocs maximum.",
+            "conceptTitle": "Attendre, c'est aussi une instruction",
+            "conceptText": "Chaque action de Bip dure une unité de temps, et le monde bouge en même temps. attendre(1) laisse passer une unité : parfait pour laisser la tourelle finir de tirer. Passe quand le rayon est éteint !",
+            "example": [
+              {
+                "t": "avancer(2)",
+                "d": 0
+              },
+              {
+                "t": "attendre(1)",
+                "d": 0
+              },
+              {
+                "t": "avancer(4)",
+                "d": 0
+              }
+            ],
+            "learned": "Synchroniser ses actions avec le monde : c'est ce que font les robots dans les usines… et les feux rouges !",
+            "hints": [
+              "Lance le programme en Pas à pas et regarde la tourelle : éteinte, en charge (pointillés), tir.",
+              "Arrête-toi juste devant le rayon et attends qu'il soit complètement éteint.",
+              "Solution : avancer(2), attendre(1), avancer(4)."
+            ],
+            "checks": [
+              "Utilise attendre()",
+              "Traverse sans te faire toucher",
+              "3 blocs maximum"
+            ]
+          },
+          "en": {
+            "concept": "Timing",
+            "name": "The laser corridor",
+            "sector": "Orbital Foundry · Firing corridor",
+            "intro": "A turret watches the corridor. It turns off, charges, then fires… over and over.",
+            "mission": "Cross the turret's beam without getting hit, with 3 blocks maximum.",
+            "conceptTitle": "Waiting is an instruction too",
+            "conceptText": "Each of Bip's actions takes one unit of time, and the world moves at the same time. wait(1) lets one unit go by: perfect to let the turret finish firing. Cross when the beam is off!",
+            "example": [
+              {
+                "t": "move(2)",
+                "d": 0
+              },
+              {
+                "t": "wait(1)",
+                "d": 0
+              },
+              {
+                "t": "move(4)",
+                "d": 0
+              }
+            ],
+            "learned": "Syncing your actions with the world: that's what factory robots do… and traffic lights too!",
+            "hints": [
+              "Run the program with Step and watch the turret: off, charging (dotted), firing.",
+              "Stop right before the beam and wait until it's completely off.",
+              "Solution: move(2), wait(1), move(4)."
+            ],
+            "checks": [
+              "Use wait()",
+              "Get across without being hit",
+              "3 blocks maximum"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "f-drone",
+      "optimalBlocks": 3,
+      "definition": {
+        "map": [
+          "R........E"
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "palette": [
+          "move",
+          "zap"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ],
+        "drones": [
+          {
+            "from": [
+              5,
+              0
+            ],
+            "to": [
+              8,
+              0
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "03",
+        "color": "#FF5D9E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "zap"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Viser juste",
+            "name": "Le drone de garde",
+            "sector": "Fonderie Orbitale · Entrepôt",
+            "intro": "Un drone fait sa ronde dans l'entrepôt. S'il touche Bip, c'est fini… mais Bip a un éclair !",
+            "mission": "Neutralise le drone avec zapper() au bon moment, puis rejoins la sortie.",
+            "conceptTitle": "Une action qui a une portée",
+            "conceptText": "zapper() lance un éclair tout droit, jusqu'à 3 cases devant Bip. Il neutralise le premier drone qu'il touche. Trop loin ? L'éclair part dans le vide et Bip se fait repérer.",
+            "example": [
+              {
+                "t": "avancer(4)",
+                "d": 0
+              },
+              {
+                "t": "zapper()",
+                "d": 0
+              },
+              {
+                "t": "avancer(5)",
+                "d": 0
+              }
+            ],
+            "learned": "Une action a des conditions pour marcher : ici, une portée. Les programmes aussi ont leurs limites !",
+            "hints": [
+              "Le drone fait des allers-retours. Avance en Pas à pas pour voir où il est à chaque instant.",
+              "Quand le drone est à 3 cases ou moins devant Bip, l'éclair l'atteint.",
+              "Solution : avancer(4), zapper(), avancer(5)."
+            ],
+            "checks": [
+              "Utilise zapper()",
+              "Neutralise le drone et sors"
+            ]
+          },
+          "en": {
+            "concept": "Aim right",
+            "name": "The guard drone",
+            "sector": "Orbital Foundry · Warehouse",
+            "intro": "A drone patrols the warehouse. If it touches Bip, game over… but Bip has a lightning bolt!",
+            "mission": "Neutralise the drone with zap() at the right moment, then reach the exit.",
+            "conceptTitle": "An action with a range",
+            "conceptText": "zap() fires a bolt straight ahead, up to 3 squares in front of Bip. It knocks out the first drone it hits. Too far? The bolt hits nothing and Bip gets spotted.",
+            "example": [
+              {
+                "t": "move(4)",
+                "d": 0
+              },
+              {
+                "t": "zap()",
+                "d": 0
+              },
+              {
+                "t": "move(5)",
+                "d": 0
+              }
+            ],
+            "learned": "An action only works under certain conditions: here, a range. Programs have limits too!",
+            "hints": [
+              "The drone goes back and forth. Use Step to see where it is at each moment.",
+              "When the drone is 3 squares or less in front of Bip, the bolt reaches it.",
+              "Solution: move(4), zap(), move(5)."
+            ],
+            "checks": [
+              "Use zap()",
+              "Knock out the drone and get out"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "f-capteur",
+      "optimalBlocks": 4,
+      "maxBlocks": 5,
+      "definition": {
+        "map": [
+          "  X   X  ",
+          "R.......E"
+        ],
+        "start": [
+          0,
+          1
+        ],
+        "palette": [
+          "move",
+          "wait",
+          "loopwhile",
+          "cond"
+        ],
+        "conds": [
+          "laserA"
+        ],
+        "worlds": [
+          {
+            "phase": 0
+          },
+          {
+            "phase": 1
+          },
+          {
+            "phase": 2
+          }
+        ],
+        "turrets": [
+          {
+            "at": [
+              2,
+              0
+            ],
+            "dir": 1
+          },
+          {
+            "at": [
+              6,
+              0
+            ],
+            "dir": 1,
+            "phase": 1
+          }
+        ]
+      },
+      "content": {
+        "num": "04",
+        "color": "#5FD3FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "condBranches",
+              "options": [
+                {
+                  "c": "laserA",
+                  "then": "wait",
+                  "other": "move"
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "loopBody",
+              "loop": "loopwhile",
+              "contains": [
+                "cond"
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Capteur + boucle",
+            "name": "Les lasers capricieux",
+            "sector": "Fonderie Orbitale · Chaîne de montage",
+            "intro": "Deux tourelles, et leur rythme change à chaque essai ! Impossible d'apprendre le timing par cœur.",
+            "mission": "Écris un programme qui traverse le couloir à tous les coups : Bip doit regarder le rayon avant chaque pas.",
+            "conceptTitle": "Réagir au lieu de prévoir",
+            "conceptText": "Le capteur « rayon devant » est vrai quand le rayon devant Bip tire ou se charge. Dans une boucle, Bip regarde à chaque tour : danger → il attend, sinon → il avance.",
+            "example": [
+              {
+                "t": "tant que non arrivé :",
+                "d": 0
+              },
+              {
+                "t": "si rayon devant :",
+                "d": 1
+              },
+              {
+                "t": "attendre(1)",
+                "d": 2
+              },
+              {
+                "t": "sinon :",
+                "d": 1
+              },
+              {
+                "t": "avancer(1)",
+                "d": 2
+              }
+            ],
+            "learned": "Un programme qui réagit à ce qu'il voit marche même quand le monde change. C'est le principe des capteurs !",
+            "hints": [
+              "Le rythme change à chaque tirage : un programme « par cœur » marchera une fois sur trois.",
+              "À chaque tour de boucle, Bip ne doit faire qu'une seule chose : attendre OU avancer d'une case.",
+              "Solution : tant que non arrivé : [ si rayon devant : attendre(1) sinon : avancer(1) ]."
+            ],
+            "checks": [
+              "Si rayon devant → attendre, sinon → avancer",
+              "Mets ta condition dans une boucle tant que",
+              "Traverse à tous les coups"
+            ]
+          },
+          "en": {
+            "concept": "Sensor + loop",
+            "name": "The moody lasers",
+            "sector": "Orbital Foundry · Assembly line",
+            "intro": "Two turrets, and their rhythm changes every try! No way to learn the timing by heart.",
+            "mission": "Write a program that crosses the corridor every time: Bip must check the beam before each step.",
+            "conceptTitle": "React instead of predict",
+            "conceptText": "The \"beam ahead\" sensor is true when the beam in front of Bip is firing or charging. Inside a loop, Bip checks on every turn: danger → wait, otherwise → move.",
+            "example": [
+              {
+                "t": "while not arrived:",
+                "d": 0
+              },
+              {
+                "t": "if beam ahead:",
+                "d": 1
+              },
+              {
+                "t": "wait(1)",
+                "d": 2
+              },
+              {
+                "t": "else:",
+                "d": 1
+              },
+              {
+                "t": "move(1)",
+                "d": 2
+              }
+            ],
+            "learned": "A program that reacts to what it sees works even when the world changes. That's how sensors work!",
+            "hints": [
+              "The rhythm changes on every draw: a memorised program will work one time out of three.",
+              "On each loop turn, Bip should do only one thing: wait OR move one square.",
+              "Solution: while not arrived: [ if beam ahead: wait(1) else: move(1) ]."
+            ],
+            "checks": [
+              "If beam ahead → wait, else → move",
+              "Put your condition in a while loop",
+              "Get across every time"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "f-patrouille",
+      "optimalBlocks": 4,
+      "maxBlocks": 5,
+      "definition": {
+        "map": [
+          "R..........E"
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "palette": [
+          "move",
+          "zap",
+          "loopwhile",
+          "cond"
+        ],
+        "conds": [
+          "droneA"
+        ],
+        "worlds": [
+          {
+            "phase": 0
+          },
+          {
+            "phase": 1
+          },
+          {
+            "phase": 2
+          }
+        ],
+        "drones": [
+          {
+            "from": [
+              5,
+              0
+            ],
+            "to": [
+              7,
+              0
+            ]
+          },
+          {
+            "from": [
+              9,
+              0
+            ],
+            "to": [
+              10,
+              0
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "05",
+        "color": "#B9A6FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "condBranches",
+              "options": [
+                {
+                  "c": "droneA",
+                  "then": "zap",
+                  "other": "move"
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "loopBody",
+              "loop": "loopwhile",
+              "contains": [
+                "cond"
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Surveiller",
+            "name": "La patrouille",
+            "sector": "Fonderie Orbitale · Tapis roulant",
+            "intro": "Deux drones patrouillent sur le tapis roulant, jamais au même endroit d'un essai à l'autre.",
+            "mission": "Traverse le tapis en neutralisant chaque drone dès qu'il est en vue, à tous les coups.",
+            "conceptTitle": "Le détecteur « drone en vue »",
+            "conceptText": "« drone en vue » est vrai quand un drone est à portée d'éclair (3 cases tout droit). Dans une boucle : drone en vue → zapper, sinon → avancer d'une case.",
+            "example": [
+              {
+                "t": "tant que non arrivé :",
+                "d": 0
+              },
+              {
+                "t": "si drone en vue :",
+                "d": 1
+              },
+              {
+                "t": "zapper()",
+                "d": 2
+              },
+              {
+                "t": "sinon :",
+                "d": 1
+              },
+              {
+                "t": "avancer(1)",
+                "d": 2
+              }
+            ],
+            "learned": "Surveiller, détecter, réagir : c'est la boucle de base de tous les robots autonomes.",
+            "hints": [
+              "Les drones ne sont jamais au même endroit : il faut regarder à chaque pas.",
+              "Avance d'une seule case à la fois : un drone en vue est toujours à portée d'éclair.",
+              "Solution : tant que non arrivé : [ si drone en vue : zapper() sinon : avancer(1) ]."
+            ],
+            "checks": [
+              "Si drone en vue → zapper, sinon → avancer",
+              "Mets ta condition dans une boucle tant que",
+              "Traverse à tous les coups"
+            ]
+          },
+          "en": {
+            "concept": "Watch out",
+            "name": "The patrol",
+            "sector": "Orbital Foundry · Conveyor belt",
+            "intro": "Two drones patrol the conveyor belt, never in the same spot from one try to the next.",
+            "mission": "Cross the belt, knocking out each drone as soon as it's in sight, every time.",
+            "conceptTitle": "The \"drone in sight\" detector",
+            "conceptText": "\"drone in sight\" is true when a drone is within bolt range (3 squares straight ahead). Inside a loop: drone in sight → zap, otherwise → move one square.",
+            "example": [
+              {
+                "t": "while not arrived:",
+                "d": 0
+              },
+              {
+                "t": "if drone in sight:",
+                "d": 1
+              },
+              {
+                "t": "zap()",
+                "d": 2
+              },
+              {
+                "t": "else:",
+                "d": 1
+              },
+              {
+                "t": "move(1)",
+                "d": 2
+              }
+            ],
+            "learned": "Watch, detect, react: that's the basic loop of every autonomous robot.",
+            "hints": [
+              "The drones are never in the same spot: you must look at every step.",
+              "Move just one square at a time: a drone in sight is always within bolt range.",
+              "Solution: while not arrived: [ if drone in sight: zap() else: move(1) ]."
+            ],
+            "checks": [
+              "If drone in sight → zap, else → move",
+              "Put your condition in a while loop",
+              "Get across every time"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "f-relais",
+      "optimalBlocks": 11,
+      "definition": {
+        "map": [
+          "c.G      X ",
+          "R.F    P..E"
+        ],
+        "start": [
+          0,
+          1
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "activate",
+          "wait"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ],
+        "turrets": [
+          {
+            "at": [
+              9,
+              0
+            ],
+            "dir": 1
+          }
+        ]
+      },
+      "content": {
+        "num": "06",
+        "color": "#57E389",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "activate"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "wait"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Tout enchaîner",
+            "name": "Le relais de la fusée",
+            "sector": "Fonderie Orbitale · Rampe de lancement",
+            "intro": "Un cristal, une roue dentée, une fusée et une tourelle à l'arrivée. Toute la Fonderie en un niveau !",
+            "mission": "Ramasse le cristal, active la roue, prends la fusée et passe la tourelle pour sortir.",
+            "conceptTitle": "Découper un gros problème",
+            "conceptText": "Un long programme, c'est plusieurs petites étapes à la suite : 1) le cristal, 2) la roue, 3) la fusée, 4) la tourelle. Résous-les une par une en testant au fur et à mesure.",
+            "example": [
+              {
+                "t": "# étape 1 : le cristal",
+                "d": 0
+              },
+              {
+                "t": "gauche()",
+                "d": 0
+              },
+              {
+                "t": "avancer(1)",
+                "d": 0
+              },
+              {
+                "t": "# étape 2 : la roue…",
+                "d": 0
+              }
+            ],
+            "learned": "Découper un problème en étapes, c'est la première chose que fait un vrai développeur.",
+            "hints": [
+              "Le cristal est juste au-dessus du départ. La roue est à côté du cristal.",
+              "Après activer(), redescends vers la fusée. À l'arrivée, observe la tourelle en Pas à pas.",
+              "Solution : gauche(), avancer(1), droite(), avancer(1), activer(), droite(), avancer(1), gauche(), avancer(2), attendre(2), avancer(2)."
+            ],
+            "checks": [
+              "Utilise activer()",
+              "Utilise attendre()",
+              "Ramasse le cristal et sors"
+            ]
+          },
+          "en": {
+            "concept": "Chain it all",
+            "name": "The rocket relay",
+            "sector": "Orbital Foundry · Launch ramp",
+            "intro": "A crystal, a gear, a rocket and a turret at the end. The whole Foundry in one level!",
+            "mission": "Grab the crystal, activate the gear, take the rocket and get past the turret to the exit.",
+            "conceptTitle": "Break a big problem down",
+            "conceptText": "A long program is several small steps in a row: 1) the crystal, 2) the gear, 3) the rocket, 4) the turret. Solve them one by one, testing as you go.",
+            "example": [
+              {
+                "t": "# step 1: the crystal",
+                "d": 0
+              },
+              {
+                "t": "left()",
+                "d": 0
+              },
+              {
+                "t": "move(1)",
+                "d": 0
+              },
+              {
+                "t": "# step 2: the gear…",
+                "d": 0
+              }
+            ],
+            "learned": "Breaking a problem into steps is the first thing a real developer does.",
+            "hints": [
+              "The crystal is right above the start. The gear is next to the crystal.",
+              "After activate(), go back down to the rocket. When you land, watch the turret with Step.",
+              "Solution: left(), move(1), right(), move(1), activate(), right(), move(1), left(), move(2), wait(2), move(2)."
+            ],
+            "checks": [
+              "Use activate()",
+              "Use wait()",
+              "Grab the crystal and get out"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "f-gardiens",
+      "optimalBlocks": 6,
+      "maxBlocks": 7,
+      "definition": {
+        "map": [
+          "   X        X     ",
+          "R................E"
+        ],
+        "start": [
+          0,
+          1
+        ],
+        "palette": [
+          "move",
+          "wait",
+          "zap",
+          "loopwhile",
+          "cond"
+        ],
+        "conds": [
+          "droneA",
+          "laserA"
+        ],
+        "worlds": [
+          {
+            "phase": 0
+          },
+          {
+            "phase": 1
+          },
+          {
+            "phase": 2
+          }
+        ],
+        "turrets": [
+          {
+            "at": [
+              3,
+              0
+            ],
+            "dir": 1
+          },
+          {
+            "at": [
+              12,
+              0
+            ],
+            "dir": 1,
+            "phase": 2
+          }
+        ],
+        "drones": [
+          {
+            "from": [
+              7,
+              1
+            ],
+            "to": [
+              9,
+              1
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "07",
+        "color": "#FFD25E",
+        "checks": [
+          {
+            "rule": {
+              "type": "condBranches",
+              "options": [
+                {
+                  "c": "droneA",
+                  "then": "zap",
+                  "other": "cond"
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "condBranches",
+              "options": [
+                {
+                  "c": "laserA",
+                  "then": "wait",
+                  "other": "move"
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Si dans un si",
+            "name": "Les gardiens",
+            "sector": "Fonderie Orbitale · Haut fourneau",
+            "intro": "Des tourelles ET un drone dans le même couloir. Bip va devoir réfléchir à deux choses à la fois.",
+            "mission": "Traverse le haut fourneau à tous les coups : neutralise le drone et évite les rayons.",
+            "conceptTitle": "Des conditions imbriquées",
+            "conceptText": "Un « si » peut contenir un autre « si ». D'abord : un drone en vue ? On zappe. Sinon, on se pose une deuxième question : un rayon devant ? On attend. Sinon, on avance.",
+            "example": [
+              {
+                "t": "si drone en vue :",
+                "d": 0
+              },
+              {
+                "t": "zapper()",
+                "d": 1
+              },
+              {
+                "t": "sinon :",
+                "d": 0
+              },
+              {
+                "t": "si rayon devant :",
+                "d": 1
+              },
+              {
+                "t": "attendre(1)",
+                "d": 2
+              },
+              {
+                "t": "sinon :",
+                "d": 1
+              },
+              {
+                "t": "avancer(1)",
+                "d": 2
+              }
+            ],
+            "learned": "Imbriquer des conditions, c'est trier les situations par ordre d'importance. Les vrais programmes en sont pleins !",
+            "hints": [
+              "Reprends tes programmes des lasers capricieux et de la patrouille : il faut les deux.",
+              "Le plus dangereux d'abord : le drone. Le « sinon » du drone contient la question du rayon.",
+              "Solution : tant que non arrivé : [ si drone en vue : zapper() sinon : [ si rayon devant : attendre(1) sinon : avancer(1) ] ]."
+            ],
+            "checks": [
+              "Si drone en vue → zapper, sinon → une autre condition",
+              "Si rayon devant → attendre, sinon → avancer",
+              "Traverse à tous les coups"
+            ]
+          },
+          "en": {
+            "concept": "If inside an if",
+            "name": "The guardians",
+            "sector": "Orbital Foundry · Blast furnace",
+            "intro": "Turrets AND a drone in the same corridor. Bip will have to think about two things at once.",
+            "mission": "Cross the blast furnace every time: knock out the drone and dodge the beams.",
+            "conceptTitle": "Nested conditions",
+            "conceptText": "An \"if\" can contain another \"if\". First: a drone in sight? Zap. Otherwise, ask a second question: a beam ahead? Wait. Otherwise, move.",
+            "example": [
+              {
+                "t": "if drone in sight:",
+                "d": 0
+              },
+              {
+                "t": "zap()",
+                "d": 1
+              },
+              {
+                "t": "else:",
+                "d": 0
+              },
+              {
+                "t": "if beam ahead:",
+                "d": 1
+              },
+              {
+                "t": "wait(1)",
+                "d": 2
+              },
+              {
+                "t": "else:",
+                "d": 1
+              },
+              {
+                "t": "move(1)",
+                "d": 2
+              }
+            ],
+            "learned": "Nesting conditions means sorting situations by importance. Real programs are full of them!",
+            "hints": [
+              "Reuse your programs from the moody lasers and the patrol: you need both.",
+              "Most dangerous first: the drone. The drone's \"else\" holds the beam question.",
+              "Solution: while not arrived: [ if drone in sight: zap() else: [ if beam ahead: wait(1) else: move(1) ] ]."
+            ],
+            "checks": [
+              "If drone in sight → zap, else → another condition",
+              "If beam ahead → wait, else → move",
+              "Get across every time"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "f-decollage",
+      "optimalBlocks": 12,
+      "maxBlocks": 14,
+      "definition": {
+        "map": [
+          "R.G     X       X    ",
+          "..F   P.....c.......E"
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "activate",
+          "wait",
+          "zap",
+          "loopwhile",
+          "cond"
+        ],
+        "conds": [
+          "droneA",
+          "laserA"
+        ],
+        "worlds": [
+          {
+            "phase": 0
+          },
+          {
+            "phase": 1
+          },
+          {
+            "phase": 2
+          }
+        ],
+        "turrets": [
+          {
+            "at": [
+              8,
+              0
+            ],
+            "dir": 1
+          },
+          {
+            "at": [
+              16,
+              0
+            ],
+            "dir": 1,
+            "phase": 1
+          }
+        ],
+        "drones": [
+          {
+            "from": [
+              12,
+              1
+            ],
+            "to": [
+              14,
+              1
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "08",
+        "color": "#FF9A7E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "activate"
+            }
+          },
+          {
+            "rule": {
+              "type": "loopBody",
+              "loop": "loopwhile",
+              "contains": [
+                "cond"
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Grand final",
+            "name": "Le grand décollage",
+            "sector": "Fonderie Orbitale · Pas de tir",
+            "intro": "Dernière mission : démarre la fusée, traverse le pas de tir gardé… et sauve la Fonderie !",
+            "mission": "Active la roue, prends la fusée, puis traverse le pas de tir à tous les coups en ramassant le cristal.",
+            "conceptTitle": "Tout ce que tu as appris",
+            "conceptText": "Une séquence pour la fusée, puis une boucle avec des conditions imbriquées pour le pas de tir. Tu as tous les outils : à toi de les assembler !",
+            "example": [
+              {
+                "t": "avancer(1)",
+                "d": 0
+              },
+              {
+                "t": "activer()",
+                "d": 0
+              },
+              {
+                "t": "…",
+                "d": 0
+              },
+              {
+                "t": "tant que non arrivé :",
+                "d": 0
+              },
+              {
+                "t": "si drone en vue :",
+                "d": 1
+              },
+              {
+                "t": "…",
+                "d": 2
+              }
+            ],
+            "learned": "Séquences, actions, temps, capteurs, boucles et conditions imbriquées : tu as construit un vrai robot autonome. Bravo !",
+            "hints": [
+              "Début : la roue est juste à droite du départ, la fusée juste en dessous d'elle.",
+              "Une fois sur l'aire d'atterrissage, c'est exactement le programme des gardiens.",
+              "Solution : avancer(1), activer(), droite(), avancer(1), gauche(), avancer(1), puis la boucle des gardiens."
+            ],
+            "checks": [
+              "Utilise activer()",
+              "Une boucle tant que avec une condition",
+              "Ramasse le cristal et sors à tous les coups"
+            ]
+          },
+          "en": {
+            "concept": "Grand finale",
+            "name": "The big lift-off",
+            "sector": "Orbital Foundry · Launch pad",
+            "intro": "Last mission: start the rocket, cross the guarded launch pad… and save the Foundry!",
+            "mission": "Activate the gear, take the rocket, then cross the launch pad every time while grabbing the crystal.",
+            "conceptTitle": "Everything you've learned",
+            "conceptText": "A sequence for the rocket, then a loop with nested conditions for the launch pad. You have all the tools: put them together!",
+            "example": [
+              {
+                "t": "move(1)",
+                "d": 0
+              },
+              {
+                "t": "activate()",
+                "d": 0
+              },
+              {
+                "t": "…",
+                "d": 0
+              },
+              {
+                "t": "while not arrived:",
+                "d": 0
+              },
+              {
+                "t": "if drone in sight:",
+                "d": 1
+              },
+              {
+                "t": "…",
+                "d": 2
+              }
+            ],
+            "learned": "Sequences, actions, time, sensors, loops and nested conditions: you built a real autonomous robot. Well done!",
+            "hints": [
+              "Start: the gear is right next to the start, the rocket just below it.",
+              "Once on the landing pad, it's exactly the guardians' program.",
+              "Solution: move(1), activate(), right(), move(1), left(), move(1), then the guardians' loop."
+            ],
+            "checks": [
+              "Use activate()",
+              "A while loop with a condition",
+              "Grab the crystal and get out every time"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

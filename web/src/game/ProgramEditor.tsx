@@ -1,0 +1,234 @@
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { BlockIcon } from '../components/Icons'
+import { useTrans } from '../i18n/useTrans'
+import { BLOCKS, CAT_COLOR } from './blocks'
+import { blockText, lineMap, type DropDest } from './program'
+import { revealInScroller } from './scroll'
+import type { Block, BlockKind, Branch, Program, Target } from './types'
+
+export interface ProgramActions {
+  add: (k: BlockKind) => void
+  remove: (id: string) => void
+  /** glisser-déposer : déplace un bloc (et son contenu) */
+  move: (id: string, dest: DropDest) => void
+  bump: (id: string, delta: number) => void
+  setVal: (id: string, raw: string) => void
+  cycle: (id: string) => void
+  setTarget: (t: Target) => void
+  clear: () => void
+}
+
+const dropKey = (d: DropDest) => JSON.stringify(d)
+
+function scrollParent(el: HTMLElement | null): HTMLElement | null {
+  let p = el?.parentElement ?? null
+  while (p && !/(auto|scroll)/.test(getComputedStyle(p).overflowY)) p = p.parentElement
+  return p
+}
+
+/** Blocs disponibles du niveau. */
+export function Palette({ palette, busy, onAdd, onHelp, onHover, className = 'palette' }: { palette: BlockKind[]; busy: boolean; onAdd: (k: BlockKind) => void; onHelp?: () => void; onHover?: (k: BlockKind | null) => void; className?: string }) {
+  const { t } = useTrans()
+  return (
+    <div className={className}>
+      {palette.map((k) => {
+        const d = BLOCKS[k]
+        return (
+          <button key={k} className="hov tap pal-btn" onClick={() => onAdd(k)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') onHover?.(k) }} onPointerLeave={() => onHover?.(null)} disabled={busy} title={t(`blocks.${k}.desc`)} style={{ background: CAT_COLOR[d.cat] }}>
+            <span className="pal-icon"><BlockIcon def={d} size={26} strokeWidth={2.3} /></span>
+            <span className="pal-text">
+              <span className="pal-desc">{t(`blocks.${k}.desc`)}</span>
+              <span className="pal-label">{t(`blocks.${k}.label`)}</span>
+            </span>
+          </button>
+        )
+      })}
+      {onHelp && (
+        <button className="hov tap pal-help" onClick={onHelp} title={t('intro.help')} aria-label={t('intro.help')}>
+          <span aria-hidden="true">?</span>
+        </button>
+      )}
+    </div>
+  )
+}
+
+interface ListProps {
+  prog: Program
+  target: Target
+  activeId: string | null
+  busy: boolean
+  actions: ProgramActions
+  emptyText: string
+}
+
+/** Le programme, ligne par ligne, avec les emplacements « + insérer ici ». */
+export function ProgramList({ prog, target, activeId, busy, actions, emptyText }: ListProps) {
+  const { t, tm } = useTrans()
+  const lines = lineMap(prog)
+  const rowRefs = useRef(new Map<string, HTMLDivElement>())
+  const listRef = useRef<HTMLDivElement>(null)
+  // Glisser-déposer à la souris ou au doigt, par la poignée du bloc
+  const [drag, setDrag] = useState<{ id: string; label: string; color: string; x: number; y: number } | null>(null)
+  const [over, setOver] = useState<string | null>(null)
+
+  const startDrag = (e: ReactPointerEvent, b: Block) => {
+    if (busy || (e.pointerType === 'mouse' && e.button !== 0)) return
+    e.preventDefault()
+    const sx = e.clientX
+    const sy = e.clientY
+    const label = tm(blockText(b))
+    const color = CAT_COLOR[BLOCKS[b.k].cat]
+    let started = false
+    let dest: DropDest | null = null
+    const scroller = scrollParent(listRef.current)
+    const onMove = (ev: PointerEvent) => {
+      if (!started && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return
+      started = true
+      setDrag({ id: b.id, label, color, x: ev.clientX, y: ev.clientY })
+      const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>('[data-drop]')
+      const key = el?.dataset.drop ?? null
+      dest = key ? (JSON.parse(key) as DropDest) : null
+      setOver(key)
+      // Défilement automatique près des bords de la liste
+      if (scroller) {
+        const r = scroller.getBoundingClientRect()
+        if (ev.clientY < r.top + 40) scroller.scrollBy({ top: -14 })
+        else if (ev.clientY > r.bottom - 40) scroller.scrollBy({ top: 14 })
+      }
+    }
+    const onEnd = () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onEnd)
+      window.removeEventListener('pointercancel', onEnd)
+      if (started && dest) actions.move(b.id, dest)
+      setDrag(null)
+      setOver(null)
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onEnd)
+    window.addEventListener('pointercancel', onEnd)
+  }
+
+  // Garde la ligne en cours d'exécution visible (utile sur petit écran)
+  useEffect(() => {
+    if (activeId) revealInScroller(rowRefs.current.get(activeId))
+  }, [activeId])
+
+  const slot = (depth: number, tg: Target, label: string) => {
+    const on = target ? tg !== null && target.id === tg.id && target.br === tg.br : tg === null
+    return (
+      <div key={`slot-${tg ? `${tg.id}-${tg.br}` : 'root'}`} className={`row${over === dropKey({ target: tg }) ? ' drop-in' : ''}`} data-drop={dropKey({ target: tg })}>
+        <span className="ln" />
+        <div className="row-body" style={{ paddingLeft: depth * 24 }}>
+          <button className={`slot${on ? ' on' : ''}`} onClick={() => actions.setTarget(tg)} disabled={busy} aria-pressed={on}>
+            {on ? t('program.slotHere') : label}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  const stepper = (b: Block) => (
+    <span className="stepper">
+      <button className="stepper-btn" onClick={() => actions.bump(b.id, -1)} aria-label={t('program.decrease')} disabled={busy}>−</button>
+      <span className="stepper-val">{b.n}</span>
+      <button className="stepper-btn" onClick={() => actions.bump(b.id, 1)} aria-label={t('program.increase')} disabled={busy}>+</button>
+    </span>
+  )
+  const condBtn = (b: Block) => (
+    <button className="cond-btn" onClick={() => actions.cycle(b.id)} aria-label={t('program.changeCond')} title={t('program.changeCond')} disabled={busy}>
+      {t(`code.cond.${b.c}`)}
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFD9CC" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" />
+      </svg>
+    </button>
+  )
+
+  const renderList = (list: Program, depth: number, out: ReactNode[]) => {
+    for (const b of list) {
+      const def = BLOCKS[b.k]
+      let pre = t(`code.${b.k}`)
+      let mid: ReactNode = null
+      let post = ''
+      if (b.k === 'move') { pre = t('code.movePre'); mid = stepper(b); post = ')' }
+      else if (b.k === 'wait') { pre = t('code.waitPre'); mid = stepper(b); post = ')' }
+      else if (b.k === 'repeat') { pre = t('code.repeatPre'); mid = stepper(b); post = t('code.repeatPost') }
+      else if (b.k === 'setvar') {
+        pre = t('code.setvarPre')
+        mid = (
+          <input className="num" type="number" inputMode="numeric" min={0} max={999} value={b.v} disabled={busy}
+            onChange={(e) => actions.setVal(b.id, e.target.value)} aria-label={t('program.valueLabel')} />
+        )
+      }
+      else if (b.k === 'cond') { pre = t('code.ifPre'); mid = condBtn(b); post = ':' }
+      else if (b.k === 'loopwhile') { pre = t('code.whilePre'); mid = condBtn(b); post = ':' }
+
+      out.push(
+        <div
+          key={b.id}
+          className={`row row-block${over === dropKey({ before: b.id }) ? ' drop-before' : ''}${drag?.id === b.id ? ' dragging' : ''}`}
+          data-drop={dropKey({ before: b.id })}
+          ref={(el) => { if (el) rowRefs.current.set(b.id, el); else rowRefs.current.delete(b.id) }}
+        >
+          <span className="ln">{lines.get(b.id)}</span>
+          <div className="row-body" style={{ paddingLeft: depth * 24 }}>
+            <div className={`blk blk-box${activeId === b.id ? ' act' : ''}`} style={{ background: CAT_COLOR[def.cat] }}>
+              <span className="blk-handle" onPointerDown={(e) => startDrag(e, b)} title={t('program.drag')} aria-hidden="true">
+                <span className="blk-grip">⠿</span>
+                <span className="blk-icon"><BlockIcon def={def} size={22} strokeWidth={2.4} /></span>
+              </span>
+              <span className="blk-txt">{pre}</span>
+              {mid}
+              {post && <span className="blk-txt">{post}</span>}
+              <button className="del-btn" onClick={() => actions.remove(b.id)} aria-label={t('program.remove')} disabled={busy}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16123A" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>,
+      )
+      const branch = (br: Branch, label: string) => {
+        renderList(b[br] ?? [], depth + 1, out)
+        out.push(slot(depth + 1, { id: b.id, br }, label))
+      }
+      if (b.k === 'repeat' || b.k === 'loopwhile') branch('body', t('program.slotLoop'))
+      if (b.k === 'cond') {
+        branch('then', t('program.slotThen'))
+        out.push(
+          <div key={`${b.id}-else`} className="row row-else">
+            <span className="ln" />
+            <div className="row-body" style={{ paddingLeft: depth * 24 }}>
+              <span className="else-tag">{t('code.else')}</span>
+            </div>
+          </div>,
+        )
+        branch('other', t('program.slotElse'))
+      }
+    }
+  }
+
+  const rows: ReactNode[] = []
+  renderList(prog, 0, rows)
+  rows.push(slot(0, null, t('program.slotEnd')))
+
+  return (
+    <div className={`prog${drag ? ' is-dragging' : ''}`} ref={listRef}>
+      {prog.length === 0 && (
+        <div className="prog-empty">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#5B5596" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M8 6l-6 6 6 6" />
+            <path d="M16 6l6 6-6 6" />
+          </svg>
+          <span className="prog-empty-title">{t('program.emptyTitle')}</span>
+          <span className="prog-empty-text">{emptyText}</span>
+        </div>
+      )}
+      {rows}
+      {drag && (
+        <div className="drag-ghost mono" style={{ left: drag.x, top: drag.y, background: drag.color }} aria-hidden="true">{drag.label}</div>
+      )}
+    </div>
+  )
+}

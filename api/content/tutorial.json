@@ -1,0 +1,622 @@
+{
+  "track": "tutorial",
+  "levels": [
+    {
+      "slug": "tuto-variables",
+      "optimalBlocks": 4,
+      "maxBlocks": null,
+      "definition": {
+        "map": [
+          "#####T####",
+          "#R...D..E#",
+          "##########"
+        ],
+        "start": [
+          1,
+          1
+        ],
+        "doorCode": 42,
+        "palette": [
+          "setvar",
+          "move",
+          "left",
+          "right",
+          "open"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ]
+      },
+      "content": {
+        "num": "01",
+        "color": "#FFD25E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "setvar"
+            }
+          },
+          {
+            "rule": {
+              "type": "varEquals",
+              "value": 42
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "open"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "concept": "Variables",
+            "name": "The lab door",
+            "sector": "Sector 01 · Laboratory",
+            "intro": "Hi, I'm Bip! The door is locked. Store the terminal's code in a variable, then open it.",
+            "mission": "Get Bip across the lab. The door only opens with the right code, and open_door() reads it from the code variable.",
+            "conceptTitle": "A variable is a box",
+            "conceptText": "It has a name (its label) and holds a value. Your program can read it back later, as many times as it wants.",
+            "example": [
+              {
+                "t": "code = 42",
+                "d": 0
+              },
+              {
+                "t": "…",
+                "d": 0
+              },
+              {
+                "t": "open_door()  # reads code",
+                "d": 0
+              }
+            ],
+            "learned": "You stored a value in a variable, and open_door() read it back to check the code.",
+            "hints": [
+              "Look at the green terminal just above the door: it shows the code 42.",
+              "Order matters! A program reads from top to bottom: declare code = 42 BEFORE open_door().",
+              "Solution: code = 42 → forward(3) → open_door() → forward(4)."
+            ],
+            "checks": [
+              "Declare the code variable",
+              "Store the number shown on the terminal in it",
+              "Walk up to the door, then call open_door()",
+              "Reach the exit platform"
+            ]
+          },
+          "fr": {
+            "concept": "Variables",
+            "name": "La porte du labo",
+            "sector": "Secteur 01 · Laboratoire",
+            "intro": "Salut, moi c'est Bip ! La porte est verrouillée. Range le code du terminal dans une variable, puis ouvre-la.",
+            "mission": "Fais traverser le labo à Bip. La porte ne s'ouvre qu'avec le bon code, et ouvrir_porte() va le chercher dans la variable code.",
+            "conceptTitle": "Une variable, c'est une boîte",
+            "conceptText": "Elle a un nom (son étiquette) et garde une valeur. Ton programme peut la relire plus tard, autant de fois qu'il veut.",
+            "example": [
+              {
+                "t": "code = 42",
+                "d": 0
+              },
+              {
+                "t": "…",
+                "d": 0
+              },
+              {
+                "t": "ouvrir_porte()  # lit code",
+                "d": 0
+              }
+            ],
+            "learned": "Tu as rangé une valeur dans une variable, et ouvrir_porte() l'a relue pour vérifier le code.",
+            "hints": [
+              "Regarde le terminal vert juste au-dessus de la porte : il affiche le code 42.",
+              "L'ordre compte ! Le programme se lit de haut en bas : déclare code = 42 AVANT ouvrir_porte().",
+              "Solution : code = 42 → avancer(3) → ouvrir_porte() → avancer(4)."
+            ],
+            "checks": [
+              "Déclare la variable code",
+              "Range dedans le nombre affiché sur le terminal",
+              "Avance jusqu'à la porte puis appelle ouvrir_porte()",
+              "Rejoins la plateforme de sortie"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "tuto-conditions",
+      "optimalBlocks": 6,
+      "maxBlocks": null,
+      "definition": {
+        "map": [
+          "   E   ",
+          "   u   ",
+          " R.S#  ",
+          "   d   ",
+          "   E   "
+        ],
+        "start": [
+          1,
+          2
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "cond"
+        ],
+        "conds": [
+          "sigG",
+          "sigR"
+        ],
+        "worlds": [
+          {
+            "safe": "haut",
+            "signal": "vert"
+          },
+          {
+            "safe": "bas",
+            "signal": "rouge"
+          }
+        ]
+      },
+      "content": {
+        "num": "02",
+        "color": "#FF9A7E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "move"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "cond"
+            }
+          },
+          {
+            "rule": {
+              "type": "condBranches",
+              "options": [
+                {
+                  "c": "sigG",
+                  "then": "left",
+                  "other": "right"
+                },
+                {
+                  "c": "sigR",
+                  "then": "right",
+                  "other": "left"
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "concept": "Conditions",
+            "name": "The bridge crossroads",
+            "sector": "Sector 02 · The bridges",
+            "intro": "A traffic light! Green: the top bridge is safe. Red: it's the bottom one. And it changes every game…",
+            "mission": "One of the two bridges is broken, and the light tells you which one is safe. Your program has to pick the right path on its own, whatever the color.",
+            "conceptTitle": "A condition is a choice",
+            "conceptText": "if the condition is true, Bip runs the first group of blocks. else, Bip runs the second one. The program adapts to the situation.",
+            "example": [
+              {
+                "t": "if signal == \"green\":",
+                "d": 0
+              },
+              {
+                "t": "left()",
+                "d": 1
+              },
+              {
+                "t": "else:",
+                "d": 0
+              },
+              {
+                "t": "right()",
+                "d": 1
+              }
+            ],
+            "learned": "Your program picks the right path on its own, whatever the color of the light.",
+            "hints": [
+              "Bip first has to move forward 2 tiles to stand on the light.",
+              "In the if, put what to do when the light is green (go up = left()). In the else, the other path (right()).",
+              "Solution: forward(2) → if signal == \"green\": left() / else: right() → forward(2)."
+            ],
+            "checks": [
+              "Move up to the light",
+              "Add an if … else block",
+              "Green light: go up. Otherwise: go down",
+              "Succeed with both the green AND the red light"
+            ]
+          },
+          "fr": {
+            "concept": "Conditions",
+            "name": "Le carrefour des ponts",
+            "sector": "Secteur 02 · Les ponts",
+            "intro": "Un feu ! Vert : le pont du haut est solide. Rouge : c'est celui du bas. Et il change à chaque partie…",
+            "mission": "Un des deux ponts est cassé, et le feu indique lequel est sûr. Ton programme doit choisir le bon chemin tout seul, quelle que soit la couleur.",
+            "conceptTitle": "Une condition, c'est un choix",
+            "conceptText": "si la condition est vraie, Bip exécute le premier groupe de blocs. sinon, il exécute le second. Le programme s'adapte à la situation.",
+            "example": [
+              {
+                "t": "si signal == \"vert\" :",
+                "d": 0
+              },
+              {
+                "t": "gauche()",
+                "d": 1
+              },
+              {
+                "t": "sinon :",
+                "d": 0
+              },
+              {
+                "t": "droite()",
+                "d": 1
+              }
+            ],
+            "learned": "Ton programme choisit tout seul le bon chemin, quelle que soit la couleur du feu.",
+            "hints": [
+              "Bip doit d'abord avancer de 2 cases pour se placer sur le feu.",
+              "Dans le si, mets ce qu'il faut faire quand le feu est vert (monter = gauche()). Dans le sinon, l'autre chemin (droite()).",
+              "Solution : avancer(2) → si signal == \"vert\" : gauche() / sinon : droite() → avancer(2)."
+            ],
+            "checks": [
+              "Avance jusqu'au feu",
+              "Ajoute un bloc si … sinon",
+              "Feu vert : monte. Sinon : descends",
+              "Réussis avec le feu vert ET le feu rouge"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "tuto-boucles",
+      "optimalBlocks": 6,
+      "maxBlocks": 6,
+      "definition": {
+        "map": [
+          "     cE ",
+          "    c.  ",
+          "   c.   ",
+          "  c.    ",
+          " R.     "
+        ],
+        "start": [
+          1,
+          4
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "repeat"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ]
+      },
+      "content": {
+        "num": "03",
+        "color": "#B9A6FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "repeat"
+            }
+          },
+          {
+            "rule": {
+              "type": "loopBody",
+              "loop": "repeat",
+              "minLength": 4,
+              "contains": [
+                "left",
+                "right"
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          },
+          {
+            "rule": {
+              "type": "maxBlocks",
+              "max": 6
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "concept": "Loops",
+            "name": "The crystal staircase",
+            "sector": "Sector 03 · The crystals",
+            "intro": "Crystals on a floating staircase! The same move comes back again and again… there must be a smarter way than copying it all.",
+            "mission": "Climb the stairs and collect the 4 crystals. Careful: your program can't use more than 6 blocks.",
+            "conceptTitle": "A loop repeats for you",
+            "conceptText": "When instructions come back several times, you write them only once inside repeat n times. Shorter, and fewer mistakes.",
+            "example": [
+              {
+                "t": "repeat 4 times:",
+                "d": 0
+              },
+              {
+                "t": "forward(1)",
+                "d": 1
+              },
+              {
+                "t": "left()",
+                "d": 1
+              },
+              {
+                "t": "…",
+                "d": 1
+              }
+            ],
+            "learned": "With a loop, 17 blocks become 6: that's the whole point of repeat.",
+            "hints": [
+              "One step of the staircase is: forward(1), left(), forward(1), right().",
+              "This pattern comes back 4 times. Put it inside repeat 4 times instead of copying it.",
+              "Solution: repeat 4 times: [forward(1), left(), forward(1), right()] then forward(1)."
+            ],
+            "checks": [
+              "Add a repeat loop",
+              "Put the pattern of one step inside the loop",
+              "Collect the 4 crystals and get out",
+              "6 blocks maximum"
+            ]
+          },
+          "fr": {
+            "concept": "Boucles",
+            "name": "L'escalier de cristal",
+            "sector": "Secteur 03 · Les cristaux",
+            "intro": "Des cristaux sur un escalier flottant ! Le même mouvement revient encore et encore… il y a sûrement plus malin que tout recopier.",
+            "mission": "Grimpe l'escalier et ramasse les 4 cristaux. Attention : ton programme ne peut pas dépasser 6 blocs.",
+            "conceptTitle": "Une boucle répète pour toi",
+            "conceptText": "Quand des instructions reviennent plusieurs fois, on les écrit une seule fois dans répéter n fois. Plus court, et moins d'erreurs.",
+            "example": [
+              {
+                "t": "répéter 4 fois :",
+                "d": 0
+              },
+              {
+                "t": "avancer(1)",
+                "d": 1
+              },
+              {
+                "t": "gauche()",
+                "d": 1
+              },
+              {
+                "t": "…",
+                "d": 1
+              }
+            ],
+            "learned": "Avec une boucle, 17 blocs deviennent 6 : c'est tout l'intérêt de répéter.",
+            "hints": [
+              "Une marche de l'escalier, c'est : avancer(1), gauche(), avancer(1), droite().",
+              "Ce motif revient 4 fois. Mets-le dans répéter 4 fois au lieu de le recopier.",
+              "Solution : répéter 4 fois : [avancer(1), gauche(), avancer(1), droite()] puis avancer(1)."
+            ],
+            "checks": [
+              "Ajoute une boucle répéter",
+              "Mets le motif d'une marche dans la boucle",
+              "Ramasse les 4 cristaux et sors",
+              "6 blocs maximum"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "tuto-defi",
+      "optimalBlocks": 4,
+      "maxBlocks": 6,
+      "definition": {
+        "map": [
+          "##########",
+          "#R.......E",
+          "##########"
+        ],
+        "start": [
+          1,
+          1
+        ],
+        "palette": [
+          "move",
+          "jump",
+          "cond",
+          "loopwhile",
+          "repeat"
+        ],
+        "conds": [
+          "trapA",
+          "clearA"
+        ],
+        "worlds": [
+          {
+            "traps": [
+              3,
+              6
+            ]
+          },
+          {
+            "traps": [
+              2,
+              5,
+              7
+            ]
+          },
+          {
+            "traps": [
+              4,
+              8
+            ]
+          },
+          {
+            "traps": [
+              3,
+              5,
+              7
+            ]
+          },
+          {
+            "traps": [
+              2,
+              6,
+              8
+            ]
+          },
+          {
+            "traps": [
+              5,
+              7
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "04",
+        "color": "#5FD3FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "loopwhile"
+            }
+          },
+          {
+            "rule": {
+              "type": "loopBody",
+              "loop": "loopwhile",
+              "contains": [
+                "cond"
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "jump"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "concept": "Challenge",
+            "name": "The trapped corridor",
+            "sector": "Sector 04 · Final challenge",
+            "intro": "Traps everywhere, and they move every game! Teach me to look ahead.",
+            "mission": "Cross the trapped corridor. The traps move on every try: your program has to work in every case, with 6 blocks maximum.",
+            "conceptTitle": "Loop + condition = autonomy",
+            "conceptText": "while repeats its blocks as long as its condition is true. With an if inside, Bip makes a decision at every step.",
+            "example": [
+              {
+                "t": "while not arrived:",
+                "d": 0
+              },
+              {
+                "t": "if ahead == \"trap\":",
+                "d": 1
+              },
+              {
+                "t": "jump()",
+                "d": 2
+              },
+              {
+                "t": "else:",
+                "d": 1
+              },
+              {
+                "t": "forward(1)",
+                "d": 2
+              }
+            ],
+            "learned": "Loops and conditions together: Bip reacts to a changing world. That's a real algorithm!",
+            "hints": [
+              "You don't know where the traps will be: Bip has to look at the tile ahead at every step.",
+              "while not arrived repeats its content until Bip is on the exit.",
+              "Solution: while not arrived: [ if ahead == \"trap\": jump() / else: forward(1) ]."
+            ],
+            "checks": [
+              "Use while not arrived",
+              "Inside the loop, add an if about the tile ahead",
+              "jump() over the traps",
+              "Succeed with every trap layout"
+            ]
+          },
+          "fr": {
+            "concept": "Défi",
+            "name": "Le couloir piégé",
+            "sector": "Secteur 04 · Défi final",
+            "intro": "Des pièges partout, et ils changent de place à chaque partie ! Apprends-moi à regarder devant moi.",
+            "mission": "Traverse le couloir piégé. Les pièges bougent à chaque essai : ton programme doit marcher dans tous les cas, avec 6 blocs maximum.",
+            "conceptTitle": "Boucle + condition = autonomie",
+            "conceptText": "tant que répète ses blocs tant que sa condition est vraie. Avec un si à l'intérieur, Bip prend une décision à chaque pas.",
+            "example": [
+              {
+                "t": "tant que non arrivé :",
+                "d": 0
+              },
+              {
+                "t": "si devant == \"piège\" :",
+                "d": 1
+              },
+              {
+                "t": "sauter()",
+                "d": 2
+              },
+              {
+                "t": "sinon :",
+                "d": 1
+              },
+              {
+                "t": "avancer(1)",
+                "d": 2
+              }
+            ],
+            "learned": "Boucle et condition ensemble : Bip réagit à un monde qui change. C'est ça, un vrai algorithme !",
+            "hints": [
+              "Tu ne sais pas où seront les pièges : Bip doit regarder la case devant lui à chaque pas.",
+              "tant que non arrivé répète son contenu jusqu'à ce que Bip soit sur la sortie.",
+              "Solution : tant que non arrivé : [ si devant == \"piège\" : sauter() / sinon : avancer(1) ]."
+            ],
+            "checks": [
+              "Utilise tant que non arrivé",
+              "Dans la boucle, ajoute un si sur la case devant",
+              "sauter() par-dessus les pièges",
+              "Réussis avec tous les tirages de pièges"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

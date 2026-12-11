@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Service;
+
+use App\Entity\User;
+use App\Exception\ApiException;
+use App\Repository\AuthSessionRepository;
+use App\Repository\LevelProgressRepository;
+use App\Repository\UserRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
+/**
+ * Cycle de vie des comptes, façon jeux mobiles :
+ * invité immédiat → inscription qui conserve la progression → fusion si l'invité se connecte à un compte existant.
+ */
+final class AccountService
+{
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly UserRepository $users,
+        private readonly LevelProgressRepository $progress,
+        private readonly AuthSessionRepository $sessions,
+        private readonly UserPasswordHasherInterface $hasher,
+        private readonly TranslatorInterface $translator,
+    ) {}
+
+    public function createGuest(): User
+    {
+        $user = new User($this->translator->trans('guest.name', ['%number%' => sprintf('%04d', random_int(0, 9999))]));
+        $this->em->persist($user);
+        $this->em->flush();
+
+        return $user;
+    }
+
+    /** Inscrit un nouvel utilisateur, ou transforme l'invité courant en compte (même id, même progression). */
+    public function register(?User $guest, string $email, string $password, string $displayName): User
+    {
+        if ($this->users->findOneByEmail($email) !== null) {
+            throw new ApiException(409, 'email_taken', 'error.email_taken', [
+                ['field' => 'email', 'message' => 'error.email_taken_field'],
+            ]);
+        }
+        $user = $guest ?? new User($displayName);
+        $user->register($email, $this->hasher->hashPassword($user, $password), trim($displayName));
+        $this->em->persist($user);
+        $this->em->flush();
+
+        return $user;
+    }
+
+    /** Rattache le joueur à celui qui l'a invité (une seule fois, jamais à lui-même). Code inconnu : ignoré. */
+    public function applyInvite(User $user, ?string $code): void
+    {
+        if ($code === null || $code === '' || $user->getInvitedBy() !== null) {
+            return;
+        }
+        $inviter = $this->users->findOneBy(['inviteCode' => strtoupper(trim($code))]);
+        if ($inviter === null || $inviter === $user) {
+            return;
+        }
+        $user->setInvitedBy($inviter);
+        $this->em->flush();
+    }
+
+    /** Code d'invitation du joueur, créé au premier appel (sans 0/O/1/I pour être facile à recopier). */
+    public function inviteCode(User $user): string
+    {
+        if ($user->getInviteCode() === null) {
+            $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            do {
+                $code = '';
+                for ($i = 0; $i < 6; ++$i) {
+                    $code .= $alphabet[random_int(0, \strlen($alphabet) - 1)];
+                }
+            } while ($this->users->findOneBy(['inviteCode' => $code]) !== null);
+            $user->setInviteCode($code);
+            $this->em->flush();
+        }
+
+        return $user->getInviteCode();
+    }
+
+    public function checkCredentials(string $email, string $password): ?User
+    {
+        $user = $this->users->findOneByEmail($email);
+        if ($user === null || $user->isGuest() || !$this->hasher->isPasswordValid($user, $password)) {
+            return null;
+        }
+
+        return $user;
+    }
+
+    public function isPasswordValid(User $user, string $password): bool
+    {
+        return $this->hasher->isPasswordValid($user, $password);
+    }
+
+    /**
+     * Ajoute la progression d'un invité à un compte (on garde le meilleur résultat par niveau),
+     * puis supprime l'invité et ses sessions. Retourne le nombre de niveaux importés ou améliorés.
+     */
+    public function mergeGuestInto(User $guest, User $account): int
+    {
+        if (!$guest->isGuest() || $guest === $account) {
+            return 0;
+        }
+        $existing = [];
+        foreach ($this->progress->findForUser($account) as $p) {
+            $existing[$p->getLevel()->getId()] = $p;
+        }
+        $merged = 0;
+        foreach ($this->progress->findForUser($guest) as $p) {
+            $target = $existing[$p->getLevel()->getId()] ?? null;
+            if ($target === null) {
+                $p->setUser($account);
+                ++$merged;
+            } else {
+                if ($p->getStars() > $target->getStars()) {
+                    ++$merged;
+                }
+                $target->absorb($p);
+                $this->em->remove($p);
+            }
+        }
+        if ($guest->getTutorialCompletedAt() !== null) {
+            $account->markTutorialCompleted();
+        }
+        foreach ($this->sessions->findBy(['user' => $guest]) as $session) {
+            $this->em->remove($session);
+        }
+        // Les invitations suivent le joueur dans son compte
+        $account->setInvitedBy($account->getInvitedBy() ?? ($guest->getInvitedBy() !== $account ? $guest->getInvitedBy() : null));
+        $this->em->createQuery('UPDATE App\Entity\User u SET u.invitedBy = :a WHERE u.invitedBy = :g AND u != :a')
+            ->setParameters(['a' => $account, 'g' => $guest])->execute();
+        $this->em->remove($guest);
+        $this->em->flush();
+
+        return $merged;
+    }
+
+    public function delete(User $user): void
+    {
+        $this->em->remove($user);
+        $this->em->flush();
+    }
+}

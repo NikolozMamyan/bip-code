@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env.local
+.env.local.php
+.env.*.local
+/api/var/
+/api/vendor/
+.DS_Store
+.idea/
+.vscode/

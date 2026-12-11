@@ -1,0 +1,59 @@
+import { useEffect, useState, type CSSProperties } from 'react'
+import { useAuth } from '../auth/AuthContext'
+import { play } from '../game/sfx'
+import { useTrans } from '../i18n/useTrans'
+import { avatarColor } from './avatars'
+import { BipAvatar } from './BipAvatar'
+
+const DURATION = 3200
+const TIPS = 10
+const STEPS = 4
+
+/** Écran d'attente avant le jeu : Bip, une barre de chargement et une astuce ou un fait sur la programmation. */
+export function LoadingScreen({ onDone }: { onDone: () => void }) {
+  const { t } = useTrans()
+  const { user } = useAuth()
+  const [tip] = useState(() => Math.floor(Math.random() * TIPS))
+  const [stepIdx, setStepIdx] = useState(0)
+  const [ready, setReady] = useState(false)
+  const avatar = user?.avatar ?? 'lime'
+
+  useEffect(() => {
+    const ids = Array.from({ length: STEPS - 1 }, (_, i) => setTimeout(() => setStepIdx(i + 1), ((i + 1) * DURATION) / STEPS))
+    const done = setTimeout(() => {
+      setReady(true)
+      play('run')
+    }, DURATION)
+    return () => {
+      ids.forEach(clearTimeout)
+      clearTimeout(done)
+    }
+  }, [])
+  useEffect(() => {
+    if (!ready) return
+    const id = setTimeout(onDone, 450)
+    return () => clearTimeout(id)
+  }, [ready, onDone])
+
+  return (
+    <div className={`loading-screen${ready ? ' out' : ''}`} style={{ '--av': avatarColor(avatar), '--dur': `${DURATION}ms` } as CSSProperties} onClick={() => setReady(true)} role="status">
+      <div className="ls-stars" aria-hidden="true" />
+      <div className="ls-warp" aria-hidden="true">
+        {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--a': `${i * 20}deg`, animationDelay: `${(i % 6) * 0.18}s` } as CSSProperties} />)}
+      </div>
+      <div className="ls-bip">
+        <span className="ls-orbit" aria-hidden="true"><i /><i /><i /></span>
+        <BipAvatar avatar={avatar} size={110} className="home-bip" />
+      </div>
+      <div className="ls-tip pop">
+        <span className="ls-tip-kicker">{t(tip % 2 ? 'loading.didYouKnow' : 'loading.tipTitle')}</span>
+        <p>{t(`loading.tips.${tip}`)}</p>
+      </div>
+      <div className="ls-progress">
+        <div className="ls-bar"><i /></div>
+        <span className="ls-step" key={stepIdx}>{t(`loading.steps.${stepIdx}`)}</span>
+      </div>
+      <span className="ls-skip">{t('loading.skip')}</span>
+    </div>
+  )
+}

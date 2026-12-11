@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Déploiement sur l'hébergement (à lancer depuis le dépôt cloné sur le serveur) :
+#   bash deploy/deploy.sh
+# Le front (web/dist) est construit sur le poste de dev puis envoyé : voir README, section Déploiement.
+set -euo pipefail
+
+APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+WEB_ROOT="${WEB_ROOT:-$HOME/code.optiwebsolutions.fr/public}"
+PHP="${PHP:-php}"
+COMPOSER="${COMPOSER:-$(command -v composer)}"
+
+cd "$APP_DIR"
+git pull --ff-only
+
+cd api
+if [ ! -f .env.local ]; then
+  echo "api/.env.local manquant : copie deploy/env.prod.example et remplis-le." >&2
+  exit 1
+fi
+APP_ENV=prod "$PHP" "$COMPOSER" install --no-dev --optimize-autoloader --no-interaction
+"$PHP" "$COMPOSER" dump-env prod
+"$PHP" bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+"$PHP" bin/console app:content:load
+"$PHP" bin/console cache:clear
+"$PHP" bin/console cache:warmup
+
+# Racine web : build React + point d'entrée de l'API + règles Apache
+if [ -d "$APP_DIR/web/dist" ]; then
+  find "$WEB_ROOT" -mindepth 1 -maxdepth 1 ! -name '.well-known' -exec rm -rf {} +
+  cp -R "$APP_DIR/web/dist/." "$WEB_ROOT/"
+fi
+sed "s#__API_DIR__#$APP_DIR/api#" "$APP_DIR/deploy/index.php" > "$WEB_ROOT/index.php"
+cp "$APP_DIR/deploy/.htaccess" "$WEB_ROOT/.htaccess"
+echo "Déployé dans $WEB_ROOT"

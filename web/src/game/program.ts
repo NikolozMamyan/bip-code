@@ -1,0 +1,114 @@
+import { msg, type Msg } from '../i18n/i18n'
+import type { Block, BlockKind, Branch, CondKey, Program, Target } from './types'
+
+/** Opérations immuables sur l'arbre du programme. */
+
+const BRANCHES: Branch[] = ['body', 'then', 'other']
+
+export function findNode(list: Program, id: string): Block | null {
+  for (const b of list) {
+    if (b.id === id) return b
+    for (const br of BRANCHES) {
+      const child = b[br]
+      if (child) {
+        const r = findNode(child, id)
+        if (r) return r
+      }
+    }
+  }
+  return null
+}
+
+/** Copie profonde puis modification : le programme d'origine n'est jamais muté. */
+export function edit(prog: Program, fn: (draft: Program) => void): Program {
+  const draft = structuredClone(prog)
+  fn(draft)
+  return draft
+}
+
+export function removeNode(list: Program, id: string): boolean {
+  const i = list.findIndex((b) => b.id === id)
+  if (i >= 0) {
+    list.splice(i, 1)
+    return true
+  }
+  return list.some((b) => BRANCHES.some((br) => b[br] && removeNode(b[br], id)))
+}
+
+/** Où déposer un bloc glissé : juste avant un autre bloc, ou à la fin d'une branche (comme les emplacements « + »). */
+export type DropDest = { before: string } | { target: Target }
+
+/** Liste qui contient le bloc `id`, et sa position. */
+function parentOf(list: Program, id: string): { list: Program; i: number } | null {
+  const i = list.findIndex((b) => b.id === id)
+  if (i >= 0) return { list, i }
+  for (const b of list) {
+    for (const br of BRANCHES) {
+      const child = b[br]
+      const r = child && parentOf(child, id)
+      if (r) return r
+    }
+  }
+  return null
+}
+
+/** Déplace un bloc (avec tout ce qu'il contient). Refusé si on le dépose dans lui-même. */
+export function moveNode(draft: Program, id: string, dest: DropDest): boolean {
+  const node = findNode(draft, id)
+  if (!node) return false
+  // Le bloc lui-même ou l'un de ses enfants : on ne peut pas ranger une boucle dans elle-même
+  const own = (x: string) => !!findNode([node], x)
+  if ('before' in dest ? own(dest.before) : dest.target && own(dest.target.id)) return false
+  removeNode(draft, id)
+  if ('before' in dest) {
+    const p = parentOf(draft, dest.before)
+    if (!p) return false
+    p.list.splice(p.i, 0, node)
+  } else {
+    listFor(draft, dest.target).push(node)
+  }
+  return true
+}
+
+export function listFor(prog: Program, target: Target): Program {
+  if (!target) return prog
+  return findNode(prog, target.id)?.[target.br] ?? prog
+}
+
+let uid = 0
+export function newBlock(k: BlockKind, firstCond: CondKey | undefined): Block {
+  uid += 1
+  const b: Block = { id: `b${uid}_${Math.floor(Math.random() * 1e6)}`, k }
+  if (k === 'move' || k === 'wait') b.n = 1
+  if (k === 'repeat') { b.n = 4; b.body = [] }
+  if (k === 'setvar') b.v = 0
+  if (k === 'cond') { b.c = firstCond ?? 'sigG'; b.then = []; b.other = [] }
+  if (k === 'loopwhile') { b.c = 'notArr'; b.body = [] }
+  return b
+}
+
+/** Texte d'un bloc dans le langage du jeu (traduit) : avancer(3), si signal == "vert"… */
+export function blockText(b: Block): Msg {
+  switch (b.k) {
+    case 'move': return msg('code.move', { n: b.n ?? 1 })
+    case 'wait': return msg('code.wait', { n: b.n ?? 1 })
+    case 'setvar': return msg('code.setvar', { v: b.v ?? 0 })
+    case 'repeat': return msg('code.repeat', { n: b.n ?? 1 })
+    case 'cond': return msg('code.if', { cond: msg(`code.cond.${b.c}`) })
+    case 'loopwhile': return msg('code.while', { cond: msg(`code.cond.${b.c}`) })
+    default: return msg(`code.${b.k}`)
+  }
+}
+
+/** Numéro de ligne de chaque bloc, dans l'ordre de lecture. */
+export function lineMap(prog: Program, map = new Map<string, number>()): Map<string, number> {
+  for (const b of prog) {
+    map.set(b.id, map.size + 1)
+    lineMap(b.body ?? [], map)
+    lineMap(b.then ?? [], map)
+    lineMap(b.other ?? [], map)
+  }
+  return map
+}
+
+/** Un niveau se débloque quand le précédent est réussi. */

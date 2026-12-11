@@ -1,0 +1,124 @@
+import type { Msg } from '../i18n/i18n'
+
+export type BlockKind = 'move' | 'left' | 'right' | 'jump' | 'open' | 'setvar' | 'repeat' | 'loopwhile' | 'cond' | 'read' | 'activate' | 'wait' | 'zap'
+export type CondKey = 'sigG' | 'sigR' | 'trapA' | 'clearA' | 'notArr' | 'wallA' | 'laserA' | 'droneA'
+export type Branch = 'body' | 'then' | 'other'
+
+/** Un bloc du programme. Même format que celui envoyé à l'API (et à l'app Flutter). */
+export interface Block {
+  id: string
+  k: BlockKind
+  n?: number
+  v?: number
+  c?: CondKey
+  body?: Block[]
+  then?: Block[]
+  other?: Block[]
+}
+export type Program = Block[]
+
+/** Où vont les nouveaux blocs : null = fin du programme. */
+export type Target = { id: string; br: Branch } | null
+
+export interface World {
+  safe?: 'haut' | 'bas'
+  signal?: 'vert' | 'rouge'
+  /** pièges sur la ligne de départ (abscisses) */
+  traps?: number[]
+  /** pièges n'importe où : [x, y] */
+  trapsAt?: [number, number][]
+  /** code de la porte pour ce tirage (sinon doorCode) */
+  code?: number
+  /** décalage dans le temps des tourelles et des drones pour ce tirage */
+  phase?: number
+}
+
+/**
+ * Tourelle (case X de la carte) : tire un rayon dans la direction `dir` (0 droite, 1 bas, 2 gauche, 3 haut).
+ * `pattern` se lit une lettre par unité de temps, en boucle : '-' éteinte, '~' en charge (sans danger), '*' tir.
+ */
+export interface Turret {
+  at: [number, number]
+  dir: number
+  pattern?: string
+  phase?: number
+}
+
+/** Drone : patrouille en ligne droite entre `from` et `to` (aller-retour), une case par unité de temps. */
+export interface Drone {
+  from: [number, number]
+  to: [number, number]
+  phase?: number
+}
+
+export interface LevelDefinition {
+  map: string[]
+  start: [number, number]
+  doorCode?: number
+  palette: BlockKind[]
+  conds: CondKey[]
+  worlds: World[]
+  /** parcours à terminer avant de pouvoir jouer ce niveau (premier niveau d'un monde) */
+  requires?: string
+  turrets?: Turret[]
+  drones?: Drone[]
+}
+
+export type CheckRule =
+  | { type: 'has'; block: BlockKind }
+  | { type: 'varEquals'; value: number }
+  | { type: 'condBranches'; options: { c: CondKey; then: BlockKind; other: BlockKind }[] }
+  | { type: 'loopBody'; loop: 'repeat' | 'loopwhile'; minLength?: number; contains: BlockKind[] }
+  | { type: 'won' }
+  | { type: 'maxBlocks'; max: number }
+
+export interface LevelContent {
+  num: string
+  concept: string
+  name: string
+  sector: string
+  color: string
+  intro: string
+  mission: string
+  conceptTitle: string
+  conceptText: string
+  example: { t: string; d: number }[]
+  learned: string
+  hints: string[]
+  checks: { t: string; rule: CheckRule }[]
+}
+
+export type CellType = 'void' | 'wall' | 'term' | 'exit' | 'door' | 'crystal' | 'signal' | 'pit' | 'trap' | 'floor'
+  | 'gear' | 'motor' | 'turret' | 'rocket' | 'pad'
+export type Fx = '' | 'bump' | 'fall' | 'jump' | 'win' | 'hit' | 'zap' | 'activate' | 'launch' | 'land'
+
+export interface Frame {
+  x: number
+  y: number
+  dir: number
+  rot: number
+  door: boolean
+  got: Record<string, true>
+  vars: Record<string, number>
+  loops: Record<string, string | number>
+  logLen: number
+  active: string | null
+  fx: Fx
+  say: Msg | null
+  /** temps du monde (une unité par action de Bip) : position des drones et état des tourelles */
+  t: number
+  /** roue dentée activée : le moteur tourne, la fusée peut décoller */
+  power: boolean
+  launched: boolean
+  /** drones neutralisés (indices dans definition.drones) */
+  zapped: number[]
+  /** case où un drone vient d'exploser */
+  boom: [number, number] | null
+}
+
+export interface SimResult {
+  frames: Frame[]
+  log: Msg[]
+  ok: boolean
+  msg: Msg | null
+}

@@ -1,0 +1,254 @@
+import { useLayoutEffect, useRef, type CSSProperties } from 'react'
+import { useAuth } from '../auth/AuthContext'
+import { BipFigure } from '../hub/BipFigure'
+import { useTrans } from '../i18n/useTrans'
+import { beamCells, cellType, dronePos, DIRS, turretState } from './engine'
+import type { CellType, Frame, Fx, LevelDefinition, World } from './types'
+
+interface Props {
+  def: LevelDefinition
+  world: World
+  frame: Frame | null
+  moveMs: number
+  fx: Fx
+  /** change à chaque image : relance l'animation même si l'effet est identique */
+  fxKey: string
+  /** réduction pour les petits écrans (1 = taille réelle) */
+  scale?: number
+  /** aperçu d'un virage : Bip fantôme et angles (degrés) */
+  ghost?: { x: number; y: number; from: number; to: number } | null
+  /** virage en cours pendant l'exécution : 1 droite, -1 gauche */
+  turning?: number
+}
+
+const BASE: CellType[] = ['floor', 'exit', 'door', 'crystal', 'signal', 'trap', 'rocket', 'pad']
+
+export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turning = 0 }: Props) {
+  const { t } = useTrans()
+  const cols = def.map[0].length
+  const rows = def.map.length
+  const px = frame ? frame.x : def.start[0]
+  const py = frame ? frame.y : def.start[1]
+  const dir = frame ? frame.dir : 0
+  const rot = frame ? frame.rot : 0
+  const fxRef = useRef<HTMLDivElement>(null)
+  const { user } = useAuth()
+  /** Bip lit le terminal sur cette image */
+  const reading = frame?.say?.key === 'sim.say.read'
+  // Fonderie : temps du monde, moteur, fusée, drones neutralisés
+  const time = frame?.t ?? 0
+  const power = frame?.power ?? false
+  const launched = frame?.launched ?? false
+  const turrets = def.turrets ?? []
+  const drones = def.drones ?? []
+
+  useLayoutEffect(() => {
+    const el = fxRef.current
+    if (!el) return
+    el.className = 'bot-fx'
+    if (fx) {
+      void el.offsetWidth
+      el.className = `bot-fx fx-${fx}`
+    }
+  }, [fx, fxKey])
+
+  const cells = []
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const t = cellType(def, world, x, y)
+      const got = frame?.got[`${x},${y}`]
+      const sig = world.signal === 'rouge' ? '#FF5D73' : '#57E389'
+      cells.push(
+        <div key={`${x},${y}`} className="cell">
+          {BASE.includes(t) && <div className="tile" style={{ background: (x + y) % 2 ? '#E2DEFF' : '#D3CCFF' }} />}
+          {(t === 'wall' || t === 'term') && <div className="wall" />}
+          {t === 'gear' && (
+            <div className={`machine gear-cell${power ? ' on' : ''}`}>
+              <svg className="gear-svg" width="46" height="46" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z" fill="#FFB547" stroke="#8A5410" strokeWidth="1" strokeLinejoin="round" />
+                <circle cx="12" cy="12" r="3.4" fill="#5A3608" />
+              </svg>
+            </div>
+          )}
+          {t === 'motor' && (
+            <div className={`machine motor${power ? ' on' : ''}`}>
+              <span className="motor-piston" /><span className="motor-piston" />
+              <span className="motor-led" />
+              {power && <span className="motor-smoke" aria-hidden="true"><i /><i /><i /></span>}
+            </div>
+          )}
+          {t === 'turret' && (() => {
+            const tu = turrets.find((u) => u.at[0] === x && u.at[1] === y)
+            const st = tu ? turretState(tu, time, world) : '-'
+            return (
+              <div className={`machine turret st-${st === '*' ? 'fire' : st === '~' ? 'charge' : 'off'}`}>
+                <span className="turret-head" style={{ transform: `rotate(${(tu?.dir ?? 0) * 90}deg)` }}><span className="turret-barrel" /></span>
+                <span className="turret-led" />
+              </div>
+            )
+          })()}
+          {t === 'pad' && <div className="pad-ring" />}
+          {t === 'rocket' && (!launched || frame?.fx === 'launch') && (
+            <div className={`rocket${power ? ' ready' : ''}${frame?.fx === 'launch' ? ' fly' : ''}`} aria-hidden="true">
+              <svg width="34" height="50" viewBox="0 0 34 50">
+                <path d="M17 2c8 7 11 17 9 30H8C6 19 9 9 17 2z" fill="#F3F1FF" stroke="#3B3296" strokeWidth="2" />
+                <circle cx="17" cy="17" r="5" fill="#5FD3FF" stroke="#3B3296" strokeWidth="2" />
+                <path d="M8 26l-6 9 7-1zM26 26l6 9-7-1z" fill="#FF7E67" stroke="#3B3296" strokeWidth="1.6" strokeLinejoin="round" />
+              </svg>
+              <span className="rocket-flame" />
+            </div>
+          )}
+          {t === 'pad' && launched && frame?.fx !== 'launch' && (
+            <div className={`rocket landed${frame?.fx === 'land' ? ' arrive' : ''}`} aria-hidden="true">
+              <svg width="34" height="50" viewBox="0 0 34 50">
+                <path d="M17 2c8 7 11 17 9 30H8C6 19 9 9 17 2z" fill="#F3F1FF" stroke="#3B3296" strokeWidth="2" />
+                <circle cx="17" cy="17" r="5" fill="#5FD3FF" stroke="#3B3296" strokeWidth="2" />
+                <path d="M8 26l-6 9 7-1zM26 26l6 9-7-1z" fill="#FF7E67" stroke="#3B3296" strokeWidth="1.6" strokeLinejoin="round" />
+              </svg>
+            </div>
+          )}
+          {t === 'term' && (
+            <div className={`term${reading ? ' reading' : ''}`}>
+              {world.code ?? def.doorCode}
+              <span className="caret blink" />
+              {reading && <span className="term-scan" aria-hidden="true" />}
+            </div>
+          )}
+          {t === 'pit' && (
+            <>
+              <div className="pit-edge" />
+              <div className="pit-hole" />
+            </>
+          )}
+          {t === 'trap' && (
+            <svg className="trap" width="44" height="34" viewBox="0 0 44 34" aria-hidden="true">
+              <path d="M2 32L9 8l7 24zM15 32l7-28 7 28zM28 32l7-24 7 24z" fill="#FF7E67" stroke="#A83A2A" strokeWidth="2" strokeLinejoin="round" />
+            </svg>
+          )}
+          {t === 'exit' && (
+            <>
+              <div className="exit-ring pulse" />
+              <div className="exit-dot" />
+            </>
+          )}
+          {t === 'crystal' && got && (
+            <div className="burst" aria-hidden="true">
+              {Array.from({ length: 8 }, (_, k) => <i key={k} style={{ '--a': `${k * 45}deg` } as CSSProperties} />)}
+              <span className="burst-plus">+1</span>
+            </div>
+          )}
+          {t === 'exit' && fx === 'win' && <div className="exit-win" aria-hidden="true"><span /><span /><span /></div>}
+          {t === 'crystal' && !got && (
+            <div className="crystal bob">
+              <svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true">
+                <path d="M13 1l12 11-12 21L1 12z" fill="#5FD3FF" stroke="#1F7FAE" strokeWidth="2" strokeLinejoin="round" />
+                <path d="M1 12h24M13 1l-5 11 5 21 5-21z" fill="none" stroke="#C9F1FF" strokeWidth="1.5" strokeLinejoin="round" />
+              </svg>
+            </div>
+          )}
+          {t === 'signal' && (
+            <div className="signal">
+              <span className="signal-light" style={{ background: sig, boxShadow: `0 0 16px ${sig}, 0 0 4px ${sig}` }} />
+            </div>
+          )}
+          {t === 'door' && frame?.door && (
+            <span className="door-burst" aria-hidden="true">
+              {Array.from({ length: 6 }, (_, k) => <i key={k} style={{ '--a': `${k * 60 + 30}deg` } as CSSProperties} />)}
+            </span>
+          )}
+          {t === 'door' && (
+            <div className={`door${frame?.door ? ' open' : ''}`}>
+              <span className="door-lock">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFD25E" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+              </span>
+            </div>
+          )}
+        </div>,
+      )
+    }
+  }
+
+  const transition = `transform ${moveMs}ms ease`
+  // Atterrissage : Bip apparaît directement sur l'aire (pas de glissement à travers le vide)
+  const botTransition = fx === 'land' ? 'none' : transition
+  // Longueur de l'éclair : jusqu'au drone touché
+  const zapLen = fx === 'zap' && frame?.boom ? Math.max(Math.abs(frame.boom[0] - px), Math.abs(frame.boom[1] - py)) * 60 : 0
+
+  return (
+    <div className="board" style={{ width: cols * 60, height: rows * 60, ...(scale !== undefined && { transform: `translate(-50%, -50%) scale(${scale})` }) }}>
+      <div className="grid" style={{ gridTemplateColumns: `repeat(${cols}, 60px)` }}>
+        {cells}
+      </div>
+      {turrets.map((tu, i) => {
+        const cellsIn = beamCells(def, world, tu, frame?.door ?? false)
+        const st = turretState(tu, time, world)
+        if (!cellsIn.length || st === '-') return null
+        const xs = cellsIn.map((c) => c[0])
+        const ys = cellsIn.map((c) => c[1])
+        const x0 = Math.min(...xs)
+        const y0 = Math.min(...ys)
+        const vertical = tu.dir % 2 === 1
+        return (
+          <div key={`beam${i}`} className={`beam ${vertical ? 'v' : 'h'} ${st === '*' ? 'fire' : 'charge'}`} aria-hidden="true"
+            style={{ left: x0 * 60, top: y0 * 60, width: (Math.max(...xs) - x0 + 1) * 60, height: (Math.max(...ys) - y0 + 1) * 60 }} />
+        )
+      })}
+      {drones.map((d, i) => {
+        const [dx, dy] = dronePos(d, time, world)
+        const gone = frame?.zapped.includes(i)
+        return (
+          <div key={`drone${i}`} className={`drone${gone ? ' gone' : ''}`} style={{ transform: `translate(${dx * 60}px, ${dy * 60}px)`, transition }} aria-hidden="true">
+            <svg width="60" height="60" viewBox="0 0 60 60">
+              <ellipse cx="30" cy="53" rx="13" ry="3.5" fill="rgba(0,0,0,.35)" />
+              <g className="drone-body">
+                <rect x="6" y="12" width="16" height="4" rx="2" fill="#C9C3FF" className="drone-prop" />
+                <rect x="38" y="12" width="16" height="4" rx="2" fill="#C9C3FF" className="drone-prop" />
+                <path d="M14 16v6M46 16v6" stroke="#6156D6" strokeWidth="3" />
+                <rect x="12" y="20" width="36" height="22" rx="11" fill="#2A2466" stroke="#FF5D73" strokeWidth="2.5" />
+                <circle cx="30" cy="31" r="6" fill="#FF5D73" className="drone-eye" />
+                <circle cx="30" cy="31" r="2.4" fill="#FFE1E6" />
+              </g>
+            </svg>
+          </div>
+        )
+      })}
+      {frame?.boom && (
+        <div key={`boom${fxKey}`} className="boom" style={{ left: frame.boom[0] * 60, top: frame.boom[1] * 60 }} aria-hidden="true">
+          {Array.from({ length: 10 }, (_, k) => <i key={k} style={{ '--a': `${k * 36}deg` } as CSSProperties} />)}
+        </div>
+      )}
+      {ghost && (
+        <div className="ghost" key={`${ghost.x},${ghost.y},${ghost.from},${ghost.to}`} style={{ transform: `translate(${ghost.x * 60}px, ${ghost.y * 60}px)` }} aria-hidden="true">
+          <svg className="ghost-bip" width="60" height="60" viewBox="0 0 60 60"><BipFigure avatar={user?.avatar} /></svg>
+          <svg className="ghost-arc" width="60" height="60" viewBox="0 0 60 60">
+            <path d={ghost.to > ghost.from ? 'M54 30A24 24 0 0 1 30 54' : 'M54 30A24 24 0 0 0 30 6'} fill="none" stroke="#FFD25E" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="5 5" style={{ transformOrigin: '30px 30px', transform: `rotate(${ghost.from}deg)` }} />
+          </svg>
+          <div className="ghost-dir" style={{ '--from': `${ghost.from}deg`, '--to': `${ghost.to}deg` } as CSSProperties}>
+            <svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 12h14M12 6l6 6-6 6" fill="none" stroke="#FFD25E" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </div>
+        </div>
+      )}
+      <div className={`bot${reading ? ' bot-reading' : ''}`} style={{ transform: `translate(${px * 60}px, ${py * 60}px)`, transition: botTransition }}>
+        {turning !== 0 && (
+          <svg key={fxKey} className={`turn-fx ${turning > 0 ? 'cw' : 'ccw'}`} width="76" height="76" viewBox="0 0 24 24" aria-hidden="true">
+            <path d={turning > 0 ? 'M21 12a9 9 0 1 1-9-9 9.7 9.7 0 0 1 6.7 2.7L21 8M21 3v5h-5' : 'M3 12a9 9 0 1 0 9-9 9.7 9.7 0 0 0-6.7 2.7L3 8M3 3v5h5'} fill="none" stroke="#FFD25E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )}
+        <div className="bot-fx" ref={fxRef}>
+          <div className="bot-dir" style={{ transform: `rotate(${rot}deg)`, transition }}>
+            <svg className="bot-arrow" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true">
+              <path d="M1 1l8 7-8 7z" fill="#B6F36B" />
+            </svg>
+            {zapLen > 0 && <span key={fxKey} className="zap-bolt" style={{ width: zapLen }} aria-hidden="true" />}
+          </div>
+          <svg className={user?.avatar === 'rainbow' ? 'bip-avatar rainbow' : 'bip-avatar'} width="60" height="60" viewBox="0 0 60 60" role="img" aria-label={t('game.robot')}>
+            <BipFigure avatar={user?.avatar} dx={DIRS[dir][0] * 3} dy={DIRS[dir][1] * 2.5} shadow />
+          </svg>
+        </div>
+      </div>
+    </div>
+  )
+}

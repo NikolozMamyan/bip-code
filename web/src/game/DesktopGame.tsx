@@ -1,0 +1,172 @@
+import { AccountMenu } from '../components/AccountMenu'
+import { BipLogo } from '../components/Icons'
+import { LanguageSwitch } from '../components/LanguageSwitch'
+import type { AuthMode } from '../components/AuthDialog'
+import { useState } from 'react'
+import { SoundToggle } from '../components/SoundToggle'
+import { MusicToggle } from '../components/MusicToggle'
+import { useTrans } from '../i18n/useTrans'
+import { SPEED_KEYS, SPEEDS } from './blocks'
+import { Board } from './Board'
+import { LevelNav } from './LevelNav'
+import { LevelPicker } from './LevelPicker'
+import { BlockCount, ConceptCard, ConsoleCard, Hints, MemoryCard, ObjectivesCard } from './Panels'
+import { Palette, ProgramList } from './ProgramEditor'
+import { Bubble, FailOverlay, WinOverlay } from './StageOverlay'
+import type { Tutorial } from './useTutorial'
+import { StageBackdrop } from './StageBackdrop'
+import { goTo } from '../hub/useScreen'
+import { useFitScale } from './useFitScale'
+
+/** Mise en page ordinateur / tablette large (maquette Main.dc.html). */
+export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: boolean; onAuth: (m: AuthMode) => void; onHelp: () => void }) {
+  const { t, tm } = useTrans()
+  const level = g.level!
+  const def = g.def!
+  const c = level.content
+  const { run } = g
+  const [picker, setPicker] = useState(false)
+  const { ref: stageRef, scale } = useFitScale(def.map[0].length, def.map.length, 48, 150)
+  const nOk = g.checks.filter((x) => x.ok).length
+  const runLabel = g.busy ? t('game.running') : run.frames && !run.outcome && run.fi > 0 ? t('game.continue') : t('game.run')
+
+  return (
+    <div className="app app-game">
+      <header className="topbar">
+        <button className="hov brand brand-btn" onClick={() => goTo('home')} title={t('hub.menu')}>
+          <div className="brand-logo"><BipLogo /></div>
+          <div className="brand-text">
+            <span className="brand-name">Bip·Code</span>
+            <span className="brand-tag">{t(`tracks.${g.track}.brand`)}</span>
+          </div>
+        </button>
+        <LevelNav levels={g.levels} current={g.L} stars={g.stars} isOpen={(i) => g.isOpen(g.track, i)} onSelect={(i) => g.goLevel(i)} />
+        <div className="topbar-right">
+          <div className="score">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#FFD25E" /></svg>
+            <span className="score-num">{g.totalStars}</span>
+            <span className="score-max">{t('game.stars', { max: g.levels.length * 3 })}</span>
+          </div>
+          <button className="hov btn-map" onClick={() => setPicker(true)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" /></svg>
+            {t('picker.open')}
+          </button>
+          <MusicToggle />
+          <SoundToggle />
+          <LanguageSwitch />
+          <AccountMenu onAuth={onAuth} />
+        </div>
+      </header>
+
+      <main className="layout">
+        <aside className="mission" aria-label={t('mission.aria')}>
+          <section className="card card-intro">
+            <span className="lv-badge" style={{ background: c.color }}>{t('mission.badge', { num: c.num, concept: c.concept })}</span>
+            <h1>{c.name}</h1>
+            <p className="lv-mission">{c.mission}</p>
+          </section>
+          <ObjectivesCard g={g} />
+          <ConceptCard g={g} />
+          <section className="card card-hints"><Hints g={g} /></section>
+        </aside>
+
+        <section className="scene" aria-label={t('game.scene')}>
+          <div className="stage-wrap">
+            <div className="stage sky" ref={stageRef}>
+              <StageBackdrop key={g.slug} theme={g.track} color={c.color} seed={g.slug} />
+              <div className="stage-tags">
+                <span className={`pill obj-pill${nOk === g.checks.length ? ' done' : ''}`}>{t('mission.objectivesShort', { ok: nOk, total: g.checks.length })}</span>
+                <span className="pill pill-sector">{c.sector}</span>
+                {def.worlds.length > 1 && (
+                  <span className="pill pill-gold">{t('game.draw', { n: g.worldIndex + 1, total: def.worlds.length })}</span>
+                )}
+              </div>
+              <BlockCount g={g} />
+
+              <Board
+                key={`${g.slug}-${g.worldIndex}`}
+                def={def}
+                world={g.world}
+                frame={g.frame}
+                moveMs={Math.round(SPEEDS[g.speed] * 0.8)}
+                fx={run.outcome === 'win' ? 'win' : g.frame?.fx ?? ''}
+                fxKey={`${run.fi}|${run.outcome}`}
+                scale={scale}
+                ghost={g.ghost}
+                turning={g.turning}
+              />
+
+              {!run.outcome && <Bubble text={tm(g.say)} kind={g.sayKind} />}
+              {(run.outcome === 'fail' || run.outcome === 'partial') && (
+                <FailOverlay title={run.failTitle} msg={run.msg} partial={run.outcome === 'partial'} onSeeCase={g.seeCase} onFix={g.reset} />
+              )}
+              {run.outcome === 'win' && (
+                <WinOverlay
+                  stars={g.winStars}
+                  blockCount={g.count}
+                  optimal={level.optimalBlocks}
+                  learned={c.learned}
+                  {...g.win}
+                  save={g.save.state}
+                  saveError={g.save.error || t('game.saveError')}
+                  guest={guest}
+                  onReplay={g.reset}
+                  onNext={g.next}
+                  onRetrySave={g.retrySave}
+                  onCreateAccount={() => onAuth('register')}
+                />
+              )}
+            </div>
+          </div>
+
+          <div className="controls">
+            <button className="hov btn-run" onClick={g.start} disabled={g.busy}>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#14240A" /></svg>
+              {runLabel}
+            </button>
+            <button className="hov btn-sec" onClick={g.step} disabled={g.busy}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5FD3FF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5l8 7-8 7z" /><path d="M17 5v14" /></svg>
+              {t('game.step')}
+            </button>
+            <button className="hov btn-sec" onClick={g.reset}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9A7E" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7" /><path d="M4 4v5h5" /></svg>
+              {t('game.reset')}
+            </button>
+            <div className="spacer" />
+            <div className="speed" role="group" aria-label={t('game.speed')}>
+              <span className="speed-label">{t('game.speed')}</span>
+              {SPEED_KEYS.map((k, i) => (
+                <button key={k} className={`speed-btn${g.speed === i ? ' on' : ''}`} onClick={() => g.setSpeed(i)} aria-pressed={g.speed === i}>
+                  {t(`game.speeds.${k}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="panels">
+            <MemoryCard g={g} />
+            <ConsoleCard g={g} />
+          </div>
+        </section>
+
+        <aside className="program" aria-label={t('program.aria')}>
+          <div className="program-head">
+            <span className="program-title">{t('program.title')}</span>
+            <button className="btn-clear" onClick={g.actions.clear} disabled={g.busy || !g.prog.length}>{t('program.clear')}</button>
+          </div>
+          <div className="palette-wrap">
+            <span className="label">{t('program.paletteLabel')}</span>
+            <Palette palette={def.palette} busy={g.busy} onAdd={g.actions.add} onHelp={onHelp} onHover={g.hoverTurn} />
+          </div>
+          <div className="target-info">
+            <span>{t('program.targetPrefix')} <b>{tm(g.targetLabel)}</b></span>
+          </div>
+          <div className="prog-scroll">
+            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('program.emptyText')} />
+          </div>
+        </aside>
+      </main>
+      {picker && <LevelPicker g={g} onClose={() => setPicker(false)} />}
+    </div>
+  )
+}

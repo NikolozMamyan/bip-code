@@ -1,0 +1,704 @@
+{
+  "common": {
+    "loading": "Loading",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "language": "Language",
+    "true": "True",
+    "false": "False",
+    "genericError": "Something went wrong.",
+    "networkError": "Can't reach the server. Check your connection."
+  },
+  "welcome": {
+    "tagline": "Learn to code by playing. Variables, conditions, loops: guide Bip through the tutorial, then the 10 missions of Orbit Station.",
+    "play": "Play",
+    "preparing": "Getting ready…",
+    "haveAccount": "I already have an account",
+    "note": "No account needed to start. Create one whenever you like to keep your progress on all your devices.",
+    "startError": "Couldn't start the game."
+  },
+  "auth": {
+    "titleLogin": "Log in",
+    "titleSave": "Save my progress",
+    "titleRegister": "Create an account",
+    "tabRegister": "Create an account",
+    "tabLogin": "I already have an account",
+    "infoRegisterGuest": "Your guest account becomes a real account: your stars and levels are kept.",
+    "infoLoginGuest": "Your guest progress will be added to your account (we keep the best score for each level).",
+    "displayName": "Username",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "submitLogin": "Log in",
+    "submitSave": "Save my progress",
+    "submitRegister": "Create my account",
+    "pending": "One moment…"
+  },
+  "account": {
+    "guest": "Guest",
+    "guestSubtitle": "Guest game · saved on this device",
+    "saveProgress": "Save my progress",
+    "haveAccount": "I already have an account",
+    "rename": "Change username",
+    "quitGuest": "Leave guest game",
+    "logout": "Log out",
+    "deleteGame": "Delete my game",
+    "deleteAccount": "Delete my account",
+    "quitWarning": "Without an account, your guest progress will be lost if you leave. Create an account to keep it.",
+    "quitAnyway": "Leave anyway",
+    "deleteGameWarning": "Your game and all your progress will be permanently deleted.",
+    "deleteAccountWarning": "Your account and all your progress will be permanently deleted.",
+    "delete": "Delete"
+  },
+  "game": {
+    "stars": "/ {max} stars",
+    "loadError": "Couldn't load the tutorial.",
+    "levelsNav": "Levels",
+    "lockedLevel": "Finish the previous level to unlock this one",
+    "scene": "Scene",
+    "draw": "Draw {n} / {total} · changes every try",
+    "blocks_one": "{count} block",
+    "blocks_other": "{count} blocks",
+    "blocksMax": "{count} / {max} blocks",
+    "run": "Run",
+    "continue": "Continue",
+    "running": "Running…",
+    "step": "Step by step",
+    "reset": "Reset",
+    "speed": "Speed",
+    "speeds": {
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    },
+    "memory": "Bip's memory",
+    "memoryNote": "variables live here",
+    "memoryEmpty": "Empty for now. Run the program: each variable will show up here as a box with its label.",
+    "kindVariable": "variable",
+    "kindLoop": "loop counter",
+    "console": "Console",
+    "consoleReady": "Ready. Press Run.",
+    "lineSay": "Line {line}: {code}",
+    "emptyTitle": "Empty program",
+    "emptyMsg": "Add blocks from the palette, then press Run.",
+    "tooManyTitle": "Too many blocks!",
+    "tooManyMsg": "Your program uses {count} blocks, the maximum is {max}. Spot what repeats and put it in a loop.",
+    "partialTitle": "Almost! It worked this time…",
+    "partialMsg": "…but not with another draw: {reason} Your program has to work every time.",
+    "failTitle": "Oops! Bip needs your help",
+    "saveError": "Progress not saved.",
+    "merged_one": "{count} level from your guest game was added to your account.",
+    "merged_other": "{count} levels from your guest game were added to your account.",
+    "robot": "Bip, the robot",
+    "soundOn": "Turn sound on",
+    "soundOff": "Mute sound",
+    "musicOn": "Turn music on",
+    "musicOff": "Turn music off"
+  },
+  "overlay": {
+    "levelDone": "Level complete!",
+    "statPerfect": "{count} blocks · perfect solution!",
+    "statOptimal": "{count} blocks · the ideal solution uses {optimal}",
+    "saving": "Saving your progress…",
+    "guestNudge": "You're playing as a guest: your progress only exists on this device.",
+    "guestNudgeCta": "Create an account to keep it",
+    "replay": "Play again",
+    "next": "Next level",
+    "review": "Review the missions",
+    "seeCase": "Show this case",
+    "fix": "Fix the program",
+    "record": "New record!",
+    "starsAria_one": "{count} star out of 3",
+    "starsAria_other": "{count} stars out of 3",
+    "newBadges_one": "New badge!",
+    "newBadges_other": "{count} new badges!"
+  },
+  "program": {
+    "aria": "Program",
+    "title": "Bip's program",
+    "clear": "Clear all",
+    "paletteLabel": "Available blocks · click to add",
+    "targetPrefix": "New blocks go",
+    "targetEnd": "at the end of the program",
+    "targetIn": "into “{code}”{suffix}",
+    "targetThen": " (if true)",
+    "targetElse": " (else)",
+    "emptyTitle": "Your program is empty",
+    "emptyText": "Click a block above to add it. A program reads from top to bottom, like a recipe.",
+    "tip": "Tip: click a condition to change it, and click “+ insert here” to put blocks inside a loop or an if.",
+    "slotHere": "New blocks go here",
+    "slotEnd": "+ add at the end of the program",
+    "slotLoop": "+ insert into the loop",
+    "slotThen": "+ insert into the if",
+    "slotElse": "+ insert into the else",
+    "decrease": "Decrease",
+    "increase": "Increase",
+    "remove": "Remove this block",
+    "valueLabel": "Value of the code variable",
+    "changeCond": "Change the condition",
+    "drag": "Drag to move the block"
+  },
+  "mission": {
+    "aria": "Mission log",
+    "badge": "Level {num} · {concept}",
+    "concept": "The concept",
+    "objectives": "Objectives",
+    "hint": "Need a hint? ({n}/{total})",
+    "allHints": "All hints are shown",
+    "objectivesShort": "Goals {ok}/{total}"
+  },
+  "blocks": {
+    "move": {
+      "label": "forward(n)",
+      "desc": "Take steps"
+    },
+    "left": {
+      "label": "left()",
+      "desc": "↺ Turn left"
+    },
+    "right": {
+      "label": "right()",
+      "desc": "↻ Turn right"
+    },
+    "jump": {
+      "label": "jump()",
+      "desc": "Jump over a trap"
+    },
+    "open": {
+      "label": "open_door()",
+      "desc": "Open the door"
+    },
+    "setvar": {
+      "label": "code = …",
+      "desc": "Store in a box"
+    },
+    "repeat": {
+      "label": "repeat n times",
+      "desc": "Do it n times"
+    },
+    "loopwhile": {
+      "label": "while …",
+      "desc": "Repeat until…"
+    },
+    "cond": {
+      "label": "if … else",
+      "desc": "Choose a path"
+    },
+    "read": {
+      "label": "code = read_terminal()",
+      "desc": "Read the terminal"
+    },
+    "activate": {
+      "label": "activate()",
+      "desc": "Spin the gear"
+    },
+    "wait": {
+      "label": "wait(n)",
+      "desc": "Let time pass"
+    },
+    "zap": {
+      "label": "zap()",
+      "desc": "Anti-drone bolt"
+    }
+  },
+  "code": {
+    "move": "forward({n})",
+    "movePre": "forward(",
+    "left": "left()",
+    "right": "right()",
+    "jump": "jump()",
+    "open": "open_door()",
+    "setvar": "code = {v}",
+    "setvarPre": "code =",
+    "repeat": "repeat {n} times",
+    "repeatPre": "repeat",
+    "repeatPost": "times:",
+    "if": "if {cond}",
+    "ifPre": "if",
+    "while": "while {cond}",
+    "whilePre": "while",
+    "else": "else:",
+    "cond": {
+      "sigG": "signal == \"green\"",
+      "sigR": "signal == \"red\"",
+      "trapA": "ahead == \"trap\"",
+      "clearA": "ahead == \"empty\"",
+      "notArr": "not arrived",
+      "wallA": "ahead == \"wall\"",
+      "laserA": "beam ahead",
+      "droneA": "drone in sight"
+    },
+    "read": "code = read_terminal()",
+    "activate": "activate()",
+    "wait": "wait({n})",
+    "waitPre": "wait(",
+    "zap": "zap()"
+  },
+  "sim": {
+    "say": {
+      "start": "Here we go!",
+      "wall": "Ouch, a wall!",
+      "closed": "It's locked…",
+      "fall": "Aaaah!",
+      "trap": "Ouch!",
+      "crystal": "A crystal! {got} of {total}",
+      "exit": "Yay, the exit!",
+      "turnLeft": "Turning left",
+      "turnRight": "Turning right",
+      "tooHigh": "Too high!",
+      "store": "Storing {v} in the code box",
+      "whichDoor": "What door?",
+      "whatCode": "Code… what code?",
+      "codeRejected": "Wrong code!",
+      "doorOpens": "Code accepted, the door opens!",
+      "loopTurn": "Round {r} of {n}",
+      "condResult": "{cond}? {result}!",
+      "loopExit": "The condition is false, leaving the loop",
+      "loopPass": "Loop pass #{n}",
+      "end": "Um… now what?",
+      "read": "Reading the terminal: {v}",
+      "laser": "Bzzt! The beam!",
+      "caught": "The drone got me!",
+      "wait": "Waiting…",
+      "engineOn": "The gear turns, the engine starts!",
+      "noGear": "Activate… what?",
+      "zapMiss": "Zap… into thin air!",
+      "zapped": "Drone knocked out!",
+      "launch": "Lift-off!",
+      "land": "Smooth landing!",
+      "rocketOff": "The rocket is off…"
+    },
+    "fail": {
+      "wall": "Bip crashed into a wall. Check the number of steps and which way the turns go.",
+      "doorClosed": "The door is still locked! Call open_door() when Bip is right in front of it.",
+      "void": "Bip fell into the void… Count the tiles carefully before turning.",
+      "pit": "That bridge was broken! Bip must check the light's color before choosing a path.",
+      "trap": "Bip stepped on a trap. When there's one ahead, Bip has to jump() over it.",
+      "infinite": "Infinite loop! Bip keeps repeating and never stops. Check what's inside your loop.",
+      "jumpWall": "Bip can't jump over a wall or a locked door.",
+      "noDoor": "There's no door right in front of Bip. Move up to it first.",
+      "noVar": "Error: the code variable doesn't exist yet. Declare it (code = …) before opening the door.",
+      "wrongCode": "Wrong code: the code variable is {value}, but the door expects {expected}.",
+      "missingCrystals": "{count} crystal(s) missing. Bip must collect them all before the exit.",
+      "notOnExit": "The program is over… but Bip isn't on the exit. Are some instructions missing?",
+      "laser": "Bip was hit by the turret's beam. Watch when it fires.",
+      "drone": "The drone caught Bip! Watch its patrol before crossing.",
+      "noGear": "There's no gear right in front of Bip.",
+      "noDrone": "Zap into thin air: no drone in sight in front of Bip."
+    },
+    "log": {
+      "crystal": "   crystal collected ({got}/{total})",
+      "doorOpened": "   door opened",
+      "codeRejected": "   wrong code",
+      "noVar": "   Error: code doesn't exist",
+      "cond": "{code}  → {result}",
+      "engine": "   engine started",
+      "zapped": "   drone knocked out",
+      "launch": "   lift-off!"
+    }
+  },
+  "mobile": {
+    "tabs": "Panels",
+    "tabCode": "Code",
+    "tabMission": "Mission",
+    "tabMemory": "Memory",
+    "step": "Step",
+    "reset": "Reset",
+    "speedAria": "Speed: {speed}, tap to change",
+    "levelAria_one": "Level {num}: {concept}, {count} star",
+    "levelAria_other": "Level {num}: {concept}, {count} stars",
+    "targetPrefix": "Blocks go",
+    "emptyText": "Tap a colored block above to add it. It reads from top to bottom, like a recipe.",
+    "toCode": "Your turn to code!"
+  },
+  "picker": {
+    "title": "Mission map",
+    "open": "Missions",
+    "locked": "Locked"
+  },
+  "tracks": {
+    "tutorial": {
+      "name": "Tutorial",
+      "tag": "4 missions to learn the basics",
+      "brand": "Tutorial · learn the basics",
+      "locked": "",
+      "start": "Start",
+      "doneTitle": "Tutorial complete!",
+      "doneText": "Orbit Station awaits you: 10 new missions!"
+    },
+    "world1": {
+      "name": "Orbit Station",
+      "tag": "10 missions · algorithms and mazes",
+      "brand": "Orbit Station · 10 missions",
+      "locked": "Finish the tutorial to unlock the station.",
+      "start": "Go to Orbit Station",
+      "doneTitle": "Station saved!",
+      "doneText": "The Orbital Foundry awaits: 8 missions with machines, turrets and drones!"
+    },
+    "world2": {
+      "name": "Orbital Foundry",
+      "tag": "8 missions · machines, turrets and drones",
+      "brand": "Orbital Foundry · 8 missions",
+      "locked": "Finish Orbit Station to unlock the Foundry.",
+      "start": "Go to the Foundry",
+      "doneTitle": "Foundry saved!",
+      "doneText": "You tamed the machines, the turrets and the drones. More worlds are coming soon!"
+    }
+  },
+  "hub": {
+    "back": "Back to menu",
+    "menu": "Main menu",
+    "play": "PLAY",
+    "missions": "Missions {done}/{total}",
+    "level": "Lv. {n}",
+    "xp": "{n}/3 ★ to next level",
+    "xpHint": "Every 3 stars level you up",
+    "profile": "Profile",
+    "certificates": "Certificates",
+    "community": "Community",
+    "badgesCount": "{n}/{total} badges",
+    "certsCount": "{n}/{total} earned",
+    "rank": "Rank #{n}",
+    "unranked": "Not ranked yet",
+    "guest": "Guest",
+    "since": "Playing since {date}",
+    "statStars": "stars out of {max}",
+    "statMissions": "missions",
+    "statPerfect": "perfect",
+    "statBadges": "badges",
+    "statRank": "rank of {n}",
+    "colors": "Colors",
+    "colorLocked": "{color}: unlocked with the “{badge}” badge",
+    "badges": "Badges",
+    "earnedOn": "Earned on {date}",
+    "seeCertificate": "See the certificate",
+    "certsIntro": "Every skill you learn earns a certificate: a real little Python program with your name, ready to copy or download.",
+    "certsEmpty": "Complete your first level to receive your first certificate!",
+    "certsLocked": "To unlock",
+    "certKicker": "Certificate of skill",
+    "copy": "Copy code",
+    "copied": "Copied!",
+    "download": "Download .py",
+    "players_one": "{count} ranked player",
+    "players_other": "{count} ranked players",
+    "lbEmpty": "Nobody is ranked yet: your turn to play!",
+    "you": "{name} (you)",
+    "badgesShort_one": "{count} badge",
+    "badgesShort_other": "{count} badges",
+    "yourRank": "Your rank",
+    "unrankedHint": "Earn a star to join the leaderboard",
+    "refresh": "Refresh",
+    "skins": "Bip outfits"
+  },
+  "colors": {
+    "lime": "Lime",
+    "sky": "Sky",
+    "coral": "Coral",
+    "violet": "Violet",
+    "gold": "Gold",
+    "mint": "Mint",
+    "pink": "Pink",
+    "silver": "Silver",
+    "rainbow": "Rainbow",
+    "cat": "Cat",
+    "astro": "Astronaut",
+    "dj": "DJ",
+    "ninja": "Ninja",
+    "wizard": "Wizard",
+    "pirate": "Pirate",
+    "king": "King",
+    "golden": "Golden Bip",
+    "party": "Party",
+    "neon": "Neon"
+  },
+  "badges": {
+    "first_win": {
+      "name": "First step",
+      "desc": "Complete your very first level."
+    },
+    "sequence": {
+      "name": "Sequences",
+      "desc": "Chain instructions in the right order (The boarding dock).",
+      "py": "forward(3)\nleft()\nforward(2)\nright()"
+    },
+    "variables": {
+      "name": "Variables",
+      "desc": "Store a value in a box to reuse it (tutorial 1).",
+      "py": "code = 42\nforward(3)\nopen_door(code)"
+    },
+    "conditions": {
+      "name": "Conditions",
+      "desc": "Choose a path depending on what Bip sees (tutorial 2).",
+      "py": "if light == \"green\":\n    top_bridge()\nelse:\n    bottom_bridge()"
+    },
+    "loops": {
+      "name": "Loops",
+      "desc": "Repeat a pattern instead of copying it (tutorial 3).",
+      "py": "for i in range(4):\n    forward(1)\n    left()\n    forward(1)\n    right()"
+    },
+    "algorithms": {
+      "name": "Algorithms",
+      "desc": "Combine a loop and a condition to solve any corridor (tutorial 4).",
+      "py": "while not arrived():\n    if ahead() == \"trap\":\n        jump()\n    else:\n        forward(1)"
+    },
+    "tutorial": {
+      "name": "Tutorial graduate",
+      "desc": "Finish the 4 tutorial levels."
+    },
+    "input": {
+      "name": "Reading input",
+      "desc": "Read a value that changes every game (The code of the day).",
+      "py": "code = read_terminal()\nopen_door(code)"
+    },
+    "nested_loops": {
+      "name": "Nested loops",
+      "desc": "Put a loop inside a loop (The guard round).",
+      "py": "for side in range(3):\n    for hop in range(2):\n        jump()\n    left()"
+    },
+    "mazes": {
+      "name": "Maze master",
+      "desc": "Escape a maze with a single rule (The spiral maze).",
+      "py": "while not arrived():\n    if ahead() == \"wall\":\n        left()\n    else:\n        forward(1)"
+    },
+    "nested_conditions": {
+      "name": "Nested conditions",
+      "desc": "Put an “if” inside an “if” (The winding corridors).",
+      "py": "while not arrived():\n    if ahead() == \"wall\":\n        if on_left() == \"wall\":\n            right()\n        else:\n            left()\n    else:\n        forward(1)"
+    },
+    "station": {
+      "name": "Station hero",
+      "desc": "Finish the 10 Orbit Station missions."
+    },
+    "perfect_tutorial": {
+      "name": "Perfect tutorial",
+      "desc": "Get 3 stars on every tutorial level."
+    },
+    "perfect_station": {
+      "name": "Perfect station",
+      "desc": "Get 3 stars on every station mission."
+    },
+    "stars_15": {
+      "name": "Collector",
+      "desc": "Earn 15 stars."
+    },
+    "stars_30": {
+      "name": "Star shower",
+      "desc": "Earn 30 stars."
+    },
+    "stars_all": {
+      "name": "Every star",
+      "desc": "Earn every star in the game."
+    },
+    "saved": {
+      "name": "Account saved",
+      "desc": "Create your account to keep your progress everywhere."
+    },
+    "ambassador": {
+      "name": "Ambassador",
+      "desc": "A friend you invited completed their first level."
+    },
+    "recruiter": {
+      "name": "Recruiter",
+      "desc": "3 friends you invited completed at least one level."
+    },
+    "sensors": {
+      "name": "Sensors",
+      "desc": "React to what Bip sees at every step (The moody lasers).",
+      "py": "while not arrived():\n    if beam_ahead():\n        wait(1)\n    else:\n        forward(1)"
+    },
+    "timing": {
+      "name": "Timing",
+      "desc": "Sync your actions with the world (The laser corridor).",
+      "py": "forward(2)\nwait(1)  # the turret finishes firing\nforward(4)"
+    },
+    "foundry": {
+      "name": "Foundry master",
+      "desc": "Finish the 8 Orbital Foundry missions."
+    }
+  },
+  "cert": {
+    "py": {
+      "title": "Certificate of skill",
+      "number": "No.",
+      "cert": "certificate",
+      "player": "player",
+      "skill": "skill",
+      "date": "earned_on",
+      "stars": "stars",
+      "missions": "missions",
+      "learned": "What you can do now:",
+      "print": "has mastered:"
+    }
+  },
+  "intro": {
+    "newBlock": "New block!",
+    "newCond": "New condition!",
+    "help": "How do the blocks work?",
+    "prev": "Back",
+    "next": "Next",
+    "skip": "Later",
+    "go": "Let's go!",
+    "move": {
+      "text": "Bip moves straight ahead by the number of squares shown. Tap − and + on the block to change it.",
+      "code": "forward(2)"
+    },
+    "left": {
+      "text": "Bip spins a quarter turn on the spot to ITS left (as you would in its place). Hover or add the block: a ghost Bip shows where it will face.",
+      "code": "left()"
+    },
+    "right": {
+      "text": "Bip spins a quarter turn on the spot to ITS right. The yellow arrow on the board shows the turn before you even run.",
+      "code": "right()"
+    },
+    "jump": {
+      "text": "Bip leaps over the square in front: perfect for traps and holes.",
+      "code": "jump()"
+    },
+    "setvar": {
+      "text": "A variable is a box with a name. Here we store 42 in the “code” box to use it later.",
+      "code": "code = 42"
+    },
+    "open": {
+      "text": "Bip opens the door in front… only if the “code” box holds the right number.",
+      "code": "code = 42\nopen_door()"
+    },
+    "read": {
+      "text": "Bip reads the number on the terminal in front and stores it in “code”. The number changes every game!",
+      "code": "code = read_terminal()"
+    },
+    "repeat": {
+      "text": "The blocks inside run several times. Three forward(1) become a single block!",
+      "code": "repeat 3 times:\n    forward(1)"
+    },
+    "cond": {
+      "text": "Bip checks the situation and chooses: if it's true he takes the first path, otherwise the second.",
+      "code": "if signal == \"green\":\n    left()\nelse:\n    right()"
+    },
+    "loopwhile": {
+      "text": "Bip starts over and over as long as he hasn't arrived. He stops by himself on the exit.",
+      "code": "while not arrived:\n    forward(1)"
+    },
+    "c:trapA": {
+      "text": "True when a trap is right in front of Bip. Great with jump()!",
+      "code": "if ahead == \"trap\":\n    jump()"
+    },
+    "c:clearA": {
+      "text": "True when the square in front of Bip is safe floor.",
+      "code": "if ahead == \"empty\":\n    forward(1)"
+    },
+    "c:wallA": {
+      "text": "True when a wall (or a closed door) blocks Bip. Time to turn.",
+      "code": "if ahead == \"wall\":\n    left()\nelse:\n    forward(1)"
+    },
+    "activate": {
+      "text": "Bip spins the gear in front of him. The gear starts the engine… and the engine powers the rocket!",
+      "code": "activate()"
+    },
+    "wait": {
+      "text": "Bip stays still for one unit of time. Meanwhile, the world keeps going: the turret finishes firing.",
+      "code": "wait(1)"
+    },
+    "zap": {
+      "text": "Bip fires a bolt straight ahead, up to 3 squares. The first drone it hits is knocked out.",
+      "code": "zap()"
+    },
+    "c:laserA": {
+      "text": "True when the beam right in front of Bip is firing or charging. False when it's off: the way is clear!",
+      "code": "if beam ahead:\n    wait(1)"
+    },
+    "c:droneA": {
+      "text": "True when a drone is within bolt range, straight in front of Bip (3 squares).",
+      "code": "if drone in sight:\n    zap()"
+    }
+  },
+  "invite": {
+    "button": "Invite friends",
+    "buttonSub_one": "{count} active friend · win outfits",
+    "buttonSub_other": "{count} active friends · win outfits",
+    "title": "Invite your friends!",
+    "text": "Share your link: when a friend completes their first level, you earn badges and exclusive outfits.",
+    "codeAria": "Your invite code",
+    "linkAria": "Your invite link",
+    "copy": "Copy link",
+    "share": "Share",
+    "shareText": "Come learn to code with Bip the robot!",
+    "joined_one": "friend joined",
+    "joined_other": "friends joined",
+    "active_one": "active friend",
+    "active_other": "active friends",
+    "reward_one": "{count} active friend → {skin} outfit",
+    "reward_other": "{count} active friends → {skin} outfit",
+    "note": "A friend counts once they've completed at least one level.",
+    "welcome": "🎁 A friend invited you! Play a level to win them an outfit."
+  },
+  "loading": {
+    "tipTitle": "Tip",
+    "didYouKnow": "Did you know?",
+    "skip": "Tap the screen to skip",
+    "steps": {
+      "0": "Powering up Bip…",
+      "1": "Loading missions…",
+      "2": "Calibrating sensors…",
+      "3": "Ready!"
+    },
+    "tips": {
+      "0": "Before running, read your program out loud: “forward, turn, forward”. Mistakes jump out!",
+      "1": "The very first computer “bug” was a real moth stuck inside a computer, in 1947.",
+      "2": "Hover a turn block: a ghost Bip shows where it will face.",
+      "3": "Ada Lovelace wrote the first program in history… in 1843, before computers even existed!",
+      "4": "See a repeating pattern? A loop can do it for you with fewer blocks.",
+      "5": "Robots on Mars, like Perseverance, follow programs written on Earth, just like Bip!",
+      "6": "Fewer blocks = more stars. Look for the shortest solution.",
+      "7": "Python, the language of your certificates, is named after a comedy troupe, not the snake.",
+      "8": "Stuck? Use “Step by step” to watch each instruction one at a time.",
+      "9": "An algorithm is a recipe: precise steps, in the right order, that work every time."
+    }
+  },
+  "coach": {
+    "pair": "{a} {b}",
+    "opener": {
+      "0": "Analysis complete.",
+      "1": "Hmm… replaying the scene in my memory.",
+      "2": "Bip.exe is thinking…",
+      "3": "Running diagnostics… OK."
+    },
+    "fail": {
+      "wall": "Right before the wall, which way was I facing? And how many squares were there really?",
+      "doorClosed": "That door looked very closed… At what point in your program do I deal with it?",
+      "void": "I think I walked too far… or didn't turn at the right spot? Count with me, square by square.",
+      "pit": "The light had a colour… Did my program actually look at it?",
+      "trap": "That trap got me! Maybe I know a way to get past without stepping on it?",
+      "infinite": "I've been going round in circles forever… What's supposed to stop me?",
+      "jumpWall": "Even with my springs, that was too high. Is there another way?",
+      "noDoor": "I looked for a door in front of me… nothing. Where exactly was I at that moment?",
+      "noVar": "You asked me for a code I never stored in my memory. Where could it come from?",
+      "wrongCode": "The door expected something else. Where is the right code hiding in this level?",
+      "missingCrystals": "My crystal sensor is still beeping… Which ones did I miss on the way?",
+      "notOnExit": "My program stopped, but I didn't arrive. Where am I compared to the exit?",
+      "partial": "It works in this world… but the level can change. Does your program handle every case?",
+      "emptyMsg": "My processor is waiting for instructions… Where do I start?",
+      "tooManyMsg": "That's a lot of blocks for my little memory! Could part of it be repeating?",
+      "other": "Something's off… What if you watched the moment it goes wrong with Step?",
+      "laser": "That beam had a rhythm… At what exact moment could I have crossed?",
+      "drone": "That drone always follows the same path. Where will it be when I get there?",
+      "noGear": "I reached out… but nothing was there. Where exactly is the gear?",
+      "noDrone": "My bolt doesn't go very far. Was the drone really in range?"
+    },
+    "offerHint": "Attempt #{n}: you're getting warmer! The Hint button is there if you want a nudge.",
+    "idle": {
+      "empty": {
+        "0": "My circuits are bored… Shall we write the first line together?",
+        "1": "Robot tip: first find where the exit is. Then we code!",
+        "2": "I'm ready. I just need one instruction, any instruction!"
+      },
+      "think": {
+        "0": "Your program has {count} block(s). How about testing it to see what happens?",
+        "1": "Computing… computing… What if you traced my path with your finger?",
+        "2": "No stress: making mistakes is how we debug.",
+        "3": "Thinking? Me too. Bip… bip… bip…"
+      }
+    }
+  }
+}

@@ -1,0 +1,226 @@
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { BipLogo, Star } from '../components/Icons'
+import type { Msg } from '../i18n/i18n'
+import { useTrans } from '../i18n/useTrans'
+import { BadgeMedal } from '../hub/BadgeMedal'
+import { goTo } from '../hub/useScreen'
+import { play } from './sfx'
+
+const CONFETTI_COLORS = ['#B6F36B', '#FFD25E', '#5FD3FF', '#FF7E67', '#B9A6FF', '#FFFFFF']
+const STAR_DELAY = 450
+
+export type SaveState = 'saving' | 'saved' | 'error' | 'idle'
+
+interface WinProps {
+  stars: number
+  blockCount: number
+  optimal: number
+  learned: string
+  /** clés de traduction du titre, du bouton principal et d'un éventuel message de fin de parcours */
+  titleKey: string
+  nextKey: string
+  endKey?: string
+  record: boolean
+  /** badges gagnés avec cette victoire (calculés par le serveur) */
+  newBadges: string[]
+  save: SaveState
+  saveError: string
+  guest: boolean
+  onReplay: () => void
+  onNext: () => void
+  onRetrySave: () => void
+  onCreateAccount: () => void
+}
+
+/** Écran de victoire : rayons, étoiles qui tombent une à une (avec son), confettis. */
+export function WinOverlay(p: WinProps) {
+  const { t } = useTrans()
+  const stat = p.stars === 3 ? t('overlay.statPerfect', { count: p.blockCount }) : t('overlay.statOptimal', { count: p.blockCount, optimal: p.optimal })
+
+  useEffect(() => {
+    const ids = [0, 1, 2].filter((i) => i < p.stars).map((i) => setTimeout(() => play('star', i), 350 + i * STAR_DELAY))
+    return () => ids.forEach(clearTimeout)
+  }, [p.stars])
+
+  const badgeCount = p.newBadges.length
+  useEffect(() => {
+    if (!badgeCount) return
+    const id = setTimeout(() => play('badge'), 500 + 3 * STAR_DELAY)
+    return () => clearTimeout(id)
+  }, [badgeCount])
+
+  const confetti = useMemo(
+    () => Array.from({ length: 46 }, (_, q) => ({
+      left: (q * 37 + 11) % 100,
+      color: CONFETTI_COLORS[q % CONFETTI_COLORS.length],
+      delay: ((q * 7) % 14) / 10,
+      dur: 2.2 + ((q * 13) % 10) / 10,
+      dx: ((q * 29) % 120) - 60,
+      round: q % 3 === 0,
+    })),
+    [],
+  )
+
+  return (
+    <div className="win">
+      <div className="win-rays" aria-hidden="true" />
+      {confetti.map((c, q) => (
+        <span
+          key={q}
+          className={`conf${c.round ? ' round' : ''}`}
+          style={{ left: `${c.left}%`, background: c.color, animationDelay: `${c.delay}s`, animationDuration: `${c.dur}s`, '--dx': `${c.dx}px` } as CSSProperties}
+        />
+      ))}
+      <div className="win-scroll">
+      <div className="win-card pop">
+        <div className="win-bip fx-win" aria-hidden="true"><BipLogo size={44} /></div>
+        <div className="win-stars" role="img" aria-label={t('overlay.starsAria', { count: p.stars })}>
+          {[0, 1, 2].map((i) => {
+            const on = i < p.stars
+            return (
+              <span key={i} className={`win-star${on ? ' on' : ''}${i === 1 ? ' mid' : ''}`} style={{ animationDelay: `${0.3 + i * STAR_DELAY / 1000}s` }}>
+                <Star on={on} size={i === 1 ? 62 : 46} />
+                {on && <span className="star-burst" style={{ animationDelay: `${0.42 + i * STAR_DELAY / 1000}s` }} />}
+              </span>
+            )
+          })}
+        </div>
+        <span className="win-title">{t(p.titleKey)}</span>
+        {p.record && <span className="win-record pop">{t('overlay.record')}</span>}
+        <span className="win-text">{p.learned}</span>
+        <span className="win-stat">{stat}</span>
+
+        {p.save === 'saving' && <span className="save-note">{t('overlay.saving')}</span>}
+        {p.save === 'error' && (
+          <span className="save-note save-error">
+            {p.saveError}{' '}
+            <button className="link-btn" onClick={p.onRetrySave}>{t('common.retry')}</button>
+          </span>
+        )}
+        {p.save === 'saved' && p.guest && (
+          <div className="guest-nudge">
+            <span>{t('overlay.guestNudge')}</span>
+            <button className="link-btn" onClick={p.onCreateAccount}>{t('overlay.guestNudgeCta')}</button>
+          </div>
+        )}
+        {badgeCount > 0 && (
+          <div className="win-badges">
+            <span className="win-badges-title">{t('overlay.newBadges', { count: badgeCount })}</span>
+            <div className="win-badges-list">
+              {p.newBadges.map((id, i) => (
+                <button key={id} className="tap win-badge" style={{ animationDelay: `${1.7 + i * 0.25}s` }} onClick={() => goTo('profile')}>
+                  <BadgeMedal id={id} earned size={46} />
+                  <span>{t(`badges.${id}.name`)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {p.endKey && <span className="win-text win-end">{t(p.endKey)}</span>}
+
+        <div className="win-actions">
+          <button className="hov tap btn-replay" onClick={p.onReplay}>{t('overlay.replay')}</button>
+          <button className="hov tap btn-next" onClick={p.onNext}>
+            {t(p.nextKey)}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14240A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      </div>
+    </div>
+  )
+}
+
+interface FailProps {
+  title: Msg | null
+  msg: Msg | null
+  partial: boolean
+  onSeeCase: () => void
+  onFix: () => void
+}
+
+export function FailOverlay({ title, msg, partial, onSeeCase, onFix }: FailProps) {
+  const { t, tm } = useTrans()
+  return (
+    <div className="fail pop" role="alert">
+      <span className="fail-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1010" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+          <path d="M12 8v5" />
+          <path d="M12 17h.01" />
+          <circle cx="12" cy="12" r="9" />
+        </svg>
+      </span>
+      <div className="fail-body">
+        <span className="fail-title">{title && tm(title)}</span>
+        <span className="fail-msg">{msg && tm(msg)}</span>
+      </div>
+      <div className="fail-actions">
+        {partial && <button className="hov btn-case" onClick={onSeeCase}>{t('overlay.seeCase')}</button>}
+        <button className="hov btn-fix" onClick={onFix}>{t('overlay.fix')}</button>
+      </div>
+    </div>
+  )
+}
+
+/** 'run' : pendant l'exécution (texte immédiat, silencieux) ; 'talk' : Bip parle ; 'coach' : Bip réfléchit puis parle. */
+export type SayKind = 'run' | 'talk' | 'coach'
+
+const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Texte tapé lettre par lettre avec le « blabla » de Bip ; remonté (key) à chaque nouveau texte. */
+function Typed({ text, think }: { text: string; think: boolean }) {
+  const [shown, setShown] = useState(REDUCED ? text.length : 0)
+  const [thinking, setThinking] = useState(think && !REDUCED)
+  // Bip attend que l'écran de chargement soit parti pour parler
+  const [ready, setReady] = useState(() => !document.querySelector('.loading-screen'))
+
+  useEffect(() => {
+    if (ready) return
+    const id = setInterval(() => { if (!document.querySelector('.loading-screen')) setReady(true) }, 200)
+    return () => clearInterval(id)
+  }, [ready])
+
+  useEffect(() => {
+    if (!thinking || !ready) return
+    play('think')
+    const id = setTimeout(() => setThinking(false), 900)
+    return () => clearTimeout(id)
+  }, [thinking, ready])
+
+  useEffect(() => {
+    if (!ready || thinking || shown >= text.length) return
+    const id = setTimeout(() => {
+      const c = text.charCodeAt(shown)
+      if (shown % 3 === 0 && /\S/.test(text[shown])) play('blip', c)
+      setShown((n) => n + 1)
+    }, 24)
+    return () => clearTimeout(id)
+  }, [ready, thinking, shown, text])
+
+  if (thinking) return <span className="bubble-dots" aria-hidden="true"><i /><i /><i /></span>
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">{text.slice(0, shown)}</span>
+    </>
+  )
+}
+
+export function Bubble({ text, kind = 'run' }: { text: string; kind?: SayKind }) {
+  return (
+    <div className={`bubble${kind === 'coach' ? ' coach' : ''}`} aria-live="polite">
+      <span className="bubble-avatar">
+        <svg width="30" height="30" viewBox="0 0 60 60" aria-hidden="true">
+          <rect x="8" y="14" width="44" height="32" rx="12" fill="#1B1840" />
+          <circle className="bubble-eye" cx="23" cy="30" r="4.5" fill="#B6F36B" />
+          <circle className="bubble-eye" cx="37" cy="30" r="4.5" fill="#B6F36B" />
+        </svg>
+      </span>
+      <div className="bubble-text">
+        {kind === 'run' ? text : <Typed key={text} text={text} think={kind === 'coach'} />}
+      </div>
+    </div>
+  )
+}

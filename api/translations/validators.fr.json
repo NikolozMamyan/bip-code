@@ -1,0 +1,9 @@
+{
+  "email.required": "L'e-mail est obligatoire.",
+  "email.invalid": "Cet e-mail n'est pas valide.",
+  "password.required": "Le mot de passe est obligatoire.",
+  "password.too_short": "Le mot de passe doit faire au moins {{ limit }} caractères.",
+  "display_name.required": "Choisis un pseudo.",
+  "display_name.too_short": "Le pseudo doit faire au moins {{ limit }} caractères.",
+  "display_name.too_long": "Le pseudo doit faire au plus {{ limit }} caractères."
+}

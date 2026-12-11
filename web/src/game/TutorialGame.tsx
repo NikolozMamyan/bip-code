@@ -1,0 +1,65 @@
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useAuth } from '../auth/AuthContext'
+import { AuthDialog, type AuthMode } from '../components/AuthDialog'
+import { useTrans } from '../i18n/useTrans'
+import { DesktopGame } from './DesktopGame'
+import { MobileGame } from './MobileGame'
+import { useTutorial } from './useTutorial'
+import { BlockIntro } from './BlockIntro'
+import { useBlockIntro } from './useBlockIntro'
+
+const MOBILE_QUERY = '(max-width: 820px)'
+const mobileMedia = window.matchMedia(MOBILE_QUERY)
+const subscribe = (cb: () => void) => {
+  mobileMedia.addEventListener('change', cb)
+  return () => mobileMedia.removeEventListener('change', cb)
+}
+const useIsMobile = () => useSyncExternalStore(subscribe, () => mobileMedia.matches)
+
+/** Le tutoriel : une seule logique (useTutorial), deux mises en page (téléphone / ordinateur). */
+export function TutorialGame() {
+  const { user } = useAuth()
+  const { t } = useTrans()
+  const g = useTutorial()
+  const isMobile = useIsMobile()
+  const [authMode, setAuthMode] = useState<AuthMode | null>(null)
+  const [toast, setToast] = useState('')
+  const intro = useBlockIntro(g.def)
+  const [help, setHelp] = useState(false)
+  const introItems = help ? intro.items : intro.unseen
+  const showIntro = g.status === 'ready' && introItems.length > 0 && (help || (!g.busy && !g.run.outcome))
+  const closeIntro = () => {
+    intro.markSeen()
+    setHelp(false)
+  }
+
+  useEffect(() => {
+    if (!toast) return
+    const id = setTimeout(() => setToast(''), 5000)
+    return () => clearTimeout(id)
+  }, [toast])
+
+  if (g.status === 'error') {
+    return (
+      <div className="screen-center">
+        <p>{t('game.loadError')}</p>
+        <button className="hov btn-primary" onClick={g.retryLoad}>{t('common.retry')}</button>
+      </div>
+    )
+  }
+  if (g.status === 'loading') {
+    return <div className="screen-center"><span className="loader" aria-label={t('common.loading')} /></div>
+  }
+
+  const Layout = isMobile ? MobileGame : DesktopGame
+  return (
+    <>
+      <Layout g={g} guest={!!user?.guest} onAuth={setAuthMode} onHelp={() => setHelp(true)} />
+      {showIntro && <BlockIntro key={g.slug} items={introItems} onClose={closeIntro} />}
+      {authMode && (
+        <AuthDialog mode={authMode} onClose={() => setAuthMode(null)} onMerged={(n) => setToast(t('game.merged', { count: n }))} />
+      )}
+      {toast && <div className="toast pop" role="status">{toast}</div>}
+    </>
+  )
+}

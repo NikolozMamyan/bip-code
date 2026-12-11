@@ -1,0 +1,12 @@
+framework:
+    rate_limiter:
+        # Tentatives de connexion par IP + e-mail
+        auth_login:
+            policy: sliding_window
+            limit: 10
+            interval: '15 minutes'
+        # Création de comptes (invités et inscriptions) par IP
+        account_creation:
+            policy: sliding_window
+            limit: 30
+            interval: '1 hour'

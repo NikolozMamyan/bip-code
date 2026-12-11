@@ -1,0 +1,246 @@
+import { useEffect, useRef, useState } from 'react'
+import { goTo } from '../hub/useScreen'
+import type { AuthMode } from '../components/AuthDialog'
+import { LockIcon } from '../components/Icons'
+import { SoundToggle } from '../components/SoundToggle'
+import { MusicToggle } from '../components/MusicToggle'
+import { useTrans } from '../i18n/useTrans'
+import { SPEED_KEYS, SPEEDS } from './blocks'
+import { Board } from './Board'
+import { BlockCount, ConceptCard, ConsoleCard, Hints, MemoryCard, ObjectivesCard } from './Panels'
+import { LevelPicker } from './LevelPicker'
+import { Palette, ProgramList } from './ProgramEditor'
+import { Bubble, FailOverlay, WinOverlay } from './StageOverlay'
+import type { Tutorial } from './useTutorial'
+import { StageBackdrop } from './StageBackdrop'
+import { useFitScale } from './useFitScale'
+import { revealInScroller } from './scroll'
+
+/** Mise en page téléphone (maquette Mobile.dc.html) : scène en haut, onglets, barre d'actions au pouce. */
+
+type Tab = 'prog' | 'mission' | 'mem'
+
+const TAB_ICONS: Record<Tab, string> = {
+  prog: 'M8 6l-6 6 6 6M16 6l6 6-6 6',
+  mission: 'M5 21V4M5 4h12l-2.5 4 2.5 4H5',
+  mem: 'M4 9h16v11H4zM4 9l2-4h12l2 4M10 13h4',
+}
+
+const tick = () => {
+  if ('vibrate' in navigator) navigator.vibrate(8)
+}
+
+export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: boolean; onAuth: (m: AuthMode) => void; onHelp: () => void }) {
+  const { t, tm } = useTrans()
+  const level = g.level!
+  const def = g.def!
+  const c = level.content
+  const { run } = g
+  // Onglet choisi pour le niveau affiché ; à chaque nouveau niveau, on commence par lire la mission.
+  const [tabState, setTabState] = useState<{ tab: Tab; v: number }>(() => ({ tab: g.prog.length ? 'prog' : 'mission', v: g.levelVersion }))
+  const tab: Tab = tabState.v === g.levelVersion ? tabState.tab : 'mission'
+  const setTab = (next: Tab) => setTabState({ tab: next, v: g.levelVersion })
+  const { ref: stageRef, scale } = useFitScale(def.map[0].length, def.map.length)
+  const [picker, setPicker] = useState(false)
+  const stripRef = useRef<HTMLElement>(null)
+
+  const scrollRef = useRef<HTMLDivElement>(null)
+  // Nouveau niveau : on remonte en haut des onglets
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 })
+  }, [g.levelVersion])
+
+  // Garde le niveau courant visible dans la barre (10 niveaux ne tiennent pas sur un téléphone)
+  useEffect(() => {
+    const strip = stripRef.current
+    const cur = strip?.querySelector<HTMLElement>('[data-current]')
+    if (strip && cur) strip.scrollTo({ left: cur.offsetLeft - strip.clientWidth / 2 + cur.clientWidth / 2, behavior: 'smooth' })
+  }, [g.track, g.L])
+
+  const failed = run.outcome === 'fail' || run.outcome === 'partial'
+  const runLabel = g.busy ? t('game.running') : run.frames && !run.outcome && run.fi > 0 ? t('game.continue') : t('game.run')
+  const nOk = g.checks.filter((x) => x.ok).length
+
+  const play = () => {
+    if (tab === 'mission') setTab('prog')
+    g.start()
+  }
+  const fix = () => {
+    g.reset()
+    setTab('prog')
+  }
+  const add: typeof g.actions.add = (k) => {
+    tick()
+    g.actions.add(k)
+    // Montre le bloc ajouté (et l'endroit où iront les suivants) sans que le joueur ait à faire défiler
+    requestAnimationFrame(() => revealInScroller(scrollRef.current?.querySelector('.slot.on')))
+  }
+
+  const tabs: { id: Tab; badge: string | null }[] = [
+    { id: 'prog', badge: g.count ? String(g.count) : null },
+    { id: 'mission', badge: `${nOk}/${g.checks.length}` },
+    { id: 'mem', badge: g.mem.length ? String(g.mem.length) : null },
+  ]
+  const tabLabel: Record<Tab, string> = { prog: t('mobile.tabCode'), mission: t('mobile.tabMission'), mem: t('mobile.tabMemory') }
+
+  return (
+    <div className="m-app">
+      <header className="m-top">
+        <button className="tap m-logo" onClick={() => setPicker(true)} aria-label={t('picker.open')}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14240A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" /></svg>
+        </button>
+        <nav className="m-levels" aria-label={t('game.levelsNav')} ref={stripRef}>
+          {g.levels.map((l, i) => {
+            const s = g.stars[l.slug] ?? 0
+            const on = i === g.L
+            const unlocked = g.isOpen(g.track, i)
+            return (
+              <span key={l.slug} className="m-lvl-wrap">
+                {i > 0 && <span className="m-lvl-line" aria-hidden="true" style={{ background: g.stars[g.levels[i - 1].slug] ? '#B6F36B' : '#2C2866' }} />}
+                <button
+                  className={`tap m-lvl${on ? ' on' : ''}${s ? ' done' : ''}`}
+                  onClick={() => g.goLevel(i)}
+                  data-current={on || undefined}
+                  disabled={!unlocked}
+                  aria-current={on ? 'step' : undefined}
+                  aria-label={unlocked ? t('mobile.levelAria', { num: l.content.num, concept: l.content.concept, count: s }) : t('game.lockedLevel')}
+                >
+                  {unlocked ? <span className="m-lvl-num">{Number(l.content.num)}</span> : <LockIcon />}
+                  <span className="m-lvl-stars" aria-hidden="true">
+                    {[1, 2, 3].map((k) => <span key={k} style={{ background: k <= s ? '#FFD25E' : on ? 'rgba(20,36,10,.25)' : '#3A3577' }} />)}
+                  </span>
+                </button>
+              </span>
+            )
+          })}
+        </nav>
+        <div className="m-score" aria-label={`${g.totalStars} ${t('game.stars', { max: g.levels.length * 3 })}`}>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#FFD25E" /></svg>
+          <span className="m-score-num">{g.totalStars}</span>
+        </div>
+        <button className="tap m-home" onClick={() => goTo('home')} aria-label={t('hub.menu')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10" /></svg>
+        </button>
+      </header>
+
+      <div className="m-title">
+        <span className="m-badge" style={{ background: c.color }}>{c.num} · {c.concept}</span>
+        <h1>{c.name}</h1>
+        <MusicToggle className="m-sound" />
+        <SoundToggle className="m-sound" />
+      </div>
+
+      <div className="m-stage sky" ref={stageRef}>
+        <StageBackdrop key={g.slug} theme={g.track} color={c.color} seed={g.slug} />
+        <div className="m-stage-tags">
+          <span className="m-tags-left">
+            <button className={`tap pill obj-pill${nOk === g.checks.length ? ' done' : ''}`} onClick={() => setTab('mission')}>
+              {t('mission.objectivesShort', { ok: nOk, total: g.checks.length })}
+            </button>
+            {def.worlds.length > 1 && <span className="pill pill-gold">{t('game.draw', { n: g.worldIndex + 1, total: def.worlds.length })}</span>}
+          </span>
+          <BlockCount g={g} className="pill" />
+        </div>
+        <Board
+          key={`${g.slug}-${g.worldIndex}`}
+          def={def}
+          world={g.world}
+          frame={g.frame}
+          moveMs={Math.round(SPEEDS[g.speed] * 0.8)}
+          fx={run.outcome === 'win' ? 'win' : g.frame?.fx ?? ''}
+          fxKey={`${run.fi}|${run.outcome}`}
+          scale={scale}
+          ghost={g.ghost}
+          turning={g.turning}
+        />
+      </div>
+
+      <Bubble text={tm(g.say)} kind={g.sayKind} />
+
+      <div className="m-tabs" role="tablist" aria-label={t('mobile.tabs')}>
+        {tabs.map((tb) => (
+          <button key={tb.id} role="tab" aria-selected={tab === tb.id} className={`m-tab${tab === tb.id ? ' on' : ''}`} onClick={() => setTab(tb.id)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={TAB_ICONS[tb.id]} /></svg>
+            {tabLabel[tb.id]}
+            {tb.badge && <span className="m-tab-badge">{tb.badge}</span>}
+          </button>
+        ))}
+      </div>
+
+      <div className="m-scroll" role="tabpanel" ref={scrollRef}>
+        {tab === 'prog' && (
+          <div className="m-col">
+            <Palette palette={def.palette} busy={g.busy} onAdd={add} className="m-palette" onHelp={onHelp} onHover={g.hoverTurn} />
+            <div className="m-target">
+              <span>{t('mobile.targetPrefix')} <b>{tm(g.targetLabel)}</b></span>
+              <button className="tap btn-clear" onClick={g.actions.clear} disabled={g.busy || !g.prog.length}>{t('program.clear')}</button>
+            </div>
+            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('mobile.emptyText')} />
+          </div>
+        )}
+        {tab === 'mission' && (
+          <div className="m-col">
+            <p className="m-mission">{c.mission}</p>
+            <ObjectivesCard g={g} />
+            <ConceptCard g={g} />
+            <Hints g={g} />
+            <button className="tap m-cta" onClick={() => setTab('prog')}>
+              {t('mobile.toCode')}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </button>
+          </div>
+        )}
+        {tab === 'mem' && (
+          <div className="m-col">
+            <MemoryCard g={g} />
+            <ConsoleCard g={g} />
+          </div>
+        )}
+      </div>
+
+      <div className="m-actions">
+        <button className="tap m-run" onClick={play} disabled={g.busy}>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#14240A" /></svg>
+          {runLabel}
+        </button>
+        <button className="tap m-act" onClick={g.step} disabled={g.busy} aria-label={t('game.step')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5FD3FF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5l8 7-8 7z" /><path d="M17 5v14" /></svg>
+          {t('mobile.step')}
+        </button>
+        <button className="tap m-act" onClick={g.reset} aria-label={t('game.reset')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF9A7E" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7" /><path d="M4 4v5h5" /></svg>
+          {t('mobile.reset')}
+        </button>
+        <button
+          className="tap m-act"
+          onClick={() => g.setSpeed((g.speed + 1) % SPEEDS.length)}
+          aria-label={t('mobile.speedAria', { speed: t(`game.speeds.${SPEED_KEYS[g.speed]}`) })}
+        >
+          <span className="m-speed">{g.speed + 1}×</span>
+          {t(`game.speeds.${SPEED_KEYS[g.speed]}`)}
+        </button>
+      </div>
+
+      {failed && (
+        <FailOverlay title={run.failTitle} msg={run.msg} partial={run.outcome === 'partial'} onSeeCase={g.seeCase} onFix={fix} />
+      )}
+      {run.outcome === 'win' && (
+        <WinOverlay
+          stars={g.winStars}
+          blockCount={g.count}
+          optimal={level.optimalBlocks}
+          learned={c.learned}
+          {...g.win}
+          save={g.save.state}
+          saveError={g.save.error || t('game.saveError')}
+          guest={guest}
+          onReplay={g.reset}
+          onNext={g.next}
+          onRetrySave={g.retrySave}
+          onCreateAccount={() => onAuth('register')}
+        />
+      )}
+      {picker && <LevelPicker g={g} onClose={() => setPicker(false)} />}
+    </div>
+  )
+}

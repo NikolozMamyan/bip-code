@@ -1,0 +1,704 @@
+{
+  "common": {
+    "loading": "Chargement",
+    "retry": "Réessayer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "close": "Fermer",
+    "language": "Langue",
+    "true": "Vrai",
+    "false": "Faux",
+    "genericError": "Une erreur est survenue.",
+    "networkError": "Impossible de joindre le serveur. Vérifie ta connexion."
+  },
+  "welcome": {
+    "tagline": "Apprends à programmer en jouant. Variables, conditions, boucles : guide Bip à travers le tutoriel puis les 10 missions de la station Orbite.",
+    "play": "Jouer",
+    "preparing": "Préparation…",
+    "haveAccount": "J'ai déjà un compte",
+    "note": "Pas besoin de compte pour commencer. Crée-en un quand tu veux pour retrouver ta progression sur tous tes appareils.",
+    "startError": "Impossible de démarrer la partie."
+  },
+  "auth": {
+    "titleLogin": "Se connecter",
+    "titleSave": "Sauvegarder ma progression",
+    "titleRegister": "Créer un compte",
+    "tabRegister": "Créer un compte",
+    "tabLogin": "J'ai déjà un compte",
+    "infoRegisterGuest": "Ton compte invité devient un vrai compte : étoiles et niveaux sont conservés.",
+    "infoLoginGuest": "Ta progression d'invité sera ajoutée à ton compte (on garde le meilleur score de chaque niveau).",
+    "displayName": "Pseudo",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "passwordHint": "8 caractères minimum",
+    "submitLogin": "Se connecter",
+    "submitSave": "Sauvegarder ma progression",
+    "submitRegister": "Créer mon compte",
+    "pending": "Un instant…"
+  },
+  "account": {
+    "guest": "Invité",
+    "guestSubtitle": "Partie invité · sauvegardée sur cet appareil",
+    "saveProgress": "Sauvegarder ma progression",
+    "haveAccount": "J'ai déjà un compte",
+    "rename": "Changer de pseudo",
+    "quitGuest": "Quitter la partie invité",
+    "logout": "Se déconnecter",
+    "deleteGame": "Supprimer ma partie",
+    "deleteAccount": "Supprimer mon compte",
+    "quitWarning": "Sans compte, ta progression d'invité sera perdue si tu quittes. Crée un compte pour la garder.",
+    "quitAnyway": "Quitter quand même",
+    "deleteGameWarning": "Suppression définitive de ta partie et de toute ta progression.",
+    "deleteAccountWarning": "Suppression définitive de ton compte et de toute ta progression.",
+    "delete": "Supprimer"
+  },
+  "game": {
+    "stars": "/ {max} étoiles",
+    "loadError": "Impossible de charger le tutoriel.",
+    "levelsNav": "Niveaux",
+    "lockedLevel": "Termine le niveau précédent pour débloquer celui-ci",
+    "scene": "Scène",
+    "draw": "Tirage {n} / {total} · change à chaque essai",
+    "blocks_one": "{count} bloc",
+    "blocks_other": "{count} blocs",
+    "blocksMax": "{count} / {max} blocs",
+    "run": "Exécuter",
+    "continue": "Continuer",
+    "running": "En cours…",
+    "step": "Pas à pas",
+    "reset": "Réinitialiser",
+    "speed": "Vitesse",
+    "speeds": {
+      "slow": "Lent",
+      "normal": "Normal",
+      "fast": "Rapide"
+    },
+    "memory": "Mémoire de Bip",
+    "memoryNote": "les variables vivent ici",
+    "memoryEmpty": "Vide pour l'instant. Lance le programme : chaque variable apparaîtra ici comme une boîte avec son étiquette.",
+    "kindVariable": "variable",
+    "kindLoop": "compteur de boucle",
+    "console": "Console",
+    "consoleReady": "Prêt. Appuie sur Exécuter.",
+    "lineSay": "Ligne {line} : {code}",
+    "emptyTitle": "Programme vide",
+    "emptyMsg": "Ajoute des blocs depuis la palette, puis appuie sur Exécuter.",
+    "tooManyTitle": "Trop de blocs !",
+    "tooManyMsg": "Ton programme utilise {count} blocs, le maximum est {max}. Repère ce qui se répète et mets-le dans une boucle.",
+    "partialTitle": "Presque ! Ça a marché cette fois…",
+    "partialMsg": "…mais pas avec un autre tirage : {reason} Ton programme doit marcher à chaque fois.",
+    "failTitle": "Oups ! Bip a besoin de toi",
+    "saveError": "Progression non enregistrée.",
+    "merged_one": "{count} niveau de ta partie invité a été ajouté à ton compte.",
+    "merged_other": "{count} niveaux de ta partie invité ont été ajoutés à ton compte.",
+    "robot": "Bip, le robot",
+    "soundOn": "Activer le son",
+    "soundOff": "Couper le son",
+    "musicOn": "Activer la musique",
+    "musicOff": "Couper la musique"
+  },
+  "overlay": {
+    "levelDone": "Niveau réussi !",
+    "statPerfect": "{count} blocs · solution parfaite !",
+    "statOptimal": "{count} blocs · la solution idéale en utilise {optimal}",
+    "saving": "Enregistrement de ta progression…",
+    "guestNudge": "Tu joues en invité : ta progression n'existe que sur cet appareil.",
+    "guestNudgeCta": "Créer un compte pour la garder",
+    "replay": "Rejouer",
+    "next": "Niveau suivant",
+    "review": "Revoir les missions",
+    "seeCase": "Voir ce cas",
+    "fix": "Corriger le programme",
+    "record": "Nouveau record !",
+    "starsAria_one": "{count} étoile sur 3",
+    "starsAria_other": "{count} étoiles sur 3",
+    "newBadges_one": "Nouveau badge !",
+    "newBadges_other": "{count} nouveaux badges !"
+  },
+  "program": {
+    "aria": "Programme",
+    "title": "Programme de Bip",
+    "clear": "Tout effacer",
+    "paletteLabel": "Blocs disponibles · clique pour ajouter",
+    "targetPrefix": "Les nouveaux blocs vont",
+    "targetEnd": "à la fin du programme",
+    "targetIn": "dans « {code} »{suffix}",
+    "targetThen": " (si vrai)",
+    "targetElse": " (sinon)",
+    "emptyTitle": "Ton programme est vide",
+    "emptyText": "Clique sur un bloc au-dessus pour l'ajouter. Le programme se lit de haut en bas, comme une recette.",
+    "tip": "Astuce : clique sur une condition pour la changer, et sur « + insérer ici » pour placer des blocs dans une boucle ou dans un si.",
+    "slotHere": "Les nouveaux blocs arrivent ici",
+    "slotEnd": "+ ajouter à la fin du programme",
+    "slotLoop": "+ insérer dans la boucle",
+    "slotThen": "+ insérer dans le si",
+    "slotElse": "+ insérer dans le sinon",
+    "decrease": "Diminuer",
+    "increase": "Augmenter",
+    "remove": "Supprimer ce bloc",
+    "valueLabel": "Valeur de la variable code",
+    "changeCond": "Changer la condition",
+    "drag": "Glisse pour déplacer le bloc"
+  },
+  "mission": {
+    "aria": "Carnet de mission",
+    "badge": "Niveau {num} · {concept}",
+    "concept": "Le concept",
+    "objectives": "Objectifs",
+    "hint": "Besoin d'un indice ? ({n}/{total})",
+    "allHints": "Tous les indices sont affichés",
+    "objectivesShort": "Objectifs {ok}/{total}"
+  },
+  "blocks": {
+    "move": {
+      "label": "avancer(n)",
+      "desc": "Faire des pas"
+    },
+    "left": {
+      "label": "gauche()",
+      "desc": "↺ Pivoter à gauche"
+    },
+    "right": {
+      "label": "droite()",
+      "desc": "↻ Pivoter à droite"
+    },
+    "jump": {
+      "label": "sauter()",
+      "desc": "Sauter un piège"
+    },
+    "open": {
+      "label": "ouvrir_porte()",
+      "desc": "Ouvrir la porte"
+    },
+    "setvar": {
+      "label": "code = …",
+      "desc": "Ranger dans une boîte"
+    },
+    "repeat": {
+      "label": "répéter n fois",
+      "desc": "Refaire n fois"
+    },
+    "loopwhile": {
+      "label": "tant que …",
+      "desc": "Refaire jusqu'à…"
+    },
+    "cond": {
+      "label": "si … sinon",
+      "desc": "Choisir un chemin"
+    },
+    "read": {
+      "label": "code = lire_terminal()",
+      "desc": "Lire le terminal"
+    },
+    "activate": {
+      "label": "activer()",
+      "desc": "Tourner la roue dentée"
+    },
+    "wait": {
+      "label": "attendre(n)",
+      "desc": "Laisser passer le temps"
+    },
+    "zap": {
+      "label": "zapper()",
+      "desc": "Éclair anti-drone"
+    }
+  },
+  "code": {
+    "move": "avancer({n})",
+    "movePre": "avancer(",
+    "left": "gauche()",
+    "right": "droite()",
+    "jump": "sauter()",
+    "open": "ouvrir_porte()",
+    "setvar": "code = {v}",
+    "setvarPre": "code =",
+    "repeat": "répéter {n} fois",
+    "repeatPre": "répéter",
+    "repeatPost": "fois :",
+    "if": "si {cond}",
+    "ifPre": "si",
+    "while": "tant que {cond}",
+    "whilePre": "tant que",
+    "else": "sinon :",
+    "cond": {
+      "sigG": "signal == \"vert\"",
+      "sigR": "signal == \"rouge\"",
+      "trapA": "devant == \"piège\"",
+      "clearA": "devant == \"vide\"",
+      "notArr": "non arrivé",
+      "wallA": "devant == \"mur\"",
+      "laserA": "rayon devant",
+      "droneA": "drone en vue"
+    },
+    "read": "code = lire_terminal()",
+    "activate": "activer()",
+    "wait": "attendre({n})",
+    "waitPre": "attendre(",
+    "zap": "zapper()"
+  },
+  "sim": {
+    "say": {
+      "start": "C'est parti !",
+      "wall": "Aïe, un mur !",
+      "closed": "C'est fermé…",
+      "fall": "Aaaah !",
+      "trap": "Ouille !",
+      "crystal": "Un cristal ! {got} sur {total}",
+      "exit": "Youpi, la sortie !",
+      "turnLeft": "Je tourne à gauche",
+      "turnRight": "Je tourne à droite",
+      "tooHigh": "Trop haut !",
+      "store": "Je range {v} dans la boîte code",
+      "whichDoor": "Quelle porte ?",
+      "whatCode": "Code… quel code ?",
+      "codeRejected": "Code refusé !",
+      "doorOpens": "Code accepté, la porte s'ouvre !",
+      "loopTurn": "Tour {r} sur {n}",
+      "condResult": "{cond} ? {result} !",
+      "loopExit": "Condition fausse, je sors de la boucle",
+      "loopPass": "Passage n°{n} dans la boucle",
+      "end": "Euh… et maintenant ?",
+      "read": "Je lis le terminal : {v}",
+      "laser": "Bzzt ! Le rayon !",
+      "caught": "Le drone m'a eu !",
+      "wait": "J'attends…",
+      "engineOn": "La roue tourne, le moteur démarre !",
+      "noGear": "Activer… quoi ?",
+      "zapMiss": "Zap… dans le vide !",
+      "zapped": "Drone neutralisé !",
+      "launch": "Décollage !",
+      "land": "Atterrissage réussi !",
+      "rocketOff": "La fusée est éteinte…"
+    },
+    "fail": {
+      "wall": "Bip a foncé dans un mur. Vérifie le nombre de pas et le sens des virages.",
+      "doorClosed": "La porte est encore fermée ! Appelle ouvrir_porte() quand Bip est juste devant elle.",
+      "void": "Bip est tombé dans le vide… Compte bien les cases avant de tourner.",
+      "pit": "Le pont était cassé ! Bip doit regarder la couleur du feu avant de choisir son chemin.",
+      "trap": "Bip a marché sur un piège. Quand il y en a un devant lui, il faut sauter() par-dessus.",
+      "infinite": "Boucle infinie ! Bip répète sans jamais s'arrêter. Vérifie ce qu'il y a dans ta boucle.",
+      "jumpWall": "Impossible de sauter par-dessus un mur ou une porte fermée.",
+      "noDoor": "Il n'y a pas de porte juste devant Bip. Avance d'abord jusqu'à elle.",
+      "noVar": "Erreur : la variable code n'existe pas encore. Déclare-la (code = …) avant d'ouvrir la porte.",
+      "wrongCode": "Code refusé : la variable code vaut {value}, mais la porte attend {expected}.",
+      "missingCrystals": "Il manque {count} cristal(aux). Bip doit tous les ramasser avant la sortie.",
+      "notOnExit": "Le programme est fini… mais Bip n'est pas sur la sortie. Il manque des instructions ?",
+      "laser": "Bip a été touché par le rayon de la tourelle. Observe quand elle tire.",
+      "drone": "Le drone a attrapé Bip ! Observe sa ronde avant de passer.",
+      "noGear": "Il n'y a pas de roue dentée juste devant Bip.",
+      "noDrone": "Zap dans le vide : aucun drone en vue devant Bip."
+    },
+    "log": {
+      "crystal": "   cristal ramassé ({got}/{total})",
+      "doorOpened": "   porte ouverte",
+      "codeRejected": "   code refusé",
+      "noVar": "   Erreur : code n'existe pas",
+      "cond": "{code}  → {result}",
+      "engine": "   moteur démarré",
+      "zapped": "   drone neutralisé",
+      "launch": "   décollage !"
+    }
+  },
+  "mobile": {
+    "tabs": "Panneaux",
+    "tabCode": "Code",
+    "tabMission": "Mission",
+    "tabMemory": "Mémoire",
+    "step": "Pas",
+    "reset": "Reset",
+    "speedAria": "Vitesse : {speed}, toucher pour changer",
+    "levelAria_one": "Niveau {num} : {concept}, {count} étoile",
+    "levelAria_other": "Niveau {num} : {concept}, {count} étoiles",
+    "targetPrefix": "Les blocs vont",
+    "emptyText": "Touche un bloc coloré au-dessus pour l'ajouter. Il se lit de haut en bas, comme une recette.",
+    "toCode": "À toi de coder !"
+  },
+  "picker": {
+    "title": "Carte des missions",
+    "open": "Missions",
+    "locked": "Verrouillé"
+  },
+  "tracks": {
+    "tutorial": {
+      "name": "Tutoriel",
+      "tag": "4 missions pour apprendre les bases",
+      "brand": "Tutoriel · apprends les bases",
+      "locked": "",
+      "start": "Commencer",
+      "doneTitle": "Tutoriel terminé !",
+      "doneText": "La station Orbite t'attend : 10 nouvelles missions !"
+    },
+    "world1": {
+      "name": "Station Orbite",
+      "tag": "10 missions · algorithmes et labyrinthes",
+      "brand": "Station Orbite · 10 missions",
+      "locked": "Termine le tutoriel pour débloquer la station.",
+      "start": "Aller à la station Orbite",
+      "doneTitle": "Station sauvée !",
+      "doneText": "La Fonderie Orbitale t'attend : 8 missions avec des machines, des tourelles et des drones !"
+    },
+    "world2": {
+      "name": "Fonderie Orbitale",
+      "tag": "8 missions · machines, tourelles et drones",
+      "brand": "Fonderie Orbitale · 8 missions",
+      "locked": "Termine la station Orbite pour débloquer la Fonderie.",
+      "start": "Aller à la Fonderie",
+      "doneTitle": "Fonderie sauvée !",
+      "doneText": "Tu as dompté les machines, les tourelles et les drones. D'autres mondes arrivent bientôt !"
+    }
+  },
+  "hub": {
+    "back": "Retour au menu",
+    "menu": "Menu principal",
+    "play": "JOUER",
+    "missions": "Missions {done}/{total}",
+    "level": "Niv. {n}",
+    "xp": "{n}/3 ★ vers le niveau suivant",
+    "xpHint": "Chaque tranche de 3 étoiles te fait monter d'un niveau",
+    "profile": "Profil",
+    "certificates": "Certificats",
+    "community": "Communauté",
+    "badgesCount": "{n}/{total} badges",
+    "certsCount": "{n}/{total} obtenus",
+    "rank": "{n}ᵉ du classement",
+    "unranked": "Pas encore classé",
+    "guest": "Invité",
+    "since": "Joueur depuis le {date}",
+    "statStars": "étoiles sur {max}",
+    "statMissions": "missions",
+    "statPerfect": "parfaites",
+    "statBadges": "badges",
+    "statRank": "rang sur {n}",
+    "colors": "Couleurs",
+    "colorLocked": "{color} : se débloque avec le badge « {badge} »",
+    "badges": "Badges",
+    "earnedOn": "Obtenu le {date}",
+    "seeCertificate": "Voir le certificat",
+    "certsIntro": "Chaque compétence apprise te donne un certificat : un vrai petit programme Python à ton nom, à copier ou télécharger.",
+    "certsEmpty": "Réussis ton premier niveau pour recevoir ton premier certificat !",
+    "certsLocked": "À débloquer",
+    "certKicker": "Certificat de compétence",
+    "copy": "Copier le code",
+    "copied": "Copié !",
+    "download": "Télécharger .py",
+    "players_one": "{count} joueur classé",
+    "players_other": "{count} joueurs classés",
+    "lbEmpty": "Personne n'est encore classé : à toi de jouer !",
+    "you": "{name} (toi)",
+    "badgesShort_one": "{count} badge",
+    "badgesShort_other": "{count} badges",
+    "yourRank": "Ta place",
+    "unrankedHint": "Gagne une étoile pour entrer au classement",
+    "refresh": "Actualiser",
+    "skins": "Costumes de Bip"
+  },
+  "colors": {
+    "lime": "Citron vert",
+    "sky": "Ciel",
+    "coral": "Corail",
+    "violet": "Violet",
+    "gold": "Or",
+    "mint": "Menthe",
+    "pink": "Rose",
+    "silver": "Argent",
+    "rainbow": "Arc-en-ciel",
+    "cat": "Chat",
+    "astro": "Astronaute",
+    "dj": "DJ",
+    "ninja": "Ninja",
+    "wizard": "Magicien",
+    "pirate": "Pirate",
+    "king": "Roi",
+    "golden": "Bip doré",
+    "party": "Fête",
+    "neon": "Néon"
+  },
+  "badges": {
+    "first_win": {
+      "name": "Premier pas",
+      "desc": "Réussis ton tout premier niveau."
+    },
+    "sequence": {
+      "name": "Les séquences",
+      "desc": "Enchaîne des instructions dans le bon ordre (Le quai d'embarquement).",
+      "py": "avancer(3)\ngauche()\navancer(2)\ndroite()"
+    },
+    "variables": {
+      "name": "Les variables",
+      "desc": "Range une valeur dans une boîte pour la réutiliser (tutoriel 1).",
+      "py": "code = 42\navancer(3)\nouvrir_porte(code)"
+    },
+    "conditions": {
+      "name": "Les conditions",
+      "desc": "Choisis un chemin selon ce que voit Bip (tutoriel 2).",
+      "py": "if feu == \"vert\":\n    pont_du_haut()\nelse:\n    pont_du_bas()"
+    },
+    "loops": {
+      "name": "Les boucles",
+      "desc": "Répète un motif au lieu de le recopier (tutoriel 3).",
+      "py": "for i in range(4):\n    avancer(1)\n    gauche()\n    avancer(1)\n    droite()"
+    },
+    "algorithms": {
+      "name": "Les algorithmes",
+      "desc": "Combine boucle et condition pour résoudre n'importe quel couloir (tutoriel 4).",
+      "py": "while not arrive():\n    if devant() == \"piège\":\n        sauter()\n    else:\n        avancer(1)"
+    },
+    "tutorial": {
+      "name": "Diplômé du tutoriel",
+      "desc": "Termine les 4 niveaux du tutoriel."
+    },
+    "input": {
+      "name": "Lire une donnée",
+      "desc": "Lis une valeur qui change à chaque partie (Le code du jour).",
+      "py": "code = lire_terminal()\nouvrir_porte(code)"
+    },
+    "nested_loops": {
+      "name": "Boucles imbriquées",
+      "desc": "Mets une boucle dans une boucle (La ronde des gardes).",
+      "py": "for cote in range(3):\n    for saut in range(2):\n        sauter()\n    gauche()"
+    },
+    "mazes": {
+      "name": "Maître des labyrinthes",
+      "desc": "Sors d'un labyrinthe avec une seule règle (Le labyrinthe en spirale).",
+      "py": "while not arrive():\n    if devant() == \"mur\":\n        gauche()\n    else:\n        avancer(1)"
+    },
+    "nested_conditions": {
+      "name": "Conditions imbriquées",
+      "desc": "Mets un « si » dans un « si » (Les couloirs sinueux).",
+      "py": "while not arrive():\n    if devant() == \"mur\":\n        if a_gauche() == \"mur\":\n            droite()\n        else:\n            gauche()\n    else:\n        avancer(1)"
+    },
+    "station": {
+      "name": "Héros de la station",
+      "desc": "Termine les 10 missions de la Station Orbite."
+    },
+    "perfect_tutorial": {
+      "name": "Tutoriel parfait",
+      "desc": "Obtiens 3 étoiles sur chaque niveau du tutoriel."
+    },
+    "perfect_station": {
+      "name": "Station parfaite",
+      "desc": "Obtiens 3 étoiles sur chaque mission de la station."
+    },
+    "stars_15": {
+      "name": "Collectionneur",
+      "desc": "Gagne 15 étoiles."
+    },
+    "stars_30": {
+      "name": "Pluie d'étoiles",
+      "desc": "Gagne 30 étoiles."
+    },
+    "stars_all": {
+      "name": "Toutes les étoiles",
+      "desc": "Gagne toutes les étoiles du jeu."
+    },
+    "saved": {
+      "name": "Compte sauvegardé",
+      "desc": "Crée ton compte pour garder ta progression partout."
+    },
+    "ambassador": {
+      "name": "Ambassadeur",
+      "desc": "Un ami invité a réussi son premier niveau."
+    },
+    "recruiter": {
+      "name": "Recruteur",
+      "desc": "3 amis invités ont réussi au moins un niveau."
+    },
+    "sensors": {
+      "name": "Les capteurs",
+      "desc": "Réagis à ce que voit Bip à chaque pas (Les lasers capricieux).",
+      "py": "while not arrived():\n    if beam_ahead():\n        wait(1)\n    else:\n        forward(1)"
+    },
+    "timing": {
+      "name": "Le timing",
+      "desc": "Synchronise tes actions avec le monde (Le couloir laser).",
+      "py": "forward(2)\nwait(1)  # la tourelle finit de tirer\nforward(4)"
+    },
+    "foundry": {
+      "name": "Maître de la Fonderie",
+      "desc": "Termine les 8 missions de la Fonderie Orbitale."
+    }
+  },
+  "cert": {
+    "py": {
+      "title": "Certificat de compétence",
+      "number": "N°",
+      "cert": "certificat",
+      "player": "joueur",
+      "skill": "competence",
+      "date": "obtenu_le",
+      "stars": "etoiles",
+      "missions": "missions",
+      "learned": "Ce que tu sais faire maintenant :",
+      "print": "maîtrise :"
+    }
+  },
+  "intro": {
+    "newBlock": "Nouveau bloc !",
+    "newCond": "Nouvelle condition !",
+    "help": "Comment marchent les blocs ?",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "skip": "Plus tard",
+    "go": "C'est parti !",
+    "move": {
+      "text": "Bip avance tout droit du nombre de cases indiqué. Touche − et + sur le bloc pour changer le nombre.",
+      "code": "avancer(2)"
+    },
+    "left": {
+      "text": "Bip pivote sur place d'un quart de tour vers SA gauche (comme toi si tu étais à sa place). Survole ou ajoute le bloc : un Bip fantôme montre où il regardera.",
+      "code": "gauche()"
+    },
+    "right": {
+      "text": "Bip pivote sur place d'un quart de tour vers SA droite. La flèche jaune sur le plateau te montre le virage avant même de lancer.",
+      "code": "droite()"
+    },
+    "jump": {
+      "text": "Bip saute par-dessus la case devant lui : parfait pour les pièges et les trous.",
+      "code": "sauter()"
+    },
+    "setvar": {
+      "text": "Une variable, c'est une boîte avec un nom. Ici on range 42 dans la boîte « code » pour s'en servir plus tard.",
+      "code": "code = 42"
+    },
+    "open": {
+      "text": "Bip ouvre la porte devant lui… seulement si la boîte « code » contient le bon nombre.",
+      "code": "code = 42\nouvrir_porte()"
+    },
+    "read": {
+      "text": "Bip lit le nombre affiché sur le terminal devant lui et le range dans « code ». Le nombre change à chaque partie !",
+      "code": "code = lire_terminal()"
+    },
+    "repeat": {
+      "text": "Les blocs à l'intérieur sont refaits plusieurs fois. Trois fois avancer(1), c'est un seul bloc !",
+      "code": "répéter 3 fois :\n    avancer(1)"
+    },
+    "cond": {
+      "text": "Bip regarde la situation et choisit : si c'est vrai il fait le premier chemin, sinon le second.",
+      "code": "si signal == \"vert\" :\n    gauche()\nsinon :\n    droite()"
+    },
+    "loopwhile": {
+      "text": "Bip recommence encore et encore tant qu'il n'est pas arrivé. Il s'arrête tout seul sur la sortie.",
+      "code": "tant que non arrivé :\n    avancer(1)"
+    },
+    "c:trapA": {
+      "text": "Vrai quand un piège est juste devant Bip. Idéal avec sauter() !",
+      "code": "si devant == \"piège\" :\n    sauter()"
+    },
+    "c:clearA": {
+      "text": "Vrai quand la case devant Bip est un sol sans danger.",
+      "code": "si devant == \"vide\" :\n    avancer(1)"
+    },
+    "c:wallA": {
+      "text": "Vrai quand un mur (ou une porte fermée) bloque Bip. Il faut alors tourner.",
+      "code": "si devant == \"mur\" :\n    gauche()\nsinon :\n    avancer(1)"
+    },
+    "activate": {
+      "text": "Bip fait tourner la roue dentée devant lui. La roue démarre le moteur… et le moteur allume la fusée !",
+      "code": "activer()"
+    },
+    "wait": {
+      "text": "Bip ne bouge pas pendant une unité de temps. Pendant ce temps, le monde continue : la tourelle finit de tirer.",
+      "code": "attendre(1)"
+    },
+    "zap": {
+      "text": "Bip lance un éclair tout droit, jusqu'à 3 cases. Le premier drone touché est neutralisé.",
+      "code": "zapper()"
+    },
+    "c:laserA": {
+      "text": "Vrai quand le rayon juste devant Bip tire ou se charge. Faux quand il est éteint : la voie est libre !",
+      "code": "si rayon devant :\n    attendre(1)"
+    },
+    "c:droneA": {
+      "text": "Vrai quand un drone est à portée d'éclair, tout droit devant Bip (3 cases).",
+      "code": "si drone en vue :\n    zapper()"
+    }
+  },
+  "invite": {
+    "button": "Inviter des amis",
+    "buttonSub_one": "{count} ami actif · gagne des costumes",
+    "buttonSub_other": "{count} amis actifs · gagne des costumes",
+    "title": "Invite tes amis !",
+    "text": "Partage ton lien : quand un ami réussit son premier niveau, tu gagnes des badges et des costumes exclusifs.",
+    "codeAria": "Ton code d'invitation",
+    "linkAria": "Ton lien d'invitation",
+    "copy": "Copier le lien",
+    "share": "Partager",
+    "shareText": "Viens apprendre à coder avec le robot Bip !",
+    "joined_one": "ami inscrit",
+    "joined_other": "amis inscrits",
+    "active_one": "ami actif",
+    "active_other": "amis actifs",
+    "reward_one": "{count} ami actif → costume {skin}",
+    "reward_other": "{count} amis actifs → costume {skin}",
+    "note": "Un ami compte quand il a réussi au moins un niveau.",
+    "welcome": "🎁 Un ami t'a invité ! Joue un niveau pour lui faire gagner un costume."
+  },
+  "loading": {
+    "tipTitle": "Astuce",
+    "didYouKnow": "Le savais-tu ?",
+    "skip": "Touche l'écran pour passer",
+    "steps": {
+      "0": "Allumage de Bip…",
+      "1": "Chargement des missions…",
+      "2": "Calibrage des capteurs…",
+      "3": "Prêt !"
+    },
+    "tips": {
+      "0": "Avant de lancer, dis le programme à voix haute : « avancer, tourner, avancer ». Les erreurs sautent aux yeux !",
+      "1": "Le tout premier « bug » informatique était un vrai papillon de nuit coincé dans un ordinateur, en 1947.",
+      "2": "Survole un bloc de virage : un Bip fantôme te montre où il regardera.",
+      "3": "Ada Lovelace a écrit le premier programme de l'histoire… en 1843, avant même les ordinateurs !",
+      "4": "Tu vois un motif qui se répète ? Une boucle peut le faire à ta place avec moins de blocs.",
+      "5": "Les robots sur Mars, comme Perseverance, suivent des programmes écrits sur Terre, comme Bip !",
+      "6": "Moins de blocs = plus d'étoiles. Cherche la solution la plus courte.",
+      "7": "Python, le langage de tes certificats, doit son nom à une troupe d'humoristes, pas au serpent.",
+      "8": "Bloqué ? Utilise « Pas à pas » pour voir chaque instruction une par une.",
+      "9": "Un algorithme, c'est une recette : des étapes précises, dans le bon ordre, qui marchent à chaque fois."
+    }
+  },
+  "coach": {
+    "pair": "{a} {b}",
+    "opener": {
+      "0": "Analyse terminée.",
+      "1": "Hmm… je rejoue la scène dans ma mémoire.",
+      "2": "Bip.exe réfléchit…",
+      "3": "Diagnostic en cours… OK."
+    },
+    "fail": {
+      "wall": "Juste avant le mur, dans quelle direction je regardais ? Et combien de cases il y avait vraiment ?",
+      "doorClosed": "Cette porte avait l'air très fermée… À quel moment de ton programme je m'en occupe ?",
+      "void": "J'ai l'impression d'avoir trop marché… ou pas tourné au bon endroit ? Compte avec moi, case par case.",
+      "pit": "Le feu avait une couleur… Est-ce que mon programme l'a vraiment regardée ?",
+      "trap": "Ce piège m'a eu ! Je connais peut-être un moyen de passer sans marcher dessus ?",
+      "infinite": "Je tourne en rond depuis une éternité… Qu'est-ce qui est censé m'arrêter ?",
+      "jumpWall": "Même avec mes ressorts, c'était trop haut. Y a-t-il un autre chemin ?",
+      "noDoor": "J'ai cherché une porte devant moi… rien. Où étais-je exactement à ce moment-là ?",
+      "noVar": "Tu m'as demandé un code que je n'ai jamais rangé dans ma mémoire. D'où pourrait-il venir ?",
+      "wrongCode": "La porte attendait autre chose. Où se cache le bon code dans ce niveau ?",
+      "missingCrystals": "Mon capteur de cristaux bipe encore… Lesquels ai-je oubliés en route ?",
+      "notOnExit": "Mon programme s'est arrêté, mais je ne suis pas arrivé. Où suis-je par rapport à la sortie ?",
+      "partial": "Ça marche dans ce monde-là… mais le niveau peut changer. Ton programme s'adapte-t-il à tous les cas ?",
+      "emptyMsg": "Mon processeur attend des instructions… Par quoi je commence ?",
+      "tooManyMsg": "Ça fait beaucoup de blocs pour ma petite mémoire ! Une partie ne se répéterait-elle pas ?",
+      "other": "Quelque chose cloche… Et si tu regardais en Pas à pas l'instant où ça déraille ?",
+      "laser": "Ce rayon avait un rythme… À quel moment exact est-ce que j'aurais pu passer ?",
+      "drone": "Ce drone suit toujours le même chemin. Où sera-t-il quand j'arriverai ?",
+      "noGear": "J'ai tendu la main… mais rien devant moi. Où se trouve la roue exactement ?",
+      "noDrone": "Mon éclair ne va pas très loin. Le drone était-il vraiment à portée ?"
+    },
+    "offerHint": "Essai n°{n} : tu chauffes ! Le bouton Indice est là si tu veux un coup de pouce.",
+    "idle": {
+      "empty": {
+        "0": "Mes circuits s'ennuient… On écrit la première ligne ensemble ?",
+        "1": "Conseil de robot : repère d'abord où est la sortie. Ensuite, on code !",
+        "2": "Je suis prêt. Il me faut juste une instruction, n'importe laquelle !"
+      },
+      "think": {
+        "0": "Ton programme a {count} bloc(s). Et si on testait pour voir ce qui se passe ?",
+        "1": "Je calcule… je calcule… Et si tu suivais mon trajet avec le doigt ?",
+        "2": "Pas de stress : se tromper, c'est comme ça qu'on débogue.",
+        "3": "Tu réfléchis ? Moi aussi. Bip… bip… bip…"
+      }
+    }
+  }
+}

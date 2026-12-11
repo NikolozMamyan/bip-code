@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\UserRepository;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Uid\Uuid;
+
+/**
+ * Un joueur. Un invité n'a ni e-mail ni mot de passe : il est identifié uniquement
+ * par ses jetons, et peut devenir un compte complet sans perdre sa progression.
+ */
+#[ORM\Entity(repositoryClass: UserRepository::class)]
+#[ORM\Table(name: '`user`')]
+class User implements UserInterface, PasswordAuthenticatedUserInterface
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(type: UuidType::NAME, unique: true)]
+    private Uuid $uuid;
+
+    #[ORM\Column(length: 180, unique: true, nullable: true)]
+    private ?string $email = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?string $password = null;
+
+    #[ORM\Column(length: 40)]
+    private string $displayName;
+
+    #[ORM\Column]
+    private bool $guest = true;
+
+    #[ORM\Column]
+    private \DateTimeImmutable $createdAt;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $registeredAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $lastSeenAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $tutorialCompletedAt = null;
+
+    /** Couleur de Bip choisie par le joueur (voir BadgeService::AVATARS). */
+    #[ORM\Column(length: 20, options: ['default' => 'lime'])]
+    private string $avatar = 'lime';
+
+    /** Code d'invitation personnel (attribué au premier besoin). */
+    #[ORM\Column(length: 12, unique: true, nullable: true)]
+    private ?string $inviteCode = null;
+
+    /** Joueur qui a invité celui-ci. */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?User $invitedBy = null;
+
+    /** Compte de test : tous les niveaux ouverts, absent du classement (voir app:user:admin). */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $admin = false;
+
+    public function __construct(string $displayName)
+    {
+        $this->uuid = Uuid::v7();
+        $this->displayName = $displayName;
+        $this->createdAt = new \DateTimeImmutable();
+    }
+
+    public function getId(): ?int { return $this->id; }
+    public function getUuid(): Uuid { return $this->uuid; }
+
+    public function getEmail(): ?string { return $this->email; }
+    public function getDisplayName(): string { return $this->displayName; }
+    public function setDisplayName(string $displayName): void { $this->displayName = $displayName; }
+    public function getAvatar(): string { return $this->avatar; }
+    public function setAvatar(string $avatar): void { $this->avatar = $avatar; }
+    public function getInviteCode(): ?string { return $this->inviteCode; }
+    public function setInviteCode(string $code): void { $this->inviteCode = $code; }
+    public function getInvitedBy(): ?User { return $this->invitedBy; }
+    public function setInvitedBy(?User $user): void { $this->invitedBy = $user; }
+    public function isGuest(): bool { return $this->guest; }
+    public function isAdmin(): bool { return $this->admin; }
+    public function setAdmin(bool $admin): void { $this->admin = $admin; }
+    public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
+    public function getRegisteredAt(): ?\DateTimeImmutable { return $this->registeredAt; }
+
+    public function getLastSeenAt(): ?\DateTimeImmutable { return $this->lastSeenAt; }
+    public function touch(): void { $this->lastSeenAt = new \DateTimeImmutable(); }
+
+    public function getTutorialCompletedAt(): ?\DateTimeImmutable { return $this->tutorialCompletedAt; }
+    public function markTutorialCompleted(): void { $this->tutorialCompletedAt ??= new \DateTimeImmutable(); }
+
+    /** Transforme un invité (ou crée) un compte complet. Le mot de passe doit déjà être haché. */
+    public function register(string $email, string $hashedPassword, string $displayName): void
+    {
+        $this->email = mb_strtolower($email);
+        $this->password = $hashedPassword;
+        $this->displayName = $displayName;
+        $this->guest = false;
+        $this->registeredAt = new \DateTimeImmutable();
+    }
+
+    public function getUserIdentifier(): string { return $this->uuid->toRfc4122(); }
+
+    public function getRoles(): array
+    {
+        $roles = $this->guest ? ['ROLE_USER', 'ROLE_GUEST'] : ['ROLE_USER', 'ROLE_PLAYER'];
+
+        return $this->admin ? [...$roles, 'ROLE_ADMIN'] : $roles;
+    }
+
+    public function getPassword(): ?string { return $this->password; }
+
+    public function eraseCredentials(): void {}
+}

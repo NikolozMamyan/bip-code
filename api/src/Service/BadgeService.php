@@ -1,0 +1,191 @@
+<?php
+
+namespace App\Service;
+
+use App\Entity\Level;
+use App\Entity\LevelProgress;
+use App\Entity\User;
+use App\Repository\LevelProgressRepository;
+use App\Repository\LevelRepository;
+use App\Repository\UserRepository;
+
+/**
+ * Badges et certificats, toujours calculés à partir de la progression validée par le serveur
+ * (programmes rejoués) : rien n'est stocké côté client, impossible de se les attribuer.
+ * Les noms, descriptions et le code Python des certificats sont dans les traductions du web.
+ */
+final class BadgeService
+{
+    /**
+     * skill     : compétence apprise, avec certificat. Gagné quand les niveaux `levels` sont réussis ;
+     *             le certificat récapitule les étoiles des niveaux `related`.
+     * milestone : étape (premier niveau, parcours fini, étoiles…).
+     */
+    public const BADGES = [
+        'first_win' => ['kind' => 'milestone', 'rule' => 'levels_done', 'count' => 1],
+        'sequence' => ['kind' => 'skill', 'levels' => ['w1-quai'], 'related' => ['w1-quai', 'tuto-variables']],
+        'variables' => ['kind' => 'skill', 'levels' => ['tuto-variables'], 'related' => ['tuto-variables', 'w1-code', 'w1-feu', 'w1-coeur']],
+        'conditions' => ['kind' => 'skill', 'levels' => ['tuto-conditions'], 'related' => ['tuto-conditions', 'w1-feu', 'w1-sinueux', 'w1-pieges']],
+        'loops' => ['kind' => 'skill', 'levels' => ['tuto-boucles'], 'related' => ['tuto-boucles', 'w1-conduits', 'w1-plateformes', 'w1-gardes']],
+        'algorithms' => ['kind' => 'skill', 'levels' => ['tuto-defi'], 'related' => ['tuto-defi', 'w1-labyrinthe', 'w1-pieges', 'w1-coeur']],
+        'tutorial' => ['kind' => 'milestone', 'rule' => 'track_done', 'track' => 'tutorial'],
+        'input' => ['kind' => 'skill', 'levels' => ['w1-code'], 'related' => ['w1-code', 'w1-coeur']],
+        'nested_loops' => ['kind' => 'skill', 'levels' => ['w1-gardes'], 'related' => ['w1-gardes', 'w1-conduits']],
+        'mazes' => ['kind' => 'skill', 'levels' => ['w1-labyrinthe'], 'related' => ['w1-labyrinthe', 'w1-sinueux', 'w1-pieges']],
+        'nested_conditions' => ['kind' => 'skill', 'levels' => ['w1-sinueux'], 'related' => ['w1-sinueux', 'w1-pieges', 'w1-coeur']],
+        'station' => ['kind' => 'milestone', 'rule' => 'track_done', 'track' => 'world1'],
+        'sensors' => ['kind' => 'skill', 'levels' => ['f-capteur'], 'related' => ['f-capteur', 'f-patrouille', 'f-gardiens', 'f-decollage']],
+        'timing' => ['kind' => 'skill', 'levels' => ['f-tourelle'], 'related' => ['f-tourelle', 'f-relais']],
+        'foundry' => ['kind' => 'milestone', 'rule' => 'track_done', 'track' => 'world2'],
+        'perfect_tutorial' => ['kind' => 'milestone', 'rule' => 'track_perfect', 'track' => 'tutorial'],
+        'perfect_station' => ['kind' => 'milestone', 'rule' => 'track_perfect', 'track' => 'world1'],
+        'stars_15' => ['kind' => 'milestone', 'rule' => 'stars', 'count' => 15],
+        'stars_30' => ['kind' => 'milestone', 'rule' => 'stars', 'count' => 30],
+        'stars_all' => ['kind' => 'milestone', 'rule' => 'stars_all'],
+        'saved' => ['kind' => 'milestone', 'rule' => 'registered'],
+        'ambassador' => ['kind' => 'milestone', 'rule' => 'invites', 'count' => 1],
+        'recruiter' => ['kind' => 'milestone', 'rule' => 'invites', 'count' => 3],
+    ];
+
+    /** Apparences de Bip (couleurs puis costumes) : null = disponible tout de suite, sinon le badge qui la débloque. */
+    public const AVATARS = [
+        'lime' => null,
+        'sky' => null,
+        'coral' => 'first_win',
+        'violet' => 'loops',
+        'gold' => 'tutorial',
+        'mint' => 'mazes',
+        'pink' => 'stars_30',
+        'silver' => 'station',
+        'rainbow' => 'stars_all',
+        'cat' => null,
+        'astro' => 'sequence',
+        'dj' => 'conditions',
+        'ninja' => 'input',
+        'wizard' => 'algorithms',
+        'pirate' => 'nested_loops',
+        'king' => 'perfect_tutorial',
+        'golden' => 'perfect_station',
+        'party' => 'ambassador',
+        'neon' => 'recruiter',
+    ];
+
+    public function __construct(
+        private readonly LevelRepository $levels,
+        private readonly LevelProgressRepository $progress,
+        private readonly UserRepository $users,
+    ) {}
+
+    /**
+     * Tous les badges du catalogue pour ce joueur, avec date d'obtention et avancement.
+     *
+     * @param LevelProgress[]|null $mine progression déjà chargée (sinon lue en base)
+     */
+    public function evaluate(User $user, ?array $mine = null): array
+    {
+        $mine ??= $this->progress->findForUser($user);
+        $bySlug = [];
+        foreach ($mine as $p) {
+            $bySlug[$p->getLevel()->getSlug()] = $p;
+        }
+        $tracks = $this->tracks();
+        $maxStars = 3 * array_sum(array_map('count', $tracks));
+        $stars = array_sum(array_map(static fn (LevelProgress $p) => $p->getStars(), $mine));
+        $latest = static fn (array $ps) => $ps ? max(array_map(static fn (LevelProgress $p) => $p->getUpdatedAt(), $ps)) : null;
+
+        $out = [];
+        $invites = null;
+        foreach (self::BADGES as $id => $b) {
+            [$current, $target, $at] = match ($b['rule'] ?? 'skill') {
+                'skill' => $this->levelsRule($b['levels'], $bySlug),
+                'levels_done' => [min(\count($mine), $b['count']), $b['count'], $mine ? min(array_map(static fn (LevelProgress $p) => $p->getFirstCompletedAt(), $mine)) : null],
+                'track_done' => $this->levelsRule(array_map(static fn (Level $l) => $l->getSlug(), $tracks[$b['track']] ?? []), $bySlug),
+                'track_perfect' => $this->perfectRule($tracks[$b['track']] ?? [], $bySlug),
+                'stars' => [min($stars, $b['count']), $b['count'], $latest($mine)],
+                'stars_all' => [$stars, $maxStars, $latest($mine)],
+                'registered' => [$user->isGuest() ? 0 : 1, 1, $user->getRegisteredAt()],
+                'invites' => [min($invites ??= $this->users->inviteStats($user)['active'], $b['count']), $b['count'], null],
+            };
+            $earned = $target > 0 && $current >= $target;
+            $badge = [
+                'id' => $id,
+                'kind' => $b['kind'],
+                'earned' => $earned,
+                'earnedAt' => $earned ? $at?->format(\DATE_ATOM) : null,
+                'progress' => ['current' => $current, 'target' => $target],
+            ];
+            if ($b['kind'] === 'skill') {
+                $badge['certificate'] = $this->certificate($b['related'], $bySlug);
+            }
+            $out[] = $badge;
+        }
+
+        return $out;
+    }
+
+    /** @return string[] identifiants des badges obtenus */
+    public function earnedIds(User $user, ?array $mine = null): array
+    {
+        return array_column(array_filter($this->evaluate($user, $mine), static fn (array $b) => $b['earned']), 'id');
+    }
+
+    /** @return string[] couleurs de Bip que le joueur peut choisir */
+    public function unlockedAvatars(User $user, ?array $earned = null): array
+    {
+        $earned ??= $this->earnedIds($user);
+
+        return array_keys(array_filter(self::AVATARS, static fn (?string $badge) => $badge === null || \in_array($badge, $earned, true)));
+    }
+
+    /** Niveau du joueur : un niveau toutes les 3 étoiles. */
+    public static function playerLevel(int $stars): int
+    {
+        return 1 + intdiv($stars, 3);
+    }
+
+    /** @var array<string, Level[]>|null */
+    private ?array $tracksCache = null;
+
+    /** @return array<string, Level[]> */
+    private function tracks(): array
+    {
+        if ($this->tracksCache !== null) {
+            return $this->tracksCache;
+        }
+        $tracks = [];
+        foreach ($this->levels->findBy([], ['track' => 'ASC', 'position' => 'ASC']) as $l) {
+            $tracks[$l->getTrack()][] = $l;
+        }
+
+        return $this->tracksCache = $tracks;
+    }
+
+    private function levelsRule(array $slugs, array $bySlug): array
+    {
+        $done = array_values(array_filter(array_map(static fn (string $s) => $bySlug[$s] ?? null, $slugs)));
+        $at = $done ? max(array_map(static fn (LevelProgress $p) => $p->getFirstCompletedAt(), $done)) : null;
+
+        return [\count($done), \count($slugs), $at];
+    }
+
+    /** @param Level[] $levels */
+    private function perfectRule(array $levels, array $bySlug): array
+    {
+        $perfect = array_values(array_filter(array_map(static fn (Level $l) => $bySlug[$l->getSlug()] ?? null, $levels), static fn (?LevelProgress $p) => $p?->getStars() === 3));
+        $at = $perfect ? max(array_map(static fn (LevelProgress $p) => $p->getUpdatedAt(), $perfect)) : null;
+
+        return [\count($perfect), \count($levels), $at];
+    }
+
+    /** Récapitulatif d'une compétence : niveaux liés, étoiles obtenues. Les noms sont traduits côté web à partir du slug. */
+    private function certificate(array $related, array $bySlug): array
+    {
+        $levels = array_map(static fn (string $s) => ['slug' => $s, 'stars' => isset($bySlug[$s]) ? $bySlug[$s]->getStars() : 0], $related);
+
+        return [
+            'levels' => $levels,
+            'stars' => array_sum(array_column($levels, 'stars')),
+            'maxStars' => 3 * \count($levels),
+        ];
+    }
+}

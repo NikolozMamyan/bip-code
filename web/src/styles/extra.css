@@ -1,0 +1,71 @@
+/* Ajouts à la maquette : comptes, accueil, verrous, notifications */
+
+.blk-icon { display: inline-flex; }
+.lvl-btn:disabled { opacity: .55; }
+.lvl-btn:disabled .lvl-concept { color: #A9A3D9; }
+
+.screen-center { min-height: 100vh; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; color: #C9C4EE; }
+@keyframes spin { to { transform: rotate(360deg) } }
+.loader { width: 42px; height: 42px; border-radius: 50%; border: 4px solid #2C2866; border-top-color: #B6F36B; animation: spin .8s linear infinite; }
+
+/* ---------- Header ---------- */
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.account { position: relative; }
+.account-chip { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 12px 6px 6px; border-radius: 14px; border: 1px solid #2C2866; background: #1A1744; color: #F3F1FF; font-size: 14px; font-weight: 600; }
+.avatar { width: 34px; height: 34px; border-radius: 10px; background: #B9A6FF; color: #16123A; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
+.account-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guest-badge { font-size: 11px; font-weight: 600; color: #FFD25E; background: #2A2563; border-radius: 999px; padding: 2px 8px; }
+.account-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: 290px; background: #1A1744; border: 1px solid #3A3577; border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+.account-id { display: flex; flex-direction: column; gap: 2px; padding: 4px 6px 10px; border-bottom: 1px solid #2C2866; margin-bottom: 6px; }
+.account-id strong { font-size: 16px; }
+.account-id span { font-size: 12px; color: #A9A3D9; overflow-wrap: anywhere; }
+.menu-item { min-height: 40px; padding: 0 10px; border: none; border-radius: 10px; background: transparent; color: #E8E5FF; font-size: 14px; font-weight: 500; text-align: left; }
+.menu-item:hover { background: #2A2563; }
+.menu-item.danger { color: #FF9A7E; }
+.menu-form { display: flex; flex-direction: column; gap: 10px; }
+.menu-warn { margin: 0; font-size: 13px; line-height: 1.5; color: #F1D9DE; }
+.menu-actions { display: flex; justify-content: flex-end; gap: 6px; }
+
+/* ---------- Boutons & formulaires ---------- */
+.btn-primary { min-height: 48px; padding: 0 20px; border-radius: 14px; border: none; background: #B6F36B; color: #14240A; font-size: 16px; font-weight: 700; box-shadow: 0 4px 0 #6FA637; }
+.btn-primary.small, .btn-danger.small { min-height: 40px; font-size: 14px; padding: 0 14px; box-shadow: none; border-radius: 10px; }
+.btn-danger { border: none; background: #FF7E67; color: #2A1010; font-weight: 700; }
+.link-btn { border: none; background: none; padding: 0; color: #B6F36B; font-size: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #3A3577; background: transparent; display: flex; align-items: center; justify-content: center; }
+
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #C9C4EE; }
+.field input { min-height: 46px; border-radius: 12px; border: 2px solid #3A3577; background: #12102F; color: #F3F1FF; font-family: inherit; font-size: 16px; padding: 0 14px; }
+.field input:focus { border-color: #B6F36B; outline: none; }
+.field input[aria-invalid="true"] { border-color: #FF7E67; }
+.field-error { color: #FF9A7E; font-weight: 500; }
+.field-hint { color: #948DCB; font-weight: 500; }
+.form-error { margin: 0; font-size: 14px; color: #FF9A7E; }
+
+/* ---------- Dialogue de connexion ---------- */
+.auth-dialog { border: none; padding: 0; background: transparent; color: #F3F1FF; max-width: calc(100vw - 24px); }
+.auth-dialog::backdrop { background: rgba(11,10,36,.78); }
+.auth-card { width: 420px; max-width: 100%; background: #1A1744; border: 2px solid #3A3577; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px; font-family: 'Fredoka', system-ui, sans-serif; }
+.auth-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.auth-head h2 { margin: 0; font-size: 24px; }
+.auth-tabs { display: flex; gap: 4px; background: #12102F; border-radius: 12px; padding: 4px; }
+.auth-tabs button { flex: 1; min-height: 40px; border: none; border-radius: 9px; background: transparent; color: #C9C4EE; font-size: 14px; font-weight: 600; }
+.auth-tabs button.on { background: #2A2563; color: #F3F1FF; }
+.auth-info { margin: 0; font-size: 14px; line-height: 1.5; color: #FFD25E; background: #2A2563; border-radius: 12px; padding: 10px 12px; }
+
+/* ---------- Victoire ---------- */
+.save-note { font-size: 13px; color: #A9A3D9; }
+.save-error { color: #FF9A7E; }
+.guest-nudge { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.45; color: #D9D5F5; background: #221E52; border-radius: 14px; padding: 10px 14px; }
+
+/* ---------- Accueil ---------- */
+.welcome { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; box-sizing: border-box; }
+.welcome-card { width: 440px; max-width: 100%; background: rgba(26,23,68,.92); border: 1px solid #3A3577; border-radius: 28px; padding: 32px 28px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.welcome-bip { margin-bottom: 4px; }
+.welcome-title { margin: 0; font-size: 44px; font-weight: 700; letter-spacing: -0.01em; }
+.welcome-tag { margin: 0; font-size: 16px; line-height: 1.5; color: #C9C4EE; }
+.welcome-play { width: 100%; justify-content: center; font-size: 20px; margin-top: 8px; }
+.welcome-login { width: 100%; justify-content: center; }
+.welcome-note { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: #948DCB; }
+
+/* ---------- Notification ---------- */
+.toast { position: fixed; left: 16px; right: 16px; bottom: 24px; margin: 0 auto; width: fit-content; z-index: 50; background: #1A1744; border: 2px solid #B6F36B; border-radius: 16px; padding: 12px 18px; font-size: 15px; box-shadow: 0 12px 30px rgba(0,0,0,.45); }

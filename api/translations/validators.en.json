@@ -1,0 +1,9 @@
+{
+  "email.required": "Email is required.",
+  "email.invalid": "This email isn't valid.",
+  "password.required": "Password is required.",
+  "password.too_short": "The password must be at least {{ limit }} characters long.",
+  "display_name.required": "Choose a username.",
+  "display_name.too_short": "The username must be at least {{ limit }} characters long.",
+  "display_name.too_long": "The username must be at most {{ limit }} characters long."
+}

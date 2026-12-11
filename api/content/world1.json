@@ -1,0 +1,1527 @@
+{
+  "track": "world1",
+  "levels": [
+    {
+      "slug": "w1-quai",
+      "optimalBlocks": 9,
+      "maxBlocks": null,
+      "definition": {
+        "map": [
+          "   c.  ",
+          "   ..  ",
+          "R.c.c.E"
+        ],
+        "start": [
+          0,
+          2
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ],
+        "requires": "tutorial"
+      },
+      "content": {
+        "num": "01",
+        "color": "#5FD3FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "left"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "right"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "concept": "Sequence",
+            "name": "The boarding dock",
+            "sector": "Orbit Station · Dock 1",
+            "intro": "Welcome aboard Orbit Station! The dock has a bump: guide me to the airlock and grab the crystals.",
+            "mission": "Collect the 3 crystals and reach the exit. Count the tiles of each straight line before turning.",
+            "conceptTitle": "A program is a list of steps",
+            "conceptText": "Bip runs the blocks one by one, in order. A turn only rotates Bip on the spot: then Bip has to move.",
+            "example": [
+              {
+                "t": "forward(3)",
+                "d": 0
+              },
+              {
+                "t": "left()",
+                "d": 0
+              },
+              {
+                "t": "forward(2)",
+                "d": 0
+              }
+            ],
+            "learned": "You split a path into simple steps: move, turn, move… that's the basis of every program.",
+            "hints": [
+              "Bip faces right at the start. Move 3 tiles before the first turn.",
+              "The path goes up (left), one tile right, then back down (right).",
+              "Solution: forward(3) → left() → forward(2) → right() → forward(1) → right() → forward(2) → left() → forward(2)."
+            ],
+            "checks": [
+              "Use left()",
+              "Use right()",
+              "Collect the 3 crystals and get out"
+            ]
+          },
+          "fr": {
+            "concept": "Séquence",
+            "name": "Le quai d'embarquement",
+            "sector": "Station Orbite · Quai 1",
+            "intro": "Bienvenue à bord de la station Orbite ! Le quai fait une bosse : guide-moi jusqu'au sas en ramassant les cristaux.",
+            "mission": "Ramasse les 3 cristaux et rejoins la sortie. Compte bien les cases de chaque ligne droite avant de tourner.",
+            "conceptTitle": "Un programme, c'est une liste d'étapes",
+            "conceptText": "Bip exécute les blocs un par un, dans l'ordre. Un virage le fait seulement tourner sur place : il faut ensuite avancer.",
+            "example": [
+              {
+                "t": "avancer(3)",
+                "d": 0
+              },
+              {
+                "t": "gauche()",
+                "d": 0
+              },
+              {
+                "t": "avancer(2)",
+                "d": 0
+              }
+            ],
+            "learned": "Tu as découpé un trajet en étapes simples : avancer, tourner, avancer… c'est la base de tout programme.",
+            "hints": [
+              "Bip regarde vers la droite au départ. Il faut avancer de 3 cases avant le premier virage.",
+              "Le chemin monte (gauche), va à droite d'une case, puis redescend (droite).",
+              "Solution : avancer(3) → gauche() → avancer(2) → droite() → avancer(1) → droite() → avancer(2) → gauche() → avancer(2)."
+            ],
+            "checks": [
+              "Utilise gauche()",
+              "Utilise droite()",
+              "Ramasse les 3 cristaux et sors"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "w1-conduits",
+      "optimalBlocks": 6,
+      "maxBlocks": 6,
+      "definition": {
+        "map": [
+          "R..      ",
+          "  c..    ",
+          "    c..  ",
+          "      c.E"
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "repeat"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ]
+      },
+      "content": {
+        "num": "02",
+        "color": "#B9A6FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "repeat"
+            }
+          },
+          {
+            "rule": {
+              "type": "loopBody",
+              "loop": "repeat",
+              "minLength": 4,
+              "contains": [
+                "left",
+                "right"
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          },
+          {
+            "rule": {
+              "type": "maxBlocks",
+              "max": 6
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "concept": "Loops",
+            "name": "The air ducts",
+            "sector": "Orbit Station · Ventilation",
+            "intro": "These ducts go down like stairs. The same step three times… you know what to do!",
+            "mission": "Go down the ducts and collect the 3 crystals, with 6 blocks maximum.",
+            "conceptTitle": "Spot the pattern",
+            "conceptText": "When a group of blocks comes back several times, put it once inside repeat n times.",
+            "example": [
+              {
+                "t": "repeat 3 times:",
+                "d": 0
+              },
+              {
+                "t": "forward(2)",
+                "d": 1
+              },
+              {
+                "t": "right()",
+                "d": 1
+              },
+              {
+                "t": "…",
+                "d": 1
+              }
+            ],
+            "learned": "You spotted a pattern and put it in a loop: 13 blocks become 6.",
+            "hints": [
+              "One step is: forward(2), right(), forward(1), left().",
+              "This pattern comes back 3 times. After the loop, one last forward is left.",
+              "Solution: repeat 3 times: [forward(2), right(), forward(1), left()] then forward(2)."
+            ],
+            "checks": [
+              "Add a repeat loop",
+              "Put one whole step inside the loop",
+              "Collect the 3 crystals and get out",
+              "6 blocks maximum"
+            ]
+          },
+          "fr": {
+            "concept": "Boucles",
+            "name": "Les conduits d'aération",
+            "sector": "Station Orbite · Ventilation",
+            "intro": "Ces conduits descendent en escalier. Trois fois la même marche… tu sais quoi faire !",
+            "mission": "Descends les conduits et ramasse les 3 cristaux, avec 6 blocs maximum.",
+            "conceptTitle": "Repère le motif",
+            "conceptText": "Quand un groupe de blocs revient plusieurs fois à l'identique, mets-le une seule fois dans répéter n fois.",
+            "example": [
+              {
+                "t": "répéter 3 fois :",
+                "d": 0
+              },
+              {
+                "t": "avancer(2)",
+                "d": 1
+              },
+              {
+                "t": "droite()",
+                "d": 1
+              },
+              {
+                "t": "…",
+                "d": 1
+              }
+            ],
+            "learned": "Tu as repéré un motif et tu l'as mis dans une boucle : 13 blocs deviennent 6.",
+            "hints": [
+              "Une marche, c'est : avancer(2), droite(), avancer(1), gauche().",
+              "Ce motif revient 3 fois. Après la boucle, il reste un dernier avancer.",
+              "Solution : répéter 3 fois : [avancer(2), droite(), avancer(1), gauche()] puis avancer(2)."
+            ],
+            "checks": [
+              "Ajoute une boucle répéter",
+              "Mets une marche complète dans la boucle",
+              "Ramasse les 3 cristaux et sors",
+              "6 blocs maximum"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "w1-plateformes",
+      "optimalBlocks": 4,
+      "maxBlocks": 4,
+      "definition": {
+        "map": [
+          "R .c .c .c E"
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "palette": [
+          "move",
+          "jump",
+          "left",
+          "right",
+          "repeat"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ]
+      },
+      "content": {
+        "num": "03",
+        "color": "#B6F36B",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "jump"
+            }
+          },
+          {
+            "rule": {
+              "type": "loopBody",
+              "loop": "repeat",
+              "minLength": 2,
+              "contains": [
+                "jump",
+                "move"
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          },
+          {
+            "rule": {
+              "type": "maxBlocks",
+              "max": 4
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "concept": "Jumps",
+            "name": "The floating platforms",
+            "sector": "Orbit Station · Cargo hold",
+            "intro": "The cargo hold floor has holes! jump() takes me over one empty tile.",
+            "mission": "Jump from platform to platform to the exit and collect the 3 crystals. 4 blocks maximum.",
+            "conceptTitle": "Jump = move 2 tiles",
+            "conceptText": "jump() goes over the tile in front of Bip and lands on the next one. Perfect for holes… and it fits in a loop!",
+            "example": [
+              {
+                "t": "repeat 3 times:",
+                "d": 0
+              },
+              {
+                "t": "jump()",
+                "d": 1
+              },
+              {
+                "t": "forward(1)",
+                "d": 1
+              }
+            ],
+            "learned": "Jump, step, jump, step: even a new move can be repeated with a loop.",
+            "hints": [
+              "In front of Bip: a hole, then a platform, then a crystal.",
+              "The pattern is jump() then forward(1). It comes back 3 times, then one last jump.",
+              "Solution: repeat 3 times: [jump(), forward(1)] then jump()."
+            ],
+            "checks": [
+              "Use jump()",
+              "Put jump() and forward() in a loop",
+              "Collect the 3 crystals and get out",
+              "4 blocks maximum"
+            ]
+          },
+          "fr": {
+            "concept": "Sauts",
+            "name": "Les plateformes flottantes",
+            "sector": "Station Orbite · Soute",
+            "intro": "Le sol de la soute a des trous ! sauter() me fait passer par-dessus une case vide.",
+            "mission": "Saute de plateforme en plateforme jusqu'à la sortie et ramasse les 3 cristaux. 4 blocs maximum.",
+            "conceptTitle": "Sauter = avancer de 2 cases",
+            "conceptText": "sauter() passe par-dessus la case devant Bip et atterrit sur la suivante. Parfait pour les trous… et ça se met dans une boucle !",
+            "example": [
+              {
+                "t": "répéter 3 fois :",
+                "d": 0
+              },
+              {
+                "t": "sauter()",
+                "d": 1
+              },
+              {
+                "t": "avancer(1)",
+                "d": 1
+              }
+            ],
+            "learned": "Saut, pas, saut, pas : même un mouvement nouveau se répète avec une boucle.",
+            "hints": [
+              "Devant Bip : un trou, puis une plateforme, puis un cristal.",
+              "Le motif est sauter() puis avancer(1). Il revient 3 fois, puis un dernier saut.",
+              "Solution : répéter 3 fois : [sauter(), avancer(1)] puis sauter()."
+            ],
+            "checks": [
+              "Utilise sauter()",
+              "Mets sauter() et avancer() dans une boucle",
+              "Ramasse les 3 cristaux et sors",
+              "4 blocs maximum"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "w1-code",
+      "optimalBlocks": 6,
+      "maxBlocks": null,
+      "definition": {
+        "map": [
+          "####T###",
+          "#R..D..#",
+          "######.#",
+          "######E#",
+          "########"
+        ],
+        "start": [
+          1,
+          1
+        ],
+        "palette": [
+          "read",
+          "setvar",
+          "move",
+          "left",
+          "right",
+          "open"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "code": 17
+          },
+          {
+            "code": 58
+          },
+          {
+            "code": 203
+          }
+        ],
+        "doorCode": 17
+      },
+      "content": {
+        "num": "04",
+        "color": "#FFD25E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "read"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "open"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "concept": "Variables",
+            "name": "The code of the day",
+            "sector": "Orbit Station · Security airlock",
+            "intro": "The airlock code changes every time! No way to learn it by heart: you have to read it on the terminal.",
+            "mission": "Open the airlock and reach the exit. The code changes on every try: your program has to read it by itself.",
+            "conceptTitle": "A variable can receive a value you read",
+            "conceptText": "code = read_terminal() stores the displayed number into code, whatever it is. The program works for every code.",
+            "example": [
+              {
+                "t": "code = read_terminal()",
+                "d": 0
+              },
+              {
+                "t": "…",
+                "d": 0
+              },
+              {
+                "t": "open_door()  # reads code",
+                "d": 0
+              }
+            ],
+            "learned": "Your variable received a changing value: your program works for any code.",
+            "hints": [
+              "Try code = 17: it works once… then the code changes! Use the read_terminal() block instead.",
+              "Read the code, move up to the door (2 tiles), open it.",
+              "Solution: code = read_terminal() → forward(2) → open_door() → forward(3) → right() → forward(2)."
+            ],
+            "checks": [
+              "Read the code with read_terminal()",
+              "Open the door",
+              "Succeed with every code"
+            ]
+          },
+          "fr": {
+            "concept": "Variables",
+            "name": "Le code du jour",
+            "sector": "Station Orbite · Sas de sécurité",
+            "intro": "Le code du sas change à chaque fois ! Impossible de l'apprendre par cœur : il faut le lire sur le terminal.",
+            "mission": "Ouvre le sas et rejoins la sortie. Le code change à chaque essai : ton programme doit le lire lui-même.",
+            "conceptTitle": "Une variable peut recevoir une valeur lue",
+            "conceptText": "code = lire_terminal() range dans code le nombre affiché, quel qu'il soit. Le programme marche pour tous les codes.",
+            "example": [
+              {
+                "t": "code = lire_terminal()",
+                "d": 0
+              },
+              {
+                "t": "…",
+                "d": 0
+              },
+              {
+                "t": "ouvrir_porte()  # lit code",
+                "d": 0
+              }
+            ],
+            "learned": "Ta variable a reçu une valeur qui change : ton programme marche pour n'importe quel code.",
+            "hints": [
+              "Essaie code = 17 : ça marche une fois… puis le code change ! Utilise plutôt le bloc lire_terminal().",
+              "Lis le code, avance jusqu'à la porte (2 cases), ouvre-la.",
+              "Solution : code = lire_terminal() → avancer(2) → ouvrir_porte() → avancer(3) → droite() → avancer(2)."
+            ],
+            "checks": [
+              "Lis le code avec lire_terminal()",
+              "Ouvre la porte",
+              "Réussis avec tous les codes"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "w1-feu",
+      "optimalBlocks": 6,
+      "maxBlocks": null,
+      "definition": {
+        "map": [
+          "#########",
+          "#R.S.D.E#",
+          "#########"
+        ],
+        "start": [
+          1,
+          1
+        ],
+        "palette": [
+          "setvar",
+          "cond",
+          "move",
+          "open",
+          "left",
+          "right"
+        ],
+        "conds": [
+          "sigG",
+          "sigR"
+        ],
+        "worlds": [
+          {
+            "code": 12,
+            "signal": "vert"
+          },
+          {
+            "code": 34,
+            "signal": "rouge"
+          }
+        ],
+        "doorCode": 12
+      },
+      "content": {
+        "num": "05",
+        "color": "#FF9A7E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "cond"
+            }
+          },
+          {
+            "rule": {
+              "type": "varEquals",
+              "value": 12
+            }
+          },
+          {
+            "rule": {
+              "type": "varEquals",
+              "value": 34
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "concept": "Conditions",
+            "name": "The coded light",
+            "sector": "Orbit Station · Engine room",
+            "intro": "The light gives the code! Green: it's 12. Red: it's 34. And it changes on every try…",
+            "mission": "Pick the right code from the light's color, open the door and get out. Green light → code 12, red light → code 34.",
+            "conceptTitle": "A condition can choose a value",
+            "conceptText": "In the if and in the else, you can store a different value in the same variable. The rest of the program uses the right code.",
+            "example": [
+              {
+                "t": "if signal == \"green\":",
+                "d": 0
+              },
+              {
+                "t": "code = 12",
+                "d": 1
+              },
+              {
+                "t": "else:",
+                "d": 0
+              },
+              {
+                "t": "code = 34",
+                "d": 1
+              }
+            ],
+            "learned": "The condition picked the right value for your variable: the program adapts to the light.",
+            "hints": [
+              "Start with an if … else block: the light can be seen from afar, no need to walk to it.",
+              "In the if: code = 12. In the else: code = 34. Then move up to the door.",
+              "Solution: if signal == \"green\": code = 12 / else: code = 34 → forward(3) → open_door() → forward(3)."
+            ],
+            "checks": [
+              "Add an if … else block",
+              "Store 12 in code when the light is green",
+              "Store 34 in code when the light is red",
+              "Succeed with both colors"
+            ]
+          },
+          "fr": {
+            "concept": "Conditions",
+            "name": "Le feu codé",
+            "sector": "Station Orbite · Salle des machines",
+            "intro": "Le feu donne le code ! Vert : c'est 12. Rouge : c'est 34. Et il change à chaque essai…",
+            "mission": "Choisis le bon code selon la couleur du feu, ouvre la porte et sors. Feu vert → code 12, feu rouge → code 34.",
+            "conceptTitle": "Une condition peut choisir une valeur",
+            "conceptText": "Dans le si et dans le sinon, tu peux ranger une valeur différente dans la même variable. La suite du programme utilise le bon code.",
+            "example": [
+              {
+                "t": "si signal == \"vert\" :",
+                "d": 0
+              },
+              {
+                "t": "code = 12",
+                "d": 1
+              },
+              {
+                "t": "sinon :",
+                "d": 0
+              },
+              {
+                "t": "code = 34",
+                "d": 1
+              }
+            ],
+            "learned": "La condition a choisi la bonne valeur pour ta variable : le programme s'adapte au feu.",
+            "hints": [
+              "Commence par un bloc si … sinon : le feu se voit de loin, pas besoin d'y aller.",
+              "Dans le si : code = 12. Dans le sinon : code = 34. Ensuite avance jusqu'à la porte.",
+              "Solution : si signal == \"vert\" : code = 12 / sinon : code = 34 → avancer(3) → ouvrir_porte() → avancer(3)."
+            ],
+            "checks": [
+              "Ajoute un bloc si … sinon",
+              "Range 12 dans code quand le feu est vert",
+              "Range 34 dans code quand le feu est rouge",
+              "Réussis avec les deux couleurs"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "w1-labyrinthe",
+      "optimalBlocks": 4,
+      "maxBlocks": 5,
+      "definition": {
+        "map": [
+          "########",
+          "##c...c#",
+          "##.###.#",
+          "##..E#.#",
+          "######.#",
+          "#R....c#",
+          "########"
+        ],
+        "start": [
+          1,
+          5
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "cond",
+          "loopwhile"
+        ],
+        "conds": [
+          "wallA"
+        ],
+        "worlds": [
+          {}
+        ]
+      },
+      "content": {
+        "num": "06",
+        "color": "#57E389",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "loopwhile"
+            }
+          },
+          {
+            "rule": {
+              "type": "loopBody",
+              "loop": "loopwhile",
+              "contains": [
+                "cond"
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          },
+          {
+            "rule": {
+              "type": "maxBlocks",
+              "max": 5
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "concept": "Algorithm",
+            "name": "The spiral maze",
+            "sector": "Orbit Station · Corridors",
+            "intro": "A real maze! But it has a secret: at every wall, just turn left.",
+            "mission": "Get out of the maze and collect the 3 crystals, with 5 blocks maximum. No way to write it all by hand!",
+            "conceptTitle": "One simple rule, repeated",
+            "conceptText": "Instead of counting tiles, give Bip a rule: if there's a wall ahead, turn; otherwise, move. while repeats the rule until the exit.",
+            "example": [
+              {
+                "t": "while not arrived:",
+                "d": 0
+              },
+              {
+                "t": "if ahead == \"wall\":",
+                "d": 1
+              },
+              {
+                "t": "left()",
+                "d": 2
+              },
+              {
+                "t": "else:",
+                "d": 1
+              },
+              {
+                "t": "forward(1)",
+                "d": 2
+              }
+            ],
+            "learned": "A 4-block rule solved a whole maze: that's an algorithm.",
+            "hints": [
+              "Look at the path: at every corner, Bip always turns left.",
+              "Put an if ahead == \"wall\" inside a while not arrived loop.",
+              "Solution: while not arrived: [ if ahead == \"wall\": left() / else: forward(1) ]."
+            ],
+            "checks": [
+              "Use while not arrived",
+              "Inside the loop, test for a wall ahead",
+              "Collect the 3 crystals and get out",
+              "5 blocks maximum"
+            ]
+          },
+          "fr": {
+            "concept": "Algorithme",
+            "name": "Le labyrinthe en spirale",
+            "sector": "Station Orbite · Couloirs",
+            "intro": "Un vrai labyrinthe ! Mais il a un secret : à chaque mur, il suffit de tourner à gauche.",
+            "mission": "Sors du labyrinthe en ramassant les 3 cristaux, avec 5 blocs maximum. Impossible de tout écrire à la main !",
+            "conceptTitle": "Une règle simple, répétée",
+            "conceptText": "Plutôt que de compter les cases, donne une règle à Bip : s'il y a un mur devant, il tourne ; sinon, il avance. tant que répète la règle jusqu'à la sortie.",
+            "example": [
+              {
+                "t": "tant que non arrivé :",
+                "d": 0
+              },
+              {
+                "t": "si devant == \"mur\" :",
+                "d": 1
+              },
+              {
+                "t": "gauche()",
+                "d": 2
+              },
+              {
+                "t": "sinon :",
+                "d": 1
+              },
+              {
+                "t": "avancer(1)",
+                "d": 2
+              }
+            ],
+            "learned": "Une règle de 4 blocs a résolu tout un labyrinthe : c'est ça, un algorithme.",
+            "hints": [
+              "Regarde le chemin : à chaque coin, Bip tourne toujours à gauche.",
+              "Mets un si devant == \"mur\" dans une boucle tant que non arrivé.",
+              "Solution : tant que non arrivé : [ si devant == \"mur\" : gauche() / sinon : avancer(1) ]."
+            ],
+            "checks": [
+              "Utilise tant que non arrivé",
+              "Dans la boucle, teste s'il y a un mur devant",
+              "Ramasse les 3 cristaux et sors",
+              "5 blocs maximum"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "w1-gardes",
+      "optimalBlocks": 4,
+      "maxBlocks": 4,
+      "definition": {
+        "map": [
+          "E c .",
+          "     ",
+          "    c",
+          "     ",
+          "R c ."
+        ],
+        "start": [
+          0,
+          4
+        ],
+        "palette": [
+          "move",
+          "jump",
+          "left",
+          "right",
+          "repeat"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ]
+      },
+      "content": {
+        "num": "07",
+        "color": "#B9A6FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "loopBody",
+              "loop": "repeat",
+              "contains": [
+                "repeat"
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "jump"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          },
+          {
+            "rule": {
+              "type": "maxBlocks",
+              "max": 4
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "concept": "Nested loops",
+            "name": "The guard round",
+            "sector": "Orbit Station · Upper deck",
+            "intro": "The upper deck is full of holes. Two jumps, a turn… three times. A loop inside a loop?",
+            "mission": "Go around the deck jumping over the holes and collect the 3 crystals, with 4 blocks maximum.",
+            "conceptTitle": "A loop inside a loop",
+            "conceptText": "A loop can contain another one. The inner loop does one side, the outer loop repeats the sides.",
+            "example": [
+              {
+                "t": "repeat 3 times:",
+                "d": 0
+              },
+              {
+                "t": "repeat 2 times:",
+                "d": 1
+              },
+              {
+                "t": "jump()",
+                "d": 2
+              },
+              {
+                "t": "left()",
+                "d": 1
+              }
+            ],
+            "learned": "A loop inside a loop: 8 blocks become 4. You code like a pro!",
+            "hints": [
+              "One side of the deck is: jump(), jump(), then left().",
+              "The two jumps can go inside repeat 2 times. And the whole side comes back 3 times.",
+              "Solution: repeat 3 times: [ repeat 2 times: [jump()], left() ]."
+            ],
+            "checks": [
+              "Put a repeat loop inside another one",
+              "Use jump()",
+              "Collect the 3 crystals and get out",
+              "4 blocks maximum"
+            ]
+          },
+          "fr": {
+            "concept": "Boucles imbriquées",
+            "name": "La ronde des gardes",
+            "sector": "Station Orbite · Pont supérieur",
+            "intro": "Le pont supérieur est criblé de trous. Deux sauts, un virage… trois fois. Une boucle dans une boucle ?",
+            "mission": "Fais le tour du pont en sautant par-dessus les trous et ramasse les 3 cristaux, avec 4 blocs maximum.",
+            "conceptTitle": "Une boucle dans une boucle",
+            "conceptText": "Une boucle peut en contenir une autre. La boucle intérieure fait un côté, la boucle extérieure répète les côtés.",
+            "example": [
+              {
+                "t": "répéter 3 fois :",
+                "d": 0
+              },
+              {
+                "t": "répéter 2 fois :",
+                "d": 1
+              },
+              {
+                "t": "sauter()",
+                "d": 2
+              },
+              {
+                "t": "gauche()",
+                "d": 1
+              }
+            ],
+            "learned": "Boucle dans une boucle : 8 blocs deviennent 4. Tu programmes comme un pro !",
+            "hints": [
+              "Un côté du pont, c'est : sauter(), sauter(), puis gauche().",
+              "Les deux sauts peuvent aller dans répéter 2 fois. Et le côté entier revient 3 fois.",
+              "Solution : répéter 3 fois : [ répéter 2 fois : [sauter()], gauche() ]."
+            ],
+            "checks": [
+              "Mets une boucle répéter dans une autre",
+              "Utilise sauter()",
+              "Ramasse les 3 cristaux et sors",
+              "4 blocs maximum"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "w1-sinueux",
+      "optimalBlocks": 7,
+      "maxBlocks": 8,
+      "definition": {
+        "map": [
+          "###########",
+          "####.c..###",
+          "####.##.###",
+          "#R.c.##c.E#",
+          "###########"
+        ],
+        "start": [
+          1,
+          3
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "cond",
+          "loopwhile"
+        ],
+        "conds": [
+          "wallA"
+        ],
+        "worlds": [
+          {}
+        ]
+      },
+      "content": {
+        "num": "08",
+        "color": "#FF9A7E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "loopwhile"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "right"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          },
+          {
+            "rule": {
+              "type": "maxBlocks",
+              "max": 8
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "concept": "If inside if",
+            "name": "The winding corridors",
+            "sector": "Orbit Station · Maintenance",
+            "intro": "Here the corridors turn left AND right. Turning left isn't enough anymore… what if it's still a wall?",
+            "mission": "Cross the winding corridors and collect the 3 crystals, with 8 blocks maximum.",
+            "conceptTitle": "A condition inside a condition",
+            "conceptText": "After turning left, Bip can check again: still a wall? Then it was the wrong side, so Bip turns around to the right.",
+            "example": [
+              {
+                "t": "if ahead == \"wall\":",
+                "d": 0
+              },
+              {
+                "t": "left()",
+                "d": 1
+              },
+              {
+                "t": "if ahead == \"wall\":",
+                "d": 1
+              },
+              {
+                "t": "right()",
+                "d": 2
+              },
+              {
+                "t": "right()",
+                "d": 2
+              }
+            ],
+            "learned": "An if inside an if: Bip tries left, otherwise takes the right. Your algorithm can choose!",
+            "hints": [
+              "Keep the maze rule: while not arrived, if wall ahead… else forward(1).",
+              "When Bip has turned left and still sees a wall, two right() put it the right way.",
+              "Solution: while not arrived: [ if ahead == \"wall\": [left(), if ahead == \"wall\": [right(), right()]] / else: forward(1) ]."
+            ],
+            "checks": [
+              "Use while not arrived",
+              "Use right() for the right turns",
+              "Collect the 3 crystals and get out",
+              "8 blocks maximum"
+            ]
+          },
+          "fr": {
+            "concept": "Si dans un si",
+            "name": "Les couloirs sinueux",
+            "sector": "Station Orbite · Maintenance",
+            "intro": "Ici les couloirs tournent à gauche ET à droite. Tourner à gauche ne suffit plus… et si c'est encore un mur ?",
+            "mission": "Traverse les couloirs sinueux et ramasse les 3 cristaux, avec 8 blocs maximum.",
+            "conceptTitle": "Une condition dans une condition",
+            "conceptText": "Après avoir tourné à gauche, Bip peut vérifier à nouveau : encore un mur ? Alors c'était le mauvais côté, il fait demi-tour vers la droite.",
+            "example": [
+              {
+                "t": "si devant == \"mur\" :",
+                "d": 0
+              },
+              {
+                "t": "gauche()",
+                "d": 1
+              },
+              {
+                "t": "si devant == \"mur\" :",
+                "d": 1
+              },
+              {
+                "t": "droite()",
+                "d": 2
+              },
+              {
+                "t": "droite()",
+                "d": 2
+              }
+            ],
+            "learned": "Un si dans un si : Bip essaie la gauche, et sinon prend la droite. Ton algorithme sait choisir !",
+            "hints": [
+              "Garde la règle du labyrinthe : tant que non arrivé, si mur devant… sinon avancer(1).",
+              "Quand Bip a tourné à gauche et voit encore un mur, deux droite() le remettent dans le bon sens.",
+              "Solution : tant que non arrivé : [ si devant == \"mur\" : [gauche(), si devant == \"mur\" : [droite(), droite()]] / sinon : avancer(1) ]."
+            ],
+            "checks": [
+              "Utilise tant que non arrivé",
+              "Utilise droite() pour les virages à droite",
+              "Ramasse les 3 cristaux et sors",
+              "8 blocs maximum"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "w1-pieges",
+      "optimalBlocks": 6,
+      "maxBlocks": 7,
+      "definition": {
+        "map": [
+          "#########",
+          "#Ec....c#",
+          "#######.#",
+          "#######.#",
+          "#######.#",
+          "#R....c.#",
+          "#########"
+        ],
+        "start": [
+          1,
+          5
+        ],
+        "palette": [
+          "move",
+          "jump",
+          "left",
+          "right",
+          "cond",
+          "loopwhile"
+        ],
+        "conds": [
+          "trapA",
+          "wallA"
+        ],
+        "worlds": [
+          {
+            "trapsAt": [
+              [
+                3,
+                5
+              ],
+              [
+                7,
+                3
+              ],
+              [
+                4,
+                1
+              ]
+            ]
+          },
+          {
+            "trapsAt": [
+              [
+                5,
+                5
+              ],
+              [
+                7,
+                2
+              ],
+              [
+                5,
+                1
+              ]
+            ]
+          },
+          {
+            "trapsAt": [
+              [
+                4,
+                5
+              ],
+              [
+                7,
+                4
+              ],
+              [
+                3,
+                1
+              ]
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "09",
+        "color": "#5FD3FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "jump"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "loopwhile"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          },
+          {
+            "rule": {
+              "type": "maxBlocks",
+              "max": 7
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "concept": "Challenge",
+            "name": "The trapped maze",
+            "sector": "Orbit Station · Forbidden zone",
+            "intro": "Traps in the maze, and they move on every try! I'll have to look ahead at every step.",
+            "mission": "Get out of the maze: jump the traps, turn at the walls, collect the 3 crystals. 7 blocks maximum, and it must work with every draw.",
+            "conceptTitle": "Several rules, in the right order",
+            "conceptText": "First: a trap ahead? Jump. Otherwise: a wall? Turn. Otherwise: move. The order of the tests matters!",
+            "example": [
+              {
+                "t": "if ahead == \"trap\":",
+                "d": 0
+              },
+              {
+                "t": "jump()",
+                "d": 1
+              },
+              {
+                "t": "else:",
+                "d": 0
+              },
+              {
+                "t": "if ahead == \"wall\":",
+                "d": 1
+              },
+              {
+                "t": "left()",
+                "d": 2
+              },
+              {
+                "t": "else:",
+                "d": 1
+              },
+              {
+                "t": "forward(1)",
+                "d": 2
+              }
+            ],
+            "learned": "Three well-ordered rules: your program makes it whatever the draw.",
+            "hints": [
+              "The maze always turns left, like the spiral.",
+              "Test the trap first. In the else, put the wall rule.",
+              "Solution: while not arrived: [ if ahead == \"trap\": jump() / else: [ if ahead == \"wall\": left() / else: forward(1) ] ]."
+            ],
+            "checks": [
+              "Jump over the traps",
+              "Use while not arrived",
+              "Succeed with every trap layout",
+              "7 blocks maximum"
+            ]
+          },
+          "fr": {
+            "concept": "Défi",
+            "name": "Le labyrinthe piégé",
+            "sector": "Station Orbite · Zone interdite",
+            "intro": "Des pièges dans le labyrinthe, et ils bougent à chaque essai ! Il va falloir regarder devant moi à chaque pas.",
+            "mission": "Sors du labyrinthe : saute les pièges, tourne aux murs, ramasse les 3 cristaux. 7 blocs maximum, et ça doit marcher à chaque tirage.",
+            "conceptTitle": "Plusieurs règles, dans le bon ordre",
+            "conceptText": "D'abord : un piège devant ? On saute. Sinon : un mur ? On tourne. Sinon : on avance. L'ordre des tests compte !",
+            "example": [
+              {
+                "t": "si devant == \"piège\" :",
+                "d": 0
+              },
+              {
+                "t": "sauter()",
+                "d": 1
+              },
+              {
+                "t": "sinon :",
+                "d": 0
+              },
+              {
+                "t": "si devant == \"mur\" :",
+                "d": 1
+              },
+              {
+                "t": "gauche()",
+                "d": 2
+              },
+              {
+                "t": "sinon :",
+                "d": 1
+              },
+              {
+                "t": "avancer(1)",
+                "d": 2
+              }
+            ],
+            "learned": "Trois règles bien rangées : ton programme s'en sort quel que soit le tirage.",
+            "hints": [
+              "Le labyrinthe tourne toujours à gauche, comme la spirale.",
+              "Teste d'abord le piège. Dans le sinon, mets la règle du mur.",
+              "Solution : tant que non arrivé : [ si devant == \"piège\" : sauter() / sinon : [ si devant == \"mur\" : gauche() / sinon : avancer(1) ] ]."
+            ],
+            "checks": [
+              "Saute par-dessus les pièges",
+              "Utilise tant que non arrivé",
+              "Réussis avec tous les tirages de pièges",
+              "7 blocs maximum"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "w1-coeur",
+      "optimalBlocks": 9,
+      "maxBlocks": 10,
+      "definition": {
+        "map": [
+          "##########",
+          "########E#",
+          "########.#",
+          "########.#",
+          "###T####.#",
+          "#R.Dc...c#",
+          "##########"
+        ],
+        "start": [
+          1,
+          5
+        ],
+        "palette": [
+          "read",
+          "setvar",
+          "move",
+          "jump",
+          "left",
+          "right",
+          "open",
+          "cond",
+          "loopwhile"
+        ],
+        "conds": [
+          "trapA",
+          "wallA"
+        ],
+        "worlds": [
+          {
+            "trapsAt": [
+              [
+                5,
+                5
+              ],
+              [
+                8,
+                3
+              ]
+            ],
+            "code": 71
+          },
+          {
+            "trapsAt": [
+              [
+                6,
+                5
+              ],
+              [
+                8,
+                4
+              ]
+            ],
+            "code": 305
+          },
+          {
+            "trapsAt": [
+              [
+                7,
+                5
+              ],
+              [
+                8,
+                2
+              ]
+            ],
+            "code": 9
+          }
+        ],
+        "doorCode": 71
+      },
+      "content": {
+        "num": "10",
+        "color": "#FFD25E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "read"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "open"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "loopwhile"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "en": {
+            "concept": "Finale",
+            "name": "The heart of the station",
+            "sector": "Orbit Station · Core",
+            "intro": "The heart of the station! An airlock with a changing code, then a trapped corridor. Everything you've learned, all at once.",
+            "mission": "Read the code, open the airlock, then cross the trapped corridor to the exit and collect the 2 crystals. 10 blocks maximum.",
+            "conceptTitle": "Putting the pieces together",
+            "conceptText": "A real program chains steps: first a sequence (read, move, open), then a smart loop for the rest of the way.",
+            "example": [
+              {
+                "t": "code = read_terminal()",
+                "d": 0
+              },
+              {
+                "t": "forward(1)",
+                "d": 0
+              },
+              {
+                "t": "open_door()",
+                "d": 0
+              },
+              {
+                "t": "while not arrived:",
+                "d": 0
+              },
+              {
+                "t": "…",
+                "d": 1
+              }
+            ],
+            "learned": "Variable, sequence, loop, conditions: you saved Orbit Station. Well done, coder!",
+            "hints": [
+              "Start like at the security airlock: read the code, move up to the door, open it.",
+              "After the door, it's the trapped maze: same loop, same rules.",
+              "Solution: code = read_terminal() → forward(1) → open_door() → while not arrived: [ if ahead == \"trap\": jump() / else: [ if ahead == \"wall\": left() / else: forward(1) ] ]."
+            ],
+            "checks": [
+              "Read the terminal code",
+              "Open the airlock",
+              "Use while not arrived",
+              "Succeed with every draw"
+            ]
+          },
+          "fr": {
+            "concept": "Finale",
+            "name": "Le cœur de la station",
+            "sector": "Station Orbite · Cœur",
+            "intro": "Le cœur de la station ! Un sas au code changeant, puis un couloir piégé. Tout ce que tu as appris, d'un coup.",
+            "mission": "Lis le code, ouvre le sas, puis traverse le couloir piégé jusqu'à la sortie en ramassant les 2 cristaux. 10 blocs maximum.",
+            "conceptTitle": "Assembler les morceaux",
+            "conceptText": "Un vrai programme enchaîne des étapes : d'abord une séquence (lire, avancer, ouvrir), puis une boucle intelligente pour le reste du trajet.",
+            "example": [
+              {
+                "t": "code = lire_terminal()",
+                "d": 0
+              },
+              {
+                "t": "avancer(1)",
+                "d": 0
+              },
+              {
+                "t": "ouvrir_porte()",
+                "d": 0
+              },
+              {
+                "t": "tant que non arrivé :",
+                "d": 0
+              },
+              {
+                "t": "…",
+                "d": 1
+              }
+            ],
+            "learned": "Variable, séquence, boucle, conditions : tu as sauvé la station Orbite. Bravo, programmeur !",
+            "hints": [
+              "Commence comme au sas de sécurité : lire le code, avancer jusqu'à la porte, l'ouvrir.",
+              "Après la porte, c'est le labyrinthe piégé : même boucle, mêmes règles.",
+              "Solution : code = lire_terminal() → avancer(1) → ouvrir_porte() → tant que non arrivé : [ si devant == \"piège\" : sauter() / sinon : [ si devant == \"mur\" : gauche() / sinon : avancer(1) ] ]."
+            ],
+            "checks": [
+              "Lis le code du terminal",
+              "Ouvre le sas",
+              "Utilise tant que non arrivé",
+              "Réussis avec tous les tirages"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
