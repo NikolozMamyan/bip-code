@@ -3,6 +3,7 @@
 #   bash deploy/deploy.sh
 # Le front est construit sur le serveur avec le Node d'o2switch (NODE_BIN), sinon web/dist doit avoir été envoyé.
 set -euo pipefail
+umask 022
 
 APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 WEB_ROOT="${WEB_ROOT:-$HOME/code.optiwebsolutions.fr/public}"
