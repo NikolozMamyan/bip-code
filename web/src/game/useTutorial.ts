@@ -314,6 +314,7 @@ export function useTutorial() {
     remove: (id) => editProg((d) => { removeNode(d, id) }),
     move: (id, dest) => {
       play('add')
+      localStorage.setItem('bipcode.guide.drag', '1')
       editProg((d) => { moveNode(d, id, dest) })
     },
     bump: (id, delta) => update(id, (b) => { b.n = Math.max(1, Math.min(9, (b.n ?? 1) + delta)) }),
@@ -472,8 +473,12 @@ export function useTutorial() {
     newBadges: save.result?.newBadges ?? NO_BADGES,
   }
 
+  // Blocs déjà passés pendant l'exécution, et bloc fautif en cas d'échec
+  const trail = useMemo(() => new Set(run.frames?.slice(0, run.fi + 1).map((f) => f.active).filter((x): x is string => !!x)), [run.frames, run.fi])
+  const errId = run.outcome === 'fail' ? frame?.active ?? null : null
+
   return {
-    status, retryLoad, win,
+    status, retryLoad, win, trail, errId,
     track, allLevels, levels, L, level, def, slug, stars, totalStars, isOpen,
     prog, target, targetLabel, count, over, maxBlocks,
     world: def?.worlds[worldIndex] ?? {}, worldIndex,

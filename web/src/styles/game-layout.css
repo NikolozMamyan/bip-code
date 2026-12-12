@@ -75,3 +75,27 @@
 .row.drop-before { box-shadow: 0 -3px 0 #B6F36B; border-radius: 2px; }
 .row.drop-in .slot { border-color: #B6F36B; border-style: solid; color: #B6F36B; background: rgba(182,243,107,.14); }
 .drag-ghost { position: fixed; z-index: 200; pointer-events: none; transform: translate(-20px, -50%) rotate(-2deg); color: #16123A; font-size: 14px; font-weight: 700; border-radius: 11px; padding: 8px 14px; box-shadow: 0 10px 24px rgba(0,0,0,.5); white-space: pre; }
+
+/* Lisibilité du programme : rails de boucles / si, blocs déjà exécutés, bloc fautif */
+.rails { flex: none; align-self: stretch; display: flex; margin: -3px 0; }
+.rails i { width: 24px; position: relative; }
+.rails b { position: absolute; left: 8px; top: 0; bottom: 0; width: 5px; border-radius: 3px; opacity: .85; }
+.row-block.done .blk-box { opacity: .55; filter: saturate(.7); }
+.row-block.done .ln::after { content: '✓'; margin-left: 2px; color: #B6F36B; }
+.row-block.err .blk-box { box-shadow: 0 0 0 3px #FF5A5A, 0 0 18px rgba(255,90,90,.55); animation: blk-shake .4s ease 2; }
+.row-block.err .ln { color: #FF7A6B; font-weight: 700; }
+@keyframes blk-shake { 0%, 100% { transform: translateX(0) } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+.prog .blk.act { z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .row-block.err .blk-box { animation: none; } }
+
+/* Main guide des premiers niveaux */
+.guide { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+.guide-ring { position: fixed; border-radius: 16px; border: 3px solid #B6F36B; box-shadow: 0 0 0 4px rgba(182,243,107,.25), 0 0 24px rgba(182,243,107,.5); animation: guide-pulse 1.2s ease-in-out infinite; }
+.guide-hand { position: fixed; font-size: 36px; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); animation: guide-tap 1.2s ease-in-out infinite; }
+.guide-hand.up { animation-name: guide-tap-down; }
+.guide-tip { position: fixed; width: 260px; padding: 10px 14px; border-radius: 14px; background: #F3F1FF; color: #16123A; font-size: 14px; font-weight: 700; line-height: 1.35; box-shadow: 0 10px 30px rgba(0,0,0,.5); display: flex; flex-direction: column; gap: 8px; }
+.guide-ok { pointer-events: auto; align-self: flex-end; border: none; border-radius: 10px; background: #B6F36B; color: #14240A; font-weight: 700; padding: 7px 14px; }
+@keyframes guide-pulse { 0%, 100% { opacity: 1; transform: scale(1) } 50% { opacity: .6; transform: scale(1.03) } }
+@keyframes guide-tap { 0%, 100% { transform: translateY(6px) } 50% { transform: translateY(-2px) } }
+@keyframes guide-tap-down { 0%, 100% { transform: translateY(-6px) } 50% { transform: translateY(2px) } }
+@media (prefers-reduced-motion: reduce) { .guide-ring, .guide-hand { animation: none; } }

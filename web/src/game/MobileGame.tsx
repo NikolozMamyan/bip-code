@@ -10,6 +10,7 @@ import { Board } from './Board'
 import { BlockCount, ConceptCard, ConsoleCard, Hints, MemoryCard, ObjectivesCard } from './Panels'
 import { LevelPicker } from './LevelPicker'
 import { Palette, ProgramList } from './ProgramEditor'
+import { GuideHand } from './GuideHand'
 import { Bubble, FailOverlay, WinOverlay } from './StageOverlay'
 import type { Tutorial } from './useTutorial'
 import { StageBackdrop } from './StageBackdrop'
@@ -36,12 +37,13 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
   const def = g.def!
   const c = level.content
   const { run } = g
-  // Onglet choisi pour le niveau affiché ; à chaque nouveau niveau, on commence par lire la mission.
-  const [tabState, setTabState] = useState<{ tab: Tab; v: number }>(() => ({ tab: g.prog.length ? 'prog' : 'mission', v: g.levelVersion }))
-  const tab: Tab = tabState.v === g.levelVersion ? tabState.tab : 'mission'
+  // Onglet choisi pour le niveau affiché ; chaque niveau s'ouvre sur le code (Bip résume la mission dans sa bulle).
+  const [tabState, setTabState] = useState<{ tab: Tab; v: number }>(() => ({ tab: 'prog', v: g.levelVersion }))
+  const tab: Tab = tabState.v === g.levelVersion ? tabState.tab : 'prog'
   const setTab = (next: Tab) => setTabState({ tab: next, v: g.levelVersion })
   const { ref: stageRef, scale } = useFitScale(def.map[0].length, def.map.length)
   const [picker, setPicker] = useState(false)
+  const [bubbleOpen, setBubbleOpen] = useState(false)
   const stripRef = useRef<HTMLElement>(null)
 
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -58,10 +60,14 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
   }, [g.track, g.L])
 
   const failed = run.outcome === 'fail' || run.outcome === 'partial'
-  const runLabel = g.busy ? t('game.running') : run.frames && !run.outcome && run.fi > 0 ? t('game.continue') : t('game.run')
+  // Pas à pas en cours : Bip est arrêté au milieu du programme
+  const paused = !g.busy && !!run.frames && !run.outcome && run.fi > 0
+  const runLabel = g.busy ? t('mobile.stop') : paused ? t('game.continue') : t('game.run')
   const nOk = g.checks.filter((x) => x.ok).length
 
+  // Un seul gros bouton : Lancer ⇄ Stop (comme le bouton lecture des jeux de puzzle de code)
   const play = () => {
+    if (g.busy) return g.reset()
     if (tab === 'mission') setTab('prog')
     g.start()
   }
@@ -126,11 +132,13 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
       <div className="m-title">
         <span className="m-badge" style={{ background: c.color }}>{c.num} · {c.concept}</span>
         <h1>{c.name}</h1>
+        <button className="tap m-sound m-help" onClick={onHelp} aria-label={t('intro.help')} title={t('intro.help')}>?</button>
         <MusicToggle className="m-sound" />
         <SoundToggle className="m-sound" />
       </div>
 
-      <div className="m-stage sky" ref={stageRef}>
+      {/* Hauteur de la scène selon la forme de la carte : une carte plate laisse plus de place au code */}
+      <div className="m-stage sky" ref={stageRef} style={{ aspectRatio: `${def.map[0].length} / ${def.map.length + 1.6}` }}>
         <StageBackdrop key={g.slug} theme={g.track} color={c.color} seed={g.slug} />
         <div className="m-stage-tags">
           <span className="m-tags-left">
@@ -139,7 +147,10 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
             </button>
             {def.worlds.length > 1 && <span className="pill pill-gold">{t('game.draw', { n: g.worldIndex + 1, total: def.worlds.length })}</span>}
           </span>
-          <BlockCount g={g} className="pill" />
+          <span className="m-tags-right">
+            {paused && <button className="tap pill m-restart" onClick={g.reset}>↺ {t('mobile.reset')}</button>}
+            <BlockCount g={g} className="pill" />
+          </span>
         </div>
         <Board
           key={`${g.slug}-${g.worldIndex}`}
@@ -155,7 +166,10 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
         />
       </div>
 
-      <Bubble text={tm(g.say)} kind={g.sayKind} />
+      {/* Bulle repliée sur 2 lignes : on la touche pour tout lire */}
+      <div className={`m-bubble${bubbleOpen ? ' open' : ''}`} onClick={() => setBubbleOpen((o) => !o)}>
+        <Bubble text={tm(g.say)} kind={g.sayKind} />
+      </div>
 
       <div className="m-tabs" role="tablist" aria-label={t('mobile.tabs')}>
         {tabs.map((tb) => (
@@ -170,12 +184,10 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
       <div className="m-scroll" role="tabpanel" ref={scrollRef}>
         {tab === 'prog' && (
           <div className="m-col">
-            <Palette palette={def.palette} busy={g.busy} onAdd={add} className="m-palette" onHelp={onHelp} onHover={g.hoverTurn} />
-            <div className="m-target">
-              <span>{t('mobile.targetPrefix')} <b>{tm(g.targetLabel)}</b></span>
-              <button className="tap btn-clear" onClick={g.actions.clear} disabled={g.busy || !g.prog.length}>{t('program.clear')}</button>
-            </div>
-            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('mobile.emptyText')} />
+            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('mobile.emptyText')} trail={g.trail} errId={g.errId} />
+            {g.prog.length > 0 && (
+              <button className="tap m-clear" onClick={g.actions.clear} disabled={g.busy}>{t('program.clear')}</button>
+            )}
           </div>
         )}
         {tab === 'mission' && (
@@ -198,18 +210,29 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
         )}
       </div>
 
+      {/* Palette toujours visible au-dessus du pouce : tous les blocs du niveau, sans défilement */}
+      {tab === 'prog' && !failed && (
+        <div className="m-dock">
+          {g.target && (
+            <div className="m-target">
+              <span>{t('mobile.targetPrefix')} <b>{tm(g.targetLabel)}</b></span>
+              <button className="tap m-target-end" onClick={() => g.actions.setTarget(null)} disabled={g.busy}>{t('mobile.toEnd')}</button>
+            </div>
+          )}
+          <Palette palette={def.palette} busy={g.busy} onAdd={add} className="m-palette" onHover={g.hoverTurn} />
+        </div>
+      )}
+
       <div className="m-actions">
-        <button className="tap m-run" onClick={play} disabled={g.busy}>
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#14240A" /></svg>
+        <button className={`tap m-run${g.busy ? ' stop' : ''}`} data-guide="run" onClick={play}>
+          {g.busy
+            ? <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="#fff" /></svg>
+            : <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#14240A" /></svg>}
           {runLabel}
         </button>
         <button className="tap m-act" onClick={g.step} disabled={g.busy} aria-label={t('game.step')}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5FD3FF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5l8 7-8 7z" /><path d="M17 5v14" /></svg>
           {t('mobile.step')}
-        </button>
-        <button className="tap m-act" onClick={g.reset} aria-label={t('game.reset')}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF9A7E" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7" /><path d="M4 4v5h5" /></svg>
-          {t('mobile.reset')}
         </button>
         <button
           className="tap m-act"
@@ -241,6 +264,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
         />
       )}
       {picker && <LevelPicker g={g} onClose={() => setPicker(false)} />}
+      <GuideHand g={g} />
     </div>
   )
 }

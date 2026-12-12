@@ -85,7 +85,19 @@ final class ProgressService
             return true;
         }
 
-        return \count($this->progress->findForUser($user, $required)) >= \count($this->levels->findTrack($required));
+        // Progression linéaire : le dernier niveau réussi suffit (des niveaux ajoutés plus tard au parcours ne rebloquent personne)
+        $track = $this->levels->findTrack($required);
+        $last = end($track);
+        if (!$last) {
+            return true;
+        }
+        foreach ($this->progress->findForUser($user, $required) as $p) {
+            if ($p->getLevel()->getId() === $last->getId()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @param Level[] $track @param array<int, LevelProgress> $mine */
@@ -93,7 +105,17 @@ final class ProgressService
     {
         foreach ($track as $i => $l) {
             if ($l->getId() === $level->getId()) {
-                return $i === 0 || isset($mine[$track[$i - 1]->getId()]);
+                if ($i === 0 || isset($mine[$track[$i - 1]->getId()])) {
+                    return true;
+                }
+                // Déjà plus loin dans le parcours (niveau inséré après coup) : rien ne se rebloque
+                foreach (\array_slice($track, $i) as $later) {
+                    if (isset($mine[$later->getId()])) {
+                        return true;
+                    }
+                }
+
+                return false;
             }
         }
 

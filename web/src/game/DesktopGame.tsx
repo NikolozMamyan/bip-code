@@ -12,6 +12,7 @@ import { LevelNav } from './LevelNav'
 import { LevelPicker } from './LevelPicker'
 import { BlockCount, ConceptCard, ConsoleCard, Hints, MemoryCard, ObjectivesCard } from './Panels'
 import { Palette, ProgramList } from './ProgramEditor'
+import { GuideHand } from './GuideHand'
 import { Bubble, FailOverlay, WinOverlay } from './StageOverlay'
 import type { Tutorial } from './useTutorial'
 import { StageBackdrop } from './StageBackdrop'
@@ -120,7 +121,7 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
           </div>
 
           <div className="controls">
-            <button className="hov btn-run" onClick={g.start} disabled={g.busy}>
+            <button className="hov btn-run" data-guide="run" onClick={g.start} disabled={g.busy}>
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#14240A" /></svg>
               {runLabel}
             </button>
@@ -162,11 +163,12 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
             <span>{t('program.targetPrefix')} <b>{tm(g.targetLabel)}</b></span>
           </div>
           <div className="prog-scroll">
-            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('program.emptyText')} />
+            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('program.emptyText')} trail={g.trail} errId={g.errId} />
           </div>
         </aside>
       </main>
       {picker && <LevelPicker g={g} onClose={() => setPicker(false)} />}
+      <GuideHand g={g} />
     </div>
   )
 }

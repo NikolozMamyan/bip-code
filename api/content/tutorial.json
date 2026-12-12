@@ -2,6 +2,206 @@
   "track": "tutorial",
   "levels": [
     {
+      "slug": "tuto-pas",
+      "optimalBlocks": 1,
+      "maxBlocks": null,
+      "definition": {
+        "map": [
+          "R.c.E"
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "palette": [
+          "move"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ]
+      },
+      "content": {
+        "num": "01",
+        "color": "#B6F36B",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "move"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Premiers pas",
+            "name": "Le réveil de Bip",
+            "sector": "Secteur 01 · Atelier",
+            "intro": "Salut, moi c'est Bip ! Ajoute le bloc avancer, règle le nombre de cases, puis lance le programme.",
+            "mission": "Amène Bip jusqu'à la plateforme de sortie en ramassant le cristal. Un seul bloc suffit !",
+            "conceptTitle": "Un programme, c'est une liste d'ordres",
+            "conceptText": "Tu choisis les blocs, Bip les exécute quand tu appuies sur Lancer. Le nombre dans avancer(n) dit combien de cases parcourir.",
+            "example": [
+              {
+                "t": "avancer(4)",
+                "d": 0
+              }
+            ],
+            "learned": "Tu as écrit ton premier programme : un ordre, un nombre, et Bip a obéi.",
+            "hints": [
+              "Compte les cases entre Bip et la plateforme verte : il y en a 4.",
+              "Touche + sur le bloc pour augmenter le nombre de cases.",
+              "Solution : avancer(4)."
+            ],
+            "checks": [
+              "Ajoute le bloc avancer()",
+              "Rejoins la plateforme de sortie"
+            ]
+          },
+          "en": {
+            "concept": "First steps",
+            "name": "Bip wakes up",
+            "sector": "Sector 01 · Workshop",
+            "intro": "Hi, I'm Bip! Add the forward block, set the number of squares, then run the program.",
+            "mission": "Bring Bip to the exit platform and pick up the crystal on the way. One block is enough!",
+            "conceptTitle": "A program is a list of orders",
+            "conceptText": "You pick the blocks, Bip carries them out when you press Run. The number in forward(n) says how many squares to cover.",
+            "example": [
+              {
+                "t": "forward(4)",
+                "d": 0
+              }
+            ],
+            "learned": "You wrote your first program: one order, one number, and Bip obeyed.",
+            "hints": [
+              "Count the squares between Bip and the green platform: there are 4.",
+              "Tap + on the block to raise the number of squares.",
+              "Solution: forward(4)."
+            ],
+            "checks": [
+              "Add the forward() block",
+              "Reach the exit platform"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "tuto-virage",
+      "optimalBlocks": 3,
+      "maxBlocks": null,
+      "definition": {
+        "map": [
+          "    E",
+          "    c",
+          "R...."
+        ],
+        "start": [
+          0,
+          2
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ]
+      },
+      "content": {
+        "num": "02",
+        "color": "#7EE0C3",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "left"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Séquence",
+            "name": "Le premier virage",
+            "sector": "Secteur 01 · Atelier",
+            "intro": "Le chemin tourne ! Avance, tourne, puis avance encore. Tu peux glisser un bloc par sa poignée ⠿ pour changer l'ordre.",
+            "mission": "Avance jusqu'au coin, tourne vers la sortie, ramasse le cristal et rejoins la plateforme.",
+            "conceptTitle": "L'ordre des blocs compte",
+            "conceptText": "Bip lit le programme de haut en bas. Un virage le fait seulement tourner sur place : il faut ensuite avancer.",
+            "example": [
+              {
+                "t": "avancer(4)",
+                "d": 0
+              },
+              {
+                "t": "gauche()",
+                "d": 0
+              },
+              {
+                "t": "avancer(2)",
+                "d": 0
+              }
+            ],
+            "learned": "Tu as enchaîné plusieurs ordres dans le bon ordre : c'est une séquence.",
+            "hints": [
+              "Bip regarde vers la droite. Il doit d'abord aller jusqu'au coin : 4 cases.",
+              "Au coin, la sortie est en haut : pour Bip, c'est à sa gauche.",
+              "Solution : avancer(4) → gauche() → avancer(2)."
+            ],
+            "checks": [
+              "Utilise gauche()",
+              "Ramasse le cristal et rejoins la sortie"
+            ]
+          },
+          "en": {
+            "concept": "Sequence",
+            "name": "The first turn",
+            "sector": "Sector 01 · Workshop",
+            "intro": "The path turns! Move, turn, then move again. You can drag a block by its ⠿ handle to change the order.",
+            "mission": "Walk to the corner, turn toward the exit, pick up the crystal and reach the platform.",
+            "conceptTitle": "Block order matters",
+            "conceptText": "Bip reads the program from top to bottom. A turn only rotates him on the spot: he has to move forward afterwards.",
+            "example": [
+              {
+                "t": "forward(4)",
+                "d": 0
+              },
+              {
+                "t": "left()",
+                "d": 0
+              },
+              {
+                "t": "forward(2)",
+                "d": 0
+              }
+            ],
+            "learned": "You chained several orders in the right order: that is a sequence.",
+            "hints": [
+              "Bip is facing right. He first has to reach the corner: 4 squares.",
+              "At the corner, the exit is up: for Bip, that is on his left.",
+              "Solution: forward(4) → left() → forward(2)."
+            ],
+            "checks": [
+              "Use left()",
+              "Pick up the crystal and reach the exit"
+            ]
+          }
+        }
+      }
+    },
+    {
       "slug": "tuto-variables",
       "optimalBlocks": 4,
       "maxBlocks": null,
@@ -29,7 +229,7 @@
         ]
       },
       "content": {
-        "num": "01",
+        "num": "03",
         "color": "#FFD25E",
         "checks": [
           {
@@ -61,7 +261,7 @@
             "concept": "Variables",
             "name": "The lab door",
             "sector": "Sector 01 · Laboratory",
-            "intro": "Hi, I'm Bip! The door is locked. Store the terminal's code in a variable, then open it.",
+            "intro": "The door is locked. Store the terminal's code in a variable, then open it.",
             "mission": "Get Bip across the lab. The door only opens with the right code, and open_door() reads it from the code variable.",
             "conceptTitle": "A variable is a box",
             "conceptText": "It has a name (its label) and holds a value. Your program can read it back later, as many times as it wants.",
@@ -96,7 +296,7 @@
             "concept": "Variables",
             "name": "La porte du labo",
             "sector": "Secteur 01 · Laboratoire",
-            "intro": "Salut, moi c'est Bip ! La porte est verrouillée. Range le code du terminal dans une variable, puis ouvre-la.",
+            "intro": "La porte est verrouillée. Range le code du terminal dans une variable, puis ouvre-la.",
             "mission": "Fais traverser le labo à Bip. La porte ne s'ouvre qu'avec le bon code, et ouvrir_porte() va le chercher dans la variable code.",
             "conceptTitle": "Une variable, c'est une boîte",
             "conceptText": "Elle a un nom (son étiquette) et garde une valeur. Ton programme peut la relire plus tard, autant de fois qu'il veut.",
@@ -168,7 +368,7 @@
         ]
       },
       "content": {
-        "num": "02",
+        "num": "04",
         "color": "#FF9A7E",
         "checks": [
           {
@@ -316,7 +516,7 @@
         ]
       },
       "content": {
-        "num": "03",
+        "num": "05",
         "color": "#B9A6FF",
         "checks": [
           {
@@ -498,7 +698,7 @@
         ]
       },
       "content": {
-        "num": "04",
+        "num": "06",
         "color": "#5FD3FF",
         "checks": [
           {

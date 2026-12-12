@@ -23,7 +23,7 @@ final class BadgeService
      */
     public const BADGES = [
         'first_win' => ['kind' => 'milestone', 'rule' => 'levels_done', 'count' => 1],
-        'sequence' => ['kind' => 'skill', 'levels' => ['w1-quai'], 'related' => ['w1-quai', 'tuto-variables']],
+        'sequence' => ['kind' => 'skill', 'levels' => ['w1-quai'], 'related' => ['tuto-pas', 'tuto-virage', 'w1-quai']],
         'variables' => ['kind' => 'skill', 'levels' => ['tuto-variables'], 'related' => ['tuto-variables', 'w1-code', 'w1-feu', 'w1-coeur']],
         'conditions' => ['kind' => 'skill', 'levels' => ['tuto-conditions'], 'related' => ['tuto-conditions', 'w1-feu', 'w1-sinueux', 'w1-pieges']],
         'loops' => ['kind' => 'skill', 'levels' => ['tuto-boucles'], 'related' => ['tuto-boucles', 'w1-conduits', 'w1-plateformes', 'w1-gardes']],

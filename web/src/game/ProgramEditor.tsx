@@ -34,7 +34,7 @@ export function Palette({ palette, busy, onAdd, onHelp, onHover, className = 'pa
       {palette.map((k) => {
         const d = BLOCKS[k]
         return (
-          <button key={k} className="hov tap pal-btn" onClick={() => onAdd(k)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') onHover?.(k) }} onPointerLeave={() => onHover?.(null)} disabled={busy} title={t(`blocks.${k}.desc`)} style={{ background: CAT_COLOR[d.cat] }}>
+          <button key={k} data-block={k} className="hov tap pal-btn" onClick={() => onAdd(k)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') onHover?.(k) }} onPointerLeave={() => onHover?.(null)} disabled={busy} title={t(`blocks.${k}.desc`)} style={{ background: CAT_COLOR[d.cat] }}>
             <span className="pal-icon"><BlockIcon def={d} size={26} strokeWidth={2.3} /></span>
             <span className="pal-text">
               <span className="pal-desc">{t(`blocks.${k}.desc`)}</span>
@@ -59,10 +59,24 @@ interface ListProps {
   busy: boolean
   actions: ProgramActions
   emptyText: string
+  /** blocs déjà exécutés pendant le passage en cours */
+  trail?: Set<string>
+  /** bloc où Bip a échoué */
+  errId?: string | null
+}
+
+/** Rails de couleur à gauche : on voit d'un coup d'œil ce qui est dans une boucle ou un si (comme les blocs en C de Scratch). */
+function Rails({ colors }: { colors: string[] }) {
+  if (!colors.length) return null
+  return (
+    <span className="rails" aria-hidden="true">
+      {colors.map((c, i) => <i key={i}><b style={{ background: c }} /></i>)}
+    </span>
+  )
 }
 
 /** Le programme, ligne par ligne, avec les emplacements « + insérer ici ». */
-export function ProgramList({ prog, target, activeId, busy, actions, emptyText }: ListProps) {
+export function ProgramList({ prog, target, activeId, busy, actions, emptyText, trail, errId }: ListProps) {
   const { t, tm } = useTrans()
   const lines = lineMap(prog)
   const rowRefs = useRef(new Map<string, HTMLDivElement>())
@@ -109,17 +123,21 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText }
     window.addEventListener('pointercancel', onEnd)
   }
 
-  // Garde la ligne en cours d'exécution visible (utile sur petit écran)
+  // Garde la ligne en cours d'exécution (ou fautive) visible, utile sur petit écran
   useEffect(() => {
     if (activeId) revealInScroller(rowRefs.current.get(activeId))
   }, [activeId])
+  useEffect(() => {
+    if (errId) requestAnimationFrame(() => revealInScroller(rowRefs.current.get(errId)))
+  }, [errId])
 
-  const slot = (depth: number, tg: Target, label: string) => {
+  const slot = (rails: string[], tg: Target, label: string) => {
     const on = target ? tg !== null && target.id === tg.id && target.br === tg.br : tg === null
     return (
       <div key={`slot-${tg ? `${tg.id}-${tg.br}` : 'root'}`} className={`row${over === dropKey({ target: tg }) ? ' drop-in' : ''}`} data-drop={dropKey({ target: tg })}>
         <span className="ln" />
-        <div className="row-body" style={{ paddingLeft: depth * 24 }}>
+        <div className="row-body">
+          <Rails colors={rails} />
           <button className={`slot${on ? ' on' : ''}`} onClick={() => actions.setTarget(tg)} disabled={busy} aria-pressed={on}>
             {on ? t('program.slotHere') : label}
           </button>
@@ -144,7 +162,7 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText }
     </button>
   )
 
-  const renderList = (list: Program, depth: number, out: ReactNode[]) => {
+  const renderList = (list: Program, rails: string[], out: ReactNode[]) => {
     for (const b of list) {
       const def = BLOCKS[b.k]
       let pre = t(`code.${b.k}`)
@@ -166,12 +184,13 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText }
       out.push(
         <div
           key={b.id}
-          className={`row row-block${over === dropKey({ before: b.id }) ? ' drop-before' : ''}${drag?.id === b.id ? ' dragging' : ''}`}
+          className={`row row-block${over === dropKey({ before: b.id }) ? ' drop-before' : ''}${drag?.id === b.id ? ' dragging' : ''}${trail?.has(b.id) && activeId !== b.id ? ' done' : ''}${errId === b.id ? ' err' : ''}`}
           data-drop={dropKey({ before: b.id })}
           ref={(el) => { if (el) rowRefs.current.set(b.id, el); else rowRefs.current.delete(b.id) }}
         >
           <span className="ln">{lines.get(b.id)}</span>
-          <div className="row-body" style={{ paddingLeft: depth * 24 }}>
+          <div className="row-body">
+            <Rails colors={rails} />
             <div className={`blk blk-box${activeId === b.id ? ' act' : ''}`} style={{ background: CAT_COLOR[def.cat] }}>
               <span className="blk-handle" onPointerDown={(e) => startDrag(e, b)} title={t('program.drag')} aria-hidden="true">
                 <span className="blk-grip">⠿</span>
@@ -189,9 +208,10 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText }
           </div>
         </div>,
       )
+      const inner = [...rails, CAT_COLOR[def.cat]]
       const branch = (br: Branch, label: string) => {
-        renderList(b[br] ?? [], depth + 1, out)
-        out.push(slot(depth + 1, { id: b.id, br }, label))
+        renderList(b[br] ?? [], inner, out)
+        out.push(slot(inner, { id: b.id, br }, label))
       }
       if (b.k === 'repeat' || b.k === 'loopwhile') branch('body', t('program.slotLoop'))
       if (b.k === 'cond') {
@@ -199,7 +219,8 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText }
         out.push(
           <div key={`${b.id}-else`} className="row row-else">
             <span className="ln" />
-            <div className="row-body" style={{ paddingLeft: depth * 24 }}>
+            <div className="row-body">
+              <Rails colors={rails} />
               <span className="else-tag">{t('code.else')}</span>
             </div>
           </div>,
@@ -210,8 +231,8 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText }
   }
 
   const rows: ReactNode[] = []
-  renderList(prog, 0, rows)
-  rows.push(slot(0, null, t('program.slotEnd')))
+  renderList(prog, [], rows)
+  rows.push(slot([], null, t('program.slotEnd')))
 
   return (
     <div className={`prog${drag ? ' is-dragging' : ''}`} ref={listRef}>

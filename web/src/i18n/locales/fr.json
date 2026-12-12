@@ -310,8 +310,10 @@
     "levelAria_one": "Niveau {num} : {concept}, {count} étoile",
     "levelAria_other": "Niveau {num} : {concept}, {count} étoiles",
     "targetPrefix": "Les blocs vont",
-    "emptyText": "Touche un bloc coloré au-dessus pour l'ajouter. Il se lit de haut en bas, comme une recette.",
-    "toCode": "À toi de coder !"
+    "emptyText": "Touche un bloc coloré en bas pour l'ajouter. Le programme se lit de haut en bas, comme une recette.",
+    "toCode": "À toi de coder !",
+    "stop": "Stop",
+    "toEnd": "Fin du programme ↓"
   },
   "picker": {
     "title": "Carte des missions",
@@ -700,5 +702,12 @@
         "3": "Tu réfléchis ? Moi aussi. Bip… bip… bip…"
       }
     }
+  },
+  "guide": {
+    "addMove": "Ajoute ce bloc à ton programme",
+    "plus": "Appuie sur + jusqu'à {n} : Bip doit avancer de {n} cases",
+    "run": "Bravo ! Maintenant, lance ton programme",
+    "drag": "Astuce : maintiens la poignée ⠿ et glisse le bloc pour changer l'ordre",
+    "ok": "Compris"
   }
 }

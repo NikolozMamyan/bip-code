@@ -310,8 +310,10 @@
     "levelAria_one": "Level {num}: {concept}, {count} star",
     "levelAria_other": "Level {num}: {concept}, {count} stars",
     "targetPrefix": "Blocks go",
-    "emptyText": "Tap a colored block above to add it. It reads from top to bottom, like a recipe.",
-    "toCode": "Your turn to code!"
+    "emptyText": "Tap a colored block below to add it. The program reads from top to bottom, like a recipe.",
+    "toCode": "Your turn to code!",
+    "stop": "Stop",
+    "toEnd": "End of program ↓"
   },
   "picker": {
     "title": "Mission map",
@@ -700,5 +702,12 @@
         "3": "Thinking? Me too. Bip… bip… bip…"
       }
     }
+  },
+  "guide": {
+    "addMove": "Add this block to your program",
+    "plus": "Press + up to {n}: Bip has to move {n} squares",
+    "run": "Great! Now run your program",
+    "drag": "Tip: hold the ⠿ handle and slide the block to change the order",
+    "ok": "Got it"
   }
 }
