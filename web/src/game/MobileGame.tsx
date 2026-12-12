@@ -129,14 +129,6 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
         </button>
       </header>
 
-      <div className="m-title">
-        <span className="m-badge" style={{ background: c.color }}>{c.num} · {c.concept}</span>
-        <h1>{c.name}</h1>
-        <button className="tap m-sound m-help" onClick={onHelp} aria-label={t('intro.help')} title={t('intro.help')}>?</button>
-        <MusicToggle className="m-sound" />
-        <SoundToggle className="m-sound" />
-      </div>
-
       {/* Hauteur de la scène selon la forme de la carte : une carte plate laisse plus de place au code */}
       <div className="m-stage sky" ref={stageRef} style={{ aspectRatio: `${def.map[0].length} / ${def.map.length + 1.6}` }}>
         <StageBackdrop key={g.slug} theme={g.track} color={c.color} seed={g.slug} />
@@ -150,6 +142,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
           <span className="m-tags-right">
             {paused && <button className="tap pill m-restart" onClick={g.reset}>↺ {t('mobile.reset')}</button>}
             <BlockCount g={g} className="pill" />
+            <button className="tap pill m-help" onClick={onHelp} aria-label={t('intro.help')} title={t('intro.help')}>?</button>
           </span>
         </div>
         <Board
@@ -192,6 +185,12 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
         )}
         {tab === 'mission' && (
           <div className="m-col">
+            <div className="m-title">
+              <span className="m-badge" style={{ background: c.color }}>{c.num} · {c.concept}</span>
+              <h1>{c.name}</h1>
+              <MusicToggle className="m-sound" />
+              <SoundToggle className="m-sound" />
+            </div>
             <p className="m-mission">{c.mission}</p>
             <ObjectivesCard g={g} />
             <ConceptCard g={g} />
