@@ -85,12 +85,8 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
   // Glisser-déposer à la souris ou au doigt, par la poignée du bloc
   const [drag, setDrag] = useState<{ id: string; label: string; color: string; x: number; y: number } | null>(null)
   const [over, setOver] = useState<string | null>(null)
-  // Vue « Python » : le même programme écrit en vrai code (lecture seule, mise à jour en direct)
-  const [py, setPy] = useState(() => localStorage.getItem('bipcode.view') === 'py')
-  const setView = (v: boolean) => {
-    localStorage.setItem('bipcode.view', v ? 'py' : 'blocks')
-    setPy(v)
-  }
+  // Vue « Python » : le même programme écrit en vrai code (lecture seule, mise à jour en direct). On ouvre toujours sur les blocs.
+  const [py, setView] = useState(false)
 
   const startDrag = (e: ReactPointerEvent, b: Block) => {
     if (busy || (e.pointerType === 'mouse' && e.button !== 0)) return
