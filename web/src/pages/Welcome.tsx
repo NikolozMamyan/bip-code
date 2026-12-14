@@ -28,7 +28,7 @@ export function Welcome() {
   const invited = !!pendingInvite()
   return (
     <div className="welcome sky">
-      <div className="welcome-lang"><LanguageSwitch /></div>
+      <div className="welcome-lang"><LanguageSwitch large /></div>
       <div className="welcome-card pop">
         <div className="welcome-bip bob">
           <svg width="120" height="120" viewBox="0 0 60 60" role="img" aria-label={t('game.robot')}>
