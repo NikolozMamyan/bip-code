@@ -9,6 +9,7 @@ import { SPEEDS } from './blocks'
 import { checkRule, countBlocks, simulate, starsFor } from './engine'
 import { blockText, edit, findNode, lineMap, listFor, moveNode, newBlock, removeNode } from './program'
 import type { ProgramActions } from './ProgramEditor'
+import type { BipMood } from '../hub/BipFigure'
 import { play } from './sfx'
 import type { SaveState, SayKind } from './StageOverlay'
 import { levelOpen, TRACKS, trackDone, trackOpen, type TrackId } from './tracks'
@@ -250,8 +251,9 @@ export function useTutorial() {
   const status: 'loading' | 'error' | 'ready' =
     levelsError || progressQuery.isError ? 'error' : !level || !progressQuery.data ? 'loading' : 'ready'
 
-  // Joueur inactif : Bip relance la réflexion (15 s, puis toutes les 30 s, 3 fois au plus)
+  // Joueur inactif : Bip relance la réflexion (15 s, puis toutes les 30 s), puis finit par s'endormir
   const progLen = countBlocks(progs[slug] ?? EMPTY)
+  const [sleepy, setSleepy] = useState(false)
   useEffect(() => {
     if (status !== 'ready' || run.frames || run.outcome) return
     let n = 0
@@ -259,14 +261,22 @@ export function useTutorial() {
     const wait = () => {
       id = setTimeout(() => {
         if (!document.hidden) {
-          setCoach(progLen ? msg(`coach.idle.think.${pick(4)}`, { count: progLen }) : msg(`coach.idle.empty.${pick(3)}`))
+          if (n === 2) {
+            setSleepy(true)
+            setCoach(msg(`coach.idle.sleep.${pick(3)}`))
+          } else {
+            setCoach(progLen ? msg(`coach.idle.think.${pick(4)}`, { count: progLen }) : msg(`coach.idle.empty.${pick(3)}`))
+          }
           n++
         }
         if (n < 3) wait()
       }, n ? 30000 : 15000)
     }
     wait()
-    return () => clearTimeout(id)
+    return () => {
+      clearTimeout(id)
+      setSleepy(false)
+    }
   }, [status, slug, progs, run.frames, run.outcome, progLen])
   const retryLoad = () => {
     refetchLevels()
@@ -477,8 +487,11 @@ export function useTutorial() {
   const trail = useMemo(() => new Set(run.frames?.slice(0, run.fi + 1).map((f) => f.active).filter((x): x is string => !!x)), [run.frames, run.fi])
   const errId = run.outcome === 'fail' ? frame?.active ?? null : null
 
+  // Humeur de Bip sur le plateau : il danse, s'énerve ou s'endort
+  const mood: BipMood = run.outcome === 'win' ? 'happy' : run.outcome === 'fail' || run.outcome === 'partial' ? 'angry' : sleepy ? 'sleep' : ''
+
   return {
-    status, retryLoad, win, trail, errId,
+    status, retryLoad, win, trail, errId, mood,
     track, allLevels, levels, L, level, def, slug, stars, totalStars, isOpen,
     prog, target, targetLabel, count, over, maxBlocks,
     world: def?.worlds[worldIndex] ?? {}, worldIndex,

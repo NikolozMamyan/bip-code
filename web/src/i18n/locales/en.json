@@ -138,7 +138,11 @@
     "remove": "Remove this block",
     "valueLabel": "Value of the code variable",
     "changeCond": "Change the condition",
-    "drag": "Drag to move the block"
+    "drag": "Drag to move the block",
+    "viewLabel": "Program view",
+    "viewBlocks": "Blocks",
+    "pyNote": "Your program written in real Python. Blocks and code do exactly the same thing: change the blocks, the code follows.",
+    "pyEmpty": "Add a block: its Python line will appear here"
   },
   "mission": {
     "aria": "Mission log",
@@ -700,6 +704,11 @@
         "1": "Computing… computing… What if you traced my path with your finger?",
         "2": "No stress: making mistakes is how we debug.",
         "3": "Thinking? Me too. Bip… bip… bip…"
+      },
+      "sleep": {
+        "0": "Zzz… Wake me up when you have an idea!",
+        "1": "Bip is going into sleep mode… One block and I'm back.",
+        "2": "Just resting my eyes for a sec… Zzz"
       }
     }
   },

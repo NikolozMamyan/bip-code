@@ -18,6 +18,7 @@ import type { Tutorial } from './useTutorial'
 import { StageBackdrop } from './StageBackdrop'
 import { goTo } from '../hub/useScreen'
 import { useFitScale } from './useFitScale'
+import { useDelayed } from './useDelayed'
 
 /** Mise en page ordinateur / tablette large (maquette Main.dc.html). */
 export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: boolean; onAuth: (m: AuthMode) => void; onHelp: () => void }) {
@@ -27,7 +28,11 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
   const c = level.content
   const { run } = g
   const [picker, setPicker] = useState(false)
-  const { ref: stageRef, scale } = useFitScale(def.map[0].length, def.map.length, 48, 150)
+  // Plateau agrandi jusqu'à 1,7× : sur grand écran, Bip et les cases ne doivent pas paraître perdus
+  const { ref: stageRef, scale } = useFitScale(def.map[0].length, def.map.length, 48, 150, 1.7)
+  // La victoire se fête d'abord sur le plateau (confettis, danse), puis la carte s'affiche
+  const showWin = useDelayed(run.outcome === 'win', 1600)
+  const failed = run.outcome === 'fail' || run.outcome === 'partial'
   const nOk = g.checks.filter((x) => x.ok).length
   const runLabel = g.busy ? t('game.running') : run.frames && !run.outcome && run.fi > 0 ? t('game.continue') : t('game.run')
 
@@ -73,7 +78,7 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
 
         <section className="scene" aria-label={t('game.scene')}>
           <div className="stage-wrap">
-            <div className="stage sky" ref={stageRef}>
+            <div className={`stage sky${failed ? ' stage-fail' : ''}`} ref={stageRef}>
               <StageBackdrop key={g.slug} theme={g.track} color={c.color} seed={g.slug} />
               <div className="stage-tags">
                 <span className={`pill obj-pill${nOk === g.checks.length ? ' done' : ''}`}>{t('mission.objectivesShort', { ok: nOk, total: g.checks.length })}</span>
@@ -95,13 +100,14 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
                 scale={scale}
                 ghost={g.ghost}
                 turning={g.turning}
+                mood={g.mood}
               />
 
               {!run.outcome && <Bubble text={tm(g.say)} kind={g.sayKind} />}
               {(run.outcome === 'fail' || run.outcome === 'partial') && (
                 <FailOverlay title={run.failTitle} msg={run.msg} partial={run.outcome === 'partial'} onSeeCase={g.seeCase} onFix={g.reset} />
               )}
-              {run.outcome === 'win' && (
+              {showWin && (
                 <WinOverlay
                   stars={g.winStars}
                   blockCount={g.count}

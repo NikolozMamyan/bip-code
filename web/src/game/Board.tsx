@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { useAuth } from '../auth/AuthContext'
-import { BipFigure } from '../hub/BipFigure'
+import { BipFigure, type BipMood } from '../hub/BipFigure'
 import { useTrans } from '../i18n/useTrans'
 import { beamCells, cellType, dronePos, DIRS, turretState } from './engine'
 import type { CellType, Frame, Fx, LevelDefinition, World } from './types'
@@ -19,11 +19,15 @@ interface Props {
   ghost?: { x: number; y: number; from: number; to: number } | null
   /** virage en cours pendant l'exécution : 1 droite, -1 gauche */
   turning?: number
+  /** humeur de Bip (victoire, échec, inactivité) */
+  mood?: BipMood
 }
+
+const CONFETTI = ['#B6F36B', '#FFD25E', '#5FD3FF', '#FF7E67', '#B9A6FF', '#FF8FD0']
 
 const BASE: CellType[] = ['floor', 'exit', 'door', 'crystal', 'signal', 'trap', 'rocket', 'pad']
 
-export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turning = 0 }: Props) {
+export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turning = 0, mood = '' }: Props) {
   const { t } = useTrans()
   const cols = def.map[0].length
   const rows = def.map.length
@@ -133,7 +137,8 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
           )}
           {t === 'crystal' && got && (
             <div className="burst" aria-hidden="true">
-              {Array.from({ length: 8 }, (_, k) => <i key={k} style={{ '--a': `${k * 45}deg` } as CSSProperties} />)}
+              <span className="burst-ring" />
+              {Array.from({ length: 14 }, (_, k) => <i key={k} style={{ '--a': `${k * (360 / 14)}deg`, '--d': `${26 + (k % 3) * 12}px` } as CSSProperties} />)}
               <span className="burst-plus">+1</span>
             </div>
           )}
@@ -153,7 +158,8 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
           )}
           {t === 'door' && frame?.door && (
             <span className="door-burst" aria-hidden="true">
-              {Array.from({ length: 6 }, (_, k) => <i key={k} style={{ '--a': `${k * 60 + 30}deg` } as CSSProperties} />)}
+              <span className="door-wave" />
+              {Array.from({ length: 10 }, (_, k) => <i key={k} style={{ '--a': `${k * 36 + 18}deg` } as CSSProperties} />)}
             </span>
           )}
           {t === 'door' && (
@@ -174,6 +180,9 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
   const transition = `transform ${moveMs}ms ease`
   // Atterrissage : Bip apparaît directement sur l'aire (pas de glissement à travers le vide)
   const botTransition = fx === 'land' ? 'none' : transition
+  // Un cristal ramassé fait plaisir à Bip ; la victoire le fait danser
+  const face: BipMood = mood || (frame?.say?.key === 'sim.say.crystal' ? 'happy' : '')
+  const win = fx === 'win'
   // Longueur de l'éclair : jusqu'au drone touché
   const zapLen = fx === 'zap' && frame?.boom ? Math.max(Math.abs(frame.boom[0] - px), Math.abs(frame.boom[1] - py)) * 60 : 0
 
@@ -231,7 +240,16 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
           </div>
         </div>
       )}
-      <div className={`bot${reading ? ' bot-reading' : ''}`} style={{ transform: `translate(${px * 60}px, ${py * 60}px)`, transition: botTransition }}>
+      {win && (
+        <div className="board-confetti" style={{ left: px * 60 + 30, top: py * 60 + 20 }} aria-hidden="true">
+          {Array.from({ length: 26 }, (_, k) => (
+            <i key={k} style={{ '--a': `${k * (360 / 26)}deg`, '--d': `${70 + (k * 37) % 60}px`, '--t': `${(k * 53) % 300}ms`, background: CONFETTI[k % CONFETTI.length] } as CSSProperties} />
+          ))}
+        </div>
+      )}
+      <div className={`bot${reading ? ' bot-reading' : ''}${face ? ` mood-${face}` : ''}${win ? ' dance' : ''}`} style={{ transform: `translate(${px * 60}px, ${py * 60}px)`, transition: botTransition }}>
+        {face === 'sleep' && <span className="bot-zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>}
+        {face === 'angry' && <span className="bot-steam" aria-hidden="true"><i /><i /></span>}
         {turning !== 0 && (
           <svg key={fxKey} className={`turn-fx ${turning > 0 ? 'cw' : 'ccw'}`} width="76" height="76" viewBox="0 0 24 24" aria-hidden="true">
             <path d={turning > 0 ? 'M21 12a9 9 0 1 1-9-9 9.7 9.7 0 0 1 6.7 2.7L21 8M21 3v5h-5' : 'M3 12a9 9 0 1 0 9-9 9.7 9.7 0 0 0-6.7 2.7L3 8M3 3v5h5'} fill="none" stroke="#FFD25E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -244,9 +262,13 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
             </svg>
             {zapLen > 0 && <span key={fxKey} className="zap-bolt" style={{ width: zapLen }} aria-hidden="true" />}
           </div>
-          <svg className={user?.avatar === 'rainbow' ? 'bip-avatar rainbow' : 'bip-avatar'} width="60" height="60" viewBox="0 0 60 60" role="img" aria-label={t('game.robot')}>
-            <BipFigure avatar={user?.avatar} dx={DIRS[dir][0] * 3} dy={DIRS[dir][1] * 2.5} shadow />
-          </svg>
+          {/* Un pas animé (rebond + poussière) à chaque nouvelle case */}
+          <div key={`${px},${py}`} className={`bot-walk${frame && fx !== 'land' ? ' step' : ''}`} style={{ '--ms': `${moveMs}ms` } as CSSProperties}>
+            {frame && <span className="bot-dust" aria-hidden="true"><i /><i /></span>}
+            <svg className={user?.avatar === 'rainbow' ? 'bip-avatar rainbow' : 'bip-avatar'} width="60" height="60" viewBox="0 0 60 60" role="img" aria-label={t('game.robot')}>
+              <BipFigure avatar={user?.avatar} dx={DIRS[dir][0] * 3} dy={DIRS[dir][1] * 2.5} shadow mood={face} />
+            </svg>
+          </div>
         </div>
       </div>
     </div>

@@ -12,7 +12,10 @@ const DEFAULT_BODY = { head: '#F6F5FF', face: '#1B1840', body: '#C9C3FF', feet: 
  * Bip dessiné dans un repère 60×60 (le même pour le plateau et le menu), avec son apparence :
  * couleur des yeux, corps et accessoire. dx/dy décalent le regard (vers où il va sur le plateau).
  */
-export function BipFigure({ avatar = 'lime', dx = 0, dy = 0, shadow = false }: { avatar?: string; dx?: number; dy?: number; shadow?: boolean }) {
+/** Humeur de Bip : content (yeux en ^ ^), fâché (sourcils froncés), endormi (yeux fermés). */
+export type BipMood = '' | 'happy' | 'angry' | 'sleep'
+
+export function BipFigure({ avatar = 'lime', dx = 0, dy = 0, shadow = false, mood = '' }: { avatar?: string; dx?: number; dy?: number; shadow?: boolean; mood?: BipMood }) {
   const eye = avatarColor(avatar)
   const b = BODY[avatar] ?? DEFAULT_BODY
   const neon = avatar === 'neon'
@@ -42,12 +45,27 @@ export function BipFigure({ avatar = 'lime', dx = 0, dy = 0, shadow = false }: {
       <rect x="10" y="12" width="40" height="28" rx="11" fill={b.head} {...stroke} />
       <rect x="15" y="17" width="30" height="17" rx="8" fill={b.face} />
       {avatar === 'ninja' && <rect x="10" y="12" width="40" height="5" rx="2" fill="#E04A3A" />}
-      <g className="bip-eyes">
-        <circle cx={24 + dx} cy={25.5 + dy} r="3.5" fill={eye} />
-        {avatar === 'pirate'
-          ? <rect x={31.5 + dx} y={21 + dy} width="9" height="9" rx="4" fill="#05041A" stroke="#3B3296" strokeWidth="1" />
-          : <circle cx={36 + dx} cy={25.5 + dy} r="3.5" fill={eye} />}
-      </g>
+      {mood === 'happy' && (
+        <path className="bip-eyes" d="M20.5 27.5l3.5-4 3.5 4M32.5 27.5l3.5-4 3.5 4" stroke={eye} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      )}
+      {mood === 'sleep' && (
+        <path d="M20.5 26.5q3.5 2.5 7 0M32.5 26.5q3.5 2.5 7 0" stroke={eye} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+      )}
+      {mood === 'angry' && (
+        <>
+          <circle cx={24} cy={27} r="3" fill="#FF5D73" />
+          <circle cx={36} cy={27} r="3" fill="#FF5D73" />
+          <path d="M19.5 20.5l7.5 3M40.5 20.5l-7.5 3" stroke="#FF5D73" strokeWidth="2.4" strokeLinecap="round" />
+        </>
+      )}
+      {!mood && (
+        <g className="bip-eyes">
+          <circle cx={24 + dx} cy={25.5 + dy} r="3.5" fill={eye} />
+          {avatar === 'pirate'
+            ? <rect x={31.5 + dx} y={21 + dy} width="9" height="9" rx="4" fill="#05041A" stroke="#3B3296" strokeWidth="1" />
+            : <circle cx={36 + dx} cy={25.5 + dy} r="3.5" fill={eye} />}
+        </g>
+      )}
       {avatar === 'cat' && <path d="M8 27h6M8 31h6M46 27h6M46 31h6" stroke="#C9C3FF" strokeWidth="1.4" strokeLinecap="round" />}
       {avatar === 'pirate' && (
         <>

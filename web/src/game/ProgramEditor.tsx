@@ -4,6 +4,7 @@ import { useTrans } from '../i18n/useTrans'
 import { BLOCKS, CAT_COLOR } from './blocks'
 import { blockText, lineMap, type DropDest } from './program'
 import { revealInScroller } from './scroll'
+import { tokens, toPython } from './python'
 import type { Block, BlockKind, Branch, Program, Target } from './types'
 
 export interface ProgramActions {
@@ -84,6 +85,12 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
   // Glisser-déposer à la souris ou au doigt, par la poignée du bloc
   const [drag, setDrag] = useState<{ id: string; label: string; color: string; x: number; y: number } | null>(null)
   const [over, setOver] = useState<string | null>(null)
+  // Vue « Python » : le même programme écrit en vrai code (lecture seule, mise à jour en direct)
+  const [py, setPy] = useState(() => localStorage.getItem('bipcode.view') === 'py')
+  const setView = (v: boolean) => {
+    localStorage.setItem('bipcode.view', v ? 'py' : 'blocks')
+    setPy(v)
+  }
 
   const startDrag = (e: ReactPointerEvent, b: Block) => {
     if (busy || (e.pointerType === 'mouse' && e.button !== 0)) return
@@ -234,8 +241,36 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
   renderList(prog, [], rows)
   rows.push(slot([], null, t('program.slotEnd')))
 
+  const switcher = (
+    <div className="view-switch" role="group" aria-label={t('program.viewLabel')}>
+      <button className={!py ? 'on' : ''} onClick={() => setView(false)} aria-pressed={!py}>{t('program.viewBlocks')}</button>
+      <button className={py ? 'on' : ''} onClick={() => setView(true)} aria-pressed={py}>Python</button>
+    </div>
+  )
+
+  if (py) {
+    const lines = toPython(prog)
+    return (
+      <div className="prog prog-py">
+        {switcher}
+        <p className="py-note">{t('program.pyNote')}</p>
+        <pre className="py-code" aria-label="Python">
+          {lines.length === 0 && <span className="py-line"><span className="py-ln">1</span><span className="py-cm"># {t('program.pyEmpty')}</span></span>}
+          {lines.map((l, i) => (
+            <span key={i} className={`py-line${l.id && l.id === activeId ? ' act' : ''}${l.id && l.id === errId ? ' err' : ''}${l.id && trail?.has(l.id) && l.id !== activeId ? ' done' : ''}`}>
+              <span className="py-ln">{i + 1}</span>
+              {'    '.repeat(l.depth)}
+              {tokens(l.text).map((tk, j) => <span key={j} className={tk.c}>{tk.t}</span>)}
+            </span>
+          ))}
+        </pre>
+      </div>
+    )
+  }
+
   return (
     <div className={`prog${drag ? ' is-dragging' : ''}`} ref={listRef}>
+      {switcher}
       {prog.length === 0 && (
         <div className="prog-empty">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#5B5596" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

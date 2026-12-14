@@ -12,6 +12,7 @@ import './styles/hub.css'
 import './styles/scenes.css'
 import './styles/foundry.css'
 import './styles/game-layout.css'
+import './styles/juice.css'
 import { initMusic } from './game/music'
 import { captureInvite } from './hub/invite'
 

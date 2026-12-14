@@ -1,0 +1,93 @@
+/* Effets du plateau et humeurs de Bip : regarder jouer doit être presque aussi satisfaisant que jouer */
+
+/* ---------- Pas de Bip : rebond + écrasement, petite poussière ---------- */
+.bot-walk { position: relative; width: 60px; height: 60px; }
+.bot-walk.step { animation: bip-step var(--ms, 400ms) ease-out; transform-origin: 50% 90%; }
+@keyframes bip-step {
+  0% { transform: translateY(0) scale(1, 1) }
+  35% { transform: translateY(-8px) scale(.94, 1.07) }
+  75% { transform: translateY(0) scale(1.08, .92) }
+  100% { transform: translateY(0) scale(1, 1) }
+}
+.bot-dust { position: absolute; left: 30px; top: 54px; width: 0; height: 0; pointer-events: none; }
+.bot-dust i { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: rgba(220,214,255,.55); animation: dust .55s ease-out forwards; }
+.bot-dust i:first-child { --x: -16px; }
+.bot-dust i:last-child { --x: 16px; }
+@keyframes dust { from { transform: translate(0, 0) scale(.4); opacity: .9 } to { transform: translate(var(--x), -6px) scale(1.4); opacity: 0 } }
+
+/* ---------- Cristal : gerbe + onde ---------- */
+.burst i { animation-name: burst-far; animation-duration: .7s; }
+.burst i:nth-child(3n) { background: #FFFFFF; }
+.burst i:nth-child(3n+1) { background: #9BE7FF; }
+@keyframes burst-far { 0% { transform: rotate(var(--a)) translateY(0) scale(1.2); opacity: 1 } 100% { transform: rotate(var(--a)) translateY(calc(-1 * var(--d, 30px))) scale(.2); opacity: 0 } }
+.burst-ring { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #9BE7FF; box-shadow: 0 0 18px #5FD3FF; animation: ring-out .55s ease-out forwards; }
+@keyframes ring-out { from { transform: scale(.2); opacity: 1 } to { transform: scale(1.5); opacity: 0 } }
+
+/* ---------- Porte : onde dorée ---------- */
+.door-wave { position: absolute; left: -32px; top: -20px; width: 64px; height: 64px; border-radius: 50%; border: 3px solid #FFD25E; box-shadow: 0 0 20px #FFD25E; animation: ring-out .7s ease-out forwards; }
+.door.open { transition: transform .5s cubic-bezier(.5, 1.6, .5, 1), opacity .6s ease .15s; }
+
+/* ---------- Victoire : confettis + danse ---------- */
+.board-confetti { position: absolute; width: 0; height: 0; z-index: 7; pointer-events: none; }
+.board-confetti i {
+  position: absolute; width: 8px; height: 12px; margin: -6px -4px; border-radius: 2px; opacity: 0;
+  animation: confetti 1.5s cubic-bezier(.2, .7, .4, 1) var(--t) forwards;
+}
+@keyframes confetti {
+  0% { transform: rotate(var(--a)) translateY(0) rotate(0); opacity: 1 }
+  45% { transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(240deg); opacity: 1 }
+  100% { transform: rotate(var(--a)) translateY(calc(-1 * var(--d) + 50px)) rotate(600deg); opacity: 0 }
+}
+.bot.dance .bot-walk { animation: bip-dance .55s ease-in-out .4s infinite; transform-origin: 50% 90%; }
+@keyframes bip-dance {
+  0%, 100% { transform: translateY(0) rotate(0) }
+  25% { transform: translateY(-10px) rotate(-12deg) }
+  50% { transform: translateY(0) rotate(0) scale(1.05, .95) }
+  75% { transform: translateY(-10px) rotate(12deg) }
+}
+
+/* ---------- Humeurs ---------- */
+.bot.mood-angry .bot-walk { animation: grumble .12s linear 5; }
+@keyframes grumble { 0%, 100% { transform: translateX(0) } 50% { transform: translateX(2px) rotate(2deg) } }
+.bot-steam { position: absolute; left: 30px; top: 4px; width: 0; height: 0; z-index: 2; pointer-events: none; }
+.bot-steam i { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: rgba(255,255,255,.75); animation: steam 1.1s ease-out infinite; }
+.bot-steam i:first-child { --x: -14px; }
+.bot-steam i:last-child { --x: 14px; animation-delay: .5s; }
+@keyframes steam { from { transform: translate(0, 0) scale(.4); opacity: .9 } to { transform: translate(var(--x), -26px) scale(1.5); opacity: 0 } }
+
+.bot.mood-sleep .bot-walk { animation: breathe 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes breathe { 50% { transform: scale(1.03, .96) translateY(1px) } }
+.bot-zzz { position: absolute; left: 44px; top: -2px; width: 0; height: 0; pointer-events: none; z-index: 2; }
+.bot-zzz i { position: absolute; font-style: normal; font-weight: 800; font-size: 13px; color: #C9C3FF; opacity: 0; animation: zzz 2.4s ease-in-out infinite; }
+.bot-zzz i:nth-child(2) { animation-delay: .8s; font-size: 15px; }
+.bot-zzz i:nth-child(3) { animation-delay: 1.6s; font-size: 18px; }
+@keyframes zzz { 0% { transform: translate(0, 0); opacity: 0 } 20% { opacity: 1 } 100% { transform: translate(16px, -30px); opacity: 0 } }
+
+/* ---------- Erreur : la scène tremble, éclair rouge ---------- */
+.stage-fail { animation: stage-shake .45s ease; }
+.stage-fail::after { content: ''; position: absolute; inset: 0; z-index: 8; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 60px rgba(255,70,90,.75); animation: red-flash .9s ease-out forwards; }
+@keyframes stage-shake { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-8px) } 40% { transform: translateX(7px) } 60% { transform: translateX(-5px) } 80% { transform: translateX(3px) } }
+@keyframes red-flash { from { opacity: 1 } to { opacity: 0 } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bot-walk.step, .bot.dance .bot-walk, .bot.mood-angry .bot-walk, .bot.mood-sleep .bot-walk, .stage-fail { animation: none; }
+  .bot-dust, .board-confetti, .bot-steam, .burst-ring, .door-wave { display: none; }
+  .bot-zzz i { animation: none; opacity: 1; position: static; }
+}
+
+/* Vue Python du programme */
+.view-switch { align-self: flex-end; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #1A1744; border: 1px solid #2C2866; margin-bottom: 2px; }
+.view-switch button { border: none; background: transparent; color: #A9A3D9; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 7px; }
+.view-switch button.on { background: #2E2970; color: #F3F1FF; }
+.py-note { margin: 0 4px 4px; font-size: 12px; line-height: 1.45; color: #A9A3D9; }
+.py-code { margin: 0; padding: 10px 0; border-radius: 12px; background: #0B0A24; font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 1.75; color: #E9E6FF; overflow-x: auto; white-space: pre; }
+.py-line { display: block; padding-right: 12px; border-left: 3px solid transparent; transition: background .2s ease; }
+.py-ln { display: inline-block; width: 30px; margin-right: 12px; text-align: right; color: #5B5596; user-select: none; }
+.py-line.act { background: rgba(182,243,107,.16); border-left-color: #B6F36B; }
+.py-line.done { opacity: .55; }
+.py-line.err { background: rgba(255,90,90,.18); border-left-color: #FF5A5A; }
+.py-kw { color: #C792EA; font-weight: 700; }
+.py-fn { color: #5FD3FF; }
+.py-num { color: #FFD25E; }
+.py-str { color: #B6F36B; }
+.py-cm { color: #6E68A8; font-style: italic; }

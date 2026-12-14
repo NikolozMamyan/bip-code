@@ -15,6 +15,7 @@ import { Bubble, FailOverlay, WinOverlay } from './StageOverlay'
 import type { Tutorial } from './useTutorial'
 import { StageBackdrop } from './StageBackdrop'
 import { useFitScale } from './useFitScale'
+import { useDelayed } from './useDelayed'
 import { revealInScroller } from './scroll'
 
 /** Mise en page téléphone (maquette Mobile.dc.html) : scène en haut, onglets, barre d'actions au pouce. */
@@ -41,9 +42,12 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
   const [tabState, setTabState] = useState<{ tab: Tab; v: number }>(() => ({ tab: 'prog', v: g.levelVersion }))
   const tab: Tab = tabState.v === g.levelVersion ? tabState.tab : 'prog'
   const setTab = (next: Tab) => setTabState({ tab: next, v: g.levelVersion })
-  const { ref: stageRef, scale } = useFitScale(def.map[0].length, def.map.length)
+  const { ref: stageRef, scale } = useFitScale(def.map[0].length, def.map.length, 16, 44, 1.3)
   const [picker, setPicker] = useState(false)
-  const [bubbleOpen, setBubbleOpen] = useState(false)
+  // Bulle de Bip : dépliée à chaque nouveau message, repliée dès qu'on code (ou au toucher)
+  const sayText = tm(g.say)
+  const [closedFor, setClosedFor] = useState<string | null>(null)
+  const bubbleOpen = closedFor !== sayText
   const stripRef = useRef<HTMLElement>(null)
 
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -60,6 +64,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
   }, [g.track, g.L])
 
   const failed = run.outcome === 'fail' || run.outcome === 'partial'
+  const showWin = useDelayed(run.outcome === 'win', 1600)
   // Pas à pas en cours : Bip est arrêté au milieu du programme
   const paused = !g.busy && !!run.frames && !run.outcome && run.fi > 0
   const runLabel = g.busy ? t('mobile.stop') : paused ? t('game.continue') : t('game.run')
@@ -77,6 +82,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
   }
   const add: typeof g.actions.add = (k) => {
     tick()
+    setClosedFor(sayText)
     g.actions.add(k)
     // Montre le bloc ajouté (et l'endroit où iront les suivants) sans que le joueur ait à faire défiler
     requestAnimationFrame(() => revealInScroller(scrollRef.current?.querySelector('.slot.on')))
@@ -130,7 +136,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
       </header>
 
       {/* Hauteur de la scène selon la forme de la carte : une carte plate laisse plus de place au code */}
-      <div className="m-stage sky" ref={stageRef} style={{ aspectRatio: `${def.map[0].length} / ${def.map.length + 1.6}` }}>
+      <div className={`m-stage sky${failed ? ' stage-fail' : ''}`} ref={stageRef} style={{ aspectRatio: `${def.map[0].length} / ${def.map.length + 1.6}` }}>
         <StageBackdrop key={g.slug} theme={g.track} color={c.color} seed={g.slug} />
         <div className="m-stage-tags">
           <span className="m-tags-left">
@@ -156,12 +162,13 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
           scale={scale}
           ghost={g.ghost}
           turning={g.turning}
+          mood={g.mood}
         />
       </div>
 
       {/* Bulle repliée sur 2 lignes : on la touche pour tout lire */}
-      <div className={`m-bubble${bubbleOpen ? ' open' : ''}`} onClick={() => setBubbleOpen((o) => !o)}>
-        <Bubble text={tm(g.say)} kind={g.sayKind} />
+      <div className={`m-bubble${bubbleOpen ? ' open' : ''}`} onClick={() => setClosedFor(bubbleOpen ? sayText : null)}>
+        <Bubble text={sayText} kind={g.sayKind} />
       </div>
 
       <div className="m-tabs" role="tablist" aria-label={t('mobile.tabs')}>
@@ -210,7 +217,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
       </div>
 
       {/* Palette toujours visible au-dessus du pouce : tous les blocs du niveau, sans défilement */}
-      {tab === 'prog' && !failed && (
+      {tab === 'prog' && !failed && !g.busy && (
         <div className="m-dock">
           {g.target && (
             <div className="m-target">
@@ -246,7 +253,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
       {failed && (
         <FailOverlay title={run.failTitle} msg={run.msg} partial={run.outcome === 'partial'} onSeeCase={g.seeCase} onFix={fix} />
       )}
-      {run.outcome === 'win' && (
+      {showWin && (
         <WinOverlay
           stars={g.winStars}
           blockCount={g.count}

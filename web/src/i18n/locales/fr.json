@@ -138,7 +138,11 @@
     "remove": "Supprimer ce bloc",
     "valueLabel": "Valeur de la variable code",
     "changeCond": "Changer la condition",
-    "drag": "Glisse pour déplacer le bloc"
+    "drag": "Glisse pour déplacer le bloc",
+    "viewLabel": "Affichage du programme",
+    "viewBlocks": "Blocs",
+    "pyNote": "Ton programme écrit en vrai Python. Les blocs et le code font exactement la même chose : modifie les blocs, le code suit.",
+    "pyEmpty": "Ajoute un bloc : sa ligne de Python apparaîtra ici"
   },
   "mission": {
     "aria": "Carnet de mission",
@@ -700,6 +704,11 @@
         "1": "Je calcule… je calcule… Et si tu suivais mon trajet avec le doigt ?",
         "2": "Pas de stress : se tromper, c'est comme ça qu'on débogue.",
         "3": "Tu réfléchis ? Moi aussi. Bip… bip… bip…"
+      },
+      "sleep": {
+        "0": "Zzz… Réveille-moi quand tu as une idée !",
+        "1": "Bip passe en mode veille… Un bloc et je me réveille.",
+        "2": "Je ferme les yeux deux secondes… Zzz"
       }
     }
   },

@@ -1,0 +1,68 @@
+import type { Block, CondKey, Program } from './types'
+
+/**
+ * Le programme en vrai Python (fonctions en anglais, comme dans tous les vrais langages) :
+ * première marche entre les blocs et l'écriture de code.
+ */
+export interface PyLine { text: string; id: string | null; depth: number }
+
+const COND: Record<CondKey, string> = {
+  sigG: 'signal == "green"',
+  sigR: 'signal == "red"',
+  trapA: 'ahead() == "trap"',
+  clearA: 'ahead() == "empty"',
+  notArr: 'not arrived()',
+  wallA: 'ahead() == "wall"',
+  laserA: 'beam_ahead()',
+  droneA: 'drone_in_sight()',
+}
+
+function line(b: Block): string {
+  switch (b.k) {
+    case 'move': return `forward(${b.n ?? 1})`
+    case 'left': return 'turn_left()'
+    case 'right': return 'turn_right()'
+    case 'jump': return 'jump()'
+    case 'open': return 'open_door(code)'
+    case 'setvar': return `code = ${b.v ?? 0}`
+    case 'read': return 'code = read_terminal()'
+    case 'activate': return 'activate()'
+    case 'wait': return `wait(${b.n ?? 1})`
+    case 'zap': return 'zap()'
+    case 'repeat': return `for i in range(${b.n ?? 1}):`
+    case 'loopwhile': return `while ${COND[b.c ?? 'notArr']}:`
+    case 'cond': return `if ${COND[b.c ?? 'sigG']}:`
+  }
+}
+
+export function toPython(prog: Program): PyLine[] {
+  const out: PyLine[] = []
+  const walk = (list: Program, depth: number) => {
+    for (const b of list) {
+      out.push({ text: line(b), id: b.id, depth })
+      const body = (l: Program | undefined) => {
+        if (l?.length) walk(l, depth + 1)
+        else out.push({ text: 'pass', id: null, depth: depth + 1 })
+      }
+      if (b.k === 'repeat' || b.k === 'loopwhile') body(b.body)
+      if (b.k === 'cond') {
+        body(b.then)
+        out.push({ text: 'else:', id: null, depth })
+        body(b.other)
+      }
+    }
+  }
+  walk(prog, 0)
+  return out
+}
+
+/** Coloration simple : mots-clés, fonctions, nombres, textes. */
+export function tokens(text: string): { t: string; c: string }[] {
+  const re = /("[^"]*")|(\b\d+\b)|\b(for|in|range|if|else|while|not|pass)\b|([a-z_]+)(?=\()|([^"\d]+?(?=\b(?:for|in|range|if|else|while|not|pass)\b|"|\b\d|[a-z_]+\()|[^"\d]+$)/g
+  const out: { t: string; c: string }[] = []
+  for (const m of text.matchAll(re)) {
+    const c = m[1] ? 'py-str' : m[2] ? 'py-num' : m[3] ? 'py-kw' : m[4] ? 'py-fn' : ''
+    out.push({ t: m[0], c })
+  }
+  return out
+}
