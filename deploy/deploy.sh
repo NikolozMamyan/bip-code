@@ -6,7 +6,7 @@ set -euo pipefail
 umask 022
 
 APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-WEB_ROOT="${WEB_ROOT:-$HOME/code.optiwebsolutions.fr/public}"
+WEB_ROOT="${WEB_ROOT:-$HOME/playbipcode.com/public}"
 PHP="${PHP:-php}"
 COMPOSER="${COMPOSER:-$(command -v composer)}"
 NODE_BIN="${NODE_BIN:-/opt/alt/alt-nodejs22/root/usr/bin}"

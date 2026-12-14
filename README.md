@@ -163,7 +163,7 @@ Déblocage : un niveau s'ouvre quand le précédent est réussi (vérifié aussi
 
 ## Déploiement (hébergement mutualisé o2switch)
 
-Racine web : `~/code.optiwebsolutions.fr/public` ; dépôt cloné dans `~/bip-code`.
+Racine web : `~/playbipcode.com/public` ; dépôt cloné dans `~/bip-code`.
 `/api/*` est servi par Symfony (point d'entrée `deploy/index.php`), tout le reste par le build React (`deploy/.htaccess`).
 
 Première installation, sur le serveur :
