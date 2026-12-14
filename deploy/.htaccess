@@ -1,6 +1,7 @@
 # Bip·Code : /api/* → Symfony (index.php), le reste → l'application React (index.html)
 Options -MultiViews -Indexes
 DirectoryIndex index.html
+AddType application/manifest+json .webmanifest
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
@@ -25,8 +26,8 @@ DirectoryIndex index.html
 </IfModule>
 
 <IfModule mod_headers.c>
-    # Fichiers de build versionnés : cache long ; index.html : toujours revalidé
-    <FilesMatch "\.(js|css|woff2?|svg|png)$">
+    # Fichiers de build versionnés (nom avec empreinte) : cache long ; index.html : toujours revalidé
+    <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css|woff2?|svg|png)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
     <FilesMatch "^index\.html$">
