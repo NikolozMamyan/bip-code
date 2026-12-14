@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AuthDialog, type AuthMode } from '../components/AuthDialog'
 import { TutorialGame } from '../game/TutorialGame'
+import { useAuth } from '../auth/AuthContext'
 import { useTrans } from '../i18n/useTrans'
+import { AdminScreen } from './AdminScreen'
 import { CertificatesScreen } from './CertificatesScreen'
 import { CommunityScreen } from './CommunityScreen'
 import { Home } from './Home'
@@ -14,6 +16,7 @@ import { setMusicTrack } from '../game/music'
 export function Hub() {
   const screen = useScreen()
   const { t } = useTrans()
+  const { user } = useAuth()
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
   const [toast, setToast] = useState('')
 
@@ -41,6 +44,7 @@ export function Hub() {
       {screen === 'profile' && <ProfileScreen />}
       {screen === 'certificates' && <CertificatesScreen />}
       {screen === 'community' && <CommunityScreen />}
+      {screen === 'admin' && user?.admin && <AdminScreen />}
       {authMode && (
         <AuthDialog
           mode={authMode}

@@ -3,6 +3,7 @@ import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { useTrans } from '../i18n/useTrans'
 import type { AuthMode } from './AuthDialog'
+import { goTo } from '../hub/useScreen'
 import { LanguageSwitch } from './LanguageSwitch'
 
 type Panel = 'menu' | 'rename' | 'logout' | 'delete'
@@ -89,6 +90,7 @@ export function AccountMenu({ onAuth, compact = false }: { onAuth: (mode: AuthMo
                   <button className="menu-item" role="menuitem" onClick={() => { setOpen(false); onAuth('login') }}>{t('account.haveAccount')}</button>
                 </>
               )}
+              {user.admin && <button className="menu-item" role="menuitem" onClick={() => { setOpen(false); goTo('admin') }}>{t('admin.title')}</button>}
               <button className="menu-item" role="menuitem" onClick={() => go('rename')}>{t('account.rename')}</button>
               {user.guest
                 ? <button className="menu-item" role="menuitem" onClick={() => go('logout')}>{t('account.quitGuest')}</button>

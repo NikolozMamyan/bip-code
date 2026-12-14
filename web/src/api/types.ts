@@ -114,3 +114,34 @@ export interface Leaderboard {
   me: { rank: number | null; stars: number; playerLevel: number }
   total: number
 }
+
+export interface FunnelCounts {
+  visitors: number
+  players: number
+  played: number
+  registered: number
+}
+
+export type VisitorStatus = 'prospect' | 'player' | 'registered'
+
+export interface AdminStats {
+  days: number
+  totals: FunnelCounts
+  sources: (FunnelCounts & { source: string })[]
+  daily: (FunnelCounts & { day: string })[]
+  visitors: {
+    source: string
+    medium: string | null
+    campaign: string | null
+    referrer: string | null
+    device: 'mobile' | 'tablet' | 'desktop'
+    sessions: number
+    firstSeenAt: string
+    lastSeenAt: string
+    status: VisitorStatus
+    displayName: string | null
+    registeredAt: string | null
+    levels: number
+    stars: number
+  }[]
+}

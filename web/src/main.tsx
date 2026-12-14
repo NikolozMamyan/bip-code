@@ -15,8 +15,10 @@ import './styles/game-layout.css'
 import './styles/juice.css'
 import { initMusic } from './game/music'
 import { captureInvite } from './hub/invite'
+import { captureAttribution } from './analytics'
 
 initMusic()
+captureAttribution()
 captureInvite()
 
 const queryClient = new QueryClient({

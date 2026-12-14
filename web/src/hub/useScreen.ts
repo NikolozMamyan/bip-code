@@ -2,8 +2,8 @@ import { useSyncExternalStore } from 'react'
 import { play } from '../game/sfx'
 
 /** Écrans de l'app, gardés dans l'adresse (#profile…) : le bouton « retour » du téléphone fonctionne. */
-export type Screen = 'home' | 'play' | 'profile' | 'certificates' | 'community'
-const SCREENS: Screen[] = ['home', 'play', 'profile', 'certificates', 'community']
+export type Screen = 'home' | 'play' | 'profile' | 'certificates' | 'community' | 'admin'
+const SCREENS: Screen[] = ['home', 'play', 'profile', 'certificates', 'community', 'admin']
 
 const read = (): Screen => {
   const h = window.location.hash.slice(1) as Screen

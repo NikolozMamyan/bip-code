@@ -718,5 +718,50 @@
     "run": "Bravo ! Maintenant, lance ton programme",
     "drag": "Astuce : maintiens la poignée ⠿ et glisse le bloc pour changer l'ordre",
     "ok": "Compris"
+  },
+  "admin": {
+    "title": "Statistiques",
+    "period": "Période",
+    "days": "{n} jours",
+    "allTime": "Depuis le début",
+    "daily": "Arrivées par jour",
+    "sources": "Sources",
+    "links": "Liens à partager",
+    "linksHint": "Mets ces liens dans tes bios et tes posts : chaque visiteur sera compté avec sa source. Tu peux ajouter &utm_campaign=nom pour suivre une vidéo précise.",
+    "copy": "Copier le lien",
+    "copied": "Copié !",
+    "visitors": "Visiteurs récents",
+    "empty": "Aucune donnée pour cette période.",
+    "step": {
+      "visitors": "Visiteurs",
+      "players": "Joueurs",
+      "played": "Ont réussi un niveau",
+      "registered": "Inscrits"
+    },
+    "filter": {
+      "all": "Tous",
+      "prospect": "Prospects",
+      "player": "Joueurs invités",
+      "registered": "Inscrits"
+    },
+    "status": {
+      "prospect": "Prospect",
+      "player": "Joueur",
+      "registered": "Inscrit"
+    },
+    "device": {
+      "mobile": "mobile",
+      "tablet": "tablette",
+      "desktop": "ordinateur"
+    },
+    "col": {
+      "source": "Source",
+      "arrived": "Arrivé le",
+      "status": "Statut",
+      "player": "Joueur",
+      "levels": "Niveaux",
+      "visits": "Visites",
+      "lastSeen": "Dernière visite"
+    }
   }
 }

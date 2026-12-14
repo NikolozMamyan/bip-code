@@ -718,5 +718,50 @@
     "run": "Great! Now run your program",
     "drag": "Tip: hold the ⠿ handle and slide the block to change the order",
     "ok": "Got it"
+  },
+  "admin": {
+    "title": "Statistics",
+    "period": "Period",
+    "days": "{n} days",
+    "allTime": "All time",
+    "daily": "Arrivals per day",
+    "sources": "Sources",
+    "links": "Links to share",
+    "linksHint": "Put these links in your bios and posts: each visitor is counted with their source. Add &utm_campaign=name to follow a specific video.",
+    "copy": "Copy link",
+    "copied": "Copied!",
+    "visitors": "Recent visitors",
+    "empty": "No data for this period.",
+    "step": {
+      "visitors": "Visitors",
+      "players": "Players",
+      "played": "Completed a level",
+      "registered": "Signed up"
+    },
+    "filter": {
+      "all": "All",
+      "prospect": "Prospects",
+      "player": "Guest players",
+      "registered": "Signed up"
+    },
+    "status": {
+      "prospect": "Prospect",
+      "player": "Player",
+      "registered": "Signed up"
+    },
+    "device": {
+      "mobile": "mobile",
+      "tablet": "tablet",
+      "desktop": "computer"
+    },
+    "col": {
+      "source": "Source",
+      "arrived": "Arrived",
+      "status": "Status",
+      "player": "Player",
+      "levels": "Levels",
+      "visits": "Visits",
+      "lastSeen": "Last visit"
+    }
   }
 }

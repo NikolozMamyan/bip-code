@@ -396,3 +396,43 @@
 .welcome-invite { margin: 0; padding: 8px 14px; border-radius: 14px; background: rgba(255,143,208,.18); border: 2px solid #FF8FD0; color: #FFE3F2; font-weight: 600; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .home-invite-gift, .invite-code span { animation: none !important; } }
 @media (prefers-reduced-motion: reduce) { .home-bip-btn, .home-bip-btn *, .home-pedestal { animation: none !important; } }
+
+/* ---------- Statistiques (admin) ---------- */
+.admin .hub-scroll { max-width: 1100px; }
+.adm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.adm-chip { padding: 7px 14px; border-radius: 999px; border: 2px solid #2C2866; background: #15123C; color: #C9C4EE; font-weight: 700; font-size: 13px; }
+.adm-chip.on { border-color: #B6F36B; color: #B6F36B; background: #1F2A4A; }
+.adm-funnel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.adm-step { border: 2px solid #2C2866; background: #15123C; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.adm-step b { font-size: 30px; line-height: 1.1; color: #fff; }
+.adm-step span { color: #A9A3D9; font-size: 13px; font-weight: 600; }
+.adm-step em { font-style: normal; font-weight: 700; font-size: 13px; color: #B6F36B; }
+.adm-players { border-color: #5A9BF0; } .adm-played { border-color: #FFD166; } .adm-registered { border-color: #B6F36B; }
+.adm-card { border: 2px solid #2C2866; background: #15123C; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.adm-card h2 { margin: 0; font-size: 17px; }
+.adm-empty, .adm-hint { margin: 0; color: #A9A3D9; font-size: 13px; }
+.adm-chart { display: flex; align-items: flex-end; gap: 4px; height: 150px; overflow-x: auto; padding-top: 6px; }
+.adm-day { flex: 1 0 22px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.adm-day span { font-size: 10px; color: #8C86C2; }
+.adm-bar { width: 100%; max-width: 34px; min-height: 3px; background: #3A3577; border-radius: 6px 6px 2px 2px; position: relative; overflow: hidden; }
+.adm-bar i { position: absolute; left: 0; right: 0; bottom: 0; }
+.adm-bar-players { background: #5A9BF0; } .adm-bar-registered { background: #B6F36B; }
+.adm-legend { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: #A9A3D9; }
+.adm-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-left: 8px; }
+.adm-legend .l-v { background: #3A3577; } .adm-legend .l-p { background: #5A9BF0; } .adm-legend .l-r { background: #B6F36B; }
+.adm-table-wrap { overflow-x: auto; }
+.adm-table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
+.adm-table th { text-align: left; color: #8C86C2; font-weight: 600; padding: 6px 10px; border-bottom: 2px solid #2C2866; }
+.adm-table td { padding: 8px 10px; border-bottom: 1px solid #231F55; color: #E6E3FF; }
+.adm-table small { color: #8C86C2; margin-left: 4px; }
+.adm-src { font-weight: 700; color: #fff; }
+.adm-sub { display: block; margin: 2px 0 0 !important; }
+.adm-status { padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; background: #2C2866; color: #C9C4EE; }
+.adm-status.s-player { background: rgba(90,155,240,.18); color: #8DBBFF; }
+.adm-status.s-registered { background: rgba(182,243,107,.16); color: #B6F36B; }
+.adm-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+.adm-link { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; border: 2px solid #2C2866; background: #0F0C2C; color: #C9C4EE; font-size: 12px; }
+.adm-link code { color: #fff; white-space: nowrap; }
+.adm-link span { white-space: nowrap; }
+.adm-link span { color: #B6F36B; font-weight: 700; }
+@media (max-width: 640px) { .adm-funnel { grid-template-columns: repeat(2, 1fr); } }
