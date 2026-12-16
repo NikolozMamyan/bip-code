@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { parsePython, signature } from '../src/game/pyParse'
+import { tokens, toPython } from '../src/game/python'
+import type { BlockKind, CondKey, Program } from '../src/game/types'
+
+const ALL = {
+  palette: ['move', 'left', 'right', 'jump', 'open', 'setvar', 'repeat', 'loopwhile', 'cond', 'read', 'activate', 'wait', 'zap'] as BlockKind[],
+  conds: ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA'] as CondKey[],
+}
+const text = (p: Program) => toPython(p).map((l) => '    '.repeat(l.depth) + l.text).join('\n')
+const parse = (s: string) => parsePython(s, ALL)
+const fails = (s: string, key: string, line: number) => {
+  const r = parse(s)
+  assert.equal(r.ok, false, s)
+  if (!r.ok) assert.deepEqual([r.error.msg.key, r.error.line], [`py.${key}`, line], s)
+}
+
+test('aller-retour blocs → Python → blocs sur tous les programmes du jeu', () => {
+  const { cases: levels } = JSON.parse(readFileSync('../api/tests/fixtures/engine.json', 'utf8')) as { cases: { programs: { program: Program }[] }[] }
+  const cases = levels.flatMap((l) => l.programs)
+  assert.ok(cases.length > 20)
+  for (const c of cases) {
+    const r = parse(text(c.program))
+    assert.ok(r.ok, text(c.program))
+    if (r.ok) assert.equal(signature(r.prog), signature(c.program))
+  }
+})
+
+test('écritures tolérées', () => {
+  const same = (a: string, b: string) => {
+    const [x, y] = [parse(a), parse(b)]
+    assert.ok(x.ok && y.ok, a)
+    if (x.ok && y.ok) assert.equal(signature(x.prog), signature(y.prog))
+  }
+  same('forward( 3 )  # avance\n\n\nturn_left()', 'forward(3)\nturn_left()')
+  same("if signal=='green':\n  jump()", 'if signal == "green":\n    jump()\nelse:\n    pass')
+  same('if ahead() == "trap":\n    jump()\nelif ahead() == "wall":\n    turn_left()\nelse:\n    forward(1)', 'if ahead() == "trap":\n    jump()\nelse:\n    if ahead() == "wall":\n        turn_left()\n    else:\n        forward(1)')
+  same('for pas in range(2):\n\tforward()', 'for i in range(2):\n    forward(1)')
+})
+
+test('erreurs expliquées à la bonne ligne', () => {
+  fails('forward(3)\nfoward(2)', 'didYouMean', 2)
+  fails('forward 3', 'parens', 1)
+  fails('forward(12)', 'range', 1)
+  fails('forward(x)', 'number', 1)
+  fails('for i in range(3)\n    jump()', 'colon', 1)
+  fails('for i in range(3):\njump()', 'emptyBody', 1)
+  fails('  jump()', 'indent', 1)
+  fails('jump()\n    jump()', 'indent', 2)
+  fails('for i in range(2):\n    for j in range(2):\n        jump()\n      jump()', 'indent', 4)
+  fails('else:\n    jump()', 'lonelyElse', 1)
+  fails('while True:\n    jump()', 'condition', 1)
+  fails('x = 3', 'variable', 1)
+  fails('read_terminal()', 'readAlone', 1)
+})
+
+test('aucun autre Python ne passe', () => {
+  for (const s of ['import os', '__import__("os").system("ls")', 'eval("1")', 'print(1)', 'constructor()', 'toString()', '__proto__()', 'code = open("/etc/passwd")', 'lambda: 0', 'forward(1); jump()', 'def f():\n    jump()']) {
+    assert.equal(parse(s).ok, false, s)
+  }
+  const r = parsePython('zap()', { palette: ['move'], conds: [] })
+  assert.ok(!r.ok && r.error.msg.key === 'py.unavailable')
+})
+
+test('la coloration ne perd aucun caractère', () => {
+  for (const s of ['if signal == "gre', 'forward(3', '  Avancer!! é 12a', 'code = 42  # ok', '"', '']) assert.equal(tokens(s).map((t) => t.t).join(''), s)
+})

@@ -102,3 +102,26 @@
 .m-stage-tags .pill { white-space: nowrap; }
 .adm-log li { font-size: 13px; color: #A9A3D9; }
 .adm-card h2 .link-btn { font-size: 13px; margin-left: 8px; }
+
+/* Éditeur Python : le texte coloré dessous, la zone de saisie transparente dessus (mêmes mesures) */
+.py-edit { position: relative; overflow-x: auto; border-radius: 12px; background: #0D0B24; }
+.py-edit .py-code, .py-input { margin: 0; padding: 10px 12px 10px 0; font: 500 14px/24px 'JetBrains Mono', monospace; tab-size: 4; letter-spacing: 0; }
+.py-edit .py-code { min-height: 116px; background: none; border: none; overflow: visible; width: max-content; min-width: 100%; box-sizing: border-box; }
+.py-edit .py-line { display: block; height: 24px; min-height: 24px; line-height: 24px; padding: 0 12px 0 0; margin: 0; white-space: pre; border: 0; }
+.py-edit .py-ln { display: inline-block; box-sizing: border-box; width: 40px; padding: 0 10px 0 0; margin: 0; text-align: right; position: relative; z-index: 2; cursor: pointer; }
+.py-input { position: absolute; inset: 0 0 0 40px; width: calc(100% - 40px); height: 100%; resize: none; border: 0; background: transparent; color: transparent; caret-color: #B6F36B; white-space: pre; overflow: hidden; outline: none; user-select: text; -webkit-user-select: text; }
+.py-edit:focus-within { box-shadow: 0 0 0 2px #B6F36B; }
+.py-input::selection { background: rgba(182,243,107,.28); }
+.py-status { margin: 0; font-size: 13px; line-height: 1.45; color: #B6F36B; }
+.py-status.bad { color: #FFB3A3; }
+.py-status span { color: #A9A3D9; }
+.py-help { font-size: 13px; color: #C9C4EE; }
+.py-help summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.py-help ul { margin: 0 0 8px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.py-help code { color: #B6F36B; font-family: 'JetBrains Mono', monospace; }
+button.ln { border: 0; background: none; padding: 0; font: inherit; color: inherit; font-size: 12px; text-align: center; position: relative; cursor: pointer; }
+.ln.bp::before, .py-ln.bp::before { content: ''; position: absolute; left: 0; top: 50%; width: 9px; height: 9px; margin-top: -5px; border-radius: 50%; background: #FF5A5A; box-shadow: 0 0 8px #FF5A5A; }
+@media (max-width: 820px) { .py-edit .py-code, .py-input { font-size: 16px; } }
+.py-edit .py-code, .py-input { font-variant-ligatures: none; }
+.win-scroll { scrollbar-width: thin; scrollbar-color: #4D4789 transparent; }
+.py-help summary { color: #B6F36B; display: list-item; line-height: 32px; }

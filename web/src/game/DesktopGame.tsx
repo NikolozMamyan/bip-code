@@ -184,7 +184,7 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
             <span>{t('program.targetPrefix')} <b>{tm(g.targetLabel)}</b></span>
           </div>
           <div className="prog-scroll">
-            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('program.emptyText')} trail={g.trail} errId={g.errId} />
+            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('program.emptyText')} trail={g.trail} errId={g.errId} palette={def.palette} conds={def.conds} breakpoints={g.breakpoints} />
           </div>
         </aside>
       </main>

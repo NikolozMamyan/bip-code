@@ -191,7 +191,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
       <div className="m-scroll" role="tabpanel" ref={scrollRef}>
         {tab === 'prog' && (
           <div className="m-col">
-            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('mobile.emptyText')} trail={g.trail} errId={g.errId} />
+            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('mobile.emptyText')} trail={g.trail} errId={g.errId} palette={def.palette} conds={def.conds} breakpoints={g.breakpoints} />
             {(g.prog.length > 0 || g.canUndo) && (
               <div className="m-edit">
                 <UndoRedo g={g} />

@@ -12,6 +12,7 @@ import { checkRule, countBlocks, programCost, simulate, starsFor, worldDef } fro
 import { blockText, edit, findNode, lineMap, listFor, moveNode, newBlock, removeNode, withIds } from './program'
 import type { ProgramActions } from './ProgramEditor'
 import type { BipMood } from '../hub/BipFigure'
+import { toPython } from './python'
 import { play } from './sfx'
 import type { SaveState, SayKind } from './StageOverlay'
 import { levelOpen, resumePoint, type TrackId } from './tracks'
@@ -42,6 +43,8 @@ interface RunState {
   log: Msg[]
   fi: number
   running: boolean
+  /** arrêté sur un point d'arrêt, juste avant le bloc suivant */
+  held?: boolean
   outcome: 'win' | 'fail' | 'partial' | null
   failTitle: Msg | null
   msg: Msg | null
@@ -75,10 +78,14 @@ function finish(r: RunState, p: Pending | null): RunState {
   return { ...r, running: false, outcome: 'fail', failTitle: msg('game.failTitle'), msg: p.msg }
 }
 
-function advance(r: RunState, p: Pending | null): RunState {
+/** @param stops blocs avec point d'arrêt : l'exécution se met en pause juste avant */
+function advance(r: RunState, p: Pending | null, stops?: Set<string>): RunState {
   if (!r.frames) return { ...r, running: false }
   if (r.fi >= r.frames.length - 1) return finish(r, p)
-  return { ...r, fi: r.fi + 1 }
+  const here = r.frames[r.fi].active
+  const next = r.frames[r.fi + 1].active
+  if (r.running && !r.held && next && next !== here && stops?.has(next)) return { ...r, running: false, held: true }
+  return { ...r, fi: r.fi + 1, held: false }
 }
 
 /** Échecs pour lesquels Bip a une question dédiée (sinon : question générale). */
@@ -151,6 +158,9 @@ export function useTutorial(session?: PuzzleSession) {
   const previewTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const pendingRef = useRef<Pending | null>(null)
   const ranRef = useRef(false)
+  const [breakpoints, setBreakpoints] = useState<Set<string>>(() => new Set())
+  /** dernière modification faite en Python (pour les statistiques) */
+  const pythonRef = useRef(false)
   const initRef = useRef<string | null>(null)
   const submittedRef = useRef<Frame[] | null>(null)
   /** Réplique de Bip quand le joueur bloque (inactif ou échec) ; effacée dès qu'il modifie son programme. */
@@ -189,9 +199,9 @@ export function useTutorial(session?: PuzzleSession) {
   // Lecture automatique
   useEffect(() => {
     if (!run.running) return
-    const id = setInterval(() => setRun((r) => advance(r, pendingRef.current)), SPEEDS[speed])
+    const id = setInterval(() => setRun((r) => advance(r, pendingRef.current, breakpoints)), SPEEDS[speed])
     return () => clearInterval(id)
-  }, [run.running, speed])
+  }, [run.running, speed, breakpoints])
 
   // Sons de l'animation
   useEffect(() => {
@@ -292,7 +302,11 @@ export function useTutorial(session?: PuzzleSession) {
   const retryLoad = adventure.refetch
 
   const def = level?.definition
-  const frame = run.frames ? run.frames[Math.min(run.fi, run.frames.length - 1)] : null
+  const frame = useMemo(() => {
+    if (!run.frames) return null
+    const now = run.frames[Math.min(run.fi, run.frames.length - 1)]
+    return run.held && run.frames[run.fi + 1] ? { ...now, say: null, active: run.frames[run.fi + 1].active } : now
+  }, [run.frames, run.fi, run.held])
   const count = countBlocks(prog)
   const maxBlocks = level?.maxBlocks ?? null
   const over = maxBlocks !== null && count > maxBlocks
@@ -314,6 +328,7 @@ export function useTutorial(session?: PuzzleSession) {
   }
   function editProg(fn: (draft: Program, t: Target) => Target | void) {
     if (run.running) return
+    pythonRef.current = false
     let nextTarget = target
     const next = edit(prog, (d) => {
       const t = fn(d, nextTarget)
@@ -363,6 +378,15 @@ export function useTutorial(session?: PuzzleSession) {
       }),
     setTarget: (t) => { if (!run.running) setTargets((all) => ({ ...all, [slug]: t })) },
     clear: () => editProg((d) => { d.splice(0, d.length); return null }),
+    replace: (next) => {
+      editProg((d) => { d.splice(0, d.length, ...next); return null })
+      pythonRef.current = true
+    },
+    toggleBreakpoint: (id) => setBreakpoints((all) => {
+      const next = new Set(all)
+      if (!next.delete(id)) next.add(id)
+      return next
+    }),
   }
 
   /* ---------- Exécution ---------- */
@@ -389,7 +413,7 @@ export function useTutorial(session?: PuzzleSession) {
     setCoach(null)
     ranRef.current = true
     triedRef.current = true
-    logEvent('program_executed', { mode, ref: slug, value: count })
+    logEvent(pythonRef.current ? 'python_program_executed' : 'program_executed', { mode, ref: slug, value: count })
     setSave({ state: 'idle', error: '', result: null })
     setRun({ ...IDLE, frames: res.frames, log: res.log })
     return true
@@ -467,7 +491,10 @@ export function useTutorial(session?: PuzzleSession) {
     say = frame.say
     sayKind = 'run'
   } else if (activeBlock) {
-    say = msg('game.lineSay', { line: lines.get(activeBlock.id) ?? 0, code: blockText(activeBlock) })
+    // En Python, les lignes ne se comptent pas comme les blocs : la ligne est déjà surlignée, Bip dit juste le code
+    say = localStorage.getItem('bipcode.view') === 'python'
+      ? msg('literal', { text: toPython([activeBlock])[0].text })
+      : msg('game.lineSay', { line: lines.get(activeBlock.id) ?? 0, code: blockText(activeBlock) })
     sayKind = 'run'
   }
 
@@ -542,7 +569,7 @@ export function useTutorial(session?: PuzzleSession) {
     session, mode, track, tracks, worlds: config?.worlds ?? NO_WORLDS, scene: puzzle?.track ?? world?.scene ?? track, brand: world?.brand ?? '',
     allLevels, levels, L, level, def, slug, stars, totalStars, isOpen,
     undo: () => travel('undo'), redo: () => travel('redo'), canUndo: past > 0 && !run.running, canRedo: future > 0 && !run.running,
-    prog, target, targetLabel, count, over, maxBlocks,
+    prog, breakpoints, target, targetLabel, count, over, maxBlocks,
     world: def?.worlds[worldIndex] ?? {}, worldIndex,
     /** définition telle que jouée dans ce tirage (carte et départ propres au tirage) */
     boardDef: def && worldDef(def, def.worlds[worldIndex] ?? {}),

@@ -1,0 +1,201 @@
+import { msg, type Msg } from '../i18n/i18n'
+import { COND } from './python'
+import type { Block, BlockKind, CondKey, Program } from './types'
+
+/**
+ * Lit un petit sous-ensemble de Python et le traduit en blocs. Rien n'est exécuté : chaque ligne doit correspondre
+ * à une instruction connue, sinon elle est refusée avec une explication. Le serveur revérifie ensuite les blocs obtenus.
+ */
+
+export interface PyError { line: number; msg: Msg }
+export type PyResult = { ok: true; prog: Program } | { ok: false; error: PyError }
+
+interface Rules { palette: BlockKind[]; conds: CondKey[] }
+
+/** Appels sans argument (open_door accepte aussi « code »). */
+const CALLS: Record<string, BlockKind> = {
+  turn_left: 'left', turn_right: 'right', jump: 'jump', open_door: 'open', activate: 'activate', zap: 'zap', forward: 'move', wait: 'wait',
+}
+const WORDS = [...Object.keys(CALLS), 'read_terminal', 'code', 'for', 'while', 'if', 'else', 'elif', 'pass']
+const MAX_LINES = 200
+
+class Stop extends Error {
+  readonly error: PyError
+  constructor(line: number, key: string, params?: Msg['params']) {
+    super(key)
+    this.error = { line, msg: msg(`py.${key}`, params) }
+  }
+}
+
+interface Line { n: number; indent: number; text: string }
+
+/** Retire un commentaire, sauf si le # est dans un texte entre guillemets. */
+function stripComment(s: string): string {
+  let quote = ''
+  for (let i = 0; i < s.length; i++) {
+    if (quote) { if (s[i] === quote) quote = '' }
+    else if (s[i] === '"' || s[i] === "'") quote = s[i]
+    else if (s[i] === '#') return s.slice(0, i)
+  }
+  return s
+}
+
+function distance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    row = next
+  }
+  return row[b.length]
+}
+
+/** Le mot connu le plus proche, s'il ressemble vraiment. */
+function closest(word: string): string | null {
+  const best = WORDS.map((w) => ({ w, d: distance(word.toLowerCase(), w) })).sort((a, b) => a.d - b.d)[0]
+  return best.d > 0 && best.d <= Math.max(1, Math.floor(word.length / 3)) ? best.w : best.d === 0 && best.w !== word ? best.w : null
+}
+
+const squash = (s: string) => s.replace(/\s+/g, '').replaceAll("'", '"')
+const CONDS = Object.entries(COND).map(([key, text]) => ({ key: key as CondKey, text, flat: squash(text) }))
+
+export function parsePython(source: string, rules: Rules): PyResult {
+  const lines: Line[] = []
+  source.split(/\r?\n/).forEach((raw, i) => {
+    const text = stripComment(raw).replaceAll('\t', '    ').trimEnd()
+    if (text.trim()) lines.push({ n: i + 1, indent: text.length - text.trimStart().length, text: text.trim() })
+  })
+  let at = 0
+
+  const make = (line: Line, k: BlockKind, extra: Partial<Block> = {}): Block => {
+    if (!rules.palette.includes(k)) throw new Stop(line.n, 'unavailable', { code: line.text.slice(0, 40) })
+    return { id: '', k, ...extra }
+  }
+  const int = (line: Line, raw: string, min: number, max: number): number => {
+    const v = raw.trim()
+    if (!/^\d+$/.test(v)) throw new Stop(line.n, 'number', { value: v || '…' })
+    const n = Number(v)
+    if (n < min || n > max) throw new Stop(line.n, 'range', { min, max })
+    return n
+  }
+  const condition = (line: Line, raw: string, loop: boolean): CondKey => {
+    const c = CONDS.find((x) => x.flat === squash(raw).replace(/^\((.*)\)$/, '$1') || x.flat === squash(raw))
+    const allowed = loop ? (['notArr'] as CondKey[]) : rules.conds
+    if (!c || !allowed.includes(c.key)) {
+      throw new Stop(line.n, 'condition', { options: CONDS.filter((x) => allowed.includes(x.key)).map((x) => x.text).join('  |  ') })
+    }
+    return c.key
+  }
+  /** Lignes indentées sous `head`. */
+  const body = (head: Line): Program => {
+    const first = lines[at]
+    if (!first || first.indent <= head.indent) throw new Stop(head.n, 'emptyBody')
+    return block(first.indent)
+  }
+  const elseBranch = (head: Line): Program => {
+    const next = lines[at]
+    if (!next || next.indent !== head.indent) return []
+    if (/^else\s*:$/.test(next.text)) {
+      at++
+      return body(next)
+    }
+    const elif = /^elif\b\s*(.*?)\s*:$/.exec(next.text)
+    if (!elif) {
+      if (/^(else|elif)\b/.test(next.text)) throw new Stop(next.n, 'colon')
+      return []
+    }
+    at++
+    const node = make(next, 'cond', { c: condition(next, elif[1], false) })
+    node.then = body(next)
+    node.other = elseBranch(next)
+    return [node]
+  }
+
+  const statement = (line: Line): Block | null => {
+    const s = line.text
+    if (s === 'pass') return null
+    const head = /^(for|while|if)\b/.exec(s)?.[1]
+    if (head && !s.endsWith(':')) throw new Stop(line.n, 'colon')
+    if (/^(else|elif)\b/.test(s)) throw new Stop(line.n, 'lonelyElse')
+    if (head === 'for') {
+      const m = /^for\s+[A-Za-z_]\w*\s+in\s+range\s*\((.*)\)\s*:$/.exec(s)
+      if (!m) throw new Stop(line.n, 'forShape')
+      const node = make(line, 'repeat', { n: int(line, m[1], 1, 9) })
+      node.body = body(line)
+      return node
+    }
+    if (head === 'while') {
+      const node = make(line, 'loopwhile', { c: condition(line, s.slice(5, -1).trim(), true) })
+      node.body = body(line)
+      return node
+    }
+    if (head === 'if') {
+      const node = make(line, 'cond', { c: condition(line, s.slice(2, -1).trim(), false) })
+      node.then = body(line)
+      node.other = elseBranch(line)
+      return node
+    }
+    const set = /^([A-Za-z_]\w*)\s*=(?!=)\s*(.*)$/.exec(s)
+    if (set) {
+      if (set[1] !== 'code') throw new Stop(line.n, 'variable', { name: set[1] })
+      if (/^read_terminal\s*\(\s*\)$/.test(set[2])) return make(line, 'read')
+      return make(line, 'setvar', { v: int(line, set[2], 0, 999) })
+    }
+    const call = /^([A-Za-z_]\w*)\s*\((.*)\)$/.exec(s)
+    if (call) {
+      const [, name, arg] = call
+      if (name === 'read_terminal') throw new Stop(line.n, 'readAlone')
+      const k = Object.hasOwn(CALLS, name) ? CALLS[name] : undefined
+      if (k === 'move' || k === 'wait') return make(line, k, { n: arg.trim() ? int(line, arg, 1, 9) : 1 })
+      if (k) {
+        if (arg.trim() && !(k === 'open' && arg.trim() === 'code')) throw new Stop(line.n, 'noArg', { name })
+        return make(line, k)
+      }
+    }
+    const word = /^[A-Za-z_]\w*/.exec(s)?.[0] ?? ''
+    if (word && Object.hasOwn(CALLS, word)) throw new Stop(line.n, 'parens', { name: word })
+    const near = word && closest(word)
+    throw near ? new Stop(line.n, 'didYouMean', { word, near }) : new Stop(line.n, 'unknown', { code: s.slice(0, 40) })
+  }
+
+  function block(indent: number): Program {
+    const out: Program = []
+    while (at < lines.length && lines[at].indent >= indent) {
+      const line = lines[at]
+      if (line.indent > indent) throw new Stop(line.n, 'indent')
+      at++
+      const node = statement(line)
+      if (node) out.push(node)
+    }
+    // Un retour à gauche doit retomber sur un niveau déjà ouvert
+    if (at < lines.length && lines[at].indent > 0 && !openIndents.includes(lines[at].indent)) throw new Stop(lines[at].n, 'indent')
+    return out
+  }
+  // Niveaux d'indentation ouverts, pour refuser un retrait qui ne correspond à rien
+  const openIndents: number[] = lines.filter((l) => l.text.endsWith(':')).map((l) => l.indent)
+
+  try {
+    if (lines.length > MAX_LINES) throw new Stop(MAX_LINES, 'tooLong')
+    if (lines[0]?.indent) throw new Stop(lines[0].n, 'indent')
+    return { ok: true, prog: block(0) }
+  } catch (e) {
+    if (e instanceof Stop) return { ok: false, error: e.error }
+    throw e
+  }
+}
+
+const shape = (list: Program | undefined): unknown => list?.map((b) => [b.k, b.n, b.v, b.c, shape(b.body), shape(b.then), shape(b.other)])
+/** Empreinte d'un programme sans ses identifiants : deux programmes identiques ont la même. */
+export const signature = (prog: Program) => JSON.stringify(shape(prog))
+
+/** Reprend les identifiants de l'ancien programme, bloc par bloc, pour garder points d'arrêt et repères pendant la frappe. */
+export function keepIds(next: Program, old: Program): Program {
+  return next.map((b, i) => {
+    const o = old[i]?.k === b.k ? old[i] : undefined
+    const c: Block = { ...b, id: o?.id ?? `p${crypto.randomUUID().slice(0, 12)}` }
+    if (b.body) c.body = keepIds(b.body, o?.body ?? [])
+    if (b.then) c.then = keepIds(b.then, o?.then ?? [])
+    if (b.other) c.other = keepIds(b.other, o?.other ?? [])
+    return c
+  })
+}

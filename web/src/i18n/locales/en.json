@@ -167,10 +167,11 @@
     "drag": "Drag to move the block",
     "viewLabel": "Program view",
     "viewBlocks": "Blocks",
-    "pyNote": "Your program written in real Python. Blocks and code do exactly the same thing: change the blocks, the code follows.",
-    "pyEmpty": "Add a block: its Python line will appear here",
+    "pyNote": "Your program in real Python. Edit the code or the blocks: both stay identical.",
     "undo": "Undo",
-    "redo": "Redo"
+    "redo": "Redo",
+    "breakpoint": "Breakpoint: Bip will pause here",
+    "pyLabel": "Program in Python, editable"
   },
   "mission": {
     "aria": "Mission log",
@@ -912,5 +913,28 @@
       "adventure": "Adventure missions",
       "record": "Records beaten"
     }
+  },
+  "py": {
+    "line": "Line {n}:",
+    "ok": "Code is correct",
+    "kept": "Meanwhile, Bip keeps your last correct version.",
+    "helpTitle": "Instructions for this mission",
+    "helpKeys": "Tab indents a line, Escape leaves the editor. Tap a line number to set a breakpoint.",
+    "unavailable": "“{code}” is not available in this mission.",
+    "number": "I expect a whole number, not “{value}”.",
+    "range": "The number must be between {min} and {max}.",
+    "condition": "I do not know this condition. You can write: {options}",
+    "emptyBody": "An indented line (4 spaces) is missing below. Write pass to do nothing.",
+    "colon": "The colon “:” is missing at the end.",
+    "lonelyElse": "An else must follow an if, lined up with it.",
+    "forShape": "A loop is written: for i in range(4):",
+    "variable": "Here the only variable is code, not “{name}”.",
+    "readAlone": "Store the result in a box: code = read_terminal()",
+    "noArg": "{name}() is written with nothing between the parentheses.",
+    "parens": "Add parentheses: {name}()",
+    "didYouMean": "I do not know “{word}”. Did you mean {near}?",
+    "unknown": "I do not understand “{code}”.",
+    "indent": "This line is not lined up properly: 4 spaces per level.",
+    "tooLong": "This program is too long."
   }
 }

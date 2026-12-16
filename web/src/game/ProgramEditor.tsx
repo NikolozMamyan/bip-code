@@ -5,8 +5,8 @@ import { useTrans } from '../i18n/useTrans'
 import { BLOCKS, CAT_COLOR } from './blocks'
 import { blockText, lineMap, type DropDest } from './program'
 import { revealInScroller } from './scroll'
-import { tokens, toPython } from './python'
-import type { Block, BlockKind, Branch, Program, Target } from './types'
+import { PythonEditor } from './PythonEditor'
+import type { Block, BlockKind, Branch, CondKey, Program, Target } from './types'
 
 export interface ProgramActions {
   add: (k: BlockKind) => void
@@ -18,6 +18,9 @@ export interface ProgramActions {
   cycle: (id: string) => void
   setTarget: (t: Target) => void
   clear: () => void
+  /** programme écrit en Python */
+  replace: (prog: Program) => void
+  toggleBreakpoint: (id: string) => void
 }
 
 const dropKey = (d: DropDest) => JSON.stringify(d)
@@ -65,6 +68,9 @@ interface ListProps {
   trail?: Set<string>
   /** bloc où Bip a échoué */
   errId?: string | null
+  palette: BlockKind[]
+  conds: CondKey[]
+  breakpoints: Set<string>
 }
 
 /** Rails de couleur à gauche : on voit d'un coup d'œil ce qui est dans une boucle ou un si (comme les blocs en C de Scratch). */
@@ -78,7 +84,7 @@ function Rails({ colors }: { colors: string[] }) {
 }
 
 /** Le programme, ligne par ligne, avec les emplacements « + insérer ici ». */
-export function ProgramList({ prog, target, activeId, busy, actions, emptyText, trail, errId }: ListProps) {
+export function ProgramList({ prog, target, activeId, busy, actions, emptyText, trail, errId, palette, conds, breakpoints }: ListProps) {
   const { t, tm } = useTrans()
   const lines = lineMap(prog)
   const rowRefs = useRef(new Map<string, HTMLDivElement>())
@@ -86,8 +92,9 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
   // Glisser-déposer à la souris ou au doigt, par la poignée du bloc
   const [drag, setDrag] = useState<{ id: string; label: string; color: string; x: number; y: number } | null>(null)
   const [over, setOver] = useState<string | null>(null)
-  // Vue « Python » : le même programme écrit en vrai code (lecture seule, mise à jour en direct). On ouvre toujours sur les blocs.
-  const [py, setView] = useState(false)
+  // Vue « Python » : le même programme en vrai code, modifiable. Le choix est gardé d'une mission à l'autre.
+  const [py, setPy] = useState(() => localStorage.getItem('bipcode.view') === 'python')
+  const setView = (on: boolean) => { localStorage.setItem('bipcode.view', on ? 'python' : 'blocks'); setPy(on) }
 
   const startDrag = (e: ReactPointerEvent, b: Block) => {
     if (busy || (e.pointerType === 'mouse' && e.button !== 0)) return
@@ -192,7 +199,7 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
           data-drop={dropKey({ before: b.id })}
           ref={(el) => { if (el) rowRefs.current.set(b.id, el); else rowRefs.current.delete(b.id) }}
         >
-          <span className="ln">{lines.get(b.id)}</span>
+          <button className={`ln${breakpoints.has(b.id) ? ' bp' : ''}`} onClick={() => actions.toggleBreakpoint(b.id)} aria-pressed={breakpoints.has(b.id)} title={t('program.breakpoint')}>{lines.get(b.id)}</button>
           <div className="row-body">
             <Rails colors={rails} />
             <div className={`blk blk-box${activeId === b.id ? ' act' : ''}`} style={{ background: CAT_COLOR[def.cat] }}>
@@ -246,21 +253,11 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
   )
 
   if (py) {
-    const lines = toPython(prog)
     return (
       <div className="prog prog-py">
         {switcher}
-        <p className="py-note">{t('program.pyNote')}</p>
-        <pre className="py-code" aria-label="Python">
-          {lines.length === 0 && <span className="py-line"><span className="py-ln">1</span><span className="py-cm"># {t('program.pyEmpty')}</span></span>}
-          {lines.map((l, i) => (
-            <span key={i} className={`py-line${l.id && l.id === activeId ? ' act' : ''}${l.id && l.id === errId ? ' err' : ''}${l.id && trail?.has(l.id) && l.id !== activeId ? ' done' : ''}`}>
-              <span className="py-ln">{i + 1}</span>
-              {'    '.repeat(l.depth)}
-              {tokens(l.text).map((tk, j) => <span key={j} className={tk.c}>{tk.t}</span>)}
-            </span>
-          ))}
-        </pre>
+        <PythonEditor prog={prog} palette={palette} conds={conds} busy={busy} activeId={activeId} trail={trail} errId={errId}
+          breakpoints={breakpoints} onChange={actions.replace} onBreakpoint={actions.toggleBreakpoint} />
       </div>
     )
   }

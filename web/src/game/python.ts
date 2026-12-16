@@ -6,7 +6,7 @@ import type { Block, CondKey, Program } from './types'
  */
 export interface PyLine { text: string; id: string | null; depth: number }
 
-const COND: Record<CondKey, string> = {
+export const COND: Record<CondKey, string> = {
   sigG: 'signal == "green"',
   sigR: 'signal == "red"',
   trapA: 'ahead() == "trap"',
@@ -60,9 +60,14 @@ export function toPython(prog: Program): PyLine[] {
 export function tokens(text: string): { t: string; c: string }[] {
   const re = /("[^"]*")|(\b\d+\b)|\b(for|in|range|if|else|while|not|pass)\b|([a-z_]+)(?=\()|([^"\d]+?(?=\b(?:for|in|range|if|else|while|not|pass)\b|"|\b\d|[a-z_]+\()|[^"\d]+$)/g
   const out: { t: string; c: string }[] = []
+  // Rien ne doit se perdre (guillemet pas encore fermé…) : l'éditeur superpose ce texte à la zone de saisie
+  let at = 0
   for (const m of text.matchAll(re)) {
+    if (m.index > at) out.push({ t: text.slice(at, m.index), c: '' })
+    at = m.index + m[0].length
     const c = m[1] ? 'py-str' : m[2] ? 'py-num' : m[3] ? 'py-kw' : m[4] ? 'py-fn' : ''
     out.push({ t: m[0], c })
   }
+  if (at < text.length) out.push({ t: text.slice(at), c: '' })
   return out
 }

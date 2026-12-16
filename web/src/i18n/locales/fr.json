@@ -167,10 +167,11 @@
     "drag": "Glisse pour déplacer le bloc",
     "viewLabel": "Affichage du programme",
     "viewBlocks": "Blocs",
-    "pyNote": "Ton programme écrit en vrai Python. Les blocs et le code font exactement la même chose : modifie les blocs, le code suit.",
-    "pyEmpty": "Ajoute un bloc : sa ligne de Python apparaîtra ici",
+    "pyNote": "Ton programme en vrai Python. Modifie le code ou les blocs : les deux restent identiques.",
     "undo": "Annuler",
-    "redo": "Rétablir"
+    "redo": "Rétablir",
+    "breakpoint": "Point d'arrêt : Bip fera une pause ici",
+    "pyLabel": "Programme en Python, modifiable"
   },
   "mission": {
     "aria": "Carnet de mission",
@@ -912,5 +913,28 @@
       "adventure": "Missions de l'aventure",
       "record": "Records battus"
     }
+  },
+  "py": {
+    "line": "Ligne {n} :",
+    "ok": "Code correct",
+    "kept": "En attendant, Bip garde ta dernière version correcte.",
+    "helpTitle": "Les instructions de cette mission",
+    "helpKeys": "Tabulation décale une ligne, Échap sort de l'éditeur. Touche un numéro de ligne pour poser un point d'arrêt.",
+    "unavailable": "« {code} » n'est pas disponible dans cette mission.",
+    "number": "J'attends un nombre entier, pas « {value} ».",
+    "range": "Le nombre doit être entre {min} et {max}.",
+    "condition": "Je ne connais pas cette condition. Tu peux écrire : {options}",
+    "emptyBody": "Il manque une ligne décalée (4 espaces) en dessous. Écris pass pour ne rien faire.",
+    "colon": "Il manque les deux-points « : » à la fin.",
+    "lonelyElse": "Un else doit suivre un if, aligné avec lui.",
+    "forShape": "Une boucle s'écrit : for i in range(4):",
+    "variable": "Ici, la seule variable est code, pas « {name} ».",
+    "readAlone": "Range le résultat dans une boîte : code = read_terminal()",
+    "noArg": "{name}() s'écrit sans rien entre les parenthèses.",
+    "parens": "Ajoute des parenthèses : {name}()",
+    "didYouMean": "Je ne connais pas « {word} ». Tu voulais dire {near} ?",
+    "unknown": "Je ne comprends pas « {code} ».",
+    "indent": "Cette ligne n'est pas bien alignée : 4 espaces par niveau.",
+    "tooLong": "Ce programme est trop long."
   }
 }
