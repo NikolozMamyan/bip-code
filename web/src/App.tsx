@@ -18,5 +18,13 @@ export default function App() {
   }, [status, userId])
   if (screen === 'certificate' && param) return <Suspense fallback={null}><PublicCertificate key={param} code={param} /></Suspense>
   if (status === 'loading') return <div className="screen-center"><span className="loader" aria-label={t('common.loading')} /></div>
+  if (status === 'offline') {
+    return (
+      <div className="screen-center ui-empty">
+        <p role="alert">{t('common.networkError')}</p>
+        <button className="hov btn-primary" onClick={() => window.location.reload()}>{t('common.retry')}</button>
+      </div>
+    )
+  }
   return status === 'authenticated' ? <Hub /> : <Welcome />
 }
