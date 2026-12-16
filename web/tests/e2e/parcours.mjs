@@ -294,6 +294,18 @@ test('carte de la galaxie, histoire d\'un monde, puis révision expliquée', asy
   await ready(p)
   assert.equal(await p.has('.story'), false)
 
+  // Carte des missions, depuis le jeu : on change de monde, un monde fermé ne s'ouvre pas, on choisit une mission
+  await p.click('.m-logo')
+  await p.see('.route-node.on')
+  await p.click('.pick-world', 'Nébuleuse Dédale')
+  await p.see('.world-hero.locked', 'Nébuleuse Dédale')
+  assert.equal(await p.has('.route-node:not(:disabled)'), false)
+  await p.click('.pick-world', 'Station Orbite')
+  await p.see('.world-hero', 'Station Orbite')
+  await p.click('.route-node:not(:disabled)')
+  await p.gone('.picker')
+  await ready(p)
+
   // Deux étoiles avec des indices, il y a dix jours
   sql("UPDATE level_progress SET stars = 3, updated_at = NOW() WHERE user_id = (SELECT * FROM (SELECT MAX(id) FROM user) u)")
   sql("UPDATE level_progress p JOIN level l ON l.id = p.level_id SET p.stars = 2, p.updated_at = NOW() - INTERVAL 10 DAY, p.best_program = '[{\"k\":\"move\",\"n\":4}]' WHERE l.slug = 'tuto-pas' AND p.user_id = (SELECT * FROM (SELECT MAX(id) FROM user) u)")

@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { WorldInfo } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
+import { WorldArt } from '../components/WorldArt'
 import { BipAvatar } from '../hub/BipAvatar'
 import { useTrans } from '../i18n/useTrans'
 import { play } from './sfx'
@@ -33,7 +34,10 @@ export function WorldStory({ world, onClose }: { world: WorldInfo; onClose: () =
     <div className="intro-backdrop" role="dialog" aria-modal="true" aria-labelledby="story-title" aria-describedby="story-text">
       <div className="intro-card story pop" style={{ '--c': world.color } as CSSProperties}>
         <h2 id="story-title" className="intro-kicker">{world.name}</h2>
-        <BipAvatar avatar={user?.avatar ?? 'lime'} size={96} className="story-bip" />
+        <span className="story-scene">
+          <WorldArt id={world.id} size={150} live />
+          <BipAvatar avatar={user?.avatar ?? 'lime'} size={72} className="story-bip" />
+        </span>
         <p id="story-text" className="story-text" key={i} aria-live="polite">{world.story[i]}</p>
         <div className="intro-dots" aria-hidden="true">{world.story.map((s, k) => <span key={s} className={k === i ? 'on' : ''} />)}</div>
         <div className="intro-actions">

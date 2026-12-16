@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { AuthDialog } from '../components/AuthDialog'
+import { Sky } from '../components/Sky'
 import { LanguageSwitch } from '../components/LanguageSwitch'
 import { pendingInvite } from '../hub/invite'
 import { useTrans } from '../i18n/useTrans'
@@ -29,7 +30,8 @@ export function Welcome() {
   // Arrivé par le lien d'un duel ou d'une création : on joue sans compte, l'adresse ouvre ensuite la bonne mission
   const shared = /^#(duel|puzzle)\/\w+/.exec(window.location.hash)?.[1]
   return (
-    <div className="welcome sky">
+    <div className="welcome">
+      <Sky horizon />
       <div className="welcome-lang"><LanguageSwitch large /></div>
       <div className="welcome-card pop">
         <div className="welcome-bip bob">

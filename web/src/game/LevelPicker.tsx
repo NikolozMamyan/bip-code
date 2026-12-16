@@ -1,52 +1,59 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { LockIcon } from '../components/Icons'
+import { WorldArt } from '../components/WorldArt'
 import { IconButton } from '../hub/ui'
 import { goTo } from '../hub/useScreen'
 import { useTrans } from '../i18n/useTrans'
-import { MissionGrid } from './MissionGrid'
+import { MissionRoute } from './MissionRoute'
+import { play } from './sfx'
 import type { Tutorial } from './useTutorial'
+import { WorldHero } from './WorldHero'
 
-/** Carte des mondes : tous les parcours et leurs niveaux, avec étoiles et verrous. */
+/** Carte des missions : on choisit un monde en haut, puis une mission sur sa route. */
 export function LevelPicker({ g, onClose }: { g: Tutorial; onClose: () => void }) {
   const { t } = useTrans()
   const ref = useRef<HTMLDialogElement>(null)
+  const [track, setTrack] = useState(g.track)
+  const world = g.worlds.find((w) => w.id === track)
+  const levels = g.allLevels[track] ?? []
 
   useEffect(() => {
     const d = ref.current
     if (d && !d.open) d.showModal()
-    d?.querySelector<HTMLElement>('.pick-lvl.on')?.scrollIntoView({ block: 'center' })
+    d?.querySelector<HTMLElement>('.route-node.on')?.scrollIntoView({ block: 'nearest' })
   }, [])
+  useEffect(() => {
+    const strip = ref.current?.querySelector<HTMLElement>('.pick-worlds')
+    const on = strip?.querySelector<HTMLElement>('.on')
+    if (strip && on) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.clientWidth) / 2
+  }, [track])
 
   return (
-    <dialog ref={ref} className="picker" onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose() }} aria-labelledby="picker-title">
+    <dialog ref={ref} className="picker" onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose() }} aria-labelledby="picker-title" style={{ '--c': world?.color } as CSSProperties}>
       <div className="picker-card">
         <div className="picker-head">
           <h2 id="picker-title">{t('picker.title')}</h2>
           <IconButton icon="galaxy" label={t('map.title')} onClick={() => goTo('map')} />
           <IconButton icon="close" label={t('common.close')} onClick={onClose} />
         </div>
-        <div className="picker-body">
+        <nav className="pick-worlds" aria-label={t('map.title')}>
           {g.worlds.map((w) => {
-            const tr = w.id
-            const levels = g.allLevels[tr] ?? []
-            const got = levels.reduce((n, l) => n + (g.stars[l.slug] ?? 0), 0)
-            const open = g.isOpen(tr, 0)
+            const open = g.isOpen(w.id, 0)
             return (
-              <section key={tr} className={`pick-track${open ? '' : ' locked'}`}>
-                <div className="pick-track-head">
-                  <div>
-                    <span className="pick-track-name">{w.name}</span>
-                    <span className="pick-track-tag">{open ? w.tag : w.locked}</span>
-                  </div>
-                  <span className="pick-track-stars">
-                    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#FFD25E" /></svg>
-                    {got}/{levels.length * 3}
-                  </span>
-                </div>
-                <MissionGrid levels={levels} stars={g.stars} isOpen={(i) => g.isOpen(tr, i)} current={tr === g.track ? g.L : -1} onPick={(i) => { g.goLevel(i, tr); onClose() }} />
-              </section>
+              <button key={w.id} className={`tap pick-world${w.id === track ? ' on' : ''}${open ? '' : ' locked'}`} style={{ '--c': w.color } as CSSProperties} aria-current={w.id === track} onClick={() => { play('select'); setTrack(w.id) }}>
+                <WorldArt id={w.id} size={54} />
+                {!open && <span className="pick-lock"><LockIcon size={13} color="#E6E2FF" /></span>}
+                <span>{w.name}</span>
+              </button>
             )
           })}
-        </div>
+        </nav>
+        {world && (
+          <div className="picker-body" key={track}>
+            <WorldHero world={world} open={g.isOpen(track, 0)} got={levels.reduce((n, l) => n + (g.stars[l.slug] ?? 0), 0)} max={levels.length * 3} titleId="picker-world" />
+            <MissionRoute levels={levels} stars={g.stars} isOpen={(i) => g.isOpen(track, i)} current={track === g.track ? g.L : -1} onPick={(i) => { g.goLevel(i, track); onClose() }} />
+          </div>
+        )}
       </div>
     </dialog>
   )

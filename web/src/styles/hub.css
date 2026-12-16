@@ -47,8 +47,6 @@
 @keyframes float { 50% { transform: translateY(-10px); } }
 
 /* ---------- Accueil ---------- */
-.home-sky { position: absolute; inset: 0; pointer-events: none; }
-.home-sky i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: .5; animation: twinkle 2.8s ease-in-out infinite; }
 @keyframes twinkle { 50% { opacity: .1; transform: scale(.5); } }
 .home-top { display: flex; align-items: center; gap: 10px; padding: 12px 14px; position: relative; z-index: 2; }
 .home-player {
@@ -331,7 +329,7 @@
   .home-main { gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-bip, .home-ring, .home-play, .home-play::after, .home-sky i, .pod, .pod-bip, .pod-crown, .cert, .cert-seal,
+  .home-bip, .home-ring, .home-play, .home-play::after, .pod, .pod-bip, .pod-crown, .cert, .cert-seal,
   .bd-rays, .lb-row, .intro-kicker, .win-badge, .win-badges, .bip-avatar.rainbow .bip-eyes, .demo * { animation: none !important; }
   .d-box-val, .d-count i:first-child, .win-badges, .win-badge { opacity: 1 !important; }
 }

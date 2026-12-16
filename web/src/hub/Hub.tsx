@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { AuthDialog, type AuthMode } from '../components/AuthDialog'
+import { Sky } from '../components/Sky'
 import { TutorialGame } from '../game/TutorialGame'
 import { useAuth } from '../auth/AuthContext'
 import { useTrans } from '../i18n/useTrans'
@@ -7,7 +8,7 @@ import { CommunityScreen } from './CommunityScreen'
 import { PuzzleScreen } from './PuzzleScreen'
 import { Home } from './Home'
 import { ProfileScreen } from './ProfileScreen'
-import { useScreen } from './useScreen'
+import { useScreen, type Screen } from './useScreen'
 import { LoadingScreen } from './LoadingScreen'
 import { setMusicTrack } from '../game/music'
 
@@ -25,6 +26,12 @@ const OffersScreen = lazy(() => import('./OffersScreen').then((m) => ({ default:
 const MapScreen = lazy(() => import('./MapScreen').then((m) => ({ default: m.MapScreen })))
 const ReviewScreen = lazy(() => import('./ReviewScreen').then((m) => ({ default: m.ReviewScreen })))
 const ClassScreen = lazy(() => import('./ClassScreen').then((m) => ({ default: m.ClassScreen })))
+
+/** Teinte du ciel, celle de l'icône de l'écran à l'accueil. */
+const TINTS: Partial<Record<Screen, string>> = {
+  daily: '#FFD25E', arena: '#FF8A73', duel: '#FF8A73', creator: '#FF8FD0', lab: '#B6F36B', ship: '#5FD3FF', review: '#3FD9C0',
+  profile: '#5FD3FF', certificates: '#FFD25E', community: '#FF8FD0', infinite: '#B9A6FF',
+}
 
 /** Navigation entre le menu principal, le jeu et les écrans du joueur. */
 export function Hub() {
@@ -55,6 +62,7 @@ export function Hub() {
   if (screen === 'puzzle') return <PuzzleScreen key={param} code={param} duel={from} />
   return (
     <>
+      {screen !== 'admin' && <Sky tint={TINTS[screen]} horizon={screen === 'home'} />}
       <Suspense fallback={<div className="screen-center"><span className="loader" aria-label={t('common.loading')} /></div>}>
       {screen === 'arena' && <ArenaScreen />}
       {screen === 'duel' && <DuelScreen key={param} code={param} />}

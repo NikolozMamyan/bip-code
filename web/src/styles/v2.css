@@ -409,47 +409,8 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .demo-mover .d-bip { animation: d-move 3.6s ease-in-out infinite; }
 :is(.demo-scan, .demo-c-gtN, .demo-c-ltN, .demo-c-eqN, .demo-c-gtR, .demo-c-ltR) .d-bubble { animation: d-bubble 3.6s ease-in-out infinite; }
 
-/* Carte de la galaxie */
 .m-map { --c: #B9A6FF; }
 .m-review { --c: #3FD9C0; }
-.hub.map { height: 100dvh; }
-.map .hub-scroll { max-width: 620px; min-height: 0; scrollbar-width: thin; scrollbar-color: #3A3577 transparent; }
-.map-ship { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; padding: 12px 14px; border-radius: 20px; background: rgba(52, 46, 128, .5); }
-.map-ship b { display: flex; align-items: center; gap: 8px; font-size: 15px; }
-.map-ship b span { color: #A9A3D9; }
-.map-ship ul { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.map-ship li { width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; background: #1A1744; color: #6E66B5; }
-.map-ship li.on { background: var(--c); color: #14102E; }
-.map-road { position: relative; flex: none; }
-.map-road ol { margin: 0; padding: 0; list-style: none; }
-.map-line { position: absolute; inset: 0; width: 100%; height: 100%; }
-.map-line path { fill: none; stroke: #4A43A0; stroke-width: 4; stroke-dasharray: 2 12; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.map-line path.on { stroke: #B6F36B; }
-.map-stop { position: absolute; transform: translateX(-50%); width: 160px; }
-.map-world { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: none; color: #F3F1FF; }
-.map-world b { margin-top: 4px; padding: 1px 8px; border-radius: 9px; background: rgba(14, 11, 42, .8); font-size: 15px; line-height: 1.25; white-space: nowrap; }
-.map-world small { display: flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 9px; background: rgba(14, 11, 42, .8); color: #C9C4EE; font-size: 13px; }
-.map-ring { width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(closest-side, #17134A 88%, transparent 89%), conic-gradient(#B6F36B var(--p), #3A3577 0); }
-.map-planet { position: relative; width: 82px; height: 82px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .55), transparent 42%), radial-gradient(circle at 70% 78%, rgba(14, 11, 42, .5), transparent 60%), var(--c); box-shadow: 0 0 22px color-mix(in srgb, var(--c) 45%, transparent); animation: map-float 5s ease-in-out infinite; }
-.map-planet.k1 { background: radial-gradient(circle at 30% 65%, rgba(14, 11, 42, .28) 0 9px, transparent 10px), radial-gradient(circle at 66% 34%, rgba(14, 11, 42, .28) 0 7px, transparent 8px), radial-gradient(circle at 62% 74%, rgba(14, 11, 42, .28) 0 5px, transparent 6px), radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .5), transparent 42%), var(--c); }
-.map-planet.k2 { background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .5), transparent 42%), repeating-linear-gradient(165deg, transparent 0 13px, rgba(14, 11, 42, .2) 13px 20px), var(--c); }
-.map-planet.mini { width: 34px; height: 34px; flex: none; animation: none; }
-.map-world.locked .map-planet { --c: #57508F; }
-.map-bip { position: absolute; top: -10px; right: 10px; animation: map-float 2.4s ease-in-out infinite; }
-.map-world:focus-visible { outline: none; }
-.map-world:focus-visible .map-ring { outline: 3px solid #B6F36B; outline-offset: 3px; }
-@keyframes map-float { 50% { transform: translateY(-5px); } }
-.picker-head { gap: 8px; }
-.picker-head h2 { flex: 1; min-width: 0; }
-.map-tag { display: flex; align-items: center; gap: 6px; margin: 0; color: #C9C4EE; font-size: 14px; }
-.map-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0; }
-.map-facts > div { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 14px; background: #221E52; }
-.map-facts dt { color: #A9A3D9; font-size: 12px; }
-.map-facts dd { display: flex; align-items: center; gap: 6px; min-height: 20px; margin: 0; font-size: 14px; font-weight: 700; }
-.map-facts .ok dd { color: #B6F36B; }
-.map-skills { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
-.map-skills li { display: flex; align-items: center; gap: 6px; color: #A9A3D9; font-size: 13px; }
-.map-skills li.on { color: #F3F1FF; }
 
 /* Histoire des mondes */
 .story .intro-kicker { margin: 0; background: var(--c); animation: none; }
@@ -462,11 +423,11 @@ summary.cert-head::-webkit-details-marker { display: none; }
 
 /* Révision */
 .review-list { margin: 0; padding: 0; list-style: none; }
-.review-list .ui-row { width: 100%; }
+.review-list .ui-row { --c: #3FD9C0; width: 100%; }
 .review-list .ui-row-text { gap: 4px; }
 .review-list .ui-row-text small { color: #C9C4EE; font-size: 14px; line-height: 1.35; }
 @media (prefers-reduced-motion: reduce) {
-  .map-planet, .map-bip, .story-bip { animation: none; }
+  .story-bip { animation: none; }
 }
 
 /* Accueil d'un débutant : les modes se voient, sous cadenas */

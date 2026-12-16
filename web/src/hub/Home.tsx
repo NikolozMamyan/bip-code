@@ -57,10 +57,6 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
 
   return (
     <div className="hub home" style={{ '--av': avatarColor(avatar) } as CSSProperties}>
-      <div className="home-sky" aria-hidden="true">
-        {Array.from({ length: 24 }, (_, i) => <i key={i} style={{ left: `${(i * 41) % 100}%`, top: `${(i * 23) % 70}%`, animationDelay: `${(i % 7) * 0.4}s` }} />)}
-      </div>
-
       <header className="home-top">
         <button className="tap home-player" onClick={() => goTo('profile')}>
           <span className="home-player-av"><BipAvatar avatar={avatar} size={38} /></span>

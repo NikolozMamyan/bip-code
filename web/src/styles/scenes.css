@@ -19,13 +19,7 @@
 }
 @keyframes drift { to { transform: translateY(50%); } }
 @keyframes twinkle-bg { 50% { opacity: .55; } }
-.bd-planet {
-  position: absolute; border-radius: 50%;
-  background: radial-gradient(circle at 32% 30%, color-mix(in srgb, var(--lv) 85%, #fff), var(--lv) 35%, color-mix(in srgb, var(--lv) 35%, #05041A) 75%);
-  box-shadow: inset -14px -10px 30px rgba(0,0,0,.55), 0 0 40px color-mix(in srgb, var(--lv) 35%, transparent); opacity: .85; animation: float 9s ease-in-out infinite;
-}
-.bd-planet::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: repeating-linear-gradient(-20deg, transparent 0 12px, rgba(255,255,255,.08) 12px 18px); }
-.bd-ring { position: absolute; left: -35%; right: -35%; top: 42%; height: 18%; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--lv) 60%, #fff); opacity: .6; transform: rotate(-16deg); }
+.bd-world { --c: var(--lv); position: absolute; max-width: 26%; opacity: .78; animation: float 9s ease-in-out infinite; }
 .bd-station { position: absolute; opacity: .75; animation: spin 40s linear infinite; }
 .bd-blink { animation: twinkle 1.4s ease-in-out infinite; }
 .bd-shoot { position: absolute; left: -10%; width: 90px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff); opacity: 0; transform: rotate(14deg); animation: shoot 9s ease-in infinite; }
