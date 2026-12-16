@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useTrans } from '../i18n/useTrans'
-import type { Progression } from '../api/types'
+import type { Progression, WorldInfo } from '../api/types'
+import { WorldArt } from '../components/WorldArt'
 import { useDaily, useReview } from './useProfile'
 import { goTo, type Screen } from './useScreen'
 import { play } from '../game/sfx'
@@ -8,29 +9,36 @@ import { Icon } from './ui'
 
 const MODES = [['daily', 'daily'], ['infinite', 'infinite'], ['arena', 'arena'], ['creator', 'creator'], ['lab', 'lab'], ['ship', 'home'], ['review', 'review']] as const
 
-/** Les modes de jeu : une icône et un mot chacun. La pastille compte ce qui attend : défis du jour, missions à revoir.
+/** Les modes de jeu : une icône et un mot chacun, sur une carte plus ou moins large selon sa place dans le jeu (largeurs dans v2.css).
+ * La carte de la galaxie montre le monde en cours, le défi du jour ses étapes, la révision le nombre de missions à revoir.
  * @param missing missions encore à réussir avant l'ouverture des modes ; au-dessus de 0, ils sont montrés sous cadenas */
-export function HomeModes({ features, missing }: { features: Record<string, boolean> | undefined; missing: number }) {
+export function HomeModes({ features, missing, world }: { features: Record<string, boolean> | undefined; missing: number; world?: WorldInfo }) {
   const { t } = useTrans()
   const locked = missing > 0
   const { data } = useDaily(!locked)
   const { data: review } = useReview(!locked && !!features?.review)
-  const waiting: Record<string, number> = { daily: data?.challenges.filter((c) => !c.done).length ?? 0, review: review?.items.length ?? 0 }
+  const left = data?.challenges.filter((c) => !c.done).length ?? 0
+  const toReview = review?.items.length ?? 0
   const open = (id: Screen) => (locked ? play('locked') : goTo(id))
   return (
     <>
     {locked && <p className="modes-locked" id="modes-locked"><Icon name="lock" size={18} />{t('hub.modesLocked', { count: missing })}</p>}
     <nav className={`mode-grid${locked ? ' locked' : ''}`} aria-label={t('hub.modes')} aria-describedby={locked ? 'modes-locked' : undefined}>
       <button className="tap mode m-map" title={t('map.homeText')} aria-disabled={locked} onClick={() => open('map')}>
-        <span className="mode-ico"><Icon name="galaxy" size={30} /></span><b>{t('map.short')}</b>
+        <span className="mode-ico"><Icon name="galaxy" size={28} /></span>
+        <b>{t('map.short')}{world && !locked && <small>{world.name}</small>}</b>
+        {world && <span className="mode-world" style={{ '--c': world.color } as CSSProperties}><WorldArt id={world.id} live={!locked} /></span>}
       </button>
       {MODES.filter(([, flag]) => features?.[flag]).map(([id]) => (
         <button key={id} className={`tap mode m-${id}`} title={id === 'daily' ? undefined : t(`${id}.homeText`)} aria-disabled={locked} onClick={() => open(id)}>
-          <span className="mode-ico">
-            <Icon name={id === 'review' ? 'repeat' : id} size={30} />
-            {!locked && waiting[id] > 0 && <i className="mode-dot" role="img" aria-label={t(`${id}.left`, { count: waiting[id] })}>{waiting[id]}</i>}
-          </span>
+          <span className="mode-ico"><Icon name={id === 'review' ? 'repeat' : id} size={28} /></span>
           <b>{t(`${id}.short`)}</b>
+          {id === 'daily' && !locked && data && (
+            <span className="mode-steps" role="img" aria-label={left ? t('daily.left', { count: left }) : t('daily.allDone')}>
+              {data.challenges.map((c) => <i key={c.tier} className={c.done ? 'on' : ''}>{c.done && <Icon name="check" size={14} />}</i>)}
+            </span>
+          )}
+          {id === 'review' && !locked && toReview > 0 && <i className="mode-dot" role="img" aria-label={t('review.left', { count: toReview })}>{toReview}</i>}
         </button>
       ))}
     </nav>

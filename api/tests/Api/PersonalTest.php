@@ -10,6 +10,8 @@ final class PersonalTest extends ApiTestCase
     public function testShipOnlyShowsEarnedItems(): void
     {
         $t = $this->guest();
+        self::assertSame(404, $this->api('GET', '/ship', token: $t)[0], 'caché par défaut');
+        $this->db->executeStatement("INSERT INTO feature_flag (name, enabled) VALUES ('home', 1)");
         [$status, $ship] = $this->api('GET', '/ship', token: $t);
         self::assertSame(200, $status, json_encode($ship));
         self::assertSame([], $ship['layout']);

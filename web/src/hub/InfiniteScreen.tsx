@@ -36,7 +36,7 @@ export function InfiniteScreen() {
             {tab === 'play' && (
               <>
                 {data.unfinished && <button className="hov btn-primary ui-wide" onClick={() => goTo('puzzle', data.unfinished!)}><Icon name="play" size={20} />{t('infinite.resume')}</button>}
-                <div className="ui-tiles">
+                <div className="ui-tiles bento">
                   {MODES.map(({ id, icon }) => {
                     const locked = !!NEEDS[id] && !learned.some((f) => NEEDS[id]!.includes(f.id))
                     return (

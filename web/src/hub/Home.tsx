@@ -95,20 +95,20 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
 
         {s && (
           <div className="home-modes">
-            <HomeModes features={features} missing={Math.max(0, MODES_AFTER - s.levelsDone)} />
+            <HomeModes features={features} missing={Math.max(0, MODES_AFTER - s.levelsDone)} world={adv.config?.worlds.find((w) => w.id === at.track)} />
             {more && progression && <WeekStrip p={progression} />}
           </div>
         )}
 
-        <nav className="mode-grid home-tiles" aria-label={t('hub.mine')}>
-          <button className="tap mode m-ship" title={t('hub.badgesCount', { n: s?.badges ?? 0, total: data?.badges.length ?? 0 })} onClick={() => goTo('profile')}>
-            <span className="mode-ico"><Icon name="profile" size={30} /></span><b>{t('hub.profile')}</b>
+        <nav className="home-dock" aria-label={t('hub.mine')}>
+          <button className="tap" style={{ '--c': '#5FD3FF' } as CSSProperties} title={t('hub.badgesCount', { n: s?.badges ?? 0, total: data?.badges.length ?? 0 })} onClick={() => goTo('profile')}>
+            <Icon name="profile" size={24} /><b>{t('hub.profile')}</b>
           </button>
-          <button className="tap mode m-daily" title={t('hub.certsCount', { n: certs, total: skills.length })} onClick={() => goTo('certificates')}>
-            <span className="mode-ico"><Icon name="certificates" size={30} /></span><b>{t('hub.certificates')}</b>
+          <button className="tap" style={{ '--c': '#FFD25E' } as CSSProperties} title={t('hub.certsCount', { n: certs, total: skills.length })} onClick={() => goTo('certificates')}>
+            <Icon name="certificates" size={24} /><b>{t('hub.certificates')}</b>
           </button>
-          <button className="tap mode m-creator" title={s?.rank ? t('hub.rank', { n: s.rank }) : t('hub.unranked')} onClick={() => goTo('community')}>
-            <span className="mode-ico"><Icon name="trophy" size={30} />{!!s?.rank && <i className="mode-dot">#{s.rank}</i>}</span><b>{t('hub.community')}</b>
+          <button className="tap" style={{ '--c': '#FF8FD0' } as CSSProperties} title={s?.rank ? t('hub.rank', { n: s.rank }) : t('hub.unranked')} onClick={() => goTo('community')}>
+            <Icon name="trophy" size={24} /><b>{t('hub.community')}</b>{!!s?.rank && <i className="mode-dot">#{s.rank}</i>}
           </button>
         </nav>
 

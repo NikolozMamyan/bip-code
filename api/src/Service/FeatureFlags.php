@@ -18,7 +18,8 @@ final class FeatureFlags implements ResetInterface
         'arena' => true,
         'lab' => true,
         'creator' => true,
-        'home' => true,
+        // Vaisseau : caché le temps d'être retravaillé (2026-12-16), les décorations posées sont gardées
+        'home' => false,
         'review' => true,
         'founder_interest' => false,
         'payments' => false,
