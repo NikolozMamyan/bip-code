@@ -11,26 +11,15 @@ import { BipAvatar } from './BipAvatar'
 import { goTo } from './useScreen'
 import { play } from '../game/sfx'
 import { useProfile, useProgression } from './useProfile'
-import { DailyCard, WeekCard } from './Today'
+import { HomeModes, WeekStrip } from './Today'
 import { useAdventure } from '../game/useAdventure'
 import { resumePoint } from '../game/tracks'
-import { BadgeMedal } from './BadgeMedal'
-import type { Profile } from '../api/types'
 import { InviteDialog } from './InviteDialog'
 import { HomeBip } from './HomeBip'
 import { useState, type CSSProperties } from 'react'
 
 /** Missions réussies avant de montrer les autres modes : un débutant ne voit d'abord que l'aventure. */
 const MODES_AFTER = 2
-
-/** Le badge le plus proche d'être gagné parmi ceux qui débloquent une apparence. */
-function nextReward(p: Profile | undefined) {
-  const skins = p?.avatars.filter((a) => a.badge && !a.unlocked) ?? []
-  return skins
-    .map((a) => ({ avatar: a.id, badge: p!.badges.find((b) => b.id === a.badge) }))
-    .filter((r) => r.badge && r.badge.progress.target > 0)
-    .sort((a, b) => b.badge!.progress.current / b.badge!.progress.target - a.badge!.progress.current / a.badge!.progress.target || a.badge!.progress.target - b.badge!.progress.target)[0]
-}
 
 /** Menu principal, façon jeu mobile : Bip au centre, gros bouton Jouer, accès au profil, certificats et communauté. */
 export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
@@ -49,7 +38,6 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
   const allDone = at.done && !!mission
   const more = !!s && s.levelsDone >= MODES_AFTER
   const features = adv.config?.features
-  const reward = nextReward(data)
   const [inviting, setInviting] = useState(false)
 
   return (
@@ -96,45 +84,8 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
 
         {more && (
           <div className="home-modes">
-            {features?.daily && <DailyCard />}
-            {features?.infinite && (
-              <button className="tap v2-card home-infinite" onClick={() => goTo('infinite')}>
-                <em>{t('infinite.title')}</em>
-                <b>{t('infinite.homeTitle')}</b>
-                <span>{t('infinite.homeText')}</span>
-              </button>
-            )}
-            {features?.arena && (
-              <button className="tap v2-card home-arena" onClick={() => goTo('arena')}>
-                <em>{t('arena.title')}</em><b>{t('arena.homeTitle')}</b><span>{t('arena.homeText')}</span>
-              </button>
-            )}
-            {features?.creator && (
-              <button className="tap v2-card home-creator" onClick={() => goTo('creator')}>
-                <em>{t('creator.title')}</em><b>{t('creator.homeTitle')}</b><span>{t('creator.homeText')}</span>
-              </button>
-            )}
-            {features?.lab && (
-              <button className="tap v2-card home-lab" onClick={() => goTo('lab')}>
-                <em>{t('lab.title')}</em><b>{t('lab.homeTitle')}</b><span>{t('lab.homeText')}</span>
-              </button>
-            )}
-            {features?.home && (
-              <button className="tap v2-card home-ship" onClick={() => goTo('ship')}>
-                <em>{t('ship.title')}</em><b>{t('ship.homeTitle')}</b><span>{t('ship.homeText')}</span>
-              </button>
-            )}
-            {progression && <WeekCard p={progression} />}
-            {reward && (
-              <button className="tap v2-card home-reward" onClick={() => goTo('profile')}>
-                <em>{t('hub.nextReward')}</em>
-                <span className="home-reward-row">
-                  <BadgeMedal id={reward.badge!.id} earned={false} size={38} />
-                  <span><b>{t(`badges.${reward.badge!.id}.name`)}</b><small>{reward.badge!.progress.current}/{reward.badge!.progress.target}</small></span>
-                  <BipAvatar avatar={reward.avatar} size={44} />
-                </span>
-              </button>
-            )}
+            <HomeModes features={features} />
+            {progression && <WeekStrip p={progression} />}
           </div>
         )}
 

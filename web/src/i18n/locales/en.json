@@ -371,6 +371,7 @@
     "locked": "Locked"
   },
   "hub": {
+    "modes": "Game modes",
     "back": "Back to menu",
     "menu": "Main menu",
     "play": "PLAY",
@@ -415,8 +416,7 @@
     "refresh": "Refresh",
     "skins": "Bip outfits",
     "continue": "CONTINUE",
-    "allDone": "All missions cleared: go for 3 stars",
-    "nextReward": "Next reward"
+    "allDone": "All missions cleared: go for 3 stars"
   },
   "colors": {
     "lime": "Lime",
@@ -900,9 +900,9 @@
     "monthly": "Monthly event"
   },
   "infinite": {
+    "short": "Infinite",
     "title": "Bip Infinite",
     "intro": "Always-new missions that match your level. Each one has been checked: there is always a solution.",
-    "homeTitle": "Endless missions",
     "homeText": "A new mission at your level, whenever you like",
     "resume": "Resume my mission",
     "resumeHint": "You have a mission in progress",
@@ -950,6 +950,7 @@
     "train": "Train"
   },
   "daily": {
+    "short": "Daily",
     "title": "Daily challenge",
     "intro": "the same for everyone",
     "tiers": {
@@ -1026,8 +1027,8 @@
     "defShape": "Here the function is written: def helper():"
   },
   "arena": {
+    "short": "Arena",
     "title": "Arena",
-    "homeTitle": "Challenge your friends",
     "homeText": "Same mission, one after the other: who writes the shortest code?",
     "intro": "Pick a mission, send the link. Everyone plays when they like: only the program counts, never speed.",
     "new": "Start a challenge",
@@ -1110,8 +1111,8 @@
     "welcome": "Someone challenged you! Play right now, no account needed."
   },
   "creator": {
+    "short": "Creator",
     "title": "Creator",
-    "homeTitle": "Invent a mission",
     "homeText": "Draw the board, clear it, share it.",
     "intro": "Draw a mission, prove it can be done by clearing it, then share its link.",
     "new": "New mission",
@@ -1172,8 +1173,8 @@
     "remix": "Remix"
   },
   "lab": {
+    "short": "Lab",
     "title": "Lab",
-    "homeTitle": "Code freely",
     "homeText": "No goal, no stars: try, keep, download as Python.",
     "intro": "Nothing to win or lose here. Try your ideas, keep your projects and download them: they also run with real Python on a computer.",
     "mine": "My projects",
@@ -1201,8 +1202,8 @@
     }
   },
   "ship": {
+    "short": "Ship",
     "title": "Ship",
-    "homeTitle": "Decorate the ship",
     "homeText": "You earn items by playing.",
     "slots": {
       "window": "Window",

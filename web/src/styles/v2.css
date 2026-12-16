@@ -31,18 +31,28 @@
 .v2-list span { color: #A9A3D9; font-size: 12px; flex: none; }
 
 /* Accueil */
-.home-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(420px, 100%); align-items: stretch; }
-.home-modes .v2-card { padding: 12px; }
-.home-modes .v2-card b { font-size: 15px; }
-.home-daily { --c: #FFD25E; }
-.home-infinite { --c: #B9A6FF; }
-.home-week { --c: #B6F36B; grid-column: 1 / -1; }
-.home-reward { --c: #5FD3FF; grid-column: 1 / -1; }
+.home-modes { display: flex; flex-direction: column; gap: 18px; width: min(420px, 100%); padding: 12px 0 4px; }
+.mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 8px; }
+.mode { --c: #B9A6FF; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: #F3F1FF; }
+.mode b { font-size: 14px; }
+.mode-ico { position: relative; width: 64px; height: 64px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #14102E; background: var(--c); box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 55%, #0B0924); }
+.m-daily { --c: #FFD25E; }
+.m-arena { --c: #FF8A73; }
+.m-creator { --c: #FF8FD0; }
+.m-lab { --c: #B6F36B; }
+.m-ship { --c: #5FD3FF; }
+.mode-dot { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: #F3F1FF; color: #14102E; font-style: normal; font-size: 12px; font-weight: 700; }
 .home-streak { color: #FFB13B; }
-.home-tiers, .home-days { display: flex; flex-wrap: wrap; gap: 4px; }
-.home-tiers i { font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #241F5E; color: #C9C4EE; }
-.home-tiers i.on { background: #FFD25E; color: #2A2010; font-weight: 700; }
-.home-days i { font-style: normal; font-size: 12px; font-weight: 700; width: 28px; height: 28px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: #241F5E; color: #A9A3D9; text-transform: uppercase; }
+.home-week { font-size: 13px; color: #C9C4EE; border-radius: 16px; background: rgba(21, 18, 60, .6); padding: 0 12px; }
+.home-week summary { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; list-style: none; }
+.home-week summary::-webkit-details-marker { display: none; }
+.home-week[open] { padding-bottom: 12px; }
+.home-week[open] .home-week-chev { transform: rotate(180deg); }
+.home-week-exp { margin-left: auto; font-weight: 700; white-space: nowrap; }
+.home-week-chev { flex: none; color: #A9A3D9; }
+.home-week-chev:nth-child(2) { margin-left: auto; }
+.home-days { display: flex; gap: 5px; }
+.home-days i { font-style: normal; font-size: 11px; font-weight: 700; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #241F5E; color: #A9A3D9; text-transform: uppercase; }
 .home-days i.on { background: #B6F36B; color: #14240A; }
 .home-exp { align-self: stretch; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; padding-top: 10px; border-top: 1px solid #3A3577; font-size: 13px; }
 .home-exp > span { color: #C9C4EE; }
@@ -50,12 +60,9 @@
 .home-exp small { float: right; }
 .home-exp > span > i { display: block; height: 6px; margin-top: 3px; border-radius: 3px; background: #241F5E; overflow: hidden; }
 .home-exp u { display: block; height: 100%; background: #B6F36B; border-radius: 3px; }
-.home-reward-row { display: flex; align-items: center; gap: 12px; align-self: stretch; }
-.home-reward-row > span:not(.medal) { flex: 1; display: flex; flex-direction: column; }
-.home-reward-row .bip-avatar { filter: grayscale(.6) brightness(.8); }
 .home-play { padding: 10px 16px; }
 @media (min-width: 900px) {
-  .home-main:has(.home-modes) { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 460px); column-gap: 48px; align-content: center; justify-content: center; justify-items: center; }
+  .home-main:has(.home-modes) { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 360px); column-gap: 72px; align-content: center; justify-content: center; justify-items: center; }
   .home-main:has(.home-modes) > * { grid-column: 1; }
   .home-main:has(.home-modes) > .home-modes { grid-column: 2; grid-row: 1 / span 5; align-self: center; width: 100%; }
 }

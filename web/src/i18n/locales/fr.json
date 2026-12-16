@@ -371,6 +371,7 @@
     "locked": "Verrouillé"
   },
   "hub": {
+    "modes": "Modes de jeu",
     "back": "Retour au menu",
     "menu": "Menu principal",
     "play": "JOUER",
@@ -415,8 +416,7 @@
     "refresh": "Actualiser",
     "skins": "Costumes de Bip",
     "continue": "CONTINUER",
-    "allDone": "Toutes les missions réussies : vise les 3 étoiles",
-    "nextReward": "Prochaine récompense"
+    "allDone": "Toutes les missions réussies : vise les 3 étoiles"
   },
   "colors": {
     "lime": "Citron vert",
@@ -900,9 +900,9 @@
     "monthly": "Événement du mois"
   },
   "infinite": {
+    "short": "Infinite",
     "title": "Bip Infinite",
     "intro": "Des missions toujours nouvelles, adaptées à ton niveau. Chacune a été vérifiée : elle a toujours une solution.",
-    "homeTitle": "Missions sans fin",
     "homeText": "Une nouvelle mission à ton niveau, quand tu veux",
     "resume": "Reprendre ma mission",
     "resumeHint": "Tu as une mission en cours",
@@ -950,6 +950,7 @@
     "train": "S'entraîner"
   },
   "daily": {
+    "short": "Défi",
     "title": "Défi du jour",
     "intro": "le même pour tout le monde",
     "tiers": {
@@ -1026,8 +1027,8 @@
     "defShape": "Ici, la fonction s'écrit : def helper():"
   },
   "arena": {
+    "short": "Arène",
     "title": "Arène",
-    "homeTitle": "Défie tes amis",
     "homeText": "Même mission, chacun son tour : qui code le plus court ?",
     "intro": "Choisis une mission, envoie le lien. Chacun joue quand il veut : seul le programme compte, jamais la vitesse.",
     "new": "Lancer un défi",
@@ -1110,8 +1111,8 @@
     "welcome": "On t'a lancé un défi ! Joue tout de suite, sans compte."
   },
   "creator": {
+    "short": "Créateur",
     "title": "Créateur",
-    "homeTitle": "Invente une mission",
     "homeText": "Dessine le plateau, réussis-le, partage-le.",
     "intro": "Dessine une mission, prouve qu'elle est faisable en la réussissant, puis partage son lien.",
     "new": "Nouvelle mission",
@@ -1172,8 +1173,8 @@
     "remix": "Remixer"
   },
   "lab": {
+    "short": "Labo",
     "title": "Labo",
-    "homeTitle": "Programme librement",
     "homeText": "Sans objectif ni étoiles : essaie, garde, télécharge en Python.",
     "intro": "Ici, rien à gagner ni à perdre. Essaie tes idées, garde tes projets et télécharge-les : ils tournent aussi avec le vrai Python, sur un ordinateur.",
     "mine": "Mes projets",
@@ -1201,8 +1202,8 @@
     }
   },
   "ship": {
+    "short": "Vaisseau",
     "title": "Vaisseau",
-    "homeTitle": "Décore le vaisseau",
     "homeText": "Les objets se gagnent en jouant.",
     "slots": {
       "window": "Hublot",
