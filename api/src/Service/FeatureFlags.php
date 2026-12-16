@@ -14,9 +14,9 @@ final class FeatureFlags
         'daily' => true,
         'expeditions' => true,
         'infinite' => true,
-        'arena' => false,
+        'arena' => true,
         'lab' => false,
-        'creator' => false,
+        'creator' => true,
         'home' => false,
         'founder_interest' => false,
         'payments' => false,
@@ -24,7 +24,7 @@ final class FeatureFlags
     ];
 
     /** Modes construits : les seuls qu'un admin peut allumer ou éteindre. */
-    public const READY = ['daily', 'expeditions', 'infinite'];
+    public const READY = ['daily', 'expeditions', 'infinite', 'arena', 'creator'];
 
     /** @var array<string, bool>|null */
     private ?array $all = null;

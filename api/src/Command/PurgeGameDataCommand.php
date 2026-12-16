@@ -28,6 +28,7 @@ final class PurgeGameDataCommand extends Command
             LEFT JOIN puzzle_result r ON r.puzzle_id = p.id
             LEFT JOIN survival_run s ON s.current_id = p.id
             WHERE p.source = 'infinite' AND p.created_at < ? AND r.id IS NULL AND s.id IS NULL
+              AND NOT EXISTS (SELECT 1 FROM duel d WHERE JSON_CONTAINS(d.puzzles, CAST(p.id AS CHAR)))
             SQL, [$ago(30)]);
         $events = $this->db->executeStatement('DELETE FROM game_event WHERE created_at < ?', [$ago(400)]);
         $output->writeln("$puzzles mission(s) et $events événement(s) supprimés.");

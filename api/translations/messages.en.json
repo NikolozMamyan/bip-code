@@ -30,5 +30,21 @@
   "error.family_locked": "Discover this concept in the adventure first.",
   "error.puzzle_gone": "This mission no longer exists.",
   "error.no_survival": "No run in progress.",
-  "error.feature_not_ready": "This mode is not ready yet."
+  "error.feature_not_ready": "This mode is not ready yet.",
+  "error.duel_gone": "This duel does not exist.",
+  "error.duel_not_solved": "Clear this mission first before challenging someone on it.",
+  "error.duel_invalid": "Pick 1 to 5 different missions.",
+  "error.duel_full": "This duel is full.",
+  "error.duel_solve_first": "Clear the mission to see the solutions.",
+  "error.friend_not_found": "No player with this code.",
+  "error.friends_full": "Your friend list is full.",
+  "error.creation_name": "Pick a name of 3 to 40 characters: letters, digits and simple punctuation.",
+  "error.creations_full": "You have reached 100 creations.",
+  "error.account_needed": "Create an account to offer a mission to everyone.",
+  "creator.bad_map": "The board is invalid.",
+  "creator.bad_exit": "There must be exactly one exit.",
+  "creator.bad_start": "Put Bip on a free floor tile.",
+  "creator.bad_traps": "A trap is misplaced.",
+  "creator.bad_palette": "The forward block is required.",
+  "creator.bad_door": "One door only, with a code from 0 to 999 and the variable and open blocks."
 }

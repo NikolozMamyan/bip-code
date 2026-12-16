@@ -43,6 +43,10 @@ class PuzzleResult
     #[ORM\Column(nullable: true)]
     private ?int $rankedCost = null;
 
+    /** A regardé les solutions des autres : son score de classement ne bouge plus. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $solutionsSeen = false;
+
     #[ORM\Column]
     private int $completions = 0;
 
@@ -68,13 +72,15 @@ class PuzzleResult
         if ($better) {
             [$this->stars, $this->blocks, $this->cost, $this->program] = [$stars, $blocks, $cost, $program];
         }
-        if ($ranked && ($this->rankedBlocks === null || [$blocks, $cost] < [$this->rankedBlocks, $this->rankedCost])) {
+        if ($ranked && !$this->solutionsSeen && ($this->rankedBlocks === null || [$blocks, $cost] < [$this->rankedBlocks, $this->rankedCost])) {
             [$this->rankedBlocks, $this->rankedCost] = [$blocks, $cost];
         }
 
         return $better;
     }
 
+    public function seeSolutions(): void { $this->solutionsSeen = true; }
+    public function hasSeenSolutions(): bool { return $this->solutionsSeen; }
     public function getUser(): User { return $this->user; }
     public function getPuzzle(): Puzzle { return $this->puzzle; }
     public function getStars(): int { return $this->stars; }

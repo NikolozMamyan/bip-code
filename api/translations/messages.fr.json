@@ -30,5 +30,21 @@
   "error.family_locked": "Découvre d'abord cette notion dans l'aventure.",
   "error.puzzle_gone": "Cette mission n'existe plus.",
   "error.no_survival": "Aucune série en cours.",
-  "error.feature_not_ready": "Ce mode n'est pas encore prêt."
+  "error.feature_not_ready": "Ce mode n'est pas encore prêt.",
+  "error.duel_gone": "Ce duel n'existe pas.",
+  "error.duel_not_solved": "Réussis d'abord cette mission pour défier quelqu'un dessus.",
+  "error.duel_invalid": "Choisis entre 1 et 5 missions différentes.",
+  "error.duel_full": "Ce duel est complet.",
+  "error.duel_solve_first": "Réussis la mission pour voir les solutions.",
+  "error.friend_not_found": "Aucun joueur avec ce code.",
+  "error.friends_full": "Ta liste d'amis est pleine.",
+  "error.creation_name": "Choisis un nom de 3 à 40 caractères : lettres, chiffres et ponctuation simple.",
+  "error.creations_full": "Tu as atteint 100 créations.",
+  "error.account_needed": "Crée un compte pour proposer une mission à tous.",
+  "creator.bad_map": "Le plateau est invalide.",
+  "creator.bad_exit": "Il faut une sortie, et une seule.",
+  "creator.bad_start": "Place Bip sur une case de sol libre.",
+  "creator.bad_traps": "Un piège est mal placé.",
+  "creator.bad_palette": "Le bloc avancer est indispensable.",
+  "creator.bad_door": "Une seule porte, avec un code de 0 à 999 et les blocs variable et ouvrir."
 }

@@ -25,3 +25,8 @@ framework:
             policy: sliding_window
             limit: 60
             interval: '10 minutes'
+        # Duels, demandes d'ami et créations, par joueur
+        social:
+            policy: sliding_window
+            limit: 30
+            interval: '10 minutes'

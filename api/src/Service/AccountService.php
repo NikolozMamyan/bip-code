@@ -116,8 +116,9 @@ final class AccountService
 
     /** Tables rattachées à un joueur : les lignes en double (même récompense, même badge, même jour…) restent à l'invité et partent avec lui. */
     private const OWNED = [
-        'xp_event' => 'user_id', 'user_badge' => 'user_id', 'player_activity' => 'user_id', 'puzzle_result' => 'user_id',
-        'survival_run' => 'user_id', 'game_event' => 'user_id', 'visit' => 'user_id', 'puzzle' => 'owner_id',
+        ['xp_event', 'user_id'], ['user_badge', 'user_id'], ['player_activity', 'user_id'], ['puzzle_result', 'user_id'],
+        ['survival_run', 'user_id'], ['game_event', 'user_id'], ['visit', 'user_id'], ['puzzle', 'owner_id'],
+        ['duel', 'owner_id'], ['duel_player', 'user_id'], ['friendship', 'requester_id'], ['friendship', 'addressee_id'], ['puzzle_report', 'user_id'],
     ];
 
     private function merge(User $guest, User $account): int
@@ -127,12 +128,17 @@ final class AccountService
         // Puzzle joué par les deux : on garde le meilleur score avant de déplacer le reste
         $db->executeStatement(<<<'SQL'
             UPDATE puzzle_result mine JOIN puzzle_result theirs ON theirs.puzzle_id = mine.puzzle_id AND theirs.user_id = :g
-            SET mine.program = theirs.program, mine.stars = theirs.stars, mine.cost = theirs.cost, mine.blocks = theirs.blocks
+            SET mine.ranked_blocks = IF(theirs.ranked_blocks IS NULL OR mine.solutions_seen, mine.ranked_blocks, theirs.ranked_blocks), mine.ranked_cost = IF(theirs.ranked_blocks IS NULL OR mine.solutions_seen, mine.ranked_cost, theirs.ranked_cost),
+                mine.program = theirs.program, mine.stars = theirs.stars, mine.cost = theirs.cost, mine.blocks = theirs.blocks
             WHERE mine.user_id = :a AND (theirs.blocks < mine.blocks OR (theirs.blocks = mine.blocks AND theirs.cost < mine.cost))
             SQL, $ids);
-        foreach (self::OWNED as $table => $column) {
+        foreach (self::OWNED as [$table, $column]) {
             $db->executeStatement("UPDATE IGNORE $table SET $column = :a WHERE $column = :g", $ids);
         }
+        // L'invité et le compte étaient amis, ou avaient un ami commun dans les deux sens
+        $db->executeStatement('DELETE FROM friendship WHERE requester_id = addressee_id');
+        $db->executeStatement('DELETE f FROM friendship f JOIN friendship g ON g.requester_id = f.addressee_id AND g.addressee_id = f.requester_id WHERE f.requester_id = :a AND (g.accepted > f.accepted OR (g.accepted = f.accepted AND g.id < f.id))', ['a' => $account->getId()]);
+        $db->executeStatement('DELETE f FROM friendship f JOIN friendship g ON g.requester_id = f.addressee_id AND g.addressee_id = f.requester_id WHERE f.addressee_id = :a AND (g.accepted > f.accepted OR (g.accepted = f.accepted AND g.id < f.id))', ['a' => $account->getId()]);
         // Une seule série Survie en cours
         $db->executeStatement('UPDATE survival_run r JOIN (SELECT MAX(id) AS id FROM survival_run WHERE user_id = :a AND active = 1) k SET r.active = 0 WHERE r.user_id = :a AND r.active = 1 AND r.id <> k.id', ['a' => $account->getId()]);
 

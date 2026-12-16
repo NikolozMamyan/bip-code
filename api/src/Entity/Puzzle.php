@@ -69,6 +69,10 @@ class Puzzle
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?User $owner = null;
 
+    /** Créations : private (par lien), pending (proposée à la bibliothèque), public (validée par un admin), hidden (retirée) */
+    #[ORM\Column(length: 10, options: ['default' => 'private'])]
+    private string $status = 'private';
+
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
@@ -110,5 +114,7 @@ class Puzzle
     public function setContent(?array $content): void { $this->content = $content; }
     public function getOwner(): ?User { return $this->owner; }
     public function setOwner(?User $owner): void { $this->owner = $owner; }
+    public function getStatus(): string { return $this->status; }
+    public function setStatus(string $status): void { $this->status = $status; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
 }

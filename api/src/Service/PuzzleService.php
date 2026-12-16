@@ -31,7 +31,9 @@ final class PuzzleService
 
     public function find(string $code): Puzzle
     {
-        return $this->puzzles->findOneBy(['code' => strtoupper($code)]) ?? throw new ApiException(404, 'puzzle_gone', 'error.puzzle_gone');
+        $puzzle = $this->puzzles->findOneBy(['code' => strtoupper($code)]);
+
+        return $puzzle !== null && $puzzle->getStatus() !== 'hidden' ? $puzzle : throw new ApiException(404, 'puzzle_gone', 'error.puzzle_gone');
     }
 
     /** Prépare une mission générée (sans flush). */
@@ -43,6 +45,26 @@ final class PuzzleService
         $this->em->persist($puzzle);
 
         return $puzzle;
+    }
+
+    /** Copie figée d'un niveau du parcours : un duel garde exactement la même mission, même si le niveau change ensuite (sans flush). */
+    public function fromLevel(Level $level, User $owner, array $program): Puzzle
+    {
+        $puzzle = new Puzzle(PuzzleRepository::newCode(), 'level', $level->getDefinition(), $program, $level->getOptimalBlocks(), $level->getMaxBlocks(), Simulator::ENGINE_VERSION);
+        $scenes = array_column($this->catalog->get('worlds')['worlds'], 'scene', 'id');
+        $puzzle->setContent($level->getContent() + ['scene' => $scenes[$level->getTrack()] ?? $level->getTrack()]);
+        $puzzle->setOwner($owner);
+        $this->em->persist($puzzle);
+
+        return $puzzle;
+    }
+
+    /** Enregistre la solution de l'auteur, déjà validée : ni XP ni activité (sans flush). */
+    public function ownResult(User $owner, Puzzle $puzzle, array $clean, int $count, int $cost): void
+    {
+        $result = new PuzzleResult($owner, $puzzle);
+        $result->record(Level::stars($count, $puzzle->getOptimalBlocks()), $count, $cost, $clean, true);
+        $this->em->persist($result);
     }
 
     /** Même forme qu'un niveau du parcours : les clients affichent tout avec le même écran. */
@@ -62,6 +84,7 @@ final class PuzzleService
             'mode' => $puzzle->getMode(),
             'family' => $puzzle->getFamily(),
             'difficulty' => $puzzle->getDifficulty(),
+            'author' => $puzzle->getSource() === 'creator' ? $puzzle->getOwner()?->getDisplayName() : null,
             'result' => $mine === null ? null : [
                 'stars' => $mine->getStars(),
                 'blocks' => $mine->getBlocks(),
@@ -142,6 +165,8 @@ final class PuzzleService
             $gains = match (true) {
                 $onTime => [['daily', 'daily:'.$daily->getDay()->format('Y-m-d').':'.$daily->getTier(), $xp['daily'][$daily->getTier()]]],
                 $source === 'infinite', $source === 'daily' => [['infinite', "puzzle:$code", $xp['infinite'][$puzzle->getDifficulty() - 1], $xp['infiniteDailyCap']]],
+                // Sa propre mission ne rapporte rien à son auteur
+                \in_array($source, ['level', 'creator'], true) && $puzzle->getOwner() !== $user => [['duel', "puzzle:$code", $xp['duel'], $xp['duelDailyCap']]],
                 default => [],
             };
             // Un défi d'archive ne compte pas comme « défi du jour » dans les expéditions
