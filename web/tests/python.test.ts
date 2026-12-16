@@ -6,7 +6,7 @@ import { tokens, toPython } from '../src/game/python'
 import type { BlockKind, CondKey, Program } from '../src/game/types'
 
 const ALL = {
-  palette: ['move', 'left', 'right', 'jump', 'open', 'setvar', 'repeat', 'loopwhile', 'cond', 'read', 'activate', 'wait', 'zap'] as BlockKind[],
+  palette: ['move', 'left', 'right', 'jump', 'open', 'setvar', 'repeat', 'loopwhile', 'cond', 'read', 'activate', 'wait', 'zap', 'func', 'call'] as BlockKind[],
   conds: ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA'] as CondKey[],
 }
 const text = (p: Program) => toPython(p).map((l) => '    '.repeat(l.depth) + l.text).join('\n')
@@ -52,6 +52,7 @@ test('erreurs expliquées à la bonne ligne', () => {
   fails('for i in range(2):\n    for j in range(2):\n        jump()\n      jump()', 'indent', 4)
   fails('else:\n    jump()', 'lonelyElse', 1)
   fails('while True:\n    jump()', 'condition', 1)
+  fails('def saut():\n    jump()', 'defShape', 1)
   fails('x = 3', 'variable', 1)
   fails('read_terminal()', 'readAlone', 1)
 })

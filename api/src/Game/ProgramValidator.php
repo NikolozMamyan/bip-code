@@ -73,6 +73,9 @@ final class ProgramValidator
                 $clean['n'] = $this->int($node, 'n', 1, 9);
                 $clean['body'] = $this->list($node['body'] ?? null, $palette, $conds, $depth + 1, $count);
                 break;
+            case 'func':
+                $clean['body'] = $this->list($node['body'] ?? null, $palette, $conds, $depth + 1, $count);
+                break;
             case 'loopwhile':
                 if (($node['c'] ?? null) !== 'notArr') {
                     throw new InvalidProgramException('program.bad_loop_condition');

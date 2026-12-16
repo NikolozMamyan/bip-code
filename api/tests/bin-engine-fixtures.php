@@ -22,7 +22,7 @@ $random = static function (array $palette, array $conds, int $depth) use (&$rand
     $out = [];
     for ($i = $rng->getInt(1, 5); $i > 0; --$i) {
         $k = $palette[$rng->getInt(0, count($palette) - 1)];
-        if ($depth >= 3 && in_array($k, ['repeat', 'loopwhile', 'cond'], true)) {
+        if ($depth >= 3 && in_array($k, ['repeat', 'loopwhile', 'cond', 'func'], true)) {
             $k = 'move';
         }
         $b = ['k' => $k];
@@ -32,7 +32,7 @@ $random = static function (array $palette, array $conds, int $depth) use (&$rand
         if ($k === 'setvar') {
             $b['v'] = $rng->getInt(0, 999);
         }
-        if ($k === 'repeat' || $k === 'loopwhile') {
+        if (in_array($k, ['repeat', 'loopwhile', 'func'], true)) {
             $b['body'] = $random($palette, $conds, $depth + 1);
         }
         if ($k === 'loopwhile') {
@@ -87,6 +87,16 @@ $levels['cible-code'] = [['map' => ['R.DE'], 'start' => [0, 0], 'doorCode' => 42
     [$move(1), ['k' => 'setvar', 'v' => 41], ['k' => 'open']],
     [$move(1), ['k' => 'setvar', 'v' => 42], ['k' => 'open'], $move(2)],
     [$move(1), ['k' => 'open']],
+]];
+
+$call = ['k' => 'call'];
+$levels['cible-fonction'] = [['map' => ['R....E'], 'start' => [0, 0], 'palette' => ['move', 'func', 'call', 'repeat'], 'conds' => [], 'worlds' => [[]]], [
+    [$call],
+    [['k' => 'func', 'body' => [$move(5)]]],
+    [['k' => 'func', 'body' => [$move(1)]], $call, $call, $call, $call, $call],
+    [['k' => 'func', 'body' => [$move(1), $call]], $call],
+    [['k' => 'func', 'body' => [$call]], $call],
+    [['k' => 'func', 'body' => [$move(1)]], $call, ['k' => 'func', 'body' => [$move(4)]], $call],
 ]];
 
 $cases = [];

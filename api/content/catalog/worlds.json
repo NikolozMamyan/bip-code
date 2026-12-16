@@ -91,7 +91,7 @@
           "locked": "Termine la station Orbite pour débloquer la Fonderie.",
           "start": "Aller à la Fonderie",
           "doneTitle": "Fonderie sauvée !",
-          "doneText": "Tu as dompté les machines, les tourelles et les drones. D'autres mondes arrivent bientôt !"
+          "doneText": "Tu as dompté les machines, les tourelles et les drones. La Lune Écho répond au loin : 6 missions sur les fonctions !"
         },
         "en": {
           "name": "Orbital Foundry",
@@ -100,7 +100,40 @@
           "locked": "Finish Orbit Station to unlock the Foundry.",
           "start": "Go to the Foundry",
           "doneTitle": "Foundry saved!",
-          "doneText": "You tamed the machines, the turrets and the drones. More worlds are coming soon!"
+          "doneText": "You tamed the machines, the turrets and the drones. The Echo Moon answers from afar: 6 missions about functions!"
+        }
+      }
+    },
+    {
+      "id": "echo",
+      "requires": "world2",
+      "color": "#FF8FD0",
+      "scene": "echo",
+      "difficulty": 4,
+      "skills": [
+        "functions",
+        "reuse"
+      ],
+      "reward": null,
+      "access": "free",
+      "i18n": {
+        "fr": {
+          "name": "Lune Écho",
+          "tag": "6 missions · les fonctions",
+          "brand": "Lune Écho · 6 missions",
+          "locked": "Termine la Fonderie Orbitale pour rejoindre la Lune Écho.",
+          "start": "Aller sur la Lune Écho",
+          "doneTitle": "Écho retrouvé !",
+          "doneText": "Tu sais donner un nom à tes idées et les réutiliser. D'autres mondes arrivent bientôt !"
+        },
+        "en": {
+          "name": "Echo Moon",
+          "tag": "6 missions · functions",
+          "brand": "Echo Moon · 6 missions",
+          "locked": "Finish the Orbital Foundry to reach the Echo Moon.",
+          "start": "Go to the Echo Moon",
+          "doneTitle": "Echo found!",
+          "doneText": "You can name your ideas and reuse them. More worlds are coming soon!"
         }
       }
     }

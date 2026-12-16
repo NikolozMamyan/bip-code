@@ -171,7 +171,8 @@
     "undo": "Undo",
     "redo": "Redo",
     "breakpoint": "Breakpoint: Bip will pause here",
-    "pyLabel": "Program in Python, editable"
+    "pyLabel": "Program in Python, editable",
+    "slotFunc": "+ insert into the function"
   },
   "mission": {
     "aria": "Mission log",
@@ -234,6 +235,14 @@
     "zap": {
       "label": "zap()",
       "desc": "Anti-drone bolt"
+    },
+    "func": {
+      "label": "function helper",
+      "desc": "Create the function"
+    },
+    "call": {
+      "label": "helper()",
+      "desc": "Call the function"
     }
   },
   "code": {
@@ -267,7 +276,9 @@
     "activate": "activate()",
     "wait": "wait({n})",
     "waitPre": "wait(",
-    "zap": "zap()"
+    "zap": "zap()",
+    "func": "function helper:",
+    "call": "helper()"
   },
   "sim": {
     "say": {
@@ -301,7 +312,10 @@
       "zapped": "Drone knocked out!",
       "launch": "Lift-off!",
       "land": "Smooth landing!",
-      "rocketOff": "The rocket is off…"
+      "rocketOff": "The rocket is off…",
+      "define": "Recipe noted, I will do it when you call",
+      "call": "Following the helper() recipe",
+      "whichFunc": "helper()? Which recipe?"
     },
     "fail": {
       "wall": "Bip crashed into a wall. Check the number of steps and which way the turns go.",
@@ -319,7 +333,8 @@
       "laser": "Bip was hit by the turret's beam. Watch when it fires.",
       "drone": "The drone caught Bip! Watch its patrol before crossing.",
       "noGear": "There's no gear right in front of Bip.",
-      "noDrone": "Zap into thin air: no drone in sight in front of Bip."
+      "noDrone": "Zap into thin air: no drone in sight in front of Bip.",
+      "noFunc": "Bip does not know helper() yet. Put the function before the first call."
     },
     "log": {
       "crystal": "   crystal collected ({got}/{total})",
@@ -527,6 +542,15 @@
     "foundry": {
       "name": "Foundry master",
       "desc": "Finish the 8 Orbital Foundry missions."
+    },
+    "functions": {
+      "name": "Functions",
+      "desc": "Store instructions in a function and reuse it (The first echo).",
+      "py": "def helper():\n    forward(2)\n    turn_left()\n\nhelper()\nhelper()"
+    },
+    "echo": {
+      "name": "Echo voice",
+      "desc": "Finish the 6 Echo Moon missions."
     }
   },
   "cert": {
@@ -622,6 +646,14 @@
     "c:droneA": {
       "text": "True when a drone is within bolt range, straight in front of Bip (3 squares).",
       "code": "if drone in sight:\n    zap()"
+    },
+    "func": {
+      "text": "A function is a recipe with a name. Bip writes it down but does nothing until you call it.",
+      "code": "function helper:\n    forward(2)\n    left()"
+    },
+    "call": {
+      "text": "The name of the recipe is enough: Bip does everything it contains. Define it before you call it.",
+      "code": "helper()\nhelper()"
     }
   },
   "invite": {
@@ -695,7 +727,8 @@
       "laser": "That beam had a rhythm… At what exact moment could I have crossed?",
       "drone": "That drone always follows the same path. Where will it be when I get there?",
       "noGear": "I reached out… but nothing was there. Where exactly is the gear?",
-      "noDrone": "My bolt doesn't go very far. Was the drone really in range?"
+      "noDrone": "My bolt doesn't go very far. Was the drone really in range?",
+      "noFunc": "You call helper()… but when did you teach me that recipe?"
     },
     "offerHint": "Attempt #{n}: you're getting warmer! The Hint button is there if you want a nudge.",
     "idle": {
@@ -947,7 +980,8 @@
     "didYouMean": "I do not know “{word}”. Did you mean {near}?",
     "unknown": "I do not understand “{code}”.",
     "indent": "This line is not lined up properly: 4 spaces per level.",
-    "tooLong": "This program is too long."
+    "tooLong": "This program is too long.",
+    "defShape": "Here the function is written: def helper():"
   },
   "arena": {
     "title": "Arena",

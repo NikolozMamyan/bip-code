@@ -93,7 +93,7 @@ function advance(r: RunState, p: Pending | null, stops?: Set<string>): RunState 
 }
 
 /** Échecs pour lesquels Bip a une question dédiée (sinon : question générale). */
-const COACH_FAILS = ['wall', 'doorClosed', 'void', 'pit', 'trap', 'infinite', 'jumpWall', 'noDoor', 'noVar', 'wrongCode', 'missingCrystals', 'notOnExit', 'emptyMsg', 'tooManyMsg', 'laser', 'drone', 'noGear', 'noDrone']
+const COACH_FAILS = ['wall', 'doorClosed', 'void', 'pit', 'trap', 'infinite', 'jumpWall', 'noDoor', 'noVar', 'wrongCode', 'missingCrystals', 'notOnExit', 'emptyMsg', 'tooManyMsg', 'laser', 'drone', 'noGear', 'noDrone', 'noFunc']
 const pick = (n: number) => Math.floor(Math.random() * n)
 
 /** Ce que Bip dit après un échec : il pose une question pour faire réfléchir, sans donner la solution. */
@@ -360,7 +360,7 @@ export function useTutorial(session?: PuzzleSession) {
       editProg((d, t) => {
         const b = newBlock(k, def?.conds[0])
         listFor(d, t).push(b)
-        if (k === 'repeat' || k === 'loopwhile') return { id: b.id, br: 'body' }
+        if (k === 'repeat' || k === 'loopwhile' || k === 'func') return { id: b.id, br: 'body' }
         if (k === 'cond') return { id: b.id, br: 'then' }
       })
     },

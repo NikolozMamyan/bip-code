@@ -37,6 +37,8 @@ final class Simulator
     private array $zapped;
     private array $turrets;
     private array $drones;
+    /** Contenu de la fonction aide(), une fois définie. */
+    private ?array $helper;
 
     /** Vrai seulement si le programme réussit dans TOUS les mondes (tirages) du niveau. */
     public function runAllWorlds(array $definition, array $program): SimulationResult
@@ -74,6 +76,7 @@ final class Simulator
         $this->zapped = [];
         $this->turrets = $definition['turrets'] ?? [];
         $this->drones = $definition['drones'] ?? [];
+        $this->helper = null;
 
         $this->mark();
         try {
@@ -412,6 +415,16 @@ final class Simulator
                     $this->tick();
                     $this->runList($b['body']);
                 }
+                break;
+            // Comme en Python : définir ne fait rien bouger, et il faut définir avant d'appeler
+            case 'func':
+                $this->helper = $b['body'];
+                break;
+            case 'call':
+                if ($this->helper === null) {
+                    $this->stop(false, 'noFunc');
+                }
+                $this->runList($this->helper);
                 break;
             case 'cond':
                 $this->runList($this->cond($b['c']) ? $b['then'] : $b['other']);

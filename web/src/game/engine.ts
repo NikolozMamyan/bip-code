@@ -238,6 +238,8 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
   }
   const run = (list: Program) => list.forEach(exec)
 
+  let helper: Program | null = null
+
   function exec(b: Block) {
     tick()
     const d = DIRS[s.dir]
@@ -320,6 +322,17 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
         delete s.loops.tour
         break
       }
+      // Comme en Python : définir ne fait rien bouger, et il faut définir avant d'appeler
+      case 'func':
+        helper = b.body ?? []
+        snap(b.id, '', say('define'))
+        break
+      case 'call':
+        log.push(msg('code.call'))
+        if (!helper) { snap(b.id, 'bump', say('whichFunc')); fail('noFunc') }
+        snap(b.id, '', say('call'))
+        run(helper!)
+        break
       case 'cond': {
         const ok = cond(b.c)
         log.push(msg('sim.log.cond', { code: msg('code.if', { cond: condMsg(b.c) }), result: boolMsg(ok) }))

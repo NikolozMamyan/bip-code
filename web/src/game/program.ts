@@ -91,6 +91,7 @@ export function newBlock(k: BlockKind, firstCond: CondKey | undefined): Block {
   if (k === 'move' || k === 'wait') b.n = 1
   if (k === 'repeat') { b.n = 4; b.body = [] }
   if (k === 'setvar') b.v = 0
+  if (k === 'func') b.body = []
   if (k === 'cond') { b.c = firstCond ?? 'sigG'; b.then = []; b.other = [] }
   if (k === 'loopwhile') { b.c = 'notArr'; b.body = [] }
   return b

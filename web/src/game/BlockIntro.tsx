@@ -24,6 +24,8 @@ const SCENES: Record<string, { cells: Cell[]; bip: number; box?: boolean; light?
   activate: { cells: ['', 'gear', '', ''], bip: 0, rocket: true },
   wait: { cells: ['', '', '', 'exit'], bip: 0, beam: true },
   zap: { cells: ['', '', '', ''], bip: 0, drone: true },
+  func: { cells: ['', '', '', ''], bip: 0, bubble: '{ }' },
+  call: { cells: ['', '', '', 'exit'], bip: 0 },
   'c:laserA': { cells: ['', '', '', 'exit'], bip: 0, beam: true, bubble: '!' },
   'c:droneA': { cells: ['', '', '', ''], bip: 0, drone: true, bubble: '!' },
 }

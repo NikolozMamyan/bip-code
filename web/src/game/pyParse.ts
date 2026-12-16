@@ -14,9 +14,9 @@ interface Rules { palette: BlockKind[]; conds: CondKey[] }
 
 /** Appels sans argument (open_door accepte aussi « code »). */
 const CALLS: Record<string, BlockKind> = {
-  turn_left: 'left', turn_right: 'right', jump: 'jump', open_door: 'open', activate: 'activate', zap: 'zap', forward: 'move', wait: 'wait',
+  turn_left: 'left', turn_right: 'right', jump: 'jump', open_door: 'open', activate: 'activate', zap: 'zap', helper: 'call', forward: 'move', wait: 'wait',
 }
-const WORDS = [...Object.keys(CALLS), 'read_terminal', 'code', 'for', 'while', 'if', 'else', 'elif', 'pass']
+const WORDS = [...Object.keys(CALLS), 'read_terminal', 'code', 'def', 'for', 'while', 'if', 'else', 'elif', 'pass']
 const MAX_LINES = 200
 
 class Stop extends Error {
@@ -114,9 +114,15 @@ export function parsePython(source: string, rules: Rules): PyResult {
   const statement = (line: Line): Block | null => {
     const s = line.text
     if (s === 'pass') return null
-    const head = /^(for|while|if)\b/.exec(s)?.[1]
+    const head = /^(def|for|while|if)\b/.exec(s)?.[1]
     if (head && !s.endsWith(':')) throw new Stop(line.n, 'colon')
     if (/^(else|elif)\b/.test(s)) throw new Stop(line.n, 'lonelyElse')
+    if (head === 'def') {
+      if (!/^def\s+helper\s*\(\s*\)\s*:$/.test(s)) throw new Stop(line.n, 'defShape')
+      const node = make(line, 'func')
+      node.body = body(line)
+      return node
+    }
     if (head === 'for') {
       const m = /^for\s+[A-Za-z_]\w*\s+in\s+range\s*\((.*)\)\s*:$/.exec(s)
       if (!m) throw new Stop(line.n, 'forShape')

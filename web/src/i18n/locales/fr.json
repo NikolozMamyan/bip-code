@@ -171,7 +171,8 @@
     "undo": "Annuler",
     "redo": "Rétablir",
     "breakpoint": "Point d'arrêt : Bip fera une pause ici",
-    "pyLabel": "Programme en Python, modifiable"
+    "pyLabel": "Programme en Python, modifiable",
+    "slotFunc": "+ insérer dans la fonction"
   },
   "mission": {
     "aria": "Carnet de mission",
@@ -234,6 +235,14 @@
     "zap": {
       "label": "zapper()",
       "desc": "Éclair anti-drone"
+    },
+    "func": {
+      "label": "fonction aide",
+      "desc": "Créer la fonction"
+    },
+    "call": {
+      "label": "aide()",
+      "desc": "Appeler la fonction"
     }
   },
   "code": {
@@ -267,7 +276,9 @@
     "activate": "activer()",
     "wait": "attendre({n})",
     "waitPre": "attendre(",
-    "zap": "zapper()"
+    "zap": "zapper()",
+    "func": "fonction aide :",
+    "call": "aide()"
   },
   "sim": {
     "say": {
@@ -301,7 +312,10 @@
       "zapped": "Drone neutralisé !",
       "launch": "Décollage !",
       "land": "Atterrissage réussi !",
-      "rocketOff": "La fusée est éteinte…"
+      "rocketOff": "La fusée est éteinte…",
+      "define": "Recette notée, je la ferai quand tu m'appelles",
+      "call": "Je suis la recette aide()",
+      "whichFunc": "aide() ? Quelle recette ?"
     },
     "fail": {
       "wall": "Bip a foncé dans un mur. Vérifie le nombre de pas et le sens des virages.",
@@ -319,7 +333,8 @@
       "laser": "Bip a été touché par le rayon de la tourelle. Observe quand elle tire.",
       "drone": "Le drone a attrapé Bip ! Observe sa ronde avant de passer.",
       "noGear": "Il n'y a pas de roue dentée juste devant Bip.",
-      "noDrone": "Zap dans le vide : aucun drone en vue devant Bip."
+      "noDrone": "Zap dans le vide : aucun drone en vue devant Bip.",
+      "noFunc": "Bip ne connaît pas encore aide(). Place la fonction avant le premier appel."
     },
     "log": {
       "crystal": "   cristal ramassé ({got}/{total})",
@@ -527,6 +542,15 @@
     "foundry": {
       "name": "Maître de la Fonderie",
       "desc": "Termine les 8 missions de la Fonderie Orbitale."
+    },
+    "functions": {
+      "name": "Fonctions",
+      "desc": "Range des instructions dans une fonction et réutilise-la (Le premier écho).",
+      "py": "def helper():\n    forward(2)\n    turn_left()\n\nhelper()\nhelper()"
+    },
+    "echo": {
+      "name": "Voix d'Écho",
+      "desc": "Termine les 6 missions de la Lune Écho."
     }
   },
   "cert": {
@@ -622,6 +646,14 @@
     "c:droneA": {
       "text": "Vrai quand un drone est à portée d'éclair, tout droit devant Bip (3 cases).",
       "code": "si drone en vue :\n    zapper()"
+    },
+    "func": {
+      "text": "Une fonction, c'est une recette avec un nom. Bip la note, mais ne fait rien tant que tu ne l'appelles pas.",
+      "code": "fonction aide :\n    avancer(2)\n    gauche()"
+    },
+    "call": {
+      "text": "Le nom de la recette suffit : Bip refait tout ce qu'elle contient. Définis-la avant de l'appeler.",
+      "code": "aide()\naide()"
     }
   },
   "invite": {
@@ -695,7 +727,8 @@
       "laser": "Ce rayon avait un rythme… À quel moment exact est-ce que j'aurais pu passer ?",
       "drone": "Ce drone suit toujours le même chemin. Où sera-t-il quand j'arriverai ?",
       "noGear": "J'ai tendu la main… mais rien devant moi. Où se trouve la roue exactement ?",
-      "noDrone": "Mon éclair ne va pas très loin. Le drone était-il vraiment à portée ?"
+      "noDrone": "Mon éclair ne va pas très loin. Le drone était-il vraiment à portée ?",
+      "noFunc": "Tu m'appelles aide()… mais à quel moment m'as-tu appris cette recette ?"
     },
     "offerHint": "Essai n°{n} : tu chauffes ! Le bouton Indice est là si tu veux un coup de pouce.",
     "idle": {
@@ -947,7 +980,8 @@
     "didYouMean": "Je ne connais pas « {word} ». Tu voulais dire {near} ?",
     "unknown": "Je ne comprends pas « {code} ».",
     "indent": "Cette ligne n'est pas bien alignée : 4 espaces par niveau.",
-    "tooLong": "Ce programme est trop long."
+    "tooLong": "Ce programme est trop long.",
+    "defShape": "Ici, la fonction s'écrit : def helper():"
   },
   "arena": {
     "title": "Arène",

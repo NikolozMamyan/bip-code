@@ -1,0 +1,950 @@
+{
+  "track": "echo",
+  "levels": [
+    {
+      "slug": "e-appel",
+      "optimalBlocks": 8,
+      "maxBlocks": 9,
+      "definition": {
+        "map": [
+          "      E",
+          "    ...",
+          "  ...  ",
+          "...    "
+        ],
+        "start": [
+          0,
+          3
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "func",
+          "call"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ],
+        "requires": "world2"
+      },
+      "content": {
+        "num": "01",
+        "color": "#FF8FD0",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "func"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "call"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Fonctions",
+            "name": "Le premier écho",
+            "intro": "Bienvenue sur la Lune Écho ! Ici, dis les choses une fois, puis appelle-les par leur nom.",
+            "mission": "Monte les trois marches. Le même mouvement revient trois fois : range-le dans la fonction aide.",
+            "conceptTitle": "Donner un nom à une suite",
+            "conceptText": "Une fonction range des instructions sous un nom. On l'écrit une fois, on l'appelle autant de fois qu'on veut.",
+            "example": [
+              {
+                "t": "fonction aide :",
+                "d": 0
+              },
+              {
+                "t": "avancer(2)",
+                "d": 1
+              },
+              {
+                "t": "gauche()",
+                "d": 1
+              },
+              {
+                "t": "aide()",
+                "d": 0
+              },
+              {
+                "t": "aide()",
+                "d": 0
+              }
+            ],
+            "learned": "Tu as écrit ta première fonction : un nom, et tout un mouvement se refait.",
+            "hints": [
+              "Une marche : avance de 2, monte d'une case, puis regarde de nouveau à droite.",
+              "Mets avancer(2), gauche(), avancer(1), droite() dans la fonction.",
+              "Après la fonction, appelle aide() trois fois."
+            ],
+            "checks": [
+              "Crée la fonction aide",
+              "Appelle-la",
+              "Arrive à la sortie"
+            ],
+            "sector": "Lune Écho · Le premier écho"
+          },
+          "en": {
+            "concept": "Functions",
+            "name": "The first echo",
+            "intro": "Welcome to the Echo Moon! Here, say things once, then call them by name.",
+            "mission": "Climb the three steps. The same move comes back three times: store it in the helper function.",
+            "conceptTitle": "Naming a sequence",
+            "conceptText": "A function stores instructions under a name. Write it once, call it as often as you like.",
+            "example": [
+              {
+                "t": "function helper:",
+                "d": 0
+              },
+              {
+                "t": "forward(2)",
+                "d": 1
+              },
+              {
+                "t": "left()",
+                "d": 1
+              },
+              {
+                "t": "helper()",
+                "d": 0
+              },
+              {
+                "t": "helper()",
+                "d": 0
+              }
+            ],
+            "learned": "You wrote your first function: one name, and a whole move happens again.",
+            "hints": [
+              "One step: go forward 2, climb one square, then face right again.",
+              "Put forward(2), left(), forward(1), right() in the function.",
+              "After the function, call helper() three times."
+            ],
+            "checks": [
+              "Create the helper function",
+              "Call it",
+              "Reach the exit"
+            ],
+            "sector": "Echo Moon · The first echo"
+          }
+        }
+      }
+    },
+    {
+      "slug": "e-cristaux",
+      "optimalBlocks": 9,
+      "maxBlocks": 10,
+      "definition": {
+        "map": [
+          "             E",
+          "             .",
+          "             c",
+          "             .",
+          "             .",
+          "...c.......c.."
+        ],
+        "start": [
+          0,
+          5
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "jump",
+          "func",
+          "call"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "trapsAt": [
+              [
+                1,
+                5
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                9,
+                5
+              ],
+              [
+                12,
+                5
+              ],
+              [
+                13,
+                4
+              ],
+              [
+                13,
+                1
+              ]
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "02",
+        "color": "#B9A6FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "func"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "call"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Réutiliser",
+            "name": "Le champ de cristaux",
+            "intro": "Trois cristaux, chacun gardé par deux pièges. Tu vois le motif ?",
+            "mission": "Ramasse les trois cristaux. Ils sont protégés de la même façon, mais le chemin entre eux change.",
+            "conceptTitle": "Appeler à différents endroits",
+            "conceptText": "Une boucle refait tout à la suite. Une fonction, elle, s'appelle où tu veux : entre deux appels, tu peux faire autre chose.",
+            "example": [
+              {
+                "t": "aide()",
+                "d": 0
+              },
+              {
+                "t": "avancer(3)",
+                "d": 0
+              },
+              {
+                "t": "aide()",
+                "d": 0
+              }
+            ],
+            "learned": "Tu as réutilisé la même fonction à trois endroits, même après un virage.",
+            "hints": [
+              "Autour de chaque cristal : un piège, le cristal, un piège.",
+              "La fonction : sauter(), avancer(1), sauter().",
+              "aide(), avancer(3), aide(), gauche(), aide()."
+            ],
+            "checks": [
+              "Crée la fonction aide",
+              "Appelle-la",
+              "Ramasse les cristaux et sors"
+            ],
+            "sector": "Lune Écho · Le champ de cristaux"
+          },
+          "en": {
+            "concept": "Reuse",
+            "name": "The crystal field",
+            "intro": "Three crystals, each guarded by two traps. Can you see the pattern?",
+            "mission": "Grab the three crystals. They are guarded the same way, but the path between them changes.",
+            "conceptTitle": "Calling from different places",
+            "conceptText": "A loop repeats everything in a row. A function is called wherever you like: you can do something else between two calls.",
+            "example": [
+              {
+                "t": "helper()",
+                "d": 0
+              },
+              {
+                "t": "forward(3)",
+                "d": 0
+              },
+              {
+                "t": "helper()",
+                "d": 0
+              }
+            ],
+            "learned": "You reused the same function in three places, even after a turn.",
+            "hints": [
+              "Around each crystal: a trap, the crystal, a trap.",
+              "The function: jump(), forward(1), jump().",
+              "helper(), forward(3), helper(), left(), helper()."
+            ],
+            "checks": [
+              "Create the helper function",
+              "Call it",
+              "Grab the crystals and get out"
+            ],
+            "sector": "Echo Moon · The crystal field"
+          }
+        }
+      }
+    },
+    {
+      "slug": "e-escaliers",
+      "optimalBlocks": 9,
+      "maxBlocks": 10,
+      "definition": {
+        "map": [
+          "       E",
+          "      .c",
+          "  ..... ",
+          " .c     ",
+          "..      "
+        ],
+        "start": [
+          0,
+          4
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "repeat",
+          "func",
+          "call"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ]
+      },
+      "content": {
+        "num": "03",
+        "color": "#5FD3FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "func"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "call"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "repeat"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Fonction et boucle",
+            "name": "Les deux escaliers",
+            "intro": "Deux escaliers pareils, séparés par un long couloir. Écho, écho…",
+            "mission": "Grimpe les deux escaliers. Une boucle peut se ranger dans une fonction.",
+            "conceptTitle": "Une boucle dans une fonction",
+            "conceptText": "Une fonction peut contenir tous les blocs que tu connais : des boucles, des conditions…",
+            "example": [
+              {
+                "t": "fonction aide :",
+                "d": 0
+              },
+              {
+                "t": "répéter 2 fois :",
+                "d": 1
+              },
+              {
+                "t": "avancer(1)",
+                "d": 2
+              },
+              {
+                "t": "…",
+                "d": 2
+              },
+              {
+                "t": "aide()",
+                "d": 0
+              }
+            ],
+            "learned": "Boucle dans une fonction : tu construis des briques de plus en plus grandes.",
+            "hints": [
+              "Un escalier, c'est deux fois la même marche.",
+              "Dans la fonction : répéter 2 fois avancer(1), gauche(), avancer(1), droite().",
+              "Puis aide(), avancer(3), aide()."
+            ],
+            "checks": [
+              "Crée la fonction aide",
+              "Appelle-la",
+              "Utilise une boucle",
+              "Ramasse les cristaux et sors"
+            ],
+            "sector": "Lune Écho · Les deux escaliers"
+          },
+          "en": {
+            "concept": "Function and loop",
+            "name": "The two staircases",
+            "intro": "Two identical staircases, with a long corridor between them. Echo, echo…",
+            "mission": "Climb both staircases. A loop can live inside a function.",
+            "conceptTitle": "A loop inside a function",
+            "conceptText": "A function can hold every block you know: loops, conditions…",
+            "example": [
+              {
+                "t": "function helper:",
+                "d": 0
+              },
+              {
+                "t": "repeat 2 times:",
+                "d": 1
+              },
+              {
+                "t": "forward(1)",
+                "d": 2
+              },
+              {
+                "t": "…",
+                "d": 2
+              },
+              {
+                "t": "helper()",
+                "d": 0
+              }
+            ],
+            "learned": "A loop inside a function: you are building bigger and bigger bricks.",
+            "hints": [
+              "A staircase is the same step twice.",
+              "In the function: repeat 2 times forward(1), left(), forward(1), right().",
+              "Then helper(), forward(3), helper()."
+            ],
+            "checks": [
+              "Create the helper function",
+              "Call it",
+              "Use a loop",
+              "Grab the crystals and get out"
+            ],
+            "sector": "Echo Moon · The two staircases"
+          }
+        }
+      }
+    },
+    {
+      "slug": "e-capteur",
+      "optimalBlocks": 10,
+      "maxBlocks": 11,
+      "definition": {
+        "map": [
+          "    ..E",
+          "    .  ",
+          ".....  "
+        ],
+        "start": [
+          0,
+          2
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "jump",
+          "cond",
+          "func",
+          "call"
+        ],
+        "conds": [
+          "trapA"
+        ],
+        "worlds": [
+          {
+            "trapsAt": [
+              [
+                1,
+                2
+              ],
+              [
+                4,
+                1
+              ]
+            ]
+          },
+          {
+            "trapsAt": [
+              [
+                3,
+                2
+              ],
+              [
+                5,
+                0
+              ]
+            ]
+          },
+          {
+            "trapsAt": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                5,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "04",
+        "color": "#FFD25E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "func"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "call"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "cond"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Fonction prudente",
+            "name": "Les pièges changeants",
+            "intro": "Les pièges changent de place à chaque essai. Il me faut un réflexe !",
+            "mission": "Traverse à tous les coups : la fonction regarde devant, puis choisit comment faire deux cases.",
+            "conceptTitle": "Une décision dans une fonction",
+            "conceptText": "Range un « si » dans la fonction : à chaque appel, Bip regarde de nouveau et décide.",
+            "example": [
+              {
+                "t": "fonction aide :",
+                "d": 0
+              },
+              {
+                "t": "si devant == \"piège\" :",
+                "d": 1
+              },
+              {
+                "t": "sauter()",
+                "d": 2
+              },
+              {
+                "t": "sinon :",
+                "d": 1
+              },
+              {
+                "t": "…",
+                "d": 2
+              }
+            ],
+            "learned": "Ta fonction prend une décision à chaque appel : Bip a un réflexe.",
+            "hints": [
+              "sauter() fait avancer de 2 cases, comme avancer(2).",
+              "Dans la fonction : si piège devant, sauter(), sinon avancer(2).",
+              "aide(), aide(), gauche(), aide(), droite(), aide()."
+            ],
+            "checks": [
+              "Crée la fonction aide",
+              "Appelle-la",
+              "Utilise une condition",
+              "Sors à tous les coups"
+            ],
+            "sector": "Lune Écho · Les pièges changeants"
+          },
+          "en": {
+            "concept": "A careful function",
+            "name": "The shifting traps",
+            "intro": "The traps move every time. I need a reflex!",
+            "mission": "Get across every time: the function looks ahead, then chooses how to cover two squares.",
+            "conceptTitle": "A decision inside a function",
+            "conceptText": "Put an “if” in the function: at every call, Bip looks again and decides.",
+            "example": [
+              {
+                "t": "function helper:",
+                "d": 0
+              },
+              {
+                "t": "if ahead == \"trap\":",
+                "d": 1
+              },
+              {
+                "t": "jump()",
+                "d": 2
+              },
+              {
+                "t": "else:",
+                "d": 1
+              },
+              {
+                "t": "…",
+                "d": 2
+              }
+            ],
+            "learned": "Your function makes a decision at every call: Bip has a reflex.",
+            "hints": [
+              "jump() moves 2 squares, just like forward(2).",
+              "In the function: if trap ahead, jump(), else forward(2).",
+              "helper(), helper(), left(), helper(), right(), helper()."
+            ],
+            "checks": [
+              "Create the helper function",
+              "Call it",
+              "Use a condition",
+              "Get out every time"
+            ],
+            "sector": "Echo Moon · The shifting traps"
+          }
+        }
+      }
+    },
+    {
+      "slug": "e-detour",
+      "optimalBlocks": 14,
+      "maxBlocks": 15,
+      "definition": {
+        "map": [
+          " c c  c  ",
+          " . .  .  ",
+          "........E"
+        ],
+        "start": [
+          0,
+          2
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "func",
+          "call"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ]
+      },
+      "content": {
+        "num": "05",
+        "color": "#FF9A7E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "func"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "call"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Revenir au départ",
+            "name": "Les trois puits",
+            "intro": "Trois cristaux au fond de trois puits. Il faut y aller… et en revenir !",
+            "mission": "Va chercher chaque cristal et reviens dans le couloir, prêt à repartir vers la droite.",
+            "conceptTitle": "Une fonction qui remet tout en place",
+            "conceptText": "Une bonne fonction laisse Bip dans la même position qu'au début : on peut alors l'appeler n'importe où sans surprise.",
+            "example": [
+              {
+                "t": "fonction aide :",
+                "d": 0
+              },
+              {
+                "t": "aller chercher",
+                "d": 1
+              },
+              {
+                "t": "revenir",
+                "d": 1
+              },
+              {
+                "t": "regarder à droite",
+                "d": 1
+              }
+            ],
+            "learned": "Ta fonction finit comme elle a commencé : c'est ce qui la rend facile à réutiliser.",
+            "hints": [
+              "Dans un puits : tourne, avance de 2, demi-tour, reviens, tourne.",
+              "Demi-tour : gauche(), gauche(). Pour finir face à droite : encore gauche().",
+              "avancer(1), aide(), avancer(2), aide(), avancer(3), aide(), avancer(2)."
+            ],
+            "checks": [
+              "Crée la fonction aide",
+              "Appelle-la",
+              "Ramasse les cristaux et sors"
+            ],
+            "sector": "Lune Écho · Les trois puits"
+          },
+          "en": {
+            "concept": "Back to the start",
+            "name": "The three wells",
+            "intro": "Three crystals at the bottom of three wells. I have to go there… and come back!",
+            "mission": "Fetch each crystal and come back to the corridor, ready to go right again.",
+            "conceptTitle": "A function that puts things back",
+            "conceptText": "A good function leaves Bip the way it found it: you can then call it anywhere without surprises.",
+            "example": [
+              {
+                "t": "function helper:",
+                "d": 0
+              },
+              {
+                "t": "go and fetch",
+                "d": 1
+              },
+              {
+                "t": "come back",
+                "d": 1
+              },
+              {
+                "t": "face right",
+                "d": 1
+              }
+            ],
+            "learned": "Your function ends the way it started: that is what makes it easy to reuse.",
+            "hints": [
+              "In a well: turn, go forward 2, turn around, come back, turn.",
+              "Turn around: left(), left(). To end facing right: left() again.",
+              "forward(1), helper(), forward(2), helper(), forward(3), helper(), forward(2)."
+            ],
+            "checks": [
+              "Create the helper function",
+              "Call it",
+              "Grab the crystals and get out"
+            ],
+            "sector": "Echo Moon · The three wells"
+          }
+        }
+      }
+    },
+    {
+      "slug": "e-coeur",
+      "optimalBlocks": 12,
+      "maxBlocks": 13,
+      "definition": {
+        "map": [
+          "      c...E",
+          "      .    ",
+          "      .    ",
+          "      .    ",
+          "......c    "
+        ],
+        "start": [
+          0,
+          4
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "jump",
+          "repeat",
+          "cond",
+          "func",
+          "call"
+        ],
+        "conds": [
+          "trapA"
+        ],
+        "worlds": [
+          {
+            "trapsAt": [
+              [
+                1,
+                4
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                9,
+                0
+              ]
+            ]
+          },
+          {
+            "trapsAt": [
+              [
+                3,
+                4
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                7,
+                0
+              ]
+            ]
+          },
+          {
+            "trapsAt": [
+              [
+                1,
+                4
+              ],
+              [
+                5,
+                4
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                7,
+                0
+              ],
+              [
+                9,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "06",
+        "color": "#B6F36B",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "func"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "call"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "repeat"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "cond"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Grand final",
+            "name": "Le cœur d'Écho",
+            "intro": "Le cœur de la lune est tout près. Fonction, boucles, conditions : on sort tout !",
+            "mission": "Rejoins le cœur d'Écho à tous les coups, avec 13 blocs au maximum.",
+            "conceptTitle": "Assembler ses briques",
+            "conceptText": "Une fonction qui décide, des boucles qui l'appellent : le programme reste court, même quand le chemin est long.",
+            "example": [
+              {
+                "t": "répéter 3 fois :",
+                "d": 0
+              },
+              {
+                "t": "aide()",
+                "d": 1
+              }
+            ],
+            "learned": "Fonction, boucles et conditions ensemble : la Lune Écho répète ton nom !",
+            "hints": [
+              "Reprends la fonction prudente des pièges changeants.",
+              "Le premier couloir fait 6 cases : 3 appels.",
+              "Répéter 3 fois aide(), gauche(), répéter 2 fois aide(), droite(), répéter 2 fois aide()."
+            ],
+            "checks": [
+              "Crée la fonction aide",
+              "Appelle-la",
+              "Utilise une boucle",
+              "Utilise une condition",
+              "Sors à tous les coups"
+            ],
+            "sector": "Lune Écho · Le cœur d'Écho"
+          },
+          "en": {
+            "concept": "Grand finale",
+            "name": "The heart of Echo",
+            "intro": "The heart of the moon is close. Function, loops, conditions: use everything!",
+            "mission": "Reach the heart of Echo every time, with 13 blocks at most.",
+            "conceptTitle": "Putting your bricks together",
+            "conceptText": "A function that decides, loops that call it: the program stays short even when the path is long.",
+            "example": [
+              {
+                "t": "repeat 3 times:",
+                "d": 0
+              },
+              {
+                "t": "helper()",
+                "d": 1
+              }
+            ],
+            "learned": "Function, loops and conditions together: the Echo Moon repeats your name!",
+            "hints": [
+              "Reuse the careful function from the shifting traps.",
+              "The first corridor is 6 squares long: 3 calls.",
+              "Repeat 3 times helper(), left(), repeat 2 times helper(), right(), repeat 2 times helper()."
+            ],
+            "checks": [
+              "Create the helper function",
+              "Call it",
+              "Use a loop",
+              "Use a condition",
+              "Get out every time"
+            ],
+            "sector": "Echo Moon · The heart of Echo"
+          }
+        }
+      }
+    }
+  ]
+}

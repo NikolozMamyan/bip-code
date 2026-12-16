@@ -1,6 +1,6 @@
 import type { BlockKind } from './types'
 
-export type Category = 'move' | 'action' | 'variable' | 'loop' | 'cond'
+export type Category = 'move' | 'action' | 'variable' | 'loop' | 'cond' | 'func'
 
 export const CAT_COLOR: Record<Category, string> = {
   move: '#5FD3FF',
@@ -8,6 +8,7 @@ export const CAT_COLOR: Record<Category, string> = {
   variable: '#FFD25E',
   loop: '#B9A6FF',
   cond: '#FF9A7E',
+  func: '#FF8FD0',
 }
 
 const IC_LOOP = 'M4.5 11a7.5 7.5 0 0 1 13.4-4.6M19 3v4h-4M19.5 13a7.5 7.5 0 0 1-13.4 4.6M5 21v-4h4'
@@ -34,6 +35,8 @@ export const BLOCKS: Record<BlockKind, BlockDef> = {
   activate: { cat: 'action', ics: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1', icf: '' },
   wait: { cat: 'move', ics: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18', icf: '' },
   zap: { cat: 'action', ics: '', icf: 'M13 2L4 14h6l-1 8 9-12h-6z' },
+  func: { cat: 'func', ics: 'M8 4C5.5 4 7 11 4 12c3 1 1.500 8 4 8M16 4c2.500 0 1 7 4 8-3 1-1.500 8-4 8M10 12h4', icf: '' },
+  call: { cat: 'func', ics: 'M5 12h12M12 6l6 6-6 6M4 5v14', icf: '' },
   cond: { cat: 'cond', ics: 'M12 21v-8M12 13L6 7M12 13l6-6M6 7h4M6 7v4M18 7h-4M18 7v4', icf: '' },
 }
 

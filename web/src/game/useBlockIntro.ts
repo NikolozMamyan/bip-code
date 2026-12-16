@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { LevelDefinition } from './types'
 
 /** Ordre de présentation ; les conditions sont préfixées par « c: ». */
-const ORDER = ['move', 'left', 'right', 'jump', 'setvar', 'open', 'read', 'repeat', 'cond', 'loopwhile', 'c:trapA', 'c:clearA', 'c:wallA', 'activate', 'wait', 'zap', 'c:laserA', 'c:droneA']
+const ORDER = ['move', 'left', 'right', 'jump', 'setvar', 'open', 'read', 'repeat', 'cond', 'loopwhile', 'c:trapA', 'c:clearA', 'c:wallA', 'activate', 'wait', 'zap', 'func', 'call', 'c:laserA', 'c:droneA']
 const KEY = 'bipcode.seenBlocks'
 
 function readSeen(): Set<string> {

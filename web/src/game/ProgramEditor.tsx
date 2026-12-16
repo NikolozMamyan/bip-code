@@ -225,6 +225,7 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
         out.push(slot(inner, { id: b.id, br }, label))
       }
       if (b.k === 'repeat' || b.k === 'loopwhile') branch('body', t('program.slotLoop'))
+      if (b.k === 'func') branch('body', t('program.slotFunc'))
       if (b.k === 'cond') {
         branch('then', t('program.slotThen'))
         out.push(
