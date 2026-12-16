@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { shareText } from '../components/share'
 import type { Rewards } from '../api/types'
+import { useCreateDuel, type Mission } from '../hub/useArena'
 import { useTrans } from '../i18n/useTrans'
 
 export interface WinInfo {
@@ -11,6 +12,8 @@ export interface WinInfo {
   actions: number
   best: number
   shareName: string
+  /** mission sur laquelle défier un ami (null : impossible) */
+  challenge: Mission | null
   rewards: Rewards | null
 }
 
@@ -19,6 +22,7 @@ export function WinDetails({ info, stars, blockCount }: { info: WinInfo; stars: 
   const { t } = useTrans()
   const [shared, setShared] = useState(false)
   const r = info.rewards
+  const duel = useCreateDuel()
   const facts = [
     { k: 'objectives', v: info.objectives },
     { k: 'actions', v: info.actions },
@@ -54,7 +58,11 @@ export function WinDetails({ info, stars, blockCount }: { info: WinInfo; stars: 
           {r.expedition?.justCompleted && <span className="win-streak">{t('overlay.expeditionDone')}</span>}
         </div>
       )}
-      <button className="link-btn win-share" onClick={share}>{shared ? t('hub.copied') : t('overlay.share')}</button>
+      <div className="win-links">
+        <button className="link-btn win-share" onClick={share}>{shared ? t('hub.copied') : t('overlay.share')}</button>
+        {info.challenge && <button className="link-btn" disabled={duel.isPending} onClick={() => duel.mutate([info.challenge!])}>{t('arena.challenge')}</button>}
+      </div>
+      {duel.isError && <p className="form-error" role="alert">{duel.error.message}</p>}
     </div>
   )
 }

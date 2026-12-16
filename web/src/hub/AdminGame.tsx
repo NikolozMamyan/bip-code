@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api/client'
-import type { AdminFlags, AdminInsights } from '../api/types'
+import type { AdminFlags, AdminInsights, Creation } from '../api/types'
 import { useLevelNames } from './useProfile'
 import { useTrans } from '../i18n/useTrans'
 
@@ -97,6 +97,8 @@ export function AdminGame({ days }: { days: number }) {
         </>
       )}
 
+      <Moderation />
+
       {flags.data && (
         <section className="adm-card">
           <h2>{t('admin.flags')}</h2>
@@ -111,11 +113,43 @@ export function AdminGame({ days }: { days: number }) {
           {toggle.isError && <p className="form-error">{toggle.error.message}</p>}
           {flags.data.log.length > 0 && (
             <ul className="v2-list adm-log">
-              {flags.data.log.map((a, i) => <li key={i}>{new Date(a.at).toLocaleString(locale)} · {a.admin ?? '–'} · {t(`admin.flag.${a.target}`)} → {t(a.detail === 'on' ? 'admin.on' : 'admin.off')}</li>)}
+              {flags.data.log.map((a, i) => <li key={i}>{new Date(a.at).toLocaleString(locale)} · {a.admin ?? '–'} · {a.action === 'creation' ? `${t('admin.creation')} ${a.target} → ${t(`creator.status.${a.detail}`)}` : `${t(`admin.flag.${a.target}`)} → ${t(a.detail === 'on' ? 'admin.on' : 'admin.off')}`}</li>)}
             </ul>
           )}
         </section>
       )}
     </>
+  )
+}
+
+/** Créations proposées à la bibliothèque ou signalées : rien n'est public sans passer par ici. */
+function Moderation() {
+  const { t } = useTrans()
+  const client = useQueryClient()
+  const queue = useQuery({ queryKey: ['admin-creations'], queryFn: () => api<{ creations: Creation[] }>('/admin/creations') })
+  const decide = useMutation({
+    mutationFn: (v: { code: string; status: string }) => api<{ creations: Creation[] }>(`/admin/creations/${v.code}`, { method: 'PATCH', body: { status: v.status } }),
+    onSuccess: (d) => {
+      client.setQueryData(['admin-creations'], d)
+      client.invalidateQueries({ queryKey: ['admin-flags'] })
+      client.invalidateQueries({ queryKey: ['creations'] })
+    },
+  })
+  if (!queue.data) return null
+  return (
+    <section className="adm-card">
+      <h2>{t('admin.moderation')}</h2>
+      {queue.data.creations.length === 0 && <p className="adm-empty">{t('admin.moderationEmpty')}</p>}
+      {queue.data.creations.map((c) => (
+        <div key={c.code} className="creation">
+          <div><b>{c.name}</b><span>{c.author ?? '–'} · {t(`creator.status.${c.status}`)}{c.reports > 0 && ` · ${t('admin.reports', { count: c.reports })}`}</span></div>
+          <div className="v2-row">
+            <a className="link-btn" href={`#puzzle/${c.code}`}>{t('arena.play')}</a>
+            {(['public', 'private', 'hidden'] as const).map((s) => <button key={s} className="tap adm-chip" disabled={decide.isPending} onClick={() => decide.mutate({ code: c.code, status: s })}>{t(`admin.decide.${s}`)}</button>)}
+          </div>
+        </div>
+      ))}
+      {decide.isError && <p className="form-error">{decide.error.message}</p>}
+    </section>
   )
 }

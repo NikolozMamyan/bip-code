@@ -1,13 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { AuthDialog, type AuthMode } from '../components/AuthDialog'
 import { TutorialGame } from '../game/TutorialGame'
 import { useAuth } from '../auth/AuthContext'
 import { useTrans } from '../i18n/useTrans'
-import { AdminScreen } from './AdminScreen'
-import { CertificatesScreen } from './CertificatesScreen'
 import { CommunityScreen } from './CommunityScreen'
-import { DailyScreen } from './DailyScreen'
-import { InfiniteScreen } from './InfiniteScreen'
 import { PuzzleScreen } from './PuzzleScreen'
 import { Home } from './Home'
 import { ProfileScreen } from './ProfileScreen'
@@ -15,9 +11,18 @@ import { useScreen } from './useScreen'
 import { LoadingScreen } from './LoadingScreen'
 import { setMusicTrack } from '../game/music'
 
+// Écrans ouverts moins souvent : chargés à la demande
+const AdminScreen = lazy(() => import('./AdminScreen').then((m) => ({ default: m.AdminScreen })))
+const CertificatesScreen = lazy(() => import('./CertificatesScreen').then((m) => ({ default: m.CertificatesScreen })))
+const DailyScreen = lazy(() => import('./DailyScreen').then((m) => ({ default: m.DailyScreen })))
+const InfiniteScreen = lazy(() => import('./InfiniteScreen').then((m) => ({ default: m.InfiniteScreen })))
+const ArenaScreen = lazy(() => import('./ArenaScreen').then((m) => ({ default: m.ArenaScreen })))
+const DuelScreen = lazy(() => import('./DuelScreen').then((m) => ({ default: m.DuelScreen })))
+const CreatorScreen = lazy(() => import('./CreatorScreen').then((m) => ({ default: m.CreatorScreen })))
+
 /** Navigation entre le menu principal, le jeu et les écrans du joueur. */
 export function Hub() {
-  const { screen, param } = useScreen()
+  const { screen, param, from } = useScreen()
   const { t } = useTrans()
   const { user } = useAuth()
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
@@ -41,9 +46,13 @@ export function Hub() {
       </>
     )
   }
-  if (screen === 'puzzle') return <PuzzleScreen key={param} code={param} />
+  if (screen === 'puzzle') return <PuzzleScreen key={param} code={param} duel={from} />
   return (
     <>
+      <Suspense fallback={<div className="screen-center"><span className="loader" aria-label={t('common.loading')} /></div>}>
+      {screen === 'arena' && <ArenaScreen />}
+      {screen === 'duel' && <DuelScreen key={param} code={param} />}
+      {screen === 'creator' && <CreatorScreen param={param} />}
       {screen === 'infinite' && <InfiniteScreen />}
       {screen === 'daily' && <DailyScreen />}
       {screen === 'home' && <Home onAuth={setAuthMode} />}
@@ -51,6 +60,7 @@ export function Hub() {
       {screen === 'certificates' && <CertificatesScreen />}
       {screen === 'community' && <CommunityScreen />}
       {screen === 'admin' && user?.admin && <AdminScreen />}
+      </Suspense>
       {authMode && (
         <AuthDialog
           mode={authMode}

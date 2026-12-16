@@ -81,13 +81,14 @@ final class CreatorController extends AbstractController
 
         $puzzle = new Puzzle(PuzzleRepository::newCode(), 'creator', $definition, $clean, $count, null, Simulator::ENGINE_VERSION);
         $puzzle->setOwner($me);
+        $door = isset($definition['doorCode']) ? ['fr' => " Code de la porte : {$definition['doorCode']}.", 'en' => " Door code: {$definition['doorCode']}."] : ['fr' => '', 'en' => ''];
         $text = static fn (string $mission, string $learned) => [
             'concept' => '', 'name' => $name, 'sector' => $name, 'intro' => $mission, 'mission' => $mission, 'conceptTitle' => '', 'conceptText' => '',
             'example' => [], 'learned' => $learned, 'hints' => [], 'checks' => [$mission],
         ];
         $puzzle->setContent(['num' => '★', 'color' => '#5FD3FF', 'scene' => 'world1', 'checks' => [['rule' => ['type' => 'won']]], 'i18n' => [
-            'fr' => $text('Amène Bip à la sortie en ramassant tous les cristaux.', 'Mission d\'un autre joueur réussie !'),
-            'en' => $text('Bring Bip to the exit and grab every crystal.', 'You cleared another player\'s mission!'),
+            'fr' => $text('Amène Bip à la sortie en ramassant tous les cristaux.'.$door['fr'], 'Mission d\'un autre joueur réussie !'),
+            'en' => $text('Bring Bip to the exit and grab every crystal.'.$door['en'], 'You cleared another player\'s mission!'),
         ]]);
         $this->em->persist($puzzle);
         $this->service->ownResult($me, $puzzle, $clean, $count, $cost);

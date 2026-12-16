@@ -86,6 +86,7 @@ export interface Puzzle extends Level {
   mode: string | null
   family: string | null
   difficulty: number
+  author?: string | null
   result: { stars: number; blocks: number; cost: number; program: Program; completions: number } | null
 }
 
@@ -268,4 +269,45 @@ export interface AdminInsights {
 export interface AdminFlags {
   flags: { name: Feature; enabled: boolean; ready: boolean }[]
   log: { admin: string | null; action: string; target: string; detail: string | null; at: string }[]
+}
+
+/* ---------- Arène et Créateur ---------- */
+
+export interface Duel {
+  code: string
+  owner: string | null
+  mine: boolean
+  joined: boolean
+  createdAt: string
+  puzzles: { code: string; name: string; concept: string; color: string; done: { stars: number; blocks: number } | null }[]
+  players: { displayName: string; avatar: string; guest: boolean; solved: number; blocks: number; cost: number; rank: number | null; me: boolean }[]
+}
+
+export interface DuelSummary {
+  code: string
+  owner: string | null
+  mine: boolean
+  missions: number
+  players: number
+  finished: number
+  rank: number | null
+  createdAt: string
+}
+
+export interface Solution { displayName: string; avatar: string; blocks: number; cost: number; program: Program; me: boolean }
+
+export interface Friend { id: number; displayName: string; avatar: string }
+export interface Friends { code: string; friends: Friend[]; received: Friend[]; sent: number }
+
+export interface BoardEntry { rank: number; displayName: string; avatar: string; guest: boolean; score: number; me: boolean }
+export interface Board { entries: BoardEntry[]; me: BoardEntry | null }
+
+export interface Creation {
+  code: string
+  name: string
+  author: string | null
+  status: 'private' | 'pending' | 'public' | 'hidden'
+  blocks: number
+  players: number
+  reports: number
 }

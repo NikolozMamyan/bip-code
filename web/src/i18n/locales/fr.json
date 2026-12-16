@@ -801,6 +801,18 @@
       "founder_interest": "Intérêt Fondateur",
       "payments": "Paiements",
       "education": "Éducation"
+    },
+    "moderation": "Créations à vérifier",
+    "moderationEmpty": "Rien à vérifier.",
+    "reports": {
+      "one": "{count} signalement",
+      "other": "{count} signalements"
+    },
+    "creation": "Création",
+    "decide": {
+      "public": "Publier",
+      "private": "Garder privée",
+      "hidden": "Retirer"
     }
   },
   "xp": {
@@ -811,8 +823,8 @@
     "streak": "Régularité",
     "expedition": "Expédition",
     "duel": "Duel",
-    "level": "Duel",
-    "creator": "Création"
+    "creator": "Création",
+    "level": "Duel"
   },
   "infinite": {
     "title": "Bip Infinite",
@@ -936,5 +948,150 @@
     "unknown": "Je ne comprends pas « {code} ».",
     "indent": "Cette ligne n'est pas bien alignée : 4 espaces par niveau.",
     "tooLong": "Ce programme est trop long."
+  },
+  "arena": {
+    "title": "Arène",
+    "homeTitle": "Défie tes amis",
+    "homeText": "Même mission, chacun son tour : qui code le plus court ?",
+    "intro": "Choisis une mission, envoie le lien. Chacun joue quand il veut : seul le programme compte, jamais la vitesse.",
+    "new": "Lancer un défi",
+    "newHint": "Une mission : un duel. Jusqu'à {max} missions : un tournoi privé.",
+    "needWin": "Réussis d'abord une mission de l'aventure.",
+    "createDuel": "Créer le duel",
+    "createTournament": "Créer le tournoi ({n} missions)",
+    "history": "Mes défis",
+    "duel": "Duel",
+    "tournament": "Tournoi privé",
+    "byMe": "lancé par moi",
+    "unknown": "un joueur",
+    "finished": "{n} sur {count} ont réussi",
+    "rank": "n° {n}",
+    "rankings": "Classements",
+    "scope": "Joueurs affichés",
+    "everyone": "Tout le monde",
+    "friends": "Amis",
+    "board": {
+      "weekly": "Semaine",
+      "stars": "Aventure",
+      "infinite": "Infinite",
+      "perfect": "Optimisation"
+    },
+    "boardHint": {
+      "weekly": "XP gagnée depuis lundi.",
+      "stars": "Étoiles de l'aventure.",
+      "infinite": "Missions Infinite réussies.",
+      "perfect": "Missions réussies avec le moins de blocs possible (3 étoiles)."
+    },
+    "boardEmpty": "Personne pour l'instant.",
+    "score": {
+      "weekly": {
+        "one": "{count} XP",
+        "other": "{count} XP"
+      },
+      "stars": {
+        "one": "{count} étoile",
+        "other": "{count} étoiles"
+      },
+      "infinite": {
+        "one": "{count} mission",
+        "other": "{count} missions"
+      },
+      "perfect": {
+        "one": "{count} parfaite",
+        "other": "{count} parfaites"
+      }
+    },
+    "friendsHint": "Échangez vos codes. L'amitié commence quand l'autre accepte, et il n'y a pas de messagerie.",
+    "myCode": "Ton code :",
+    "codePlaceholder": "Code d'un ami",
+    "addFriend": "Demander",
+    "requestSent": "Demande envoyée.",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "removeFriend": "Retirer",
+    "waiting": {
+      "one": "{count} demande en attente.",
+      "other": "{count} demandes en attente."
+    },
+    "myChallenge": "Ton défi est prêt",
+    "challengedBy": "{name} te défie !",
+    "rule": "Le classement compte les missions réussies, puis le moins de blocs, puis le moins d'actions de Bip.",
+    "join": "Relever le défi",
+    "share": "Envoyer le lien",
+    "shareText": {
+      "one": "Je te défie sur Bip·Code : fais plus court que moi !",
+      "other": "Rejoins mon tournoi Bip·Code : {count} missions !"
+    },
+    "play": "Jouer",
+    "improve": "Rejouer",
+    "results": "Résultats",
+    "notYet": "pas encore réussi",
+    "solutions": "Voir les solutions",
+    "solutionsWarning": "Après les avoir vues, ton score dans ce classement ne changera plus.",
+    "solutionsShow": "Voir quand même",
+    "challenge": "Défier un ami",
+    "backToDuel": "Voir le duel",
+    "welcome": "On t'a lancé un défi ! Joue tout de suite, sans compte."
+  },
+  "creator": {
+    "title": "Créateur",
+    "homeTitle": "Invente une mission",
+    "homeText": "Dessine le plateau, réussis-le, partage-le.",
+    "intro": "Dessine une mission, prouve qu'elle est faisable en la réussissant, puis partage son lien.",
+    "new": "Nouvelle mission",
+    "mine": "Mes missions",
+    "mineEmpty": "Tu n'as pas encore créé de mission.",
+    "library": "Bibliothèque",
+    "libraryHint": "Missions de joueurs, vérifiées une par une avant publication.",
+    "libraryEmpty": "La bibliothèque est vide pour l'instant.",
+    "status": {
+      "private": "par lien",
+      "pending": "en attente de vérification",
+      "public": "dans la bibliothèque",
+      "hidden": "retirée"
+    },
+    "share": "Envoyer le lien",
+    "shareText": "Essaie ma mission Bip·Code : {name}",
+    "propose": "Proposer à la bibliothèque",
+    "withdraw": "Retirer de la bibliothèque",
+    "by": "Mission de {name}",
+    "backToList": "Voir les créations",
+    "welcome": "Un joueur t'a envoyé sa mission ! Joue tout de suite, sans compte.",
+    "editor": "Nouvelle mission",
+    "editorHint": "Choisis un élément puis touche les cases. Touche Bip avec son outil pour le tourner.",
+    "name": "Nom de la mission",
+    "namePlaceholder": "Le couloir piégé",
+    "tools": "Éléments",
+    "tool": {
+      "floor": "Sol",
+      "void": "Vide",
+      "wall": "Mur",
+      "exit": "Sortie",
+      "crystal": "Cristal",
+      "trap": "Piège",
+      "door": "Porte",
+      "bip": "Bip"
+    },
+    "cell": "Colonne {x}, ligne {y} : {what}",
+    "width": "Largeur",
+    "height": "Hauteur",
+    "narrower": "Moins large",
+    "wider": "Plus large",
+    "shorter": "Moins haut",
+    "taller": "Plus haut",
+    "doorCode": "Code de la porte",
+    "blocks": "Blocs autorisés",
+    "needName": "Donne un nom à ta mission (3 lettres au moins).",
+    "needExit": "Place une sortie.",
+    "tryIt": "Essayer et enregistrer",
+    "reset": "Tout recommencer",
+    "test": "Essai",
+    "testIntro": "Réussis ta mission : elle sera enregistrée et prête à partager.",
+    "mission": "Amène Bip à la sortie en ramassant tous les cristaux.",
+    "doorIs": "Code de la porte : {code}.",
+    "saved": "Ta mission est enregistrée, prête à partager !",
+    "seeMine": "Voir mes missions",
+    "report": "Signaler",
+    "reported": "Merci, un adulte va vérifier."
   }
 }

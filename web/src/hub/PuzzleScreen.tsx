@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api/client'
 import type { SurvivalState } from '../api/types'
+import { useAuth } from '../auth/AuthContext'
 import { logEvent } from '../events'
 import { TutorialGame } from '../game/TutorialGame'
 import type { PuzzleSession } from '../game/useTutorial'
@@ -9,10 +10,11 @@ import { useTrans } from '../i18n/useTrans'
 import { MAX_HEARTS, readHearts, useOpenPuzzle, usePuzzle, writeHearts } from './usePuzzles'
 import { goTo } from './useScreen'
 
-/** Une mission hors parcours : Infinite ou défi du jour, jouée avec l'écran de l'aventure. */
-export function PuzzleScreen({ code }: { code: string }) {
+/** Une mission hors parcours : Infinite, défi du jour, duel ou création, jouée avec l'écran de l'aventure. */
+export function PuzzleScreen({ code, duel }: { code: string; duel: string }) {
   const { t } = useTrans()
   const client = useQueryClient()
+  const { user } = useAuth()
   const { data, isError, error, refetch } = usePuzzle(code)
   // La mission reste celle de l'ouverture : la relire après une réussite ne doit pas remonter l'écran
   const [puzzle, setPuzzle] = useState(data)
@@ -29,20 +31,26 @@ export function PuzzleScreen({ code }: { code: string }) {
   })
 
   const daily = puzzle?.source === 'daily'
+  const infinite = puzzle?.source === 'infinite' && !duel
   useEffect(() => { if (daily) logEvent('daily_challenge_started', { mode: 'daily', ref: code }) }, [daily, code])
 
   const { mutate: openNext, isPending } = next
   const { mutate: endRun } = end
   const session = useMemo<PuzzleSession | undefined>(() => puzzle && {
     puzzle,
-    title: daily ? t('daily.title') : t(`infinite.modes.${puzzle.mode}.name`),
-    nextLabel: daily ? t('daily.backToList') : isPending ? t('common.loading') : t('infinite.next'),
+    title: daily ? t('daily.title') : infinite ? t(`infinite.modes.${puzzle.mode}.name`) : duel ? t('arena.duel') : t('creator.by', { name: puzzle.author ?? t('arena.unknown') }),
+    nextLabel: duel ? t('arena.backToDuel') : daily ? t('daily.backToList') : !infinite ? t('creator.backToList') : isPending ? t('common.loading') : t('infinite.next'),
     onNext: () => {
-      if (daily) goTo('daily', '', true)
+      if (duel) goTo('duel', duel, true)
+      else if (daily) goTo('daily', '', true)
+      else if (!infinite) goTo('creator', '', true)
       else if (survival) openNext('survival-next')
       else openNext({ mode: puzzle.mode ?? 'classic', family: puzzle.mode === 'training' ? puzzle.family : null })
     },
-    onBack: () => goTo(daily ? 'daily' : 'infinite'),
+    onBack: () => (duel ? goTo('duel', duel) : goTo(daily ? 'daily' : infinite ? 'infinite' : 'creator')),
+    ...(puzzle.source === 'creator' && puzzle.author !== user?.displayName && {
+      onReport: () => api(`/puzzles/${code}/report`, { method: 'POST', body: { reason: 'other' } }),
+    }),
     ...(survival && {
       hearts,
       onFail: () => {
@@ -52,7 +60,7 @@ export function PuzzleScreen({ code }: { code: string }) {
         if (!left) endRun()
       },
     }),
-  }, [puzzle, daily, survival, hearts, isPending, openNext, endRun, t])
+  }, [puzzle, user?.displayName, code, daily, infinite, duel, survival, hearts, isPending, openNext, endRun, t])
 
   if (isError || !code) {
     return (

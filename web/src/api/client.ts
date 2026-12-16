@@ -80,6 +80,12 @@ export function deviceName(): string {
 
 async function refreshTokens(): Promise<boolean> {
   if (!refreshing) {
+    // Un autre onglet a peut-être déjà renouvelé la session
+    const stored = readSession()
+    if (stored && session && stored.refreshToken !== session.refreshToken) {
+      session = stored
+      if (stored.accessExpiresAt - Date.now() > REFRESH_MARGIN_MS) return true
+    }
     const refreshToken = session?.refreshToken
     refreshing = (async () => {
       if (!refreshToken) return false
@@ -90,7 +96,14 @@ async function refreshTokens(): Promise<boolean> {
           body: JSON.stringify({ refreshToken }),
         })
         if (!res.ok) {
-          if (res.status === 401) tokenStore.clear()
+          if (res.status === 401) {
+            const latest = readSession()
+            if (latest && latest.refreshToken !== refreshToken) {
+              session = latest
+              return true
+            }
+            tokenStore.clear()
+          }
           return false
         }
         tokenStore.save((await res.json()).tokens as Tokens)

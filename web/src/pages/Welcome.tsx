@@ -26,6 +26,8 @@ export function Welcome() {
   }
 
   const invited = !!pendingInvite()
+  // Arrivé par le lien d'un duel ou d'une création : on joue sans compte, l'adresse ouvre ensuite la bonne mission
+  const shared = /^#(duel|puzzle)\/\w+/.exec(window.location.hash)?.[1]
   return (
     <div className="welcome sky">
       <div className="welcome-lang"><LanguageSwitch large /></div>
@@ -46,7 +48,8 @@ export function Welcome() {
         </div>
         <h1 className="welcome-title">Bip·Code</h1>
         <p className="welcome-tag">{t('welcome.tagline')}</p>
-        {invited && <p className="welcome-invite pop">{t('invite.welcome')}</p>}
+        {shared && <p className="welcome-invite pop">{t(shared === 'duel' ? 'arena.welcome' : 'creator.welcome')}</p>}
+        {invited && !shared && <p className="welcome-invite pop">{t('invite.welcome')}</p>}
 
         <button className="hov btn-run welcome-play" onClick={play} disabled={pending}>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#14240A" /></svg>

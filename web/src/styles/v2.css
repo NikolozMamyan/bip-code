@@ -125,3 +125,26 @@ button.ln { border: 0; background: none; padding: 0; font: inherit; color: inher
 .py-edit .py-code, .py-input { font-variant-ligatures: none; }
 .win-scroll { scrollbar-width: thin; scrollbar-color: #4D4789 transparent; }
 .py-help summary { color: #B6F36B; display: list-item; line-height: 32px; }
+
+/* Arène et Créateur */
+.home-arena { --c: #FF8FD0; }
+.home-creator { --c: #5FD3FF; }
+.arena-world { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.v2-input { min-height: 44px; box-sizing: border-box; max-width: 100%; padding: 8px 12px; border-radius: 12px; border: 2px solid #3A3577; background: #0D0B24; color: #F3F1FF; font-size: 16px; }
+.v2-input[type=number] { width: 90px; }
+.v2-field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.arena-code { letter-spacing: 2px; color: #B6F36B; user-select: all; }
+.arena-friend { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.arena-solutions { align-self: stretch; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.arena-solutions summary { cursor: pointer; min-height: 32px; line-height: 32px; }
+.arena-solutions pre { margin: 0; padding: 10px; border-radius: 10px; background: #0D0B24; overflow-x: auto; font-size: 13px; }
+.win-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+.creation { align-self: stretch; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: #1A1744; }
+.creation > div:first-child { display: flex; flex-direction: column; gap: 2px; }
+.creation > div:first-child span { font-size: 12px; color: #A9A3D9; }
+.creator-board { position: relative; width: 100%; max-width: 640px; align-self: center; flex: none; }
+.creator-preview, .creator-fit { position: absolute; inset: 0; overflow: hidden; }
+.creator-grid { position: absolute; inset: 0; display: grid; }
+.creator-grid button { border: 1px dashed rgba(185,166,255,.3); background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+.creator-grid button:hover, .creator-grid button:focus-visible { background: rgba(182,243,107,.22); outline: none; }
+.session-report { font-size: 12px; padding: 0; min-height: 24px; }

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { play } from '../game/sfx'
 
 /** Écrans de l'app, gardés dans l'adresse (#profile, #puzzle/CODE…) : le bouton « retour » du téléphone fonctionne. */
-const SCREENS = ['home', 'play', 'profile', 'certificates', 'community', 'admin', 'infinite', 'daily', 'puzzle'] as const
+const SCREENS = ['home', 'play', 'profile', 'certificates', 'community', 'admin', 'infinite', 'daily', 'puzzle', 'arena', 'duel', 'creator'] as const
 export type Screen = (typeof SCREENS)[number]
 
 const read = () => window.location.hash.slice(1)
@@ -11,10 +11,10 @@ const subscribe = (cb: () => void) => {
   return () => window.removeEventListener('hashchange', cb)
 }
 
-/** Écran affiché et son paramètre éventuel (le code d'un puzzle). */
-export function useScreen(): { screen: Screen; param: string } {
-  const [name, param = ''] = useSyncExternalStore(subscribe, read).split('/')
-  return { screen: SCREENS.includes(name as Screen) ? (name as Screen) : 'home', param }
+/** Écran affiché, son paramètre éventuel (le code d'un puzzle) et le duel d'où l'on vient. */
+export function useScreen(): { screen: Screen; param: string; from: string } {
+  const [name, param = '', from = ''] = useSyncExternalStore(subscribe, read).split('/')
+  return { screen: SCREENS.includes(name as Screen) ? (name as Screen) : 'home', param, from }
 }
 
 /** @param replace remplace la page courante dans l'historique (mission suivante : « retour » ne repasse pas par toutes les missions) */

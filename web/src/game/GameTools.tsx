@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTrans } from '../i18n/useTrans'
 import type { Tutorial } from './useTutorial'
 
@@ -29,6 +30,13 @@ export function SessionTitle({ g }: { g: Tutorial }) {
     <div className="session-title">
       <b>{s.title}</b>
       <span>{g.level!.content.name}</span>
+      {s.onReport && <Report send={s.onReport} />}
     </div>
   )
+}
+
+function Report({ send }: { send: () => Promise<unknown> }) {
+  const { t } = useTrans()
+  const [done, setDone] = useState(false)
+  return <button className="link-btn session-report" disabled={done} onClick={() => send().then(() => setDone(true), () => {})}>{t(done ? 'creator.reported' : 'creator.report')}</button>
 }

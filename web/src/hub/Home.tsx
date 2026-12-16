@@ -104,6 +104,16 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
                 <span>{t('infinite.homeText')}</span>
               </button>
             )}
+            {features?.arena && (
+              <button className="tap v2-card home-arena" onClick={() => goTo('arena')}>
+                <em>{t('arena.title')}</em><b>{t('arena.homeTitle')}</b><span>{t('arena.homeText')}</span>
+              </button>
+            )}
+            {features?.creator && (
+              <button className="tap v2-card home-creator" onClick={() => goTo('creator')}>
+                <em>{t('creator.title')}</em><b>{t('creator.homeTitle')}</b><span>{t('creator.homeText')}</span>
+              </button>
+            )}
             {progression && <WeekCard p={progression} />}
             {reward && (
               <button className="tap v2-card home-reward" onClick={() => goTo('profile')}>

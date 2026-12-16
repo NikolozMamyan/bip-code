@@ -801,6 +801,18 @@
       "founder_interest": "Founder interest",
       "payments": "Payments",
       "education": "Education"
+    },
+    "moderation": "Creations to review",
+    "moderationEmpty": "Nothing to review.",
+    "reports": {
+      "one": "{count} report",
+      "other": "{count} reports"
+    },
+    "creation": "Creation",
+    "decide": {
+      "public": "Publish",
+      "private": "Keep private",
+      "hidden": "Remove"
     }
   },
   "xp": {
@@ -811,8 +823,8 @@
     "streak": "Consistency",
     "expedition": "Expedition",
     "duel": "Duel",
-    "level": "Duel",
-    "creator": "Creation"
+    "creator": "Creation",
+    "level": "Duel"
   },
   "infinite": {
     "title": "Bip Infinite",
@@ -936,5 +948,150 @@
     "unknown": "I do not understand “{code}”.",
     "indent": "This line is not lined up properly: 4 spaces per level.",
     "tooLong": "This program is too long."
+  },
+  "arena": {
+    "title": "Arena",
+    "homeTitle": "Challenge your friends",
+    "homeText": "Same mission, one after the other: who writes the shortest code?",
+    "intro": "Pick a mission, send the link. Everyone plays when they like: only the program counts, never speed.",
+    "new": "Start a challenge",
+    "newHint": "One mission: a duel. Up to {max} missions: a private tournament.",
+    "needWin": "Clear an adventure mission first.",
+    "createDuel": "Create the duel",
+    "createTournament": "Create the tournament ({n} missions)",
+    "history": "My challenges",
+    "duel": "Duel",
+    "tournament": "Private tournament",
+    "byMe": "started by me",
+    "unknown": "a player",
+    "finished": "{n} of {count} cleared it",
+    "rank": "no. {n}",
+    "rankings": "Rankings",
+    "scope": "Players shown",
+    "everyone": "Everyone",
+    "friends": "Friends",
+    "board": {
+      "weekly": "Week",
+      "stars": "Adventure",
+      "infinite": "Infinite",
+      "perfect": "Optimisation"
+    },
+    "boardHint": {
+      "weekly": "XP earned since Monday.",
+      "stars": "Adventure stars.",
+      "infinite": "Infinite missions cleared.",
+      "perfect": "Missions cleared with the fewest possible blocks (3 stars)."
+    },
+    "boardEmpty": "Nobody yet.",
+    "score": {
+      "weekly": {
+        "one": "{count} XP",
+        "other": "{count} XP"
+      },
+      "stars": {
+        "one": "{count} star",
+        "other": "{count} stars"
+      },
+      "infinite": {
+        "one": "{count} mission",
+        "other": "{count} missions"
+      },
+      "perfect": {
+        "one": "{count} perfect",
+        "other": "{count} perfect"
+      }
+    },
+    "friendsHint": "Swap your codes. You become friends once the other player accepts, and there is no messaging.",
+    "myCode": "Your code:",
+    "codePlaceholder": "A friend's code",
+    "addFriend": "Ask",
+    "requestSent": "Request sent.",
+    "accept": "Accept",
+    "refuse": "Decline",
+    "removeFriend": "Remove",
+    "waiting": {
+      "one": "{count} request pending.",
+      "other": "{count} requests pending."
+    },
+    "myChallenge": "Your challenge is ready",
+    "challengedBy": "{name} is challenging you!",
+    "rule": "The ranking counts missions cleared, then fewest blocks, then fewest Bip actions.",
+    "join": "Take the challenge",
+    "share": "Send the link",
+    "shareText": {
+      "one": "I challenge you on Bip·Code: write it shorter than me!",
+      "other": "Join my Bip·Code tournament: {count} missions!"
+    },
+    "play": "Play",
+    "improve": "Play again",
+    "results": "Results",
+    "notYet": "not cleared yet",
+    "solutions": "See the solutions",
+    "solutionsWarning": "Once you have seen them, your score in this ranking will no longer change.",
+    "solutionsShow": "See them anyway",
+    "challenge": "Challenge a friend",
+    "backToDuel": "See the duel",
+    "welcome": "Someone challenged you! Play right now, no account needed."
+  },
+  "creator": {
+    "title": "Creator",
+    "homeTitle": "Invent a mission",
+    "homeText": "Draw the board, clear it, share it.",
+    "intro": "Draw a mission, prove it can be done by clearing it, then share its link.",
+    "new": "New mission",
+    "mine": "My missions",
+    "mineEmpty": "You have not created a mission yet.",
+    "library": "Library",
+    "libraryHint": "Missions by players, checked one by one before publication.",
+    "libraryEmpty": "The library is empty for now.",
+    "status": {
+      "private": "by link",
+      "pending": "waiting for review",
+      "public": "in the library",
+      "hidden": "removed"
+    },
+    "share": "Send the link",
+    "shareText": "Try my Bip·Code mission: {name}",
+    "propose": "Offer to the library",
+    "withdraw": "Withdraw from the library",
+    "by": "Mission by {name}",
+    "backToList": "See creations",
+    "welcome": "A player sent you their mission! Play right now, no account needed.",
+    "editor": "New mission",
+    "editorHint": "Pick an element, then tap the tiles. Tap Bip with its own tool to turn it.",
+    "name": "Mission name",
+    "namePlaceholder": "The trapped corridor",
+    "tools": "Elements",
+    "tool": {
+      "floor": "Floor",
+      "void": "Void",
+      "wall": "Wall",
+      "exit": "Exit",
+      "crystal": "Crystal",
+      "trap": "Trap",
+      "door": "Door",
+      "bip": "Bip"
+    },
+    "cell": "Column {x}, row {y}: {what}",
+    "width": "Width",
+    "height": "Height",
+    "narrower": "Narrower",
+    "wider": "Wider",
+    "shorter": "Shorter",
+    "taller": "Taller",
+    "doorCode": "Door code",
+    "blocks": "Allowed blocks",
+    "needName": "Give your mission a name (at least 3 letters).",
+    "needExit": "Place an exit.",
+    "tryIt": "Try and save",
+    "reset": "Start over",
+    "test": "Test",
+    "testIntro": "Clear your mission: it will be saved and ready to share.",
+    "mission": "Bring Bip to the exit and grab every crystal.",
+    "doorIs": "Door code: {code}.",
+    "saved": "Your mission is saved and ready to share!",
+    "seeMine": "See my missions",
+    "report": "Report",
+    "reported": "Thank you, an adult will check it."
   }
 }

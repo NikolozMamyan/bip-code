@@ -16,11 +16,15 @@ class AuthSessionRepository extends ServiceEntityRepository
 
     public function findValidByAccessHash(string $hash): ?AuthSession
     {
-        return $this->createQueryBuilder('s')
+        $session = $this->createQueryBuilder('s')
             ->addSelect('u')->join('s.user', 'u')
             ->where('s.accessTokenHash = :h')->andWhere('s.accessExpiresAt > :now')
             ->setParameter('h', $hash)->setParameter('now', new \DateTimeImmutable())
             ->getQuery()->getOneOrNullResult();
+        // Le client a bien reçu ses nouveaux jetons : l'ancien ne vaut plus rien
+        $this->getEntityManager()->getConnection()->executeStatement('UPDATE auth_session SET previous_refresh_hash = NULL WHERE access_token_hash = ? AND previous_refresh_hash IS NOT NULL', [$hash]);
+
+        return $session;
     }
 
     public function findOneByRefreshHash(string $hash): ?AuthSession

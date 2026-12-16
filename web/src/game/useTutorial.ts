@@ -33,6 +33,10 @@ export interface PuzzleSession {
   nextLabel: string
   onNext: () => void
   onBack: () => void
+  /** envoi du programme gagnant, quand la mission n'existe pas encore sur le serveur (Créateur) */
+  submit?: (program: Program) => Promise<CompletionResult>
+  /** signaler la mission d'un autre joueur */
+  onReport?: () => Promise<unknown>
   /** vies restantes (Survie) */
   hearts?: number
   onFail?: () => void
@@ -233,13 +237,13 @@ export function useTutorial(session?: PuzzleSession) {
 
   const { mutate: submitCompletion } = useMutation({
     mutationFn: (v: { slug: string; program: Program }) =>
-      api<CompletionResult>(`/${puzzle ? 'puzzles' : 'levels'}/${v.slug}/completions`, { method: 'POST', body: { program: v.program } }),
+      session?.submit?.(v.program) ?? api<CompletionResult>(`/${puzzle ? 'puzzles' : 'levels'}/${v.slug}/completions`, { method: 'POST', body: { program: v.program } }),
     onMutate: () => setSave({ state: 'saving', error: '', result: null }),
     onSuccess: (result, v) => {
       setSave({ state: 'saved', error: '', result })
       writeDraft(userId, v.slug, null)
       if (puzzle) setPuzzleStars((n) => Math.max(n, result.stars))
-      for (const key of ['progress', 'profile', 'leaderboard', 'progression', 'daily', 'infinite', 'puzzle', 'ranking']) {
+      for (const key of ['progress', 'profile', 'leaderboard', 'progression', 'daily', 'infinite', 'puzzle', 'ranking', 'duel', 'duels', 'board']) {
         queryClient.invalidateQueries({ queryKey: [key] })
       }
     },
@@ -554,6 +558,7 @@ export function useTutorial(session?: PuzzleSession) {
     scenarios: def?.worlds.length ?? 1,
     actions: run.outcome === 'win' && def ? programCost(def, prog) : 0,
     best: Math.min(previousBest ?? count, count),
+    challenge: !config?.features.arena || puzzle?.source === 'daily' || session?.submit ? null : puzzle ? { puzzle: puzzle.slug } : { level: slug },
     shareName: puzzle?.source === 'daily' ? session?.title ?? '' : level?.content.name ?? '',
   }
 

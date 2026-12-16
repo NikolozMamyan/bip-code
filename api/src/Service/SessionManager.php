@@ -35,7 +35,8 @@ final class SessionManager
     /** @return array{0: User, 1: TokenPair}|null */
     public function refresh(string $refreshToken): ?array
     {
-        $session = $this->sessions->findOneByRefreshHash(hash('sha256', $refreshToken));
+        $hash = hash('sha256', $refreshToken);
+        $session = $this->sessions->findOneByRefreshHash($hash) ?? $this->sessions->findOneBy(['previousRefreshHash' => $hash]);
         if ($session === null) {
             return null;
         }
@@ -45,7 +46,7 @@ final class SessionManager
 
             return null;
         }
-        $pair = $this->rotate($session);
+        $pair = $this->rotate($session, $hash);
         $session->getUser()->touch();
         $this->em->flush();
 
@@ -61,14 +62,14 @@ final class SessionManager
         }
     }
 
-    private function rotate(AuthSession $session): TokenPair
+    private function rotate(AuthSession $session, ?string $replacedHash = null): TokenPair
     {
         $now = new \DateTimeImmutable();
         $access = self::randomToken();
         $refresh = self::randomToken();
         $accessExp = $now->modify("+{$this->accessTokenTtl} seconds");
         $refreshExp = $now->modify("+{$this->refreshTokenTtl} seconds");
-        $session->rotate(hash('sha256', $access), $accessExp, hash('sha256', $refresh), $refreshExp);
+        $session->rotate(hash('sha256', $access), $accessExp, hash('sha256', $refresh), $refreshExp, $replacedHash);
 
         return new TokenPair($access, $accessExp, $refresh, $refreshExp);
     }
