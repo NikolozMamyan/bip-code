@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTrans } from '../i18n/useTrans'
 import type { Tutorial } from './useTutorial'
@@ -31,7 +32,38 @@ export function SessionTitle({ g }: { g: Tutorial }) {
       <b>{s.title}</b>
       <span>{g.level!.content.name}</span>
       {s.onReport && <Report send={s.onReport} />}
+      {s.sandbox && <Bench g={g} sandbox={s.sandbox} />}
     </div>
+  )
+}
+
+/** Labo : enregistrer le projet et télécharger son programme. */
+function Bench({ g, sandbox }: { g: Tutorial; sandbox: NonNullable<NonNullable<Tutorial['session']>['sandbox']> }) {
+  const { t } = useTrans()
+  const save = useMutation({ mutationFn: () => sandbox.save(g.prog).then(() => g.prog) })
+  const saved = save.isSuccess && save.data === g.prog
+  return (
+    <span className="bench-tools">
+      <button className="link-btn" disabled={save.isPending || saved} onClick={() => save.mutate()}>{t(saved ? 'lab.saved' : 'common.save')}</button>
+      <button className="link-btn" disabled={!g.prog.length} onClick={() => sandbox.download(g.prog)}>{t('lab.download')}</button>
+      {save.isError && <small role="alert">{save.error.message}</small>}
+    </span>
+  )
+}
+
+const KEYS = [['Ctrl + Enter', 'run'], ['N', 'step'], ['R', 'reset'], ['Ctrl + Z', 'undo'], ['Ctrl + Y', 'redo'], ['F', 'focus']]
+
+/** Rappel des raccourcis clavier. */
+export function ShortcutHelp() {
+  const { t } = useTrans()
+  return (
+    <details className="keys-help">
+      <summary className="tap tool-btn" aria-label={t('keys.title')} title={t('keys.title')}>⌨</summary>
+      <div className="keys-pop">
+        <b>{t('keys.title')}</b>
+        <dl>{KEYS.map(([k, what]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{t(`keys.${what}`)}</dd></div>)}</dl>
+      </div>
+    </details>
   )
 }
 

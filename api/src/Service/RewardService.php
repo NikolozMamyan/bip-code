@@ -63,6 +63,10 @@ final class RewardService
                 $expedition['justCompleted'] = true;
             }
         }
+        $monthly = $this->activity->monthly($user);
+        if ($monthly !== null && $monthly['completed']) {
+            $give('monthly', "monthly:{$monthly['month']}", $monthly['reward']);
+        }
         $total = $this->xp->total($user);
         $level = $this->xp->level($total);
 

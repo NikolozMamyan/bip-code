@@ -1,0 +1,90 @@
+{
+  "offers": [
+    {
+      "id": "free",
+      "price": 0,
+      "currency": "EUR",
+      "period": null,
+      "i18n": {
+        "fr": {
+          "name": "Gratuit",
+          "items": [
+            "Tout ce qui existe aujourd'hui",
+            "L'aventure, Infinite, les défis et l'Arène",
+            "Pour toujours"
+          ]
+        },
+        "en": {
+          "name": "Free",
+          "items": [
+            "Everything available today",
+            "The adventure, Infinite, challenges and the Arena",
+            "Forever"
+          ]
+        }
+      }
+    },
+    {
+      "id": "plus_monthly",
+      "price": 499,
+      "currency": "EUR",
+      "period": "month",
+      "i18n": {
+        "fr": {
+          "name": "Plus, au mois",
+          "items": [
+            "Des missions et décorations en plus, créées pour Plus"
+          ]
+        },
+        "en": {
+          "name": "Plus, monthly",
+          "items": [
+            "Extra missions and decorations made for Plus"
+          ]
+        }
+      }
+    },
+    {
+      "id": "plus_yearly",
+      "price": 3999,
+      "currency": "EUR",
+      "period": "year",
+      "i18n": {
+        "fr": {
+          "name": "Plus, à l'année",
+          "items": [
+            "La même chose que Plus au mois"
+          ]
+        },
+        "en": {
+          "name": "Plus, yearly",
+          "items": [
+            "Same as Plus monthly"
+          ]
+        }
+      }
+    },
+    {
+      "id": "founder",
+      "price": 999,
+      "currency": "EUR",
+      "period": "once",
+      "i18n": {
+        "fr": {
+          "name": "Fondateur",
+          "items": [
+            "Un badge et une décoration de Fondateur",
+            "Aucun avantage dans les classements"
+          ]
+        },
+        "en": {
+          "name": "Founder",
+          "items": [
+            "A Founder badge and decoration",
+            "No advantage in the rankings"
+          ]
+        }
+      }
+    }
+  ]
+}

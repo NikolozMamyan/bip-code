@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use App\Entity\AdminAction;
+use App\Entity\MonthlyEvent;
+use App\Entity\PremiumInterest;
 use App\Entity\User;
 use App\Exception\ApiException;
 use App\Service\FeatureFlags;
@@ -22,7 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class AdminGameController extends AbstractController
 {
     #[Route('/insights', methods: ['GET'])]
-    public function insights(InsightService $insights, #[MapQueryParameter] int $days = 30): JsonResponse
+    public function insights(InsightService $insights, EntityManagerInterface $em, #[MapQueryParameter] int $days = 30): JsonResponse
     {
         return $this->json([
             'trackedSince' => $insights->trackedSince(),
@@ -30,7 +32,54 @@ final class AdminGameController extends AbstractController
             'modes' => $insights->modes($days),
             'missions' => $insights->missions($days),
             'failures' => $insights->failures($days),
+            'founderInterest' => $em->getRepository(PremiumInterest::class)->count([]),
         ]);
+    }
+
+    #[Route('/events', methods: ['GET'])]
+    public function events(EntityManagerInterface $em): JsonResponse
+    {
+        return $this->json(['events' => array_map(static fn (MonthlyEvent $e) => [
+            'month' => $e->getMonth(), 'goal' => $e->getGoal(), 'reward' => $e->getReward(), 'texts' => $e->getTexts(),
+        ], $em->getRepository(MonthlyEvent::class)->findBy([], ['month' => 'DESC'], 24))]);
+    }
+
+    #[Route('/events/{month}', methods: ['PUT', 'DELETE'], requirements: ['month' => '20\d\d-(0[1-9]|1[0-2])'])]
+    public function saveEvent(string $month, Request $request, EntityManagerInterface $em, #[CurrentUser] User $admin): JsonResponse
+    {
+        $event = $em->getRepository(MonthlyEvent::class)->findOneBy(['month' => $month]);
+        $delete = $request->isMethod('DELETE');
+        if (!$delete) {
+            $event ??= new MonthlyEvent($month);
+            $event->update(...self::eventFields($request->toArray()));
+            $em->persist($event);
+        } elseif ($event) {
+            $em->remove($event);
+        }
+        $em->persist(new AdminAction($admin, 'monthly_event', $month, $delete ? 'off' : 'on'));
+        $em->flush();
+
+        return $this->events($em);
+    }
+
+    /** @return array{0: int, 1: int, 2: array} objectif, récompense et textes dans les deux langues */
+    private static function eventFields(array $body): array
+    {
+        $ok = static fn (string $k, int $min, int $max) => \is_int($body[$k] ?? null) && $body[$k] >= $min && $body[$k] <= $max;
+        $valid = $ok('goal', 1, 200) && $ok('reward', 10, 1000);
+        $texts = [];
+        foreach (['fr', 'en'] as $l) {
+            foreach (['name' => 60, 'story' => 200] as $k => $max) {
+                $v = $body['texts'][$l][$k] ?? null;
+                $texts[$l][$k] = \is_string($v) ? trim($v) : '';
+                $valid = $valid && $texts[$l][$k] !== '' && mb_strlen($texts[$l][$k]) <= $max;
+            }
+        }
+        if (!$valid) {
+            throw new ApiException(422, 'validation_failed', 'error.validation_failed');
+        }
+
+        return [$body['goal'], $body['reward'], $texts];
     }
 
     #[Route('/flags', methods: ['GET'])]

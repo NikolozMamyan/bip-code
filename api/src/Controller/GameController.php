@@ -50,6 +50,7 @@ final class GameController extends AbstractController
             'xp' => $xp->level($xp->total($user)),
             'streak' => $activity->streak($user),
             'expedition' => $flags->isOn('expeditions') ? $activity->expedition($user, $request->getLocale()) : null,
+            'monthly' => $activity->monthly($user, $request->getLocale()),
             'expeditionHistory' => array_map(static fn (array $r) => [
                 'week' => substr($r['dedupe_key'], \strlen('expedition:')),
                 'amount' => (int) $r['amount'],

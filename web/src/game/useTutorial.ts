@@ -40,6 +40,8 @@ export interface PuzzleSession {
   /** vies restantes (Survie) */
   hearts?: number
   onFail?: () => void
+  /** Labo : pas d'objectif, donc ni victoire ni échec à l'arrivée ; le programme se garde et se télécharge */
+  sandbox?: { save: (program: Program) => Promise<unknown>; download: (program: Program) => void }
 }
 
 interface RunState {
@@ -413,7 +415,8 @@ export function useTutorial(session?: PuzzleSession) {
         if (!r.ok) partial = { j, msg: r.msg }
       }
     }
-    pendingRef.current = { ok: res.ok && !partial, partial, msg: res.msg, count }
+    const free = session?.sandbox && (res.ok || ['sim.fail.notOnExit', 'sim.fail.missingCrystals'].includes(res.msg?.key ?? ''))
+    pendingRef.current = free ? null : { ok: res.ok && !partial, partial, msg: res.msg, count }
     setCoach(null)
     ranRef.current = true
     triedRef.current = true

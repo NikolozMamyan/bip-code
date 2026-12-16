@@ -565,7 +565,16 @@
       "missions": "missions",
       "learned": "What you can do now:",
       "print": "has mastered:"
-    }
+    },
+    "verified": "Verified certificate no. {code}",
+    "print": "Print or save as PDF",
+    "discover": "Discover Bip·Code",
+    "see": "See the public page",
+    "share": "Share the link",
+    "shareText": "I earned the “{name}” certificate on Bip·Code",
+    "withdraw": "Make private",
+    "publish": "Create a public link",
+    "publishHint": "The link will show your player name: {name}."
   },
   "intro": {
     "newBlock": "New block!",
@@ -846,7 +855,37 @@
       "public": "Publish",
       "private": "Keep private",
       "hidden": "Remove"
-    }
+    },
+    "event": {
+      "title": "Monthly event",
+      "month": "Month (YYYY-MM)",
+      "goal": "Missions to clear",
+      "reward": "Reward (XP)",
+      "name": "Name",
+      "story": "Sentence",
+      "save": "Save",
+      "edit": "Edit",
+      "remove": "Remove"
+    },
+    "school": {
+      "title": "Schools",
+      "hint": "A licence sets the number of students and an end date. The teacher needs an account; their friend code is in the Arena.",
+      "code": "Teacher's friend code",
+      "noEnd": "no end date",
+      "teachers_one": "{count} teacher",
+      "teachers_other": "{count} teachers",
+      "addTeacher": "Add this code",
+      "name": "Name",
+      "seats": "Seats",
+      "endsAt": "Licence end",
+      "create": "Create"
+    },
+    "log": {
+      "school": "School",
+      "teacher": "Teacher added, school"
+    },
+    "founderCount_one": "{count} interested account",
+    "founderCount_other": "{count} interested accounts"
   },
   "xp": {
     "adventure": "Mission",
@@ -857,7 +896,8 @@
     "expedition": "Expedition",
     "duel": "Duel",
     "creator": "Creation",
-    "level": "Duel"
+    "level": "Duel",
+    "monthly": "Monthly event"
   },
   "infinite": {
     "title": "Bip Infinite",
@@ -957,7 +997,9 @@
       "infinite": "Infinite missions",
       "adventure": "Adventure missions",
       "record": "Records beaten"
-    }
+    },
+    "monthly": "Monthly event",
+    "monthlyDone": "Event completed!"
   },
   "py": {
     "line": "Line {n}:",
@@ -1126,6 +1168,104 @@
     "saved": "Your mission is saved and ready to share!",
     "seeMine": "See my missions",
     "report": "Report",
-    "reported": "Thank you, an adult will check it."
+    "reported": "Thank you, an adult will check it.",
+    "remix": "Remix"
+  },
+  "lab": {
+    "title": "Lab",
+    "homeTitle": "Code freely",
+    "homeText": "No goal, no stars: try, keep, download as Python.",
+    "intro": "Nothing to win or lose here. Try your ideas, keep your projects and download them: they also run with real Python on a computer.",
+    "mine": "My projects",
+    "empty": "No project yet.",
+    "new": "New project",
+    "name": "Project name",
+    "placeholder": "Bip's dance",
+    "terrain": "Ground",
+    "terrains": {
+      "room": "Big room",
+      "maze": "Maze",
+      "vault": "Code vault"
+    },
+    "create": "Create",
+    "open": "Open",
+    "delete": "Delete",
+    "deleteSure": "Delete forever",
+    "saved": "Saved",
+    "download": "Download as Python",
+    "benchIntro": "The Lab is yours! Try anything you like.",
+    "missions": {
+      "room": "Make Bip dance, draw a square, grab the crystals: you choose.",
+      "maze": "Write a program that finds its own way.",
+      "vault": "Read the terminal, open the door and fetch the crystal."
+    }
+  },
+  "ship": {
+    "title": "Ship",
+    "homeTitle": "Decorate the ship",
+    "homeText": "You earn items by playing.",
+    "slots": {
+      "window": "Window",
+      "wall": "Wall",
+      "desk": "Desk",
+      "floor": "Floor"
+    },
+    "nothing": "empty",
+    "byBadge": "“{name}” badge",
+    "byLevel": "Level {n}",
+    "trophies": "Trophy room",
+    "noTrophy": "Your badges will show up here."
+  },
+  "offers": {
+    "title": "Upcoming offers",
+    "intro": "Nothing is on sale today and no payment is possible. Everything that already exists stays free. Here is what we are preparing.",
+    "free": "€0",
+    "current": "your current plan",
+    "notYet": "not on sale yet",
+    "period": {
+      "month": "per month",
+      "year": "per year",
+      "once": "one time"
+    },
+    "needAccount": "Create an account to tell us you are interested.",
+    "interested": "I'm interested",
+    "notInterested": "I'm no longer interested",
+    "thanks": "Noted, thank you! There is no commitment."
+  },
+  "class": {
+    "title": "Classes",
+    "seats": "{used} of {seats} seats used",
+    "ended": "licence ended",
+    "students_one": "{count} student",
+    "students_other": "{count} students",
+    "name": "Class name",
+    "create": "Create the class",
+    "youAre": "In this class you are “{alias}”.",
+    "noAssignment": "No mission assigned.",
+    "todo": "to do",
+    "leave": "Leave the class",
+    "join": "Join a class",
+    "joinHint": "Your teacher will see this nickname, your completed missions and your stars. Not your account or your programs.",
+    "code": "Class code",
+    "alias": "First name or nickname",
+    "joinButton": "Join",
+    "giveCode": "Code to give to students:",
+    "assigned": "Assigned missions",
+    "assignedHint": "Tap a mission to assign or remove it.",
+    "empty": "Nobody has joined the class yet.",
+    "missions": "Missions",
+    "lastDay": "Last day",
+    "remove": "Remove",
+    "removeSure": "Remove from class",
+    "all": "All classes"
+  },
+  "keys": {
+    "title": "Keyboard shortcuts",
+    "run": "Run",
+    "step": "One step",
+    "reset": "Reset",
+    "undo": "Undo",
+    "redo": "Redo",
+    "focus": "Focus"
   }
 }

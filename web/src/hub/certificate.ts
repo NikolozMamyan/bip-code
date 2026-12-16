@@ -51,6 +51,30 @@ export function certificateCode(t: T, o: { badge: Badge; userId: string; player:
   ].join('\n')
 }
 
+/** Les commandes de Bip, ajoutées au fichier téléchargé : il s'exécute pour de vrai et raconte ce que Bip ferait. */
+const PRELUDE = `# Bip's commands, so this file really runs
+_turns, light = 0, "green"
+def arrived():
+    global _turns
+    _turns += 1
+    return _turns > 4
+def ahead(): return "empty"
+def on_left(): return "empty"
+def beam_ahead(): return _turns == 2
+def read_terminal(): return 42
+# The same commands in French
+feu, arrive, devant, a_gauche, lire_terminal = "vert", arrived, ahead, on_left, read_terminal
+def _say(name): return lambda *a: print("  Bip:", name, *a)
+for _n in "{names}".split(): globals()[_n] = _say(_n)
+`
+const KNOWN = ['arrived', 'ahead', 'on_left', 'beam_ahead', 'read_terminal', 'arrive', 'devant', 'a_gauche', 'lire_terminal', 'range', 'print', 'helper']
+
+/** @param learned code de la compétence, tel qu'affiché dans le certificat */
+export function runnableCertificate(code: string, learned: string) {
+  const names = [...new Set([...learned.matchAll(/(\w+)\(/g)].map((m) => m[1]))].filter((n) => !KNOWN.includes(n))
+  return code.replace(learned, () => `${PRELUDE.replace('{names}', names.join(' '))}\n${learned}`) + '\n'
+}
+
 const KEYWORDS = new Set(['if', 'elif', 'else', 'for', 'in', 'while', 'not', 'def', 'return', 'print', 'range', 'and', 'or', 'si', 'sinon', 'tant', 'que'])
 
 /** Coloration très simple : commentaires, chaînes, nombres, mots-clés. */

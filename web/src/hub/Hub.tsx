@@ -19,6 +19,10 @@ const InfiniteScreen = lazy(() => import('./InfiniteScreen').then((m) => ({ defa
 const ArenaScreen = lazy(() => import('./ArenaScreen').then((m) => ({ default: m.ArenaScreen })))
 const DuelScreen = lazy(() => import('./DuelScreen').then((m) => ({ default: m.DuelScreen })))
 const CreatorScreen = lazy(() => import('./CreatorScreen').then((m) => ({ default: m.CreatorScreen })))
+const LabScreen = lazy(() => import('./LabScreen').then((m) => ({ default: m.LabScreen })))
+const ShipScreen = lazy(() => import('./ShipScreen').then((m) => ({ default: m.ShipScreen })))
+const OffersScreen = lazy(() => import('./OffersScreen').then((m) => ({ default: m.OffersScreen })))
+const ClassScreen = lazy(() => import('./ClassScreen').then((m) => ({ default: m.ClassScreen })))
 
 /** Navigation entre le menu principal, le jeu et les écrans du joueur. */
 export function Hub() {
@@ -36,7 +40,7 @@ export function Hub() {
     setLoading(screen === 'play')
   }
   const endLoading = useCallback(() => setLoading(false), [])
-  useEffect(() => setMusicTrack(screen === 'play' || screen === 'puzzle' ? 'game' : 'menu'), [screen])
+  useEffect(() => setMusicTrack(screen === 'play' || screen === 'puzzle' || (screen === 'lab' && param) ? 'game' : 'menu'), [screen, param])
 
   if (screen === 'play') {
     return (
@@ -53,6 +57,10 @@ export function Hub() {
       {screen === 'arena' && <ArenaScreen />}
       {screen === 'duel' && <DuelScreen key={param} code={param} />}
       {screen === 'creator' && <CreatorScreen param={param} />}
+      {screen === 'lab' && <LabScreen code={param} />}
+      {screen === 'ship' && <ShipScreen />}
+      {screen === 'offers' && <OffersScreen />}
+      {screen === 'class' && <ClassScreen key={param} code={param} />}
       {screen === 'infinite' && <InfiniteScreen />}
       {screen === 'daily' && <DailyScreen />}
       {screen === 'home' && <Home onAuth={setAuthMode} />}

@@ -119,7 +119,7 @@ async function refreshTokens(): Promise<boolean> {
 }
 
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   /** l'envoi continue même si la page se ferme */
   keepalive?: boolean

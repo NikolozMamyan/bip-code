@@ -114,6 +114,16 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
                 <em>{t('creator.title')}</em><b>{t('creator.homeTitle')}</b><span>{t('creator.homeText')}</span>
               </button>
             )}
+            {features?.lab && (
+              <button className="tap v2-card home-lab" onClick={() => goTo('lab')}>
+                <em>{t('lab.title')}</em><b>{t('lab.homeTitle')}</b><span>{t('lab.homeText')}</span>
+              </button>
+            )}
+            {features?.home && (
+              <button className="tap v2-card home-ship" onClick={() => goTo('ship')}>
+                <em>{t('ship.title')}</em><b>{t('ship.homeTitle')}</b><span>{t('ship.homeText')}</span>
+              </button>
+            )}
             {progression && <WeekCard p={progression} />}
             {reward && (
               <button className="tap v2-card home-reward" onClick={() => goTo('profile')}>
@@ -162,6 +172,12 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
           </span>
           <span className="home-invite-skin" aria-hidden="true"><BipAvatar avatar="party" size={36} /></span>
         </button>
+        {(features?.education || features?.founder_interest) && (
+          <div className="home-more">
+            {features.education && <button className="link-btn" onClick={() => goTo('class')}>{t('class.title')}</button>}
+            {features.founder_interest && <button className="link-btn" onClick={() => goTo('offers')}>{t('offers.title')}</button>}
+          </div>
+        )}
       </main>
       {inviting && data && <InviteDialog profile={data} onClose={() => setInviting(false)} />}
     </div>

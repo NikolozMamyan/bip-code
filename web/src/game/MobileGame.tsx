@@ -95,7 +95,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
 
   const tabs: { id: Tab; badge: string | null }[] = [
     { id: 'prog', badge: g.count ? String(g.count) : null },
-    { id: 'mission', badge: `${nOk}/${g.checks.length}` },
+    { id: 'mission', badge: g.checks.length ? `${nOk}/${g.checks.length}` : '' },
     { id: 'mem', badge: g.mem.length ? String(g.mem.length) : null },
   ]
   const tabLabel: Record<Tab, string> = { prog: t('mobile.tabCode'), mission: t('mobile.tabMission'), mem: t('mobile.tabMemory') }
@@ -146,7 +146,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
         <div className="m-stage-tags">
           <span className="m-tags-left">
             <button className={`tap pill obj-pill${nOk === g.checks.length ? ' done' : ''}`} onClick={() => setTab('mission')}>
-              {t('mission.objectivesShort', { ok: nOk, total: g.checks.length })}
+              {g.checks.length ? t('mission.objectivesShort', { ok: nOk, total: g.checks.length }) : t('lab.title')}
             </button>
             {def.worlds.length > 1 && <span className="pill pill-gold">{t('mobile.draw', { n: g.worldIndex + 1, total: def.worlds.length })}</span>}
           </span>

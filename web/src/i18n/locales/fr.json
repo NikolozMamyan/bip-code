@@ -565,7 +565,16 @@
       "missions": "missions",
       "learned": "Ce que tu sais faire maintenant :",
       "print": "maîtrise :"
-    }
+    },
+    "verified": "Certificat vérifié n° {code}",
+    "print": "Imprimer ou enregistrer en PDF",
+    "discover": "Découvrir Bip·Code",
+    "see": "Voir la page publique",
+    "share": "Partager le lien",
+    "shareText": "J'ai obtenu le certificat « {name} » sur Bip·Code",
+    "withdraw": "Rendre privé",
+    "publish": "Créer un lien public",
+    "publishHint": "Le lien montrera ton nom de joueur : {name}."
   },
   "intro": {
     "newBlock": "Nouveau bloc !",
@@ -846,7 +855,37 @@
       "public": "Publier",
       "private": "Garder privée",
       "hidden": "Retirer"
-    }
+    },
+    "event": {
+      "title": "Événement du mois",
+      "month": "Mois (AAAA-MM)",
+      "goal": "Missions à réussir",
+      "reward": "Récompense (XP)",
+      "name": "Nom",
+      "story": "Phrase",
+      "save": "Enregistrer",
+      "edit": "Modifier",
+      "remove": "Retirer"
+    },
+    "school": {
+      "title": "Établissements",
+      "hint": "Une licence fixe le nombre d'élèves et une date de fin. L'enseignant·e doit avoir un compte ; son code ami se trouve dans l'Arène.",
+      "code": "Code ami de l'enseignant·e",
+      "noEnd": "sans date de fin",
+      "teachers_one": "{count} enseignant·e",
+      "teachers_other": "{count} enseignant·es",
+      "addTeacher": "Ajouter ce code",
+      "name": "Nom",
+      "seats": "Places",
+      "endsAt": "Fin de licence",
+      "create": "Créer"
+    },
+    "log": {
+      "school": "Établissement",
+      "teacher": "Enseignant·e ajouté·e, établissement"
+    },
+    "founderCount_one": "{count} compte intéressé",
+    "founderCount_other": "{count} comptes intéressés"
   },
   "xp": {
     "adventure": "Mission",
@@ -857,7 +896,8 @@
     "expedition": "Expédition",
     "duel": "Duel",
     "creator": "Création",
-    "level": "Duel"
+    "level": "Duel",
+    "monthly": "Événement du mois"
   },
   "infinite": {
     "title": "Bip Infinite",
@@ -957,7 +997,9 @@
       "infinite": "Missions Infinite",
       "adventure": "Missions de l'aventure",
       "record": "Records battus"
-    }
+    },
+    "monthly": "Événement du mois",
+    "monthlyDone": "Événement terminé !"
   },
   "py": {
     "line": "Ligne {n} :",
@@ -1126,6 +1168,104 @@
     "saved": "Ta mission est enregistrée, prête à partager !",
     "seeMine": "Voir mes missions",
     "report": "Signaler",
-    "reported": "Merci, un adulte va vérifier."
+    "reported": "Merci, un adulte va vérifier.",
+    "remix": "Remixer"
+  },
+  "lab": {
+    "title": "Labo",
+    "homeTitle": "Programme librement",
+    "homeText": "Sans objectif ni étoiles : essaie, garde, télécharge en Python.",
+    "intro": "Ici, rien à gagner ni à perdre. Essaie tes idées, garde tes projets et télécharge-les : ils tournent aussi avec le vrai Python, sur un ordinateur.",
+    "mine": "Mes projets",
+    "empty": "Pas encore de projet.",
+    "new": "Nouveau projet",
+    "name": "Nom du projet",
+    "placeholder": "La danse de Bip",
+    "terrain": "Terrain",
+    "terrains": {
+      "room": "Grande salle",
+      "maze": "Labyrinthe",
+      "vault": "Coffre à code"
+    },
+    "create": "Créer",
+    "open": "Ouvrir",
+    "delete": "Supprimer",
+    "deleteSure": "Supprimer pour toujours",
+    "saved": "Enregistré",
+    "download": "Télécharger en Python",
+    "benchIntro": "Le Labo est à toi ! Essaie ce que tu veux.",
+    "missions": {
+      "room": "Fais danser Bip, dessine un carré, ramasse les cristaux : à toi de choisir.",
+      "maze": "Écris un programme qui trouve son chemin tout seul.",
+      "vault": "Lis le terminal, ouvre la porte et va chercher le cristal."
+    }
+  },
+  "ship": {
+    "title": "Vaisseau",
+    "homeTitle": "Décore le vaisseau",
+    "homeText": "Les objets se gagnent en jouant.",
+    "slots": {
+      "window": "Hublot",
+      "wall": "Mur",
+      "desk": "Bureau",
+      "floor": "Sol"
+    },
+    "nothing": "vide",
+    "byBadge": "Badge « {name} »",
+    "byLevel": "Niveau {n}",
+    "trophies": "Salle des trophées",
+    "noTrophy": "Tes badges apparaîtront ici."
+  },
+  "offers": {
+    "title": "Offres à venir",
+    "intro": "Rien n'est en vente aujourd'hui et aucun paiement n'est possible. Tout ce qui existe déjà reste gratuit. Voici ce que nous préparons.",
+    "free": "0 €",
+    "current": "ton offre actuelle",
+    "notYet": "pas encore en vente",
+    "period": {
+      "month": "par mois",
+      "year": "par an",
+      "once": "une seule fois"
+    },
+    "needAccount": "Crée un compte pour nous dire que ça t'intéresse.",
+    "interested": "Ça m'intéresse",
+    "notInterested": "Finalement, ça ne m'intéresse plus",
+    "thanks": "C'est noté, merci ! Tu ne t'engages à rien."
+  },
+  "class": {
+    "title": "Classes",
+    "seats": "{used} places utilisées sur {seats}",
+    "ended": "licence terminée",
+    "students_one": "{count} élève",
+    "students_other": "{count} élèves",
+    "name": "Nom de la classe",
+    "create": "Créer la classe",
+    "youAre": "Dans cette classe, tu es « {alias} ».",
+    "noAssignment": "Aucune mission demandée.",
+    "todo": "à faire",
+    "leave": "Quitter la classe",
+    "join": "Rejoindre une classe",
+    "joinHint": "Ton enseignant·e verra ce surnom, tes missions réussies et tes étoiles. Pas ton compte ni tes programmes.",
+    "code": "Code de la classe",
+    "alias": "Prénom ou surnom",
+    "joinButton": "Rejoindre",
+    "giveCode": "Code à donner aux élèves :",
+    "assigned": "Missions demandées",
+    "assignedHint": "Touche une mission pour la demander ou la retirer.",
+    "empty": "Personne n'a encore rejoint la classe.",
+    "missions": "Missions",
+    "lastDay": "Dernier jour",
+    "remove": "Retirer",
+    "removeSure": "Retirer de la classe",
+    "all": "Toutes les classes"
+  },
+  "keys": {
+    "title": "Raccourcis clavier",
+    "run": "Exécuter",
+    "step": "Un pas",
+    "reset": "Réinitialiser",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "focus": "Concentration"
   }
 }

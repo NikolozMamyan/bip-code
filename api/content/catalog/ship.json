@@ -1,0 +1,260 @@
+{
+  "slots": [
+    "window",
+    "wall",
+    "desk",
+    "floor"
+  ],
+  "items": [
+    {
+      "id": "plant",
+      "slot": "floor",
+      "icon": "🪴",
+      "unlock": null,
+      "i18n": {
+        "fr": {
+          "name": "Plante verte"
+        },
+        "en": {
+          "name": "Green plant"
+        }
+      }
+    },
+    {
+      "id": "lamp",
+      "slot": "desk",
+      "icon": "💡",
+      "unlock": null,
+      "i18n": {
+        "fr": {
+          "name": "Lampe"
+        },
+        "en": {
+          "name": "Lamp"
+        }
+      }
+    },
+    {
+      "id": "earth",
+      "slot": "window",
+      "icon": "🌍",
+      "unlock": null,
+      "i18n": {
+        "fr": {
+          "name": "La Terre"
+        },
+        "en": {
+          "name": "Earth"
+        }
+      }
+    },
+    {
+      "id": "poster_code",
+      "slot": "wall",
+      "icon": "🧩",
+      "unlock": {
+        "badge": "sequence"
+      },
+      "i18n": {
+        "fr": {
+          "name": "Affiche puzzle"
+        },
+        "en": {
+          "name": "Puzzle poster"
+        }
+      }
+    },
+    {
+      "id": "radio",
+      "slot": "desk",
+      "icon": "📻",
+      "unlock": {
+        "badge": "variables"
+      },
+      "i18n": {
+        "fr": {
+          "name": "Radio"
+        },
+        "en": {
+          "name": "Radio"
+        }
+      }
+    },
+    {
+      "id": "train",
+      "slot": "floor",
+      "icon": "🚂",
+      "unlock": {
+        "badge": "loops"
+      },
+      "i18n": {
+        "fr": {
+          "name": "Petit train"
+        },
+        "en": {
+          "name": "Toy train"
+        }
+      }
+    },
+    {
+      "id": "compass",
+      "slot": "desk",
+      "icon": "🧭",
+      "unlock": {
+        "badge": "conditions"
+      },
+      "i18n": {
+        "fr": {
+          "name": "Boussole"
+        },
+        "en": {
+          "name": "Compass"
+        }
+      }
+    },
+    {
+      "id": "moon",
+      "slot": "window",
+      "icon": "🌙",
+      "unlock": {
+        "badge": "functions"
+      },
+      "i18n": {
+        "fr": {
+          "name": "La Lune Écho"
+        },
+        "en": {
+          "name": "The Echo Moon"
+        }
+      }
+    },
+    {
+      "id": "saturn",
+      "slot": "window",
+      "icon": "🪐",
+      "unlock": {
+        "badge": "station"
+      },
+      "i18n": {
+        "fr": {
+          "name": "Planète à anneaux"
+        },
+        "en": {
+          "name": "Ringed planet"
+        }
+      }
+    },
+    {
+      "id": "map",
+      "slot": "wall",
+      "icon": "🗺️",
+      "unlock": {
+        "badge": "mazes"
+      },
+      "i18n": {
+        "fr": {
+          "name": "Carte du labyrinthe"
+        },
+        "en": {
+          "name": "Maze map"
+        }
+      }
+    },
+    {
+      "id": "clock",
+      "slot": "wall",
+      "icon": "⏰",
+      "unlock": {
+        "badge": "timing"
+      },
+      "i18n": {
+        "fr": {
+          "name": "Horloge"
+        },
+        "en": {
+          "name": "Clock"
+        }
+      }
+    },
+    {
+      "id": "telescope",
+      "slot": "floor",
+      "icon": "🔭",
+      "unlock": {
+        "level": 5
+      },
+      "i18n": {
+        "fr": {
+          "name": "Télescope"
+        },
+        "en": {
+          "name": "Telescope"
+        }
+      }
+    },
+    {
+      "id": "cat",
+      "slot": "floor",
+      "icon": "🐈",
+      "unlock": {
+        "level": 8
+      },
+      "i18n": {
+        "fr": {
+          "name": "Chat de bord"
+        },
+        "en": {
+          "name": "Ship cat"
+        }
+      }
+    },
+    {
+      "id": "guitar",
+      "slot": "wall",
+      "icon": "🎸",
+      "unlock": {
+        "level": 12
+      },
+      "i18n": {
+        "fr": {
+          "name": "Guitare"
+        },
+        "en": {
+          "name": "Guitar"
+        }
+      }
+    },
+    {
+      "id": "galaxy",
+      "slot": "window",
+      "icon": "🌌",
+      "unlock": {
+        "level": 16
+      },
+      "i18n": {
+        "fr": {
+          "name": "Galaxie"
+        },
+        "en": {
+          "name": "Galaxy"
+        }
+      }
+    },
+    {
+      "id": "robot",
+      "slot": "desk",
+      "icon": "🤖",
+      "unlock": {
+        "level": 20
+      },
+      "i18n": {
+        "fr": {
+          "name": "Mini-Bip"
+        },
+        "en": {
+          "name": "Mini Bip"
+        }
+      }
+    }
+  ]
+}

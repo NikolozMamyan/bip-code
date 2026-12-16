@@ -82,7 +82,7 @@ export interface GameConfig {
 
 /** Mission hors parcours : même forme qu'un niveau, `slug` est son code. */
 export interface Puzzle extends Level {
-  source: 'infinite' | 'daily' | 'level' | 'creator'
+  source: 'infinite' | 'daily' | 'level' | 'creator' | 'lab'
   mode: string | null
   family: string | null
   difficulty: number
@@ -128,6 +128,7 @@ export interface Progression {
   xp: XpLevel
   streak: Streak & { days: string[] }
   expedition: Expedition | null
+  monthly: { month: string; current: number; target: number; completed: boolean; reward: number; name: string; story: string } | null
   expeditionHistory: { week: string; amount: number; at: string }[]
 }
 
@@ -264,6 +265,7 @@ export interface AdminInsights {
   modes: { mode: string; players: number; wins: number }[]
   missions: { mode: string; ref: string; started: number; completed: number; fails: number; hints: number; abandoned: number }[]
   failures: { reason: string; total: number }[]
+  founderInterest: number
 }
 
 export interface AdminFlags {
@@ -311,3 +313,36 @@ export interface Creation {
   players: number
   reports: number
 }
+
+/* ---------- Labo, vaisseau, certificats, offres, classes ---------- */
+
+export interface Project { code: string; name: string; terrain: 'room' | 'maze' | 'vault'; program: Program; updatedAt: string }
+
+export interface ShipItem { id: string; slot: string; icon: string; name: string; unlocked: boolean; unlock: { badge?: string; level?: number } | null }
+export interface Ship { slots: string[]; items: ShipItem[]; layout: Record<string, string> }
+
+export interface PublicCertificate { code: string; badge: string; player: string; earnedAt: string | null; stars: number; maxStars: number }
+
+export interface Offers {
+  onSale: boolean
+  plans: string[]
+  interested: boolean
+  offers: { id: string; price: number; currency: string; period: 'month' | 'year' | 'once' | null; name: string; items: string[] }[]
+}
+
+export interface School { id: number; name: string; seats: number; endsAt: string | null; open: boolean; used: number; teachers: number }
+export interface ClassOverview {
+  schools: School[]
+  teaching: { code: string; name: string; school: string; students: number }[]
+  learning: { code: string; name: string; alias: string; assignments: { level: string; stars: number | null }[] }[]
+}
+export interface ClassReport {
+  code: string
+  name: string
+  school: string
+  open: boolean
+  assignments: string[]
+  students: { id: number; alias: string; levels: number; stars: number; lastDay: string | null; assigned: (number | null)[] }[]
+}
+
+export interface AdminEvent { month: string; goal: number; reward: number; texts: Record<'fr' | 'en', { name: string; story: string }> }

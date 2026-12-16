@@ -7,6 +7,7 @@ import type { Tutorial } from './useTutorial'
 export function ConceptCard({ g }: { g: Tutorial }) {
   const { t } = useTrans()
   const c = g.level!.content
+  if (!c.conceptText) return null
   // Replié une fois le niveau réussi, pour laisser la place au reste
   return (
     <details key={g.slug} className="card card-concept" open={!g.stars[g.slug]}>
@@ -38,6 +39,7 @@ export function ObjectivesCard({ g }: { g: Tutorial }) {
   const { t } = useTrans()
   const ok = g.checks.filter((c) => c.ok).length
   const all = ok === g.checks.length
+  if (!g.checks.length) return null
   return (
     <section className={`card card-objectives${all ? ' done' : ''}`}>
       <div className="obj-head">
@@ -68,6 +70,7 @@ export function Hints({ g }: { g: Tutorial }) {
   const { t } = useTrans()
   const hints = g.level!.content.hints
   const all = g.hintsShown >= hints.length
+  if (!hints.length) return null
   return (
     <>
       <button className="hov tap btn-hint" onClick={g.showHint} disabled={all}>

@@ -89,6 +89,25 @@ final class ActivityService
         ];
     }
 
+    /** L'événement du mois, s'il y en a un : missions différentes réussies par le joueur depuis le 1er. */
+    public function monthly(User $user, ?string $locale = null): ?array
+    {
+        $today = $this->clock->today();
+        $row = $this->db->fetchAssociative('SELECT month, goal, reward, texts FROM monthly_event WHERE month = ?', [$today->format('Y-m')]);
+        if ($row === false) {
+            return null;
+        }
+        $n = (int) $this->db->fetchOne('SELECT COUNT(DISTINCT ref) FROM player_activity WHERE user_id = ? AND day >= ?', [$user->getId(), $today->format('Y-m-01')]);
+
+        return [
+            'month' => $row['month'],
+            'current' => min($n, (int) $row['goal']),
+            'target' => (int) $row['goal'],
+            'completed' => $n >= (int) $row['goal'],
+            'reward' => (int) $row['reward'],
+        ] + ($locale === null ? [] : GameCatalog::texts(['i18n' => json_decode($row['texts'], true)], $locale));
+    }
+
     /** L'expédition de la semaine : la même pour tous, choisie à tour de rôle dans le catalogue. */
     public function expedition(User $user, ?string $locale = null): array
     {

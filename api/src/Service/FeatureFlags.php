@@ -5,9 +5,10 @@ namespace App\Service;
 use App\Entity\FeatureFlag;
 use App\Exception\ApiException;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
 /** Interrupteurs des modes. Un mode éteint disparaît de l'interface ET son API répond 404. */
-final class FeatureFlags
+final class FeatureFlags implements ResetInterface
 {
     /** Valeurs par défaut : seuls les modes terminés et testés sont allumés. */
     public const DEFAULTS = [
@@ -15,21 +16,26 @@ final class FeatureFlags
         'expeditions' => true,
         'infinite' => true,
         'arena' => true,
-        'lab' => false,
+        'lab' => true,
         'creator' => true,
-        'home' => false,
+        'home' => true,
         'founder_interest' => false,
         'payments' => false,
         'education' => false,
     ];
 
     /** Modes construits : les seuls qu'un admin peut allumer ou éteindre. */
-    public const READY = ['daily', 'expeditions', 'infinite', 'arena', 'creator'];
+    public const READY = ['daily', 'expeditions', 'infinite', 'arena', 'creator', 'lab', 'home', 'founder_interest', 'education'];
 
     /** @var array<string, bool>|null */
     private ?array $all = null;
 
     public function __construct(private readonly EntityManagerInterface $em) {}
+
+    public function reset(): void
+    {
+        $this->all = null;
+    }
 
     /** @return array<string, bool> */
     public function all(): array

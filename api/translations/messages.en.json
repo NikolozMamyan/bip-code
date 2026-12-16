@@ -46,5 +46,14 @@
   "creator.bad_start": "Put Bip on a free floor tile.",
   "creator.bad_traps": "A trap is misplaced.",
   "creator.bad_palette": "The forward block is required.",
-  "creator.bad_door": "One door only, with a code from 0 to 999 and the variable and open blocks."
+  "creator.bad_door": "One door only, with a code from 0 to 999 and the variable and open blocks.",
+  "error.item_locked": "This item is not unlocked yet.",
+  "error.project_gone": "This project cannot be found.",
+  "error.projects_full": "You have reached the limit of 50 projects.",
+  "error.name_invalid": "Pick a name of 2 to 40 characters: letters, digits and simple punctuation.",
+  "error.certificate_gone": "This certificate does not exist or is no longer public.",
+  "error.class_gone": "This class cannot be found.",
+  "error.class_full": "There are no seats left in this school.",
+  "error.license_ended": "The school licence has ended.",
+  "error.teacher_not_found": "No registered account with this code."
 }

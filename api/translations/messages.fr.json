@@ -46,5 +46,14 @@
   "creator.bad_start": "Place Bip sur une case de sol libre.",
   "creator.bad_traps": "Un piège est mal placé.",
   "creator.bad_palette": "Le bloc avancer est indispensable.",
-  "creator.bad_door": "Une seule porte, avec un code de 0 à 999 et les blocs variable et ouvrir."
+  "creator.bad_door": "Une seule porte, avec un code de 0 à 999 et les blocs variable et ouvrir.",
+  "error.item_locked": "Cet objet n'est pas encore débloqué.",
+  "error.project_gone": "Ce projet est introuvable.",
+  "error.projects_full": "Tu as atteint la limite de 50 projets.",
+  "error.name_invalid": "Choisis un nom de 2 à 40 caractères : lettres, chiffres et ponctuation simple.",
+  "error.certificate_gone": "Ce certificat n'existe pas ou n'est plus public.",
+  "error.class_gone": "Cette classe est introuvable.",
+  "error.class_full": "Il n'y a plus de place dans cet établissement.",
+  "error.license_ended": "La licence de l'établissement est terminée.",
+  "error.teacher_not_found": "Aucun compte inscrit avec ce code."
 }

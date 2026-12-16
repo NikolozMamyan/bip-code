@@ -48,6 +48,17 @@ export function WeekCard({ p }: { p: Progression }) {
         })}
       </span>
       <span>{t('week.goal', { n: p.streak.week, goal: p.streak.goal, rest: p.streak.restLeft })}</span>
+      {p.monthly && (
+        <div className="home-exp">
+          <strong>{t('week.monthly')} · {p.monthly.name}</strong>
+          <span>{p.monthly.story}</span>
+          <span className={p.monthly.completed ? 'ok' : ''}>
+            {t('week.tags.any', { count: p.monthly.target })} <small>{p.monthly.current}/{p.monthly.target}</small>
+            <i aria-hidden="true"><u style={{ width: `${(p.monthly.current / p.monthly.target) * 100}%` }} /></i>
+          </span>
+          <span className="v2-reward">{p.monthly.completed ? t('week.monthlyDone') : `+${p.monthly.reward} XP`}</span>
+        </div>
+      )}
       {e && (
         <div className="home-exp">
           <strong>{t('week.expedition')} · {e.name}</strong>

@@ -13,7 +13,7 @@ import { LevelPicker } from './LevelPicker'
 import { BlockCount, ConceptCard, ConsoleCard, Hints, MemoryCard, ObjectivesCard } from './Panels'
 import { Palette, ProgramList } from './ProgramEditor'
 import { GuideHand } from './GuideHand'
-import { Hearts, SessionTitle, UndoRedo } from './GameTools'
+import { Hearts, SessionTitle, ShortcutHelp, UndoRedo } from './GameTools'
 import { useShortcuts } from './useShortcuts'
 import { Bubble, FailOverlay, WinOverlay } from './StageOverlay'
 import type { Tutorial } from './useTutorial'
@@ -81,7 +81,7 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
           </section>
           <ObjectivesCard g={g} />
           <ConceptCard g={g} />
-          <section className="card card-hints"><Hints g={g} /></section>
+          {g.level!.content.hints.length > 0 && <section className="card card-hints"><Hints g={g} /></section>}
         </aside>
 
         <section className="scene" aria-label={t('game.scene')}>
@@ -89,7 +89,7 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
             <div className={`stage sky${failed ? ' stage-fail' : ''}`} ref={stageRef}>
               <StageBackdrop key={g.slug} theme={g.scene} color={c.color} seed={g.slug} />
               <div className="stage-tags">
-                <span className={`pill obj-pill${nOk === g.checks.length ? ' done' : ''}`}>{t('mission.objectivesShort', { ok: nOk, total: g.checks.length })}</span>
+                {g.checks.length > 0 && <span className={`pill obj-pill${nOk === g.checks.length ? ' done' : ''}`}>{t('mission.objectivesShort', { ok: nOk, total: g.checks.length })}</span>}
                 <span className="pill pill-sector">{c.sector}</span>
                 {g.session?.hearts !== undefined && <Hearts n={g.session.hearts} />}
                 {def.worlds.length > 1 && (
@@ -154,6 +154,7 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
               <button className="tap tool-btn" onClick={() => setZoom((z) => Math.min(2, z + 0.2))} aria-label={t('game.zoomIn')}>+</button>
             </div>
             <button className={`tap tool-btn wide${focus ? ' on' : ''}`} onClick={toggleFocus} aria-pressed={focus} title={t('game.focusHint')}>{t('game.focus')}</button>
+            <ShortcutHelp />
             <div className="speed" role="group" aria-label={t('game.speed')}>
               <span className="speed-label">{t('game.speed')}</span>
               {SPEED_KEYS.map((k, i) => (

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api/client'
 import type { AdminFlags, AdminInsights, Creation } from '../api/types'
+import { AdminEvents, AdminSchools } from './AdminExtras'
 import { useLevelNames } from './useProfile'
 import { useTrans } from '../i18n/useTrans'
 
@@ -36,6 +37,12 @@ export function AdminGame({ days }: { days: number }) {
     },
   })
   const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+  const describe = (a: AdminFlags['log'][number]) => {
+    if (a.action === 'creation') return `${t('admin.creation')} ${a.target} → ${t(`creator.status.${a.detail}`)}`
+    if (a.action === 'school' || a.action === 'teacher') return `${t(`admin.log.${a.action}`)} n° ${a.target}${a.detail ? ` · ${a.detail}` : ''}`
+    const name = a.action === 'monthly_event' ? `${t('admin.event.title')} ${a.target}` : t(`admin.flag.${a.target}`)
+    return `${name} → ${t(a.detail === 'on' ? 'admin.on' : 'admin.off')}`
+  }
   const rate = (c: { eligible: number; returned: number }) => (c.eligible ? `${Math.round((c.returned / c.eligible) * 100)} %` : null)
 
   return (
@@ -98,6 +105,9 @@ export function AdminGame({ days }: { days: number }) {
       )}
 
       <Moderation />
+      <AdminEvents />
+      <AdminSchools />
+      {data && <section className="adm-card"><h2>{t('admin.flag.founder_interest')}</h2><p>{t('admin.founderCount', { count: data.founderInterest })}</p></section>}
 
       {flags.data && (
         <section className="adm-card">
@@ -113,7 +123,7 @@ export function AdminGame({ days }: { days: number }) {
           {toggle.isError && <p className="form-error">{toggle.error.message}</p>}
           {flags.data.log.length > 0 && (
             <ul className="v2-list adm-log">
-              {flags.data.log.map((a, i) => <li key={i}>{new Date(a.at).toLocaleString(locale)} · {a.admin ?? '–'} · {a.action === 'creation' ? `${t('admin.creation')} ${a.target} → ${t(`creator.status.${a.detail}`)}` : `${t(`admin.flag.${a.target}`)} → ${t(a.detail === 'on' ? 'admin.on' : 'admin.off')}`}</li>)}
+              {flags.data.log.map((a, i) => <li key={i}>{new Date(a.at).toLocaleString(locale)} · {a.admin ?? '–'} · {describe(a)}</li>)}
             </ul>
           )}
         </section>

@@ -1,4 +1,6 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type CSSProperties } from 'react'
+import { api } from '../api/client'
 import type { Badge } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { Star } from '../components/Icons'
@@ -6,8 +8,10 @@ import { play } from '../game/sfx'
 import { useTrans } from '../i18n/useTrans'
 import { BadgeMedal } from './BadgeMedal'
 import { badgeLook } from './badges'
-import { certificateCode, tokenize } from './certificate'
+import { certificateCode, runnableCertificate, tokenize } from './certificate'
 import { HubTop } from './HubTop'
+import { downloadText } from './lab'
+import { ShareButton } from './ShareButton'
 import { useLevelNames, useProfile } from './useProfile'
 
 export function CertificatesScreen() {
@@ -62,12 +66,7 @@ function Certificate({ badge }: { badge: Badge }) {
   }
   function download() {
     play('stamp')
-    const url = URL.createObjectURL(new Blob([code + '\n'], { type: 'text/x-python;charset=utf-8' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `bipcode_${badge.id}_${locale}.py`
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadText(`bipcode_${badge.id}_${locale}.py`, runnableCertificate(code, t(`badges.${badge.id}.py`)))
   }
 
   return (
@@ -98,6 +97,39 @@ function Certificate({ badge }: { badge: Badge }) {
         <button className="hov tap btn-replay" onClick={copy}>{copied ? t('hub.copied') : t('hub.copy')}</button>
         <button className="hov tap btn-next" onClick={download}>{t('hub.download')}</button>
       </div>
+      <PublicLink badge={badge.id} />
     </article>
+  )
+}
+
+/** Lien public du certificat : rien n'est visible avant que le joueur le décide, et il peut revenir en arrière. */
+function PublicLink({ badge }: { badge: string }) {
+  const { t } = useTrans()
+  const { user } = useAuth()
+  const client = useQueryClient()
+  const shared = useQuery({ queryKey: ['certificates', user?.id], queryFn: () => api<{ shared: Record<string, string> }>('/me/certificates').then((r) => r.shared) })
+  const change = useMutation({
+    mutationFn: (on: boolean) => api(`/me/certificates/${badge}`, { method: on ? 'PUT' : 'DELETE' }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['certificates'] }),
+  })
+  if (!shared.data) return null
+  const code = shared.data[badge]
+  const link = `${window.location.origin}/#certificate/${code}`
+  return (
+    <div className="cert-public">
+      {code ? (
+        <>
+          <a className="link-btn" href={link}>{t('cert.see')}</a>
+          <ShareButton className="link-btn" text={t('cert.shareText', { name: t(`badges.${badge}.name`) })} url={link} label={t('cert.share')} />
+          <button className="link-btn" disabled={change.isPending} onClick={() => change.mutate(false)}>{t('cert.withdraw')}</button>
+        </>
+      ) : (
+        <>
+          <button className="link-btn" disabled={change.isPending} onClick={() => change.mutate(true)}>{t('cert.publish')}</button>
+          <small>{t('cert.publishHint', { name: user?.displayName ?? '' })}</small>
+        </>
+      )}
+      {change.isError && <p className="form-error" role="alert">{change.error.message}</p>}
+    </div>
   )
 }

@@ -22,6 +22,17 @@ function Lists() {
   const { t } = useTrans()
   const mine = useCreations('mine')
   const library = useCreations('library')
+  // Remix : le plateau d'une création devient le point de départ d'une nouvelle mission (à renommer et réussir soi-même)
+  const remix = useMutation({
+    mutationFn: (c: Creation) => api<Puzzle>(`/puzzles/${c.code}`),
+    onSuccess: (p) => {
+      const d = p.definition
+      const traps = d.worlds[0]?.trapsAt ?? []
+      const grid = d.map.map((r, y) => [...r].map((ch, x) => (traps.some(([a, b]) => a === x && b === y) ? '^' : ch)).join(''))
+      localStorage.setItem(KEY, JSON.stringify({ ...BLANK, grid, start: d.start, dir: d.dir ?? 0, doorCode: d.doorCode ?? 42, palette: PALETTE.filter((k) => d.palette.includes(k)) }))
+      goTo('creator', 'edit')
+    },
+  })
   return (
     <div className="hub creator">
       <HubTop title={t('creator.title')} />
@@ -37,12 +48,13 @@ function Lists() {
         <section className="v2-panel">
           <h2>{t('creator.library')}</h2>
           <p>{t('creator.libraryHint')}</p>
+          {remix.isError && <p className="form-error">{remix.error.message}</p>}
           {library.isError && <p className="form-error">{library.error.message}</p>}
           {library.data?.length === 0 && <p>{t('creator.libraryEmpty')}</p>}
           {!!library.data?.length && (
             <ul className="v2-list">
               {library.data.map((c) => (
-                <li key={c.code}><button className="tap" onClick={() => goTo('puzzle', c.code)}><b>{c.name}</b><span>{c.author ?? t('arena.unknown')}</span><span>{t('daily.players', { count: c.players })}</span></button></li>
+                <li key={c.code} className="lib-row"><button className="tap" onClick={() => goTo('puzzle', c.code)}><b>{c.name}</b><span>{c.author ?? t('arena.unknown')}</span><span>{t('daily.players', { count: c.players })}</span></button><button className="tap lib-remix" disabled={remix.isPending} onClick={() => remix.mutate(c)}>{t('creator.remix')}</button></li>
               ))}
             </ul>
           )}
