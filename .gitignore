@@ -8,3 +8,9 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+# Marketing - Production vidéo locale
+/marketing/
+/.claude/
+# Documentation de travail locale
+/CLAUDE.md
+/docs/
