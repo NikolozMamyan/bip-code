@@ -318,7 +318,6 @@
 }
 
 @media (max-width: 420px) {
-  .home-tools .lang-switch { display: none; }
   .p-card { flex-direction: column; text-align: center; }
   .p-id { align-items: center; }
   .home-hero { width: 190px; height: 180px; }

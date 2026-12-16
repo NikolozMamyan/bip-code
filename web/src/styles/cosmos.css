@@ -89,8 +89,10 @@
 @keyframes wa-sweep { to { transform: rotate(-58deg); } }
 
 /* Carte de la galaxie */
-.hub.map { height: 100dvh; }
-.map .hub-scroll { position: relative; z-index: 1; max-width: 620px; min-height: 0; scrollbar-width: thin; scrollbar-color: #3A3577 transparent; }
+/* « clip » et non « hidden » : centrer le monde en cours ne doit faire défiler que la liste, jamais l'écran */
+.hub.map { height: 100dvh; overflow: clip; }
+.map-space { position: absolute; inset: 0; overflow: hidden; overflow: clip; pointer-events: none; }
+.map .hub-scroll { position: relative; z-index: 1; max-width: 620px; min-height: 0; padding-top: 20px; -webkit-mask: linear-gradient(transparent, #000 20px); mask: linear-gradient(transparent, #000 20px); scrollbar-width: thin; scrollbar-color: #3A3577 transparent; }
 .map-galaxy { position: absolute; left: 50%; top: 54%; width: max(125vw, 105vh); aspect-ratio: 1; pointer-events: none; transform: translate(-50%, -50%) rotate(-14deg) scaleY(.64); background: radial-gradient(closest-side, rgba(214, 196, 255, .42), rgba(160, 120, 255, .24) 14%, rgba(95, 80, 220, .16) 46%, transparent); }
 .map-galaxy svg { width: 100%; height: 100%; opacity: .75; animation: spin 260s linear infinite; }
 .map-ship { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; padding: 10px 14px; border-radius: 20px; background: rgba(30, 25, 84, .82); }
@@ -130,7 +132,7 @@
 .map-world:focus-visible { outline: none; }
 .map-world:focus-visible .map-globe { outline: 3px solid #B6F36B; outline-offset: 4px; }
 @media (min-width: 900px) {
-  .map .hub-scroll { max-width: none; padding: 0 24px 16px; overflow: auto; }
+  .map .hub-scroll { max-width: none; padding: 20px 24px 16px; overflow: auto; }
   .map-ship { align-self: center; gap: 10px 22px; position: sticky; left: 0; }
   .map-road { flex: 1 0 440px; width: 100%; }
   .map-globe { width: 138px; height: 138px; }
@@ -162,7 +164,16 @@
 /* Accueil */
 .home .home-invite { background: #33225F; }
 .home-player-text span { white-space: nowrap; }
-@media (max-width: 420px) { .home-player-text b { display: none; } }
+/* Téléphone : un seul bouton, la langue vers laquelle on passe */
+@media (max-width: 560px) {
+  .home-top { gap: 6px; }
+  .home-tools .lang-switch { padding: 0; border: 0; background: none; }
+  .home-tools .lang-switch button.on { display: none; }
+  .home-tools .lang-switch button { flex-direction: column; gap: 3px; width: 44px; min-height: 48px; padding: 0; border: 2px solid #3A3577; border-radius: 14px; background: rgba(26, 23, 68, .85); color: #F3F1FF; font-size: 11px; line-height: 1; }
+  .home-tools .lang-switch .flag { opacity: 1; }
+}
+@media (max-width: 350px) { .home-top .home-stars { display: none; } }
+@media (max-width: 420px) { .home-player { flex: none; padding-right: 4px; } .home-player-text { display: none; } }
 
 /* Choix du monde, en haut de la carte des missions */
 .pick-worlds { position: relative; display: flex; gap: 4px; flex: none; padding: 4px 16px 10px; overflow-x: auto; scrollbar-width: none; }

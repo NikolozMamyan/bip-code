@@ -107,6 +107,7 @@ class Page {
     await this.cdp('Page.navigate', { url: this.origin + path })
   }
 
+  resize({ width, height }) { return this.cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }) }
   /** Change d'écran comme un lien du menu. */
   hash(h) { return this.eval((x) => { window.location.hash = x }, h) }
 

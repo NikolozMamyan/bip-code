@@ -289,6 +289,16 @@ test('carte de la galaxie, histoire d\'un monde, puis révision expliquée', asy
   await p.click('.intro-actions .btn-next')
   await p.click('.intro-actions .btn-next')
   await p.gone('.story')
+  // Le monde en cours est centré dans la liste, sans décaler l'écran
+  for (const [width, height] of [[375, 740], [1000, 480], [1366, 768]]) {
+    await p.resize({ width, height })
+    await p.open('/#home')
+    await p.see('.home-modes')
+    await p.hash('map')
+    await p.see('.map-world.here')
+    assert.deepEqual(await p.eval(() => [document.querySelector('.hub').scrollTop, document.querySelector('.hub').scrollLeft, document.querySelector('.hub-top').getBoundingClientRect().top]), [0, 0, 0])
+  }
+  await p.resize({ width: 375, height: 740 })
   // L'histoire ne revient pas toute seule
   await p.open('/#play/l-liste')
   await ready(p)

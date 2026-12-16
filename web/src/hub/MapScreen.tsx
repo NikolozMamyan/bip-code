@@ -126,8 +126,8 @@ const DUST = Array.from({ length: 620 }, (_, k) => {
 /** La galaxie qui tourne lentement derrière la route. */
 function Galaxy() {
   return (
-    <div className="map-galaxy" aria-hidden="true">
-      <svg viewBox="-60 -60 120 120">{DUST.map((d, k) => <circle key={k} cx={d.x.toFixed(2)} cy={d.y.toFixed(2)} r={d.r.toFixed(2)} fill={d.c} />)}</svg>
+    <div className="map-space" aria-hidden="true">
+      <div className="map-galaxy"><svg viewBox="-60 -60 120 120">{DUST.map((d, k) => <circle key={k} cx={d.x.toFixed(2)} cy={d.y.toFixed(2)} r={d.r.toFixed(2)} fill={d.c} />)}</svg></div>
     </div>
   )
 }
