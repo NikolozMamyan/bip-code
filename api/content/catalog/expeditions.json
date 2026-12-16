@@ -1,0 +1,166 @@
+{
+  "expeditions": [
+    {
+      "id": "signal",
+      "objectives": [
+        {
+          "tag": "any",
+          "count": 5
+        },
+        {
+          "tag": "loop",
+          "count": 3
+        },
+        {
+          "tag": "daily",
+          "count": 1
+        }
+      ],
+      "i18n": {
+        "fr": {
+          "name": "Le signal perdu",
+          "story": "Un vieux satellite répète le même message. Aide Bip à le capter."
+        },
+        "en": {
+          "name": "The lost signal",
+          "story": "An old satellite keeps repeating the same message. Help Bip pick it up."
+        }
+      }
+    },
+    {
+      "id": "repair",
+      "objectives": [
+        {
+          "tag": "any",
+          "count": 4
+        },
+        {
+          "tag": "debug",
+          "count": 2
+        },
+        {
+          "tag": "cond",
+          "count": 2
+        }
+      ],
+      "i18n": {
+        "fr": {
+          "name": "Atelier de réparation",
+          "story": "Des programmes se sont abîmés pendant le voyage. Trouve les erreurs."
+        },
+        "en": {
+          "name": "Repair workshop",
+          "story": "Some programs got damaged along the way. Find the mistakes."
+        }
+      }
+    },
+    {
+      "id": "records",
+      "objectives": [
+        {
+          "tag": "any",
+          "count": 4
+        },
+        {
+          "tag": "record",
+          "count": 2
+        },
+        {
+          "tag": "perfect",
+          "count": 3
+        }
+      ],
+      "i18n": {
+        "fr": {
+          "name": "Moteur léger",
+          "story": "Moins de blocs, moins de carburant : allège les programmes du vaisseau."
+        },
+        "en": {
+          "name": "Light engine",
+          "story": "Fewer blocks, less fuel: trim down the ship's programs."
+        }
+      }
+    },
+    {
+      "id": "storm",
+      "objectives": [
+        {
+          "tag": "any",
+          "count": 5
+        },
+        {
+          "tag": "multi",
+          "count": 3
+        },
+        {
+          "tag": "daily",
+          "count": 2
+        }
+      ],
+      "i18n": {
+        "fr": {
+          "name": "Tempête d'astéroïdes",
+          "story": "Rien n'est jamais à la même place : écris des programmes qui s'adaptent."
+        },
+        "en": {
+          "name": "Asteroid storm",
+          "story": "Nothing stays in the same place: write programs that adapt."
+        }
+      }
+    },
+    {
+      "id": "cargo",
+      "objectives": [
+        {
+          "tag": "any",
+          "count": 4
+        },
+        {
+          "tag": "limited",
+          "count": 3
+        },
+        {
+          "tag": "loop",
+          "count": 2
+        }
+      ],
+      "i18n": {
+        "fr": {
+          "name": "Soute pleine",
+          "story": "Peu de place à bord : chaque bloc compte."
+        },
+        "en": {
+          "name": "Full cargo hold",
+          "story": "Space is tight on board: every block counts."
+        }
+      }
+    },
+    {
+      "id": "scouts",
+      "objectives": [
+        {
+          "tag": "any",
+          "count": 5
+        },
+        {
+          "tag": "infinite",
+          "count": 3
+        },
+        {
+          "tag": "cond",
+          "count": 2
+        }
+      ],
+      "i18n": {
+        "fr": {
+          "name": "Éclaireurs",
+          "story": "Bip cartographie un secteur inconnu. Accompagne-le."
+        },
+        "en": {
+          "name": "Scouts",
+          "story": "Bip is mapping an unknown sector. Go along."
+        }
+      }
+    }
+  ]
+}

@@ -100,9 +100,25 @@ class SimEnd {
 const condMsg = (c: CondKey | undefined) => msg(`code.cond.${c ?? 'notArr'}`)
 const boolMsg = (b: boolean) => msg(b ? 'common.true' : 'common.false')
 
-export function simulate(def: LevelDefinition, prog: Program, w: World): SimResult {
+/** Définition telle que jouée dans un tirage : il peut avoir sa propre carte et sa propre orientation de départ. */
+export function worldDef(def: LevelDefinition, w: World): LevelDefinition {
+  // L'API renvoie un tirage vide sous la forme [] : [].map est une fonction, pas une carte
+  const map = Array.isArray(w.map) ? w.map : undefined
+  if (!map && !w.start && w.dir === undefined) return def
+  return { ...def, map: map ?? def.map, start: w.start ?? def.start, dir: w.dir ?? def.dir }
+}
+
+/** Coût d'exécution : nombre d'actions de Bip, additionné sur tous les tirages. */
+export function programCost(def: LevelDefinition, prog: Program): number {
+  const worlds = def.worlds.length ? def.worlds : [{}]
+  return worlds.reduce((n, w) => n + (simulate(def, prog, w).frames.at(-1)?.t ?? 0), 0)
+}
+
+export function simulate(base: LevelDefinition, prog: Program, w: World): SimResult {
+  const def = worldDef(base, w)
+  const startDir = def.dir ?? 0
   const s = {
-    x: def.start[0], y: def.start[1], dir: 0, rot: 0, door: false,
+    x: def.start[0], y: def.start[1], dir: startDir, rot: startDir * 90, door: false,
     got: {} as Record<string, true>, vars: {} as Record<string, number>, loops: {} as Record<string, string | number>,
     t: 0, power: false, launched: false, zapped: [] as number[], boom: null as [number, number] | null,
   }

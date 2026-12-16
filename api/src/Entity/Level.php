@@ -72,13 +72,18 @@ class Level
      */
     public function localizedContent(string $locale): array
     {
-        $i18n = $this->content['i18n'] ?? [];
+        return self::localize($this->content, $locale);
+    }
+
+    public static function localize(array $raw, string $locale): array
+    {
+        $i18n = $raw['i18n'] ?? [];
         $texts = $i18n[$locale] ?? $i18n['en'] ?? [];
-        $content = array_diff_key($this->content, ['i18n' => true]) + array_diff_key($texts, ['checks' => true]);
+        $content = array_diff_key($raw, ['i18n' => true]) + array_diff_key($texts, ['checks' => true]);
         $content['checks'] = array_map(
             static fn (array $check, int $i) => ['t' => $texts['checks'][$i] ?? '', 'rule' => $check['rule']],
-            $this->content['checks'] ?? [],
-            array_keys($this->content['checks'] ?? []),
+            $raw['checks'] ?? [],
+            array_keys($raw['checks'] ?? []),
         );
 
         return $content;
@@ -87,9 +92,14 @@ class Level
     /** 3 étoiles = solution optimale, 2 = jusqu'à 2 blocs de plus, sinon 1. */
     public function starsFor(int $blockCount): int
     {
+        return self::stars($blockCount, $this->optimalBlocks);
+    }
+
+    public static function stars(int $blockCount, int $optimal): int
+    {
         return match (true) {
-            $blockCount <= $this->optimalBlocks => 3,
-            $blockCount <= $this->optimalBlocks + 2 => 2,
+            $blockCount <= $optimal => 3,
+            $blockCount <= $optimal + 2 => 2,
             default => 1,
         };
     }

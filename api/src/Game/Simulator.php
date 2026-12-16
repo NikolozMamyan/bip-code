@@ -8,6 +8,9 @@ namespace App\Game;
  */
 final class Simulator
 {
+    /** À incrémenter si une règle change : les défis partagés gardent la version avec laquelle ils ont été créés. */
+    public const ENGINE_VERSION = 1;
+
     private const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
     private const MAX_STEPS = 300;
     private const DEFAULT_PATTERN = '-~*';
@@ -23,6 +26,8 @@ final class Simulator
     private bool $door;
     private array $got;
     private array $vars;
+    /** @var array<int, array{0: int, 1: int, 2: int}> */
+    private array $path;
     private int $steps;
     private int $total;
     /** Temps du monde : une unité par action de Bip (drones et tourelles bougent avec). */
@@ -36,24 +41,28 @@ final class Simulator
     /** Vrai seulement si le programme réussit dans TOUS les mondes (tirages) du niveau. */
     public function runAllWorlds(array $definition, array $program): SimulationResult
     {
-        foreach ($definition['worlds'] ?? [[]] as $world) {
+        $cost = 0;
+        foreach (($definition['worlds'] ?? []) ?: [[]] as $world) {
             $result = $this->run($definition, $program, $world);
             if (!$result->success) {
                 return $result;
             }
+            $cost += $result->cost;
         }
 
-        return new SimulationResult(true);
+        return new SimulationResult(true, '', $cost);
     }
 
     public function run(array $definition, array $program, array $world): SimulationResult
     {
-        $this->map = $definition['map'];
-        $this->start = $definition['start'];
+        // Un tirage peut avoir sa propre carte (missions « autonomie ») et sa propre orientation de départ
+        $this->map = $world['map'] ?? $definition['map'];
+        $this->start = $world['start'] ?? $definition['start'];
         $this->doorCode = $world['code'] ?? $definition['doorCode'] ?? 0;
         $this->world = $world;
         [$this->x, $this->y] = $this->start;
-        $this->dir = 0;
+        $this->dir = $world['dir'] ?? $definition['dir'] ?? 0;
+        $this->path = [];
         $this->door = false;
         $this->got = [];
         $this->vars = [];
@@ -66,16 +75,30 @@ final class Simulator
         $this->turrets = $definition['turrets'] ?? [];
         $this->drones = $definition['drones'] ?? [];
 
+        $this->mark();
         try {
             $this->runList($program);
             if ($this->at($this->x, $this->y) === 'exit') {
-                return new SimulationResult(false, sprintf('Il manque %d cristal(aux). Bip doit tous les ramasser avant la sortie.', $this->total - \count($this->got)));
+                return $this->result(false, 'missingCrystals');
             }
 
-            return new SimulationResult(false, "Le programme est fini… mais Bip n'est pas sur la sortie. Il manque des instructions ?");
+            return $this->result(false, 'notOnExit');
         } catch (SimulationEnd $end) {
-            return new SimulationResult($end->success, $end->getMessage());
+            return $this->result($end->success, $end->getMessage());
         }
+    }
+
+    private function result(bool $success, string $reason): SimulationResult
+    {
+        $this->mark();
+
+        return new SimulationResult($success, $reason, $this->t, $this->path);
+    }
+
+    /** Position de Bip à l'instant t (la dernière connue pour cet instant) : sert aux tests de parité et au coût d'exécution. */
+    private function mark(): void
+    {
+        $this->path[$this->t] = [$this->x, $this->y, $this->dir];
     }
 
     public static function cellType(array $map, array $start, array $world, int $x, int $y): string
@@ -202,7 +225,7 @@ final class Simulator
     private function danger(?int $px = null, ?int $py = null): void
     {
         if ($this->inBeam($this->x, $this->y, static fn (string $st) => $st === '*')) {
-            $this->stop(false, 'Bip a été touché par le rayon de la tourelle. Observe quand elle tire.');
+            $this->stop(false, 'laser');
         }
         $crossed = false;
         if ($px !== null) {
@@ -213,13 +236,14 @@ final class Simulator
             }
         }
         if ($this->droneAt($this->x, $this->y) !== null || $crossed) {
-            $this->stop(false, 'Le drone a attrapé Bip ! Observe sa ronde avant de passer.');
+            $this->stop(false, 'drone');
         }
     }
 
     private function pass(?int $px = null, ?int $py = null): void
     {
         ++$this->t;
+        $this->mark();
         $this->danger($px, $py);
     }
 
@@ -251,7 +275,7 @@ final class Simulator
     private function tick(): void
     {
         if (++$this->steps > self::MAX_STEPS) {
-            $this->stop(false, "Boucle infinie ! Bip répète sans jamais s'arrêter. Vérifie ce qu'il y a dans ta boucle.");
+            $this->stop(false, 'infinite');
         }
     }
 
@@ -259,18 +283,18 @@ final class Simulator
     {
         $t = $this->at($x, $y);
         if (self::isSolid($t)) {
-            $this->stop(false, 'Bip a foncé dans un mur. Vérifie le nombre de pas et le sens des virages.');
+            $this->stop(false, 'wall');
         }
         if ($t === 'door' && !$this->door) {
-            $this->stop(false, 'La porte est encore fermée ! Appelle ouvrir_porte() quand Bip est juste devant elle.');
+            $this->stop(false, 'doorClosed');
         }
         [$px, $py] = [$this->x, $this->y];
         $this->x = $x;
         $this->y = $y;
         match ($t) {
-            'void' => $this->stop(false, 'Bip est tombé dans le vide… Compte bien les cases avant de tourner.'),
-            'pit' => $this->stop(false, 'Le pont était cassé ! Bip doit regarder la couleur du feu avant de choisir son chemin.'),
-            'trap' => $this->stop(false, "Bip a marché sur un piège. Quand il y en a un devant lui, il faut sauter() par-dessus."),
+            'void' => $this->stop(false, 'void'),
+            'pit' => $this->stop(false, 'pit'),
+            'trap' => $this->stop(false, 'trap'),
             default => null,
         };
         $this->danger();
@@ -338,7 +362,7 @@ final class Simulator
             case 'jump':
                 $mid = $this->at($this->x + $dx, $this->y + $dy);
                 if (self::isSolid($mid) || ($mid === 'door' && !$this->door)) {
-                    $this->stop(false, 'Impossible de sauter par-dessus un mur ou une porte fermée.');
+                    $this->stop(false, 'jumpWall');
                 }
                 $this->enter($this->x + 2 * $dx, $this->y + 2 * $dy);
                 break;
@@ -352,7 +376,7 @@ final class Simulator
                 break;
             case 'activate':
                 if ($this->front() !== 'gear') {
-                    $this->stop(false, "Il n'y a pas de roue dentée juste devant Bip.");
+                    $this->stop(false, 'noGear');
                 }
                 $this->power = true;
                 $this->pass();
@@ -365,20 +389,20 @@ final class Simulator
             case 'zap':
                 $i = $this->droneInSight();
                 if ($i === null) {
-                    $this->stop(false, 'Zap dans le vide : aucun drone en vue devant Bip.');
+                    $this->stop(false, 'noDrone');
                 }
                 $this->zapped[] = $i;
                 $this->pass();
                 break;
             case 'open':
                 if ($this->front() !== 'door') {
-                    $this->stop(false, "Il n'y a pas de porte juste devant Bip. Avance d'abord jusqu'à elle.");
+                    $this->stop(false, 'noDoor');
                 }
                 if (!\array_key_exists('code', $this->vars)) {
-                    $this->stop(false, "Erreur : la variable code n'existe pas encore. Déclare-la (code = …) avant d'ouvrir la porte.");
+                    $this->stop(false, 'noVar');
                 }
                 if ($this->vars['code'] !== $this->doorCode) {
-                    $this->stop(false, sprintf('Code refusé : la variable code vaut %d, mais la porte attend %d.', $this->vars['code'], $this->doorCode));
+                    $this->stop(false, 'wrongCode');
                 }
                 $this->door = true;
                 $this->pass();

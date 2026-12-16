@@ -24,6 +24,7 @@ final class AccountService
         private readonly AuthSessionRepository $sessions,
         private readonly UserPasswordHasherInterface $hasher,
         private readonly TranslatorInterface $translator,
+        private readonly EventLog $events,
     ) {}
 
     public function createGuest(): User
@@ -31,6 +32,7 @@ final class AccountService
         $user = new User($this->translator->trans('guest.name', ['%number%' => sprintf('%04d', random_int(0, 9999))]));
         $this->em->persist($user);
         $this->em->flush();
+        $this->events->log('guest_created', $user);
 
         return $user;
     }
@@ -47,6 +49,7 @@ final class AccountService
         $user->register($email, $this->hasher->hashPassword($user, $password), trim($displayName));
         $this->em->persist($user);
         $this->em->flush();
+        $this->events->log('account_created', $user, null, null, $guest ? 'from_guest' : 'direct');
 
         return $user;
     }
@@ -107,6 +110,32 @@ final class AccountService
         if (!$guest->isGuest() || $guest === $account) {
             return 0;
         }
+
+        return $this->em->wrapInTransaction(fn () => $this->merge($guest, $account));
+    }
+
+    /** Tables rattachées à un joueur : les lignes en double (même récompense, même badge, même jour…) restent à l'invité et partent avec lui. */
+    private const OWNED = [
+        'xp_event' => 'user_id', 'user_badge' => 'user_id', 'player_activity' => 'user_id', 'puzzle_result' => 'user_id',
+        'survival_run' => 'user_id', 'game_event' => 'user_id', 'visit' => 'user_id', 'puzzle' => 'owner_id',
+    ];
+
+    private function merge(User $guest, User $account): int
+    {
+        $db = $this->em->getConnection();
+        $ids = ['a' => $account->getId(), 'g' => $guest->getId()];
+        // Puzzle joué par les deux : on garde le meilleur score avant de déplacer le reste
+        $db->executeStatement(<<<'SQL'
+            UPDATE puzzle_result mine JOIN puzzle_result theirs ON theirs.puzzle_id = mine.puzzle_id AND theirs.user_id = :g
+            SET mine.program = theirs.program, mine.stars = theirs.stars, mine.cost = theirs.cost, mine.blocks = theirs.blocks
+            WHERE mine.user_id = :a AND (theirs.blocks < mine.blocks OR (theirs.blocks = mine.blocks AND theirs.cost < mine.cost))
+            SQL, $ids);
+        foreach (self::OWNED as $table => $column) {
+            $db->executeStatement("UPDATE IGNORE $table SET $column = :a WHERE $column = :g", $ids);
+        }
+        // Une seule série Survie en cours
+        $db->executeStatement('UPDATE survival_run r JOIN (SELECT MAX(id) AS id FROM survival_run WHERE user_id = :a AND active = 1) k SET r.active = 0 WHERE r.user_id = :a AND r.active = 1 AND r.id <> k.id', ['a' => $account->getId()]);
+
         $existing = [];
         foreach ($this->progress->findForUser($account) as $p) {
             $existing[$p->getLevel()->getId()] = $p;

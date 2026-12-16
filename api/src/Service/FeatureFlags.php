@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Service;
+
+use App\Entity\FeatureFlag;
+use App\Exception\ApiException;
+use Doctrine\ORM\EntityManagerInterface;
+
+/** Interrupteurs des modes. Un mode éteint disparaît de l'interface ET son API répond 404. */
+final class FeatureFlags
+{
+    /** Valeurs par défaut : seuls les modes terminés et testés sont allumés. */
+    public const DEFAULTS = [
+        'daily' => true,
+        'expeditions' => true,
+        'infinite' => true,
+        'arena' => false,
+        'lab' => false,
+        'creator' => false,
+        'home' => false,
+        'founder_interest' => false,
+        'payments' => false,
+        'education' => false,
+    ];
+
+    /** @var array<string, bool>|null */
+    private ?array $all = null;
+
+    public function __construct(private readonly EntityManagerInterface $em) {}
+
+    /** @return array<string, bool> */
+    public function all(): array
+    {
+        if ($this->all === null) {
+            $this->all = self::DEFAULTS;
+            foreach ($this->em->getRepository(FeatureFlag::class)->findAll() as $f) {
+                if (isset(self::DEFAULTS[$f->getName()])) {
+                    $this->all[$f->getName()] = $f->isEnabled();
+                }
+            }
+        }
+
+        return $this->all;
+    }
+
+    public function isOn(string $name): bool
+    {
+        return $this->all()[$name] ?? false;
+    }
+
+    public function require(string $name): void
+    {
+        if (!$this->isOn($name)) {
+            throw new ApiException(404, 'feature_disabled', 'error.feature_disabled');
+        }
+    }
+
+    public function set(string $name, bool $enabled): void
+    {
+        $flag = $this->em->find(FeatureFlag::class, $name) ?? new FeatureFlag($name, $enabled);
+        $flag->setEnabled($enabled);
+        $this->em->persist($flag);
+        $this->em->flush();
+        $this->all = null;
+    }
+}

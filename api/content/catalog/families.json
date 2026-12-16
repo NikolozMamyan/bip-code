@@ -1,0 +1,664 @@
+{
+  "families": [
+    {
+      "id": "route",
+      "color": "#5FD3FF",
+      "scene": "world1",
+      "skill": "sequence",
+      "learnedWith": null,
+      "rules": [
+        {
+          "type": "won"
+        }
+      ],
+      "i18n": {
+        "fr": {
+          "concept": "Séquences",
+          "names": [
+            "Couloir de service",
+            "Passerelle oubliée",
+            "Conduite secrète",
+            "Chemin de ronde",
+            "Quai désert"
+          ],
+          "sector": "Secteur inconnu · Passerelles",
+          "intro": "Nouvelle zone repérée ! Je suis tes instructions dans l'ordre, une par une.",
+          "mission": "Ramasse tous les cristaux puis rejoins la sortie.",
+          "conceptTitle": "L'ordre compte",
+          "conceptText": "Un programme se lit de haut en bas. Compte les cases, puis tourne du point de vue de Bip.",
+          "example": [
+            {
+              "t": "avancer(3)",
+              "d": 0
+            },
+            {
+              "t": "gauche()",
+              "d": 0
+            },
+            {
+              "t": "avancer(2)",
+              "d": 0
+            }
+          ],
+          "learned": "Découper un trajet en étapes simples : c'est la base de tout programme.",
+          "hints": [
+            "Compte les cases jusqu'au premier virage.",
+            "Pour tourner, imagine que tu es à la place de Bip.",
+            "Alterne : avancer, tourner, avancer… jusqu'à la sortie."
+          ],
+          "checks": [
+            "Ramasse les cristaux et atteins la sortie"
+          ]
+        },
+        "en": {
+          "concept": "Sequences",
+          "names": [
+            "Service corridor",
+            "Forgotten walkway",
+            "Secret duct",
+            "Patrol path",
+            "Empty dock"
+          ],
+          "sector": "Unknown sector · Walkways",
+          "intro": "New area spotted! I follow your instructions in order, one by one.",
+          "mission": "Collect every crystal, then reach the exit.",
+          "conceptTitle": "Order matters",
+          "conceptText": "A program reads from top to bottom. Count the squares, then turn from Bip's point of view.",
+          "example": [
+            {
+              "t": "move(3)",
+              "d": 0
+            },
+            {
+              "t": "left()",
+              "d": 0
+            },
+            {
+              "t": "move(2)",
+              "d": 0
+            }
+          ],
+          "learned": "Breaking a path into simple steps: that's the basis of every program.",
+          "hints": [
+            "Count the squares up to the first bend.",
+            "To turn, imagine you are in Bip's place.",
+            "Alternate: move, turn, move… all the way to the exit."
+          ],
+          "checks": [
+            "Collect the crystals and reach the exit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "stairs",
+      "color": "#B9A6FF",
+      "scene": "world1",
+      "skill": "loops",
+      "learnedWith": "tuto-boucles",
+      "rules": [
+        {
+          "type": "has",
+          "block": "repeat"
+        },
+        {
+          "type": "won"
+        }
+      ],
+      "i18n": {
+        "fr": {
+          "concept": "Boucles",
+          "names": [
+            "Escalier orbital",
+            "Marches de givre",
+            "Pont en pointillés",
+            "Échelle de maintenance",
+            "Spirale de quartz"
+          ],
+          "sector": "Secteur inconnu · Niveaux",
+          "intro": "Tiens, ce chemin se ressemble… Je vois un motif qui revient !",
+          "mission": "Trouve le motif qui se répète et rejoins la sortie avec peu de blocs.",
+          "conceptTitle": "Répéter un motif",
+          "conceptText": "Quand les mêmes instructions reviennent, range-les une seule fois dans « répéter ».",
+          "example": [
+            {
+              "t": "répéter 3 fois :",
+              "d": 0
+            },
+            {
+              "t": "avancer(1)",
+              "d": 1
+            },
+            {
+              "t": "droite()",
+              "d": 1
+            }
+          ],
+          "learned": "Repérer un motif évite d'écrire dix fois la même chose.",
+          "hints": [
+            "Regarde une seule marche : quelles instructions la font monter ou descendre ?",
+            "À la fin du motif, Bip doit regarder dans la même direction qu'au début.",
+            "Compte combien de fois le motif revient. Deux motifs différents : deux boucles."
+          ],
+          "checks": [
+            "Utilise une boucle « répéter »",
+            "Atteins la sortie"
+          ]
+        },
+        "en": {
+          "concept": "Loops",
+          "names": [
+            "Orbital staircase",
+            "Frost steps",
+            "Dotted bridge",
+            "Maintenance ladder",
+            "Quartz spiral"
+          ],
+          "sector": "Unknown sector · Levels",
+          "intro": "Hey, this path looks familiar… I can see a pattern coming back!",
+          "mission": "Find the repeating pattern and reach the exit with few blocks.",
+          "conceptTitle": "Repeating a pattern",
+          "conceptText": "When the same instructions come back, put them once inside \"repeat\".",
+          "example": [
+            {
+              "t": "repeat 3 times:",
+              "d": 0
+            },
+            {
+              "t": "move(1)",
+              "d": 1
+            },
+            {
+              "t": "right()",
+              "d": 1
+            }
+          ],
+          "learned": "Spotting a pattern saves you from writing the same thing ten times.",
+          "hints": [
+            "Look at just one step: which instructions climb or go down it?",
+            "At the end of the pattern, Bip must face the same way as at the start.",
+            "Count how many times the pattern comes back. Two different patterns: two loops."
+          ],
+          "checks": [
+            "Use a \"repeat\" loop",
+            "Reach the exit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "code",
+      "color": "#FFD25E",
+      "scene": "tutorial",
+      "skill": "variables",
+      "learnedWith": "w1-code",
+      "rules": [
+        {
+          "type": "has",
+          "block": "read"
+        },
+        {
+          "type": "won"
+        }
+      ],
+      "i18n": {
+        "fr": {
+          "concept": "Variables",
+          "names": [
+            "Sas verrouillé",
+            "Chambre forte",
+            "Porte du relais",
+            "Archives scellées"
+          ],
+          "sector": "Secteur inconnu · Sas",
+          "intro": "Cette porte change de code à chaque essai. Heureusement, le terminal l'affiche !",
+          "mission": "Lis le code du terminal, ouvre la porte et rejoins la sortie, quel que soit le code.",
+          "conceptTitle": "Lire une valeur",
+          "conceptText": "La variable « code » garde ce que le terminal affiche. Ton programme marche alors avec n'importe quel code.",
+          "example": [
+            {
+              "t": "code = lire_terminal()",
+              "d": 0
+            },
+            {
+              "t": "avancer(2)",
+              "d": 0
+            },
+            {
+              "t": "ouvrir_porte()",
+              "d": 0
+            }
+          ],
+          "learned": "Une variable permet d'utiliser une valeur qu'on ne connaît pas à l'avance.",
+          "hints": [
+            "Le code change à chaque tirage : impossible de le deviner.",
+            "Lis le terminal avant d'arriver à la porte.",
+            "Arrête-toi juste devant la porte, ouvre, puis continue."
+          ],
+          "checks": [
+            "Lis le code du terminal",
+            "Passe la porte dans tous les tirages"
+          ]
+        },
+        "en": {
+          "concept": "Variables",
+          "names": [
+            "Locked airlock",
+            "Vault",
+            "Relay door",
+            "Sealed archives"
+          ],
+          "sector": "Unknown sector · Airlocks",
+          "intro": "This door changes its code on every try. Luckily, the terminal shows it!",
+          "mission": "Read the code from the terminal, open the door and reach the exit, whatever the code.",
+          "conceptTitle": "Reading a value",
+          "conceptText": "The variable \"code\" keeps what the terminal shows. Your program then works with any code.",
+          "example": [
+            {
+              "t": "code = read_terminal()",
+              "d": 0
+            },
+            {
+              "t": "move(2)",
+              "d": 0
+            },
+            {
+              "t": "open_door()",
+              "d": 0
+            }
+          ],
+          "learned": "A variable lets you use a value you don't know in advance.",
+          "hints": [
+            "The code changes on every draw: you can't guess it.",
+            "Read the terminal before you get to the door.",
+            "Stop right in front of the door, open it, then carry on."
+          ],
+          "checks": [
+            "Read the code from the terminal",
+            "Get through the door in every draw"
+          ]
+        }
+      }
+    },
+    {
+      "id": "traps",
+      "color": "#FF9A7E",
+      "scene": "tutorial",
+      "skill": "conditions",
+      "learnedWith": "tuto-defi",
+      "rules": [
+        {
+          "type": "has",
+          "block": "cond"
+        },
+        {
+          "type": "won"
+        }
+      ],
+      "i18n": {
+        "fr": {
+          "concept": "Conditions",
+          "names": [
+            "Couloir capricieux",
+            "Dalles mouvantes",
+            "Pont piégé",
+            "Allée des surprises"
+          ],
+          "sector": "Secteur inconnu · Couloir piégé",
+          "intro": "Les pièges bougent entre deux essais ! Il faut que je regarde devant moi.",
+          "mission": "Traverse le couloir, où que soient les pièges.",
+          "conceptTitle": "Regarder avant d'agir",
+          "conceptText": "Une condition choisit quoi faire selon ce que Bip voit. Dans une boucle, il vérifie à chaque pas.",
+          "example": [
+            {
+              "t": "tant que non arrivé :",
+              "d": 0
+            },
+            {
+              "t": "si piège devant :",
+              "d": 1
+            },
+            {
+              "t": "sauter()",
+              "d": 2
+            }
+          ],
+          "learned": "Un programme qui observe marche dans des situations que tu n'as pas prévues.",
+          "hints": [
+            "Compter les cases ne suffit pas : les pièges changent de place.",
+            "Fais avancer Bip d'une seule case à la fois, dans une boucle.",
+            "Piège devant : sauter. Sinon : avancer d'une case."
+          ],
+          "checks": [
+            "Utilise une condition",
+            "Traverse dans tous les tirages"
+          ]
+        },
+        "en": {
+          "concept": "Conditions",
+          "names": [
+            "Fickle corridor",
+            "Shifting tiles",
+            "Trapped bridge",
+            "Surprise alley"
+          ],
+          "sector": "Unknown sector · Trapped corridor",
+          "intro": "The traps move between tries! I need to look ahead.",
+          "mission": "Cross the corridor, wherever the traps are.",
+          "conceptTitle": "Look before you act",
+          "conceptText": "A condition picks what to do based on what Bip sees. Inside a loop, it checks at every step.",
+          "example": [
+            {
+              "t": "while not arrived:",
+              "d": 0
+            },
+            {
+              "t": "if trap ahead:",
+              "d": 1
+            },
+            {
+              "t": "jump()",
+              "d": 2
+            }
+          ],
+          "learned": "A program that observes works in situations you didn't plan for.",
+          "hints": [
+            "Counting squares isn't enough: the traps move.",
+            "Move Bip one square at a time, inside a loop.",
+            "Trap ahead: jump. Otherwise: move one square."
+          ],
+          "checks": [
+            "Use a condition",
+            "Get across in every draw"
+          ]
+        }
+      }
+    },
+    {
+      "id": "maze",
+      "color": "#57E389",
+      "scene": "world1",
+      "skill": "algorithms",
+      "learnedWith": "w1-labyrinthe",
+      "rules": [
+        {
+          "type": "has",
+          "block": "loopwhile"
+        },
+        {
+          "type": "has",
+          "block": "cond"
+        },
+        {
+          "type": "won"
+        }
+      ],
+      "i18n": {
+        "fr": {
+          "concept": "Algorithmes",
+          "names": [
+            "Trois couloirs",
+            "Spirale inconnue",
+            "Galeries jumelles",
+            "Dédale variable"
+          ],
+          "sector": "Secteur inconnu · Labyrinthes",
+          "intro": "Trois labyrinthes, un seul programme. On trouve la règle qui marche partout ?",
+          "mission": "Écris un seul programme qui sort Bip des trois labyrinthes.",
+          "conceptTitle": "Une règle qui marche partout",
+          "conceptText": "Un algorithme ne compte pas les cases d'une carte : il dit comment réagir, carte après carte.",
+          "example": [
+            {
+              "t": "tant que non arrivé :",
+              "d": 0
+            },
+            {
+              "t": "si mur devant :",
+              "d": 1
+            },
+            {
+              "t": "droite()",
+              "d": 2
+            }
+          ],
+          "learned": "Un bon algorithme résout toute une famille de problèmes, pas un seul.",
+          "hints": [
+            "Regarde les trois cartes : Bip tourne-t-il toujours du même côté ?",
+            "Teste ce qu'il y a devant Bip à chaque pas.",
+            "Mur devant : tourner. Sinon : avancer d'une case."
+          ],
+          "checks": [
+            "Utilise une boucle « tant que »",
+            "Réagis avec une condition",
+            "Sors des trois labyrinthes"
+          ]
+        },
+        "en": {
+          "concept": "Algorithms",
+          "names": [
+            "Three corridors",
+            "Unknown spiral",
+            "Twin galleries",
+            "Changing maze"
+          ],
+          "sector": "Unknown sector · Mazes",
+          "intro": "Three mazes, one program. Shall we find the rule that works everywhere?",
+          "mission": "Write a single program that gets Bip out of all three mazes.",
+          "conceptTitle": "A rule that works everywhere",
+          "conceptText": "An algorithm doesn't count the squares of one map: it says how to react, map after map.",
+          "example": [
+            {
+              "t": "while not arrived:",
+              "d": 0
+            },
+            {
+              "t": "if wall ahead:",
+              "d": 1
+            },
+            {
+              "t": "right()",
+              "d": 2
+            }
+          ],
+          "learned": "A good algorithm solves a whole family of problems, not just one.",
+          "hints": [
+            "Look at the three maps: does Bip always turn the same way?",
+            "Test what's in front of Bip at every step.",
+            "Wall ahead: turn. Otherwise: move one square."
+          ],
+          "checks": [
+            "Use a \"while\" loop",
+            "React with a condition",
+            "Get out of all three mazes"
+          ]
+        }
+      }
+    },
+    {
+      "id": "laser",
+      "color": "#FF7E67",
+      "scene": "world2",
+      "skill": "timing",
+      "learnedWith": "f-tourelle",
+      "rules": [
+        {
+          "type": "won"
+        }
+      ],
+      "i18n": {
+        "fr": {
+          "concept": "Synchronisation",
+          "names": [
+            "Rayons croisés",
+            "Garde rouge",
+            "Couloir de tir",
+            "Pulsation"
+          ],
+          "sector": "Secteur inconnu · Tourelles",
+          "intro": "Ces tourelles tirent en rythme. Observons avant d'y aller.",
+          "mission": "Passe sous les tourelles sans te faire toucher.",
+          "conceptTitle": "Choisir le bon moment",
+          "conceptText": "Chaque action de Bip dure un temps : un pas, un virage, une attente. Les tourelles suivent leur motif en même temps.",
+          "example": [
+            {
+              "t": "attendre(2)",
+              "d": 0
+            },
+            {
+              "t": "avancer(4)",
+              "d": 0
+            }
+          ],
+          "learned": "Synchroniser des actions, c'est ce que font les robots d'usine et les feux de circulation.",
+          "hints": [
+            "Utilise « Étape » pour voir à quel moment chaque tourelle tire.",
+            "Attends juste avant la case dangereuse, pas dessous.",
+            "Si le rythme change à chaque tirage, il faut une condition « rayon devant »."
+          ],
+          "checks": [
+            "Atteins la sortie sans être touché"
+          ]
+        },
+        "en": {
+          "concept": "Timing",
+          "names": [
+            "Crossed beams",
+            "Red guard",
+            "Firing lane",
+            "Pulse"
+          ],
+          "sector": "Unknown sector · Turrets",
+          "intro": "These turrets fire in rhythm. Let's watch before we go.",
+          "mission": "Get past the turrets without being hit.",
+          "conceptTitle": "Picking the right moment",
+          "conceptText": "Every action takes one unit of time: a step, a turn, a wait. The turrets follow their pattern at the same time.",
+          "example": [
+            {
+              "t": "wait(2)",
+              "d": 0
+            },
+            {
+              "t": "move(4)",
+              "d": 0
+            }
+          ],
+          "learned": "Synchronising actions is what factory robots and traffic lights do.",
+          "hints": [
+            "Use \"Step\" to see when each turret fires.",
+            "Wait just before the dangerous square, not under it.",
+            "If the rhythm changes on every draw, you need a \"beam ahead\" condition."
+          ],
+          "checks": [
+            "Reach the exit without being hit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "drones",
+      "color": "#FF8FD0",
+      "scene": "world2",
+      "skill": "sensors",
+      "learnedWith": "f-patrouille",
+      "rules": [
+        {
+          "type": "has",
+          "block": "zap"
+        },
+        {
+          "type": "won"
+        }
+      ],
+      "i18n": {
+        "fr": {
+          "concept": "Capteurs",
+          "names": [
+            "Essaim perdu",
+            "Patrouille de nuit",
+            "Zone surveillée",
+            "Sentinelles"
+          ],
+          "sector": "Secteur inconnu · Patrouille",
+          "intro": "Des drones rôdent, jamais au même endroit. Mon capteur voit à 3 cases.",
+          "mission": "Neutralise chaque drone en vue et rejoins la sortie.",
+          "conceptTitle": "Détecter puis réagir",
+          "conceptText": "« drone en vue » est vrai quand un drone est à 3 cases ou moins, tout droit. Vérifie-le à chaque pas.",
+          "example": [
+            {
+              "t": "tant que non arrivé :",
+              "d": 0
+            },
+            {
+              "t": "si drone en vue :",
+              "d": 1
+            },
+            {
+              "t": "zapper()",
+              "d": 2
+            }
+          ],
+          "learned": "Surveiller, détecter, réagir : la boucle de tous les robots autonomes.",
+          "hints": [
+            "Les drones changent de place à chaque tirage : il faut regarder à chaque pas.",
+            "Avance d'une seule case à la fois.",
+            "Drone en vue : zapper. Sinon : avancer d'une case."
+          ],
+          "checks": [
+            "Neutralise un drone",
+            "Traverse dans tous les tirages"
+          ]
+        },
+        "en": {
+          "concept": "Sensors",
+          "names": [
+            "Lost swarm",
+            "Night patrol",
+            "Watched zone",
+            "Sentinels"
+          ],
+          "sector": "Unknown sector · Patrol",
+          "intro": "Drones are roaming, never in the same spot. My sensor sees 3 squares ahead.",
+          "mission": "Knock out every drone in sight and reach the exit.",
+          "conceptTitle": "Detect, then react",
+          "conceptText": "\"drone in sight\" is true when a drone is 3 squares away or less, straight ahead. Check it at every step.",
+          "example": [
+            {
+              "t": "while not arrived:",
+              "d": 0
+            },
+            {
+              "t": "if drone in sight:",
+              "d": 1
+            },
+            {
+              "t": "zap()",
+              "d": 2
+            }
+          ],
+          "learned": "Watch, detect, react: the loop of every autonomous robot.",
+          "hints": [
+            "The drones move on every draw: you must look at every step.",
+            "Move just one square at a time.",
+            "Drone in sight: zap. Otherwise: move one square."
+          ],
+          "checks": [
+            "Knock out a drone",
+            "Get across in every draw"
+          ]
+        }
+      }
+    }
+  ],
+  "debug": {
+    "fr": {
+      "prefix": "Réparer : ",
+      "intro": "Quelqu'un a écrit ce programme, mais il contient une erreur. Tu la trouves ?",
+      "mission": "Lance le programme, observe où il échoue et corrige-le."
+    },
+    "en": {
+      "prefix": "Fix it: ",
+      "intro": "Someone wrote this program, but there is a mistake in it. Can you find it?",
+      "mission": "Run the program, watch where it fails and fix it."
+    }
+  }
+}

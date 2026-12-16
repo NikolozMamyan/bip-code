@@ -26,6 +26,8 @@ security:
         - { path: ^/api/auth/(guest|login|register|refresh|logout)$, roles: PUBLIC_ACCESS }
         - { path: ^/api/levels$, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/track$, roles: PUBLIC_ACCESS, methods: [POST] }
+        - { path: ^/api/events$, roles: PUBLIC_ACCESS, methods: [POST] }
+        - { path: ^/api/config$, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/admin, roles: ROLE_ADMIN }
         - { path: ^/api, roles: ROLE_USER }
 

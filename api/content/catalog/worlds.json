@@ -1,0 +1,108 @@
+{
+  "worlds": [
+    {
+      "id": "tutorial",
+      "requires": null,
+      "color": "#B6F36B",
+      "scene": "tutorial",
+      "difficulty": 1,
+      "skills": [
+        "sequence",
+        "variables",
+        "conditions",
+        "loops"
+      ],
+      "reward": "gold",
+      "access": "free",
+      "i18n": {
+        "fr": {
+          "name": "Tutoriel",
+          "tag": "6 missions pour apprendre les bases",
+          "brand": "Tutoriel · apprends les bases",
+          "locked": "",
+          "start": "Commencer",
+          "doneTitle": "Tutoriel terminé !",
+          "doneText": "La station Orbite t'attend : 10 nouvelles missions !"
+        },
+        "en": {
+          "name": "Tutorial",
+          "tag": "6 missions to learn the basics",
+          "brand": "Tutorial · learn the basics",
+          "locked": "",
+          "start": "Start",
+          "doneTitle": "Tutorial complete!",
+          "doneText": "Orbit Station awaits you: 10 new missions!"
+        }
+      }
+    },
+    {
+      "id": "world1",
+      "requires": "tutorial",
+      "color": "#5FD3FF",
+      "scene": "world1",
+      "difficulty": 2,
+      "skills": [
+        "loops",
+        "variables",
+        "algorithms",
+        "nested"
+      ],
+      "reward": "silver",
+      "access": "free",
+      "i18n": {
+        "fr": {
+          "name": "Station Orbite",
+          "tag": "10 missions · algorithmes et labyrinthes",
+          "brand": "Station Orbite · 10 missions",
+          "locked": "Termine le tutoriel pour débloquer la station.",
+          "start": "Aller à la station Orbite",
+          "doneTitle": "Station sauvée !",
+          "doneText": "La Fonderie Orbitale t'attend : 8 missions avec des machines, des tourelles et des drones !"
+        },
+        "en": {
+          "name": "Orbit Station",
+          "tag": "10 missions · algorithms and mazes",
+          "brand": "Orbit Station · 10 missions",
+          "locked": "Finish the tutorial to unlock the station.",
+          "start": "Go to Orbit Station",
+          "doneTitle": "Station saved!",
+          "doneText": "The Orbital Foundry awaits: 8 missions with machines, turrets and drones!"
+        }
+      }
+    },
+    {
+      "id": "world2",
+      "requires": "world1",
+      "color": "#FF9A7E",
+      "scene": "world2",
+      "difficulty": 3,
+      "skills": [
+        "timing",
+        "sensors",
+        "nested"
+      ],
+      "reward": null,
+      "access": "free",
+      "i18n": {
+        "fr": {
+          "name": "Fonderie Orbitale",
+          "tag": "8 missions · machines, tourelles et drones",
+          "brand": "Fonderie Orbitale · 8 missions",
+          "locked": "Termine la station Orbite pour débloquer la Fonderie.",
+          "start": "Aller à la Fonderie",
+          "doneTitle": "Fonderie sauvée !",
+          "doneText": "Tu as dompté les machines, les tourelles et les drones. D'autres mondes arrivent bientôt !"
+        },
+        "en": {
+          "name": "Orbital Foundry",
+          "tag": "8 missions · machines, turrets and drones",
+          "brand": "Orbital Foundry · 8 missions",
+          "locked": "Finish Orbit Station to unlock the Foundry.",
+          "start": "Go to the Foundry",
+          "doneTitle": "Foundry saved!",
+          "doneText": "You tamed the machines, the turrets and the drones. More worlds are coming soon!"
+        }
+      }
+    }
+  ]
+}

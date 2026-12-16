@@ -9,7 +9,9 @@ use App\Repository\LevelProgressRepository;
 use App\Repository\LevelRepository;
 use App\Repository\UserRepository;
 use App\Service\AccountService;
+use App\Service\ActivityService;
 use App\Service\BadgeService;
+use App\Service\XpService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
@@ -25,13 +27,16 @@ final class ProfileController extends AbstractController
         private readonly ApiPresenter $presenter,
         private readonly BadgeService $badges,
         private readonly LevelProgressRepository $progress,
+        private readonly XpService $xp,
+        private readonly ActivityService $activity,
     ) {}
 
     #[Route('/me/profile', methods: ['GET'])]
     public function profile(#[CurrentUser] User $user, LevelRepository $levels, AccountService $accounts, UserRepository $users): JsonResponse
     {
         $mine = $this->progress->findForUser($user);
-        $badges = $this->badges->evaluate($user, $mine);
+        $badges = $this->badges->secure($user, $mine);
+        $level = $this->xp->level($this->xp->total($user));
         $earned = array_column(array_filter($badges, static fn (array $b) => $b['earned']), 'id');
         $stars = array_sum(array_map(static fn (LevelProgress $p) => $p->getStars(), $mine));
         $total = \count($levels->findAll());
@@ -45,7 +50,9 @@ final class ProfileController extends AbstractController
                 'levelsDone' => \count($mine),
                 'levelsTotal' => $total,
                 'perfectLevels' => \count(array_filter($mine, static fn (LevelProgress $p) => $p->getStars() === 3)),
-                'playerLevel' => BadgeService::playerLevel($stars),
+                'playerLevel' => $level['level'],
+                'xp' => $level,
+                'streak' => $this->activity->streak($user),
                 'badges' => \count($earned),
                 'rank' => $stars > 0 ? $this->progress->countAhead($stars) + 1 : null,
                 'players' => $this->progress->countPlayers(),
@@ -71,6 +78,8 @@ final class ProfileController extends AbstractController
             $byId[$u->getId()] = $u;
         }
         $progressById = $this->progress->findForUsers($ids);
+        $this->badges->preload($ids);
+        $xp = $this->xp->totals([...$ids, $me->getId()]);
 
         $players = [];
         $rank = 0;
@@ -92,7 +101,7 @@ final class ProfileController extends AbstractController
                 'guest' => $u->isGuest(),
                 'stars' => (int) $r['stars'],
                 'levels' => (int) $r['levels'],
-                'playerLevel' => BadgeService::playerLevel((int) $r['stars']),
+                'playerLevel' => $this->xp->playerLevel($xp[$u->getId()] ?? 0),
                 'badges' => \count($this->badges->earnedIds($u, $progressById[$u->getId()] ?? [])),
                 'me' => $u->getId() === $me->getId(),
             ];
@@ -105,7 +114,7 @@ final class ProfileController extends AbstractController
             'me' => [
                 'rank' => $myStars > 0 ? $this->progress->countAhead($myStars) + 1 : null,
                 'stars' => $myStars,
-                'playerLevel' => BadgeService::playerLevel($myStars),
+                'playerLevel' => $this->xp->playerLevel($xp[$me->getId()] ?? 0),
             ],
             'total' => $this->progress->countPlayers(),
         ]);

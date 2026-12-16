@@ -2,8 +2,6 @@
 
 namespace App\Game;
 
-use App\Entity\Level;
-
 /**
  * Vérifie et nettoie un programme envoyé par un client (web, Flutter…).
  *
@@ -17,12 +15,11 @@ final class ProgramValidator
     public const CONDITIONS = ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA'];
 
     /** @return array{0: array, 1: int} programme nettoyé et nombre de blocs */
-    public function validate(Level $level, mixed $program): array
+    public function validate(array $def, mixed $program): array
     {
         if (!\is_array($program) || !array_is_list($program)) {
             throw new InvalidProgramException('program.not_a_list');
         }
-        $def = $level->getDefinition();
         $count = 0;
         $clean = $this->list($program, $def['palette'], $def['conds'] ?? [], 1, $count);
         if ($count === 0) {

@@ -3,6 +3,8 @@
 namespace App\Command;
 
 use App\Entity\Level;
+use App\Repository\UserRepository;
+use App\Service\BadgeService;
 use App\Repository\LevelRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -18,6 +20,8 @@ final class LoadContentCommand extends Command
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly LevelRepository $levels,
+        private readonly UserRepository $users,
+        private readonly BadgeService $badges,
         private readonly string $contentDir,
     ) {
         parent::__construct();
@@ -26,6 +30,10 @@ final class LoadContentCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
+        // Avant de changer les niveaux : les badges déjà gagnés deviennent acquis (un niveau ajouté ne les retire plus)
+        foreach ($this->users->findAll() as $user) {
+            $this->badges->secure($user);
+        }
         foreach (glob($this->contentDir.'/*.json') ?: [] as $file) {
             $data = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
             $track = $data['track'];

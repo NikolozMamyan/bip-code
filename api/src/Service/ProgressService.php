@@ -25,6 +25,9 @@ final class ProgressService
         private readonly ProgramValidator $validator,
         private readonly Simulator $simulator,
         private readonly BadgeService $badges,
+        private readonly RewardService $rewards,
+        private readonly GameCatalog $catalog,
+        private readonly EventLog $events,
     ) {}
 
     public function complete(User $user, Level $level, array $program): array
@@ -39,7 +42,7 @@ final class ProgressService
             throw new ApiException(403, 'level_locked', 'error.level_locked');
         }
 
-        [$clean, $count] = $this->validator->validate($level, $program);
+        [$clean, $count] = $this->validator->validate($level->getDefinition(), $program);
         if ($level->getMaxBlocks() !== null && $count > $level->getMaxBlocks()) {
             throw new ApiException(422, 'too_many_blocks', 'error.too_many_blocks', [], ['%count%' => $count, '%max%' => $level->getMaxBlocks()]);
         }
@@ -48,6 +51,12 @@ final class ProgressService
             throw new ApiException(422, 'simulation_failed', 'error.simulation_failed');
         }
 
+        return $this->em->wrapInTransaction(fn () => $this->save($user, $level, $clean, $count, $track, $mine));
+    }
+
+    /** @param Level[] $track @param array<int, LevelProgress> $mine */
+    private function save(User $user, Level $level, array $clean, int $count, array $track, array $mine): array
+    {
         $before = $this->badges->earnedIds($user, $this->progress->findForUser($user));
         $stars = $level->starsFor($count);
         $entry = $mine[$level->getId()] ?? null;
@@ -60,14 +69,34 @@ final class ProgressService
         $newBest = $entry->recordCompletion($stars, $count, $clean);
 
         $trackCompleted = \count($mine) === \count($track);
-        if ($trackCompleted && $level->getTrack() === 'tutorial') {
+        if ($trackCompleted && $level->getTrack() === 'tutorial' && $user->getTutorialCompletedAt() === null) {
             $user->markTutorialCompleted();
+            $this->events->log('tutorial_completed', $user, 'adventure');
         }
         $this->em->flush();
-        $newBadges = array_values(array_diff($this->badges->earnedIds($user, $this->progress->findForUser($user)), $before));
+        $earned = array_column(array_filter($this->badges->secure($user, $this->progress->findForUser($user)), static fn (array $b) => $b['earned']), 'id');
+        $newBadges = array_values(array_diff($earned, $before));
+
+        $slug = $level->getSlug();
+        $xp = $this->catalog->get('progression')['xp'];
+        $gains = [['adventure', "level:$slug", $xp['levelFirst']]];
+        for ($s = 1; $s <= $entry->getStars(); ++$s) {
+            $gains[] = ['adventure', "star:$slug:$s", $xp['star']];
+        }
+        $tags = [...RewardService::tags($level->getDefinition(), $clean, $stars, $level->getMaxBlocks()), 'adventure'];
+        if ($newBest && !$firstTime) {
+            $gains[] = ['record', "record:$slug:$count", $xp['record']];
+            $tags[] = 'record';
+        }
+        $rewards = $this->rewards->success($user, 'adventure', $slug, $tags, $gains);
+        $this->events->log('level_completed', $user, 'adventure', $slug, $firstTime ? 'first' : 'replay', $count);
+        if ($firstTime && \count($this->progress->findForUser($user)) === 1 && $user->getInvitedBy() !== null) {
+            $this->events->log('referral_completed', $user->getInvitedBy(), 'hub');
+        }
 
         return [
             'newBadges' => $newBadges,
+            'rewards' => $rewards,
             'stars' => $stars,
             'blockCount' => $count,
             'firstCompletion' => $firstTime,

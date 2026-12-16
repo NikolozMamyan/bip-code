@@ -31,6 +31,10 @@ export interface World {
   code?: number
   /** décalage dans le temps des tourelles et des drones pour ce tirage */
   phase?: number
+  /** carte, départ et orientation propres à ce tirage (un même programme doit réussir sur plusieurs cartes) */
+  map?: string[]
+  start?: [number, number]
+  dir?: number
 }
 
 /**
@@ -54,6 +58,8 @@ export interface Drone {
 export interface LevelDefinition {
   map: string[]
   start: [number, number]
+  /** orientation de départ (0 droite, 1 bas, 2 gauche, 3 haut) ; 0 par défaut */
+  dir?: number
   doorCode?: number
   palette: BlockKind[]
   conds: CondKey[]

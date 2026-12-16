@@ -1,0 +1,34 @@
+{
+  "levelCost": 100,
+  "flatLevels": 24,
+  "costStep": 10,
+  "xp": {
+    "levelFirst": 40,
+    "star": 20,
+    "record": 10,
+    "infinite": [
+      15,
+      20,
+      25,
+      30,
+      35
+    ],
+    "infiniteDailyCap": 300,
+    "daily": {
+      "beginner": 40,
+      "intermediate": 60,
+      "advanced": 80
+    },
+    "duel": 20,
+    "duelDailyCap": 100,
+    "expedition": 150,
+    "streak": {
+      "3": 30,
+      "7": 70,
+      "14": 120,
+      "30": 250,
+      "60": 400,
+      "100": 700
+    }
+  }
+}

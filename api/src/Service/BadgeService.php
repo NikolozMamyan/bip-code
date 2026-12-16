@@ -8,13 +8,17 @@ use App\Entity\User;
 use App\Repository\LevelProgressRepository;
 use App\Repository\LevelRepository;
 use App\Repository\UserRepository;
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Connection;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
- * Badges et certificats, toujours calculés à partir de la progression validée par le serveur
+ * Badges et certificats, calculés à partir de la progression validée par le serveur
  * (programmes rejoués) : rien n'est stocké côté client, impossible de se les attribuer.
+ * Un badge gagné est noté dans user_badge : il reste acquis même si sa règle change ou si des niveaux s'ajoutent.
  * Les noms, descriptions et le code Python des certificats sont dans les traductions du web.
  */
-final class BadgeService
+final class BadgeService implements ResetInterface
 {
     /**
      * skill     : compétence apprise, avec certificat. Gagné quand les niveaux `levels` sont réussis ;
@@ -74,7 +78,45 @@ final class BadgeService
         private readonly LevelRepository $levels,
         private readonly LevelProgressRepository $progress,
         private readonly UserRepository $users,
+        private readonly Connection $db,
     ) {}
+
+    /** @var array<int, array<string, string>> badges acquis (badge => date) par joueur */
+    private array $owned = [];
+
+    public function reset(): void
+    {
+        $this->owned = [];
+        $this->tracksCache = null;
+    }
+
+    /** Charge en une requête les badges acquis de plusieurs joueurs. @param int[] $userIds */
+    public function preload(array $userIds): void
+    {
+        $missing = array_values(array_diff($userIds, array_keys($this->owned)));
+        if (!$missing) {
+            return;
+        }
+        $this->owned += array_fill_keys($missing, []);
+        foreach ($this->db->fetchAllAssociative('SELECT user_id, badge, earned_at FROM user_badge WHERE user_id IN (?)', [$missing], [ArrayParameterType::INTEGER]) as $r) {
+            $this->owned[(int) $r['user_id']][$r['badge']] = $r['earned_at'];
+        }
+    }
+
+    /** Note comme acquis les badges gagnés. Retourne les badges évalués. */
+    public function secure(User $user, ?array $mine = null): array
+    {
+        $badges = $this->evaluate($user, $mine);
+        foreach ($badges as $b) {
+            if ($b['earned'] && !isset($this->owned[$user->getId()][$b['id']])) {
+                $at = (new \DateTimeImmutable($b['earnedAt'] ?? 'now'))->format('Y-m-d H:i:s');
+                $this->db->executeStatement('INSERT IGNORE INTO user_badge (user_id, badge, earned_at) VALUES (?, ?, ?)', [$user->getId(), $b['id'], $at]);
+                $this->owned[$user->getId()][$b['id']] = $at;
+            }
+        }
+
+        return $badges;
+    }
 
     /**
      * Tous les badges du catalogue pour ce joueur, avec date d'obtention et avancement.
@@ -95,6 +137,8 @@ final class BadgeService
 
         $out = [];
         $invites = null;
+        $this->preload([$user->getId()]);
+        $owned = $this->owned[$user->getId()];
         foreach (self::BADGES as $id => $b) {
             [$current, $target, $at] = match ($b['rule'] ?? 'skill') {
                 'skill' => $this->levelsRule($b['levels'], $bySlug),
@@ -107,6 +151,9 @@ final class BadgeService
                 'invites' => [min($invites ??= $this->users->inviteStats($user)['active'], $b['count']), $b['count'], null],
             };
             $earned = $target > 0 && $current >= $target;
+            if (!$earned && isset($owned[$id])) {
+                [$earned, $current, $at] = [true, $target, new \DateTimeImmutable($owned[$id])];
+            }
             $badge = [
                 'id' => $id,
                 'kind' => $b['kind'],
@@ -135,12 +182,6 @@ final class BadgeService
         $earned ??= $this->earnedIds($user);
 
         return array_keys(array_filter(self::AVATARS, static fn (?string $badge) => $badge === null || \in_array($badge, $earned, true)));
-    }
-
-    /** Niveau du joueur : un niveau toutes les 3 étoiles. */
-    public static function playerLevel(int $stars): int
-    {
-        return 1 + intdiv($stars, 3);
     }
 
     /** @var array<string, Level[]>|null */
