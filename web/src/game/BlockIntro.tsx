@@ -7,7 +7,7 @@ import { play } from './sfx'
 
 type Cell = '' | 'trap' | 'door' | 'term' | 'wall' | 'exit' | 'gear'
 /** Mini-scène animée de chaque bloc : cases, position de départ de Bip, éléments en plus. */
-const SCENES: Record<string, { cells: Cell[]; bip: number; box?: boolean; light?: boolean; bubble?: string; beam?: boolean; drone?: boolean; rocket?: boolean }> = {
+const SCENES: Record<string, { cells: Cell[]; bip: number; box?: boolean; list?: string; light?: boolean; bubble?: string; beam?: boolean; drone?: boolean; rocket?: boolean }> = {
   move: { cells: ['', '', '', 'exit'], bip: 0 },
   left: { cells: ['', '', '', ''], bip: 1 },
   right: { cells: ['', '', '', ''], bip: 1 },
@@ -26,12 +26,22 @@ const SCENES: Record<string, { cells: Cell[]; bip: number; box?: boolean; light?
   zap: { cells: ['', '', '', ''], bip: 0, drone: true },
   func: { cells: ['', '', '', ''], bip: 0, bubble: '{ }' },
   call: { cells: ['', '', '', 'exit'], bip: 0 },
+  list: { cells: ['', '', '', ''], bip: 3, list: '2 3 1' },
+  readlist: { cells: ['', '', 'term', ''], bip: 3, list: '2 3 1' },
+  append: { cells: ['', '', '', ''], bip: 3, list: '2 3 +4' },
+  reverse: { cells: ['', '', '', ''], bip: 3, list: '3 2 1' },
+  item: { cells: ['', '', '', ''], bip: 3, list: '[2] 3 1' },
+  foreach: { cells: ['', '', '', 'exit'], bip: 0 },
+  movex: { cells: ['', '', '', 'exit'], bip: 0 },
+  openx: { cells: ['', '', 'door', 'exit'], bip: 1 },
+  'c:fitX': { cells: ['', '', 'door', ''], bip: 1, bubble: '?' },
   'c:laserA': { cells: ['', '', '', 'exit'], bip: 0, beam: true, bubble: '!' },
   'c:droneA': { cells: ['', '', '', ''], bip: 0, drone: true, bubble: '!' },
 }
 
 export function BlockDemo({ id }: { id: string }) {
   const { user } = useAuth()
+  const { t } = useTrans()
   const s = SCENES[id]
   if (!s) return null
   return (
@@ -41,6 +51,12 @@ export function BlockDemo({ id }: { id: string }) {
         <span className="d-box">
           <span className="d-box-label">code</span>
           <span className="d-box-val">{id === 'read' ? '58' : '42'}</span>
+        </span>
+      )}
+      {s.list && (
+        <span className="d-box">
+          <span className="d-box-label">{t('code.listName')}</span>
+          <span className="d-box-val">{s.list}</span>
         </span>
       )}
       <div className="d-row">
@@ -58,9 +74,9 @@ export function BlockDemo({ id }: { id: string }) {
       {s.rocket && <span className="d-rocket">🚀</span>}
       {id === 'read' && <span className="d-token">58</span>}
       {id === 'setvar' && <span className="d-token">42</span>}
-      {id === 'repeat' && (
+      {(id === 'repeat' || id === 'foreach') && (
         <span className="d-count">
-          <i>1×</i><i>2×</i><i>3×</i>
+          {(id === 'repeat' ? ['1×', '2×', '3×'] : ['x=2', 'x=3', 'x=1']).map((c) => <i key={c}>{c}</i>)}
         </span>
       )}
       <span className="d-bip" style={{ left: s.bip * 48 + 4 }}>

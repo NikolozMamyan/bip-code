@@ -78,6 +78,7 @@
     "memoryNote": "les variables vivent ici",
     "memoryEmpty": "Vide pour l'instant. Lance le programme : chaque variable apparaîtra ici comme une boîte avec son étiquette.",
     "kindVariable": "variable",
+    "kindList": "liste",
     "kindLoop": "compteur de boucle",
     "console": "Console",
     "consoleReady": "Prêt. Appuie sur Exécuter.",
@@ -172,7 +173,10 @@
     "redo": "Rétablir",
     "breakpoint": "Point d'arrêt : Bip fera une pause ici",
     "pyLabel": "Programme en Python, modifiable",
-    "slotFunc": "+ insérer dans la fonction"
+    "slotFunc": "+ insérer dans la fonction",
+    "listItem": "Case {i} de la liste",
+    "listLess": "Retirer la dernière case",
+    "listMore": "Ajouter une case"
   },
   "mission": {
     "aria": "Carnet de mission",
@@ -243,6 +247,38 @@
     "call": {
       "label": "aide()",
       "desc": "Appeler la fonction"
+    },
+    "list": {
+      "label": "nombres = [ ]",
+      "desc": "Ranger plusieurs nombres"
+    },
+    "readlist": {
+      "label": "nombres = lire_liste()",
+      "desc": "Lire le message"
+    },
+    "append": {
+      "label": "nombres.ajouter(n)",
+      "desc": "Ajouter à la fin"
+    },
+    "reverse": {
+      "label": "nombres.inverser()",
+      "desc": "Retourner la liste"
+    },
+    "item": {
+      "label": "x = nombres[n]",
+      "desc": "Prendre une case"
+    },
+    "foreach": {
+      "label": "pour x dans nombres",
+      "desc": "Lire un par un"
+    },
+    "movex": {
+      "label": "avancer(x)",
+      "desc": "Faire x pas"
+    },
+    "openx": {
+      "label": "ouvrir_porte(x)",
+      "desc": "Ouvrir avec la clé x"
     }
   },
   "code": {
@@ -270,7 +306,8 @@
       "notArr": "non arrivé",
       "wallA": "devant == \"mur\"",
       "laserA": "rayon devant",
-      "droneA": "drone en vue"
+      "droneA": "drone en vue",
+      "fitX": "x ouvre la porte"
     },
     "read": "code = lire_terminal()",
     "activate": "activer()",
@@ -278,7 +315,19 @@
     "waitPre": "attendre(",
     "zap": "zapper()",
     "func": "fonction aide :",
-    "call": "aide()"
+    "call": "aide()",
+    "listName": "nombres",
+    "list": "nombres = [{l}]",
+    "listPre": "nombres = [",
+    "readlist": "nombres = lire_liste()",
+    "append": "nombres.ajouter({n})",
+    "appendPre": "nombres.ajouter(",
+    "reverse": "nombres.inverser()",
+    "item": "x = nombres[{v}]",
+    "itemPre": "x = nombres[",
+    "foreach": "pour x dans nombres :",
+    "movex": "avancer(x)",
+    "openx": "ouvrir_porte(x)"
   },
   "sim": {
     "say": {
@@ -315,7 +364,16 @@
       "rocketOff": "La fusée est éteinte…",
       "define": "Recette notée, je la ferai quand tu m'appelles",
       "call": "Je suis la recette aide()",
-      "whichFunc": "aide() ? Quelle recette ?"
+      "whichFunc": "aide() ? Quelle recette ?",
+      "storeList": "Je range [{l}] dans la liste",
+      "readList": "Message reçu : [{l}]",
+      "append": "J'ajoute {v} à la fin",
+      "reverse": "Dans l'autre sens : [{l}]",
+      "item": "Case {i} : je prends {v}",
+      "eachTurn": "x vaut {v} (nombre {r} sur {n})",
+      "whichList": "nombres ? Quelle liste ?",
+      "whichX": "x ? Connais pas…",
+      "noItem": "Case {i} ? Elle n'existe pas !"
     },
     "fail": {
       "wall": "Bip a foncé dans un mur. Vérifie le nombre de pas et le sens des virages.",
@@ -334,7 +392,11 @@
       "drone": "Le drone a attrapé Bip ! Observe sa ronde avant de passer.",
       "noGear": "Il n'y a pas de roue dentée juste devant Bip.",
       "noDrone": "Zap dans le vide : aucun drone en vue devant Bip.",
-      "noFunc": "Bip ne connaît pas encore aide(). Place la fonction avant le premier appel."
+      "noFunc": "Bip ne connaît pas encore aide(). Place la fonction avant le premier appel.",
+      "noList": "Erreur : la liste nombres n'existe pas encore. Crée-la ou lis-la avant de t'en servir.",
+      "noX": "Erreur : x n'existe pas encore. C'est la boucle « pour x dans nombres » ou x = nombres[…] qui lui donne une valeur.",
+      "badIndex": "La case {i} n'existe pas : la liste a {count} nombre(s), numérotés de 0 à {last}.",
+      "wrongKey": "La clé {value} n'ouvre pas cette porte. Teste chaque clé avec un si avant d'ouvrir."
     },
     "log": {
       "crystal": "   cristal ramassé ({got}/{total})",
@@ -553,6 +615,15 @@
     "echo": {
       "name": "Voix d'Écho",
       "desc": "Termine les 6 missions de la Lune Écho."
+    },
+    "lists": {
+      "name": "Listes",
+      "desc": "Range des nombres dans une liste et parcours-les (Le message du cargo).",
+      "py": "numbers = read_list()\nfor x in numbers:\n    forward(x)\n    jump()"
+    },
+    "cargo": {
+      "name": "Chef de soute",
+      "desc": "Termine les 7 missions de la Comète Cargo."
     }
   },
   "cert": {
@@ -665,6 +736,42 @@
     "call": {
       "text": "Le nom de la recette suffit : Bip refait tout ce qu'elle contient. Définis-la avant de l'appeler.",
       "code": "aide()\naide()"
+    },
+    "list": {
+      "text": "Une liste, c'est une rangée de boîtes sous un seul nom. Tu y ranges plusieurs nombres, dans l'ordre.",
+      "code": "nombres = [2, 3, 1]"
+    },
+    "readlist": {
+      "text": "Bip lit toute la liste affichée sur le terminal et la range dans « nombres ». Elle change à chaque tirage !",
+      "code": "nombres = lire_liste()"
+    },
+    "append": {
+      "text": "Met un nombre de plus au bout de la liste. Les autres ne bougent pas.",
+      "code": "nombres.ajouter(4)"
+    },
+    "reverse": {
+      "text": "Retourne la liste : le dernier nombre passe devant. [1, 2, 3] devient [3, 2, 1].",
+      "code": "nombres.inverser()"
+    },
+    "item": {
+      "text": "Prend une seule case de la liste et la range dans x. Attention : la première case porte le numéro 0 !",
+      "code": "x = nombres[0]"
+    },
+    "foreach": {
+      "text": "Bip prend les nombres de la liste un par un. À chaque tour, x vaut le nombre suivant.",
+      "code": "pour x dans nombres :\n    avancer(x)"
+    },
+    "movex": {
+      "text": "Bip avance du nombre rangé dans x. Si x change, le trajet change aussi.",
+      "code": "avancer(x)"
+    },
+    "openx": {
+      "text": "Bip essaie la clé x sur la porte devant lui. Si ce n'est pas la bonne, tout s'arrête !",
+      "code": "ouvrir_porte(x)"
+    },
+    "c:fitX": {
+      "text": "Vrai quand Bip est devant une porte et que x est sa clé. On teste avant d'ouvrir, sans risque.",
+      "code": "si x ouvre la porte :\n    ouvrir_porte(x)"
     }
   },
   "invite": {
@@ -739,7 +846,11 @@
       "drone": "Ce drone suit toujours le même chemin. Où sera-t-il quand j'arriverai ?",
       "noGear": "J'ai tendu la main… mais rien devant moi. Où se trouve la roue exactement ?",
       "noDrone": "Mon éclair ne va pas très loin. Le drone était-il vraiment à portée ?",
-      "noFunc": "Tu m'appelles aide()… mais à quel moment m'as-tu appris cette recette ?"
+      "noFunc": "Tu m'appelles aide()… mais à quel moment m'as-tu appris cette recette ?",
+      "noList": "On me parle d'une liste, mais personne ne me l'a donnée. À quel moment je la reçois ?",
+      "noX": "x est vide dans ma mémoire… Quel bloc devait le remplir ?",
+      "badIndex": "J'ai cherché cette case partout. La première porte quel numéro, déjà ?",
+      "wrongKey": "Cette clé ne tournait pas. Comment savoir si c'est la bonne avant d'essayer d'ouvrir ?"
     },
     "offerHint": "Essai n°{n} : tu chauffes ! Le bouton Indice est là si tu veux un coup de pouce.",
     "idle": {
@@ -1018,7 +1129,7 @@
     "colon": "Il manque les deux-points « : » à la fin.",
     "lonelyElse": "Un else doit suivre un if, aligné avec lui.",
     "forShape": "Une boucle s'écrit : for i in range(4):",
-    "variable": "Ici, la seule variable est code, pas « {name} ».",
+    "variable": "Je ne connais pas la variable « {name} ». Tu peux utiliser code, ou numbers et x dans les missions sur les listes.",
     "readAlone": "Range le résultat dans une boîte : code = read_terminal()",
     "noArg": "{name}() s'écrit sans rien entre les parenthèses.",
     "parens": "Ajoute des parenthèses : {name}()",
@@ -1026,7 +1137,11 @@
     "unknown": "Je ne comprends pas « {code} ».",
     "indent": "Cette ligne n'est pas bien alignée : 4 espaces par niveau.",
     "tooLong": "Ce programme est trop long.",
-    "defShape": "Ici, la fonction s'écrit : def helper():"
+    "defShape": "Ici, la fonction s'écrit : def helper():",
+    "forEachShape": "Pour parcourir la liste : for x in numbers:",
+    "listShape": "Une liste s'écrit entre crochets : numbers = [2, 3, 1]",
+    "listLong": "La liste contient au maximum {max} nombres.",
+    "itemShape": "x prend une case de la liste : x = numbers[0]"
   },
   "arena": {
     "short": "Arène",

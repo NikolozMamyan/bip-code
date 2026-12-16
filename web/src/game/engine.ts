@@ -119,7 +119,7 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
   const startDir = def.dir ?? 0
   const s = {
     x: def.start[0], y: def.start[1], dir: startDir, rot: startDir * 90, door: false,
-    got: {} as Record<string, true>, vars: {} as Record<string, number>, loops: {} as Record<string, string | number>,
+    got: {} as Record<string, true>, vars: {} as Record<string, number>, list: null as number[] | null, loops: {} as Record<string, string | number>,
     t: 0, power: false, launched: false, zapped: [] as number[], boom: null as [number, number] | null,
   }
   const frames: Frame[] = []
@@ -127,12 +127,13 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
   const total = def.map.join('').split('c').length - 1
   let steps = 0
   const doorCode = w.code ?? def.doorCode ?? 0
+  const message = w.list ?? def.list ?? []
   const turrets = def.turrets ?? []
   const drones = def.drones ?? []
 
   const snap = (active: string | null, fx: Fx = '', say: Msg | null = null) => {
     frames.push({
-      x: s.x, y: s.y, dir: s.dir, rot: s.rot, door: s.door, got: { ...s.got }, vars: { ...s.vars }, loops: { ...s.loops },
+      x: s.x, y: s.y, dir: s.dir, rot: s.rot, door: s.door, got: { ...s.got }, vars: { ...s.vars }, list: s.list && [...s.list], loops: { ...s.loops },
       logLen: log.length, active, fx, say, t: s.t, power: s.power, launched: s.launched, zapped: [...s.zapped], boom: s.boom,
     })
     s.boom = null
@@ -228,6 +229,7 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
       case 'wallA': { const f = front(); return isSolid(f) || (f === 'door' && !s.door) }
       case 'laserA': return inBeam(...ahead(), (st) => st !== '-')
       case 'droneA': return droneInSight() !== null
+      case 'fitX': return front() === 'door' && s.vars.x === doorCode
       default: return false
     }
   }
@@ -240,19 +242,38 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
 
   let helper: Program | null = null
 
+  /** Le bloc a besoin de la liste : elle doit avoir été créée avant, comme en Python. */
+  function numbers(id: string): number[] {
+    if (!s.list) { snap(id, 'bump', say('whichList')); fail('noList') }
+    return s.list!
+  }
+  function needX(id: string): number {
+    if (!('x' in s.vars)) { snap(id, 'bump', say('whichX')); fail('noX') }
+    return s.vars.x
+  }
+  function forward(id: string, n: number) {
+    log.push(msg('code.move', { n }))
+    for (let i = 0; i < n; i++) enter(id, s.x + DIRS[s.dir][0], s.y + DIRS[s.dir][1], '')
+  }
+  function openDoor(id: string, name: 'code' | 'x') {
+    if (front() !== 'door') { snap(id, 'bump', say('whichDoor')); fail('noDoor') }
+    if (name === 'x') needX(id)
+    else if (!('code' in s.vars)) { log.push(msg('sim.log.noVar')); snap(id, 'bump', say('whatCode')); fail('noVar') }
+    if (s.vars[name] !== doorCode) {
+      log.push(msg('sim.log.codeRejected'))
+      snap(id, 'bump', say('codeRejected'))
+      fail(name === 'x' ? 'wrongKey' : 'wrongCode', { value: s.vars[name], expected: doorCode })
+    }
+    s.door = true; log.push(msg('sim.log.doorOpened')); pass(id); snap(id, '', say('doorOpens'))
+  }
+
   function exec(b: Block) {
     tick()
     const d = DIRS[s.dir]
     switch (b.k) {
-      case 'move': {
-        const n = b.n ?? 1
-        log.push(msg('code.move', { n }))
-        for (let i = 0; i < n; i++) {
-          const dd = DIRS[s.dir]
-          enter(b.id, s.x + dd[0], s.y + dd[1], '')
-        }
+      case 'move':
+        forward(b.id, b.n ?? 1)
         break
-      }
       case 'left':
         s.dir = (s.dir + 3) % 4; s.rot -= 90; log.push(msg('code.left')); pass(b.id); snap(b.id, '', say('turnLeft'))
         break
@@ -276,15 +297,54 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
       }
       case 'open':
         log.push(msg('code.open'))
-        if (front() !== 'door') { snap(b.id, 'bump', say('whichDoor')); fail('noDoor') }
-        if (!('code' in s.vars)) { log.push(msg('sim.log.noVar')); snap(b.id, 'bump', say('whatCode')); fail('noVar') }
-        if (s.vars.code !== doorCode) {
-          log.push(msg('sim.log.codeRejected'))
-          snap(b.id, 'bump', say('codeRejected'))
-          fail('wrongCode', { value: s.vars.code, expected: doorCode })
-        }
-        s.door = true; log.push(msg('sim.log.doorOpened')); pass(b.id); snap(b.id, '', say('doorOpens'))
+        openDoor(b.id, 'code')
         break
+      case 'openx':
+        log.push(msg('code.openx'))
+        openDoor(b.id, 'x')
+        break
+      case 'list':
+        s.list = [...(b.l ?? [])]; log.push(msg('code.list', { l: s.list.join(', ') })); pass(b.id); snap(b.id, '', say('storeList', { l: s.list.join(', ') }))
+        break
+      case 'readlist':
+        s.list = [...message]; log.push(msg('code.readlist')); pass(b.id); snap(b.id, '', say('readList', { l: s.list.join(', ') }))
+        break
+      case 'append': {
+        const v = b.n ?? 1
+        const list = numbers(b.id)
+        list.push(v); log.push(msg('code.append', { n: v })); pass(b.id); snap(b.id, '', say('append', { v }))
+        break
+      }
+      case 'reverse': {
+        const list = numbers(b.id)
+        list.reverse(); log.push(msg('code.reverse')); pass(b.id); snap(b.id, '', say('reverse', { l: list.join(', ') }))
+        break
+      }
+      case 'item': {
+        const i = b.v ?? 0
+        const list = numbers(b.id)
+        log.push(msg('code.item', { v: i }))
+        if (i >= list.length) { snap(b.id, 'bump', say('noItem', { i })); fail('badIndex', { i, count: list.length, last: list.length - 1 }) }
+        s.vars.x = list[i]; pass(b.id); snap(b.id, '', say('item', { i, v: s.vars.x }))
+        break
+      }
+      case 'movex':
+        forward(b.id, needX(b.id))
+        break
+      case 'foreach': {
+        // La boucle suit la liste de départ, même si « numbers » désigne ensuite une autre liste ; elle voit les ajouts
+        const list = numbers(b.id)
+        log.push(msg('code.foreach'))
+        for (let i = 0; i < list.length; i++) {
+          s.vars.x = list[i]
+          s.loops.tour = `${i + 1} / ${list.length}`
+          snap(b.id, '', say('eachTurn', { v: list[i], r: i + 1, n: list.length }))
+          tick()
+          run(b.body ?? [])
+        }
+        delete s.loops.tour
+        break
+      }
       case 'activate':
         log.push(msg('code.activate'))
         if (front() !== 'gear') { snap(b.id, 'bump', say('noGear')); fail('noGear') }

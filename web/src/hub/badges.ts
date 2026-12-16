@@ -16,6 +16,8 @@ export const BADGE_LOOK: Record<string, { glyph: string; color: string }> = {
   timing: { glyph: '⏱', color: '#FF7E67' },
   functions: { glyph: 'ƒ', color: '#FF8FD0' },
   echo: { glyph: '◌', color: '#FF8FD0' },
+  lists: { glyph: '[ ]', color: '#3FD9C0' },
+  cargo: { glyph: '☄', color: '#3FD9C0' },
   foundry: { glyph: '⚙', color: '#FFB547' },
   perfect_tutorial: { glyph: '✦', color: '#FFD25E' },
   perfect_station: { glyph: '✦✦', color: '#FF8FD0' },

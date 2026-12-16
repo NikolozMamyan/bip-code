@@ -124,7 +124,7 @@
           "locked": "Termine la Fonderie Orbitale pour rejoindre la Lune Écho.",
           "start": "Aller sur la Lune Écho",
           "doneTitle": "Écho retrouvé !",
-          "doneText": "Tu sais donner un nom à tes idées et les réutiliser. D'autres mondes arrivent bientôt !"
+          "doneText": "Tu sais donner un nom à tes idées et les réutiliser. La Comète Cargo passe tout près : 7 missions sur les listes !"
         },
         "en": {
           "name": "Echo Moon",
@@ -133,7 +133,40 @@
           "locked": "Finish the Orbital Foundry to reach the Echo Moon.",
           "start": "Go to the Echo Moon",
           "doneTitle": "Echo found!",
-          "doneText": "You can name your ideas and reuse them. More worlds are coming soon!"
+          "doneText": "You can name your ideas and reuse them. The Cargo Comet is passing by: 7 missions about lists!"
+        }
+      }
+    },
+    {
+      "id": "cargo",
+      "requires": "echo",
+      "color": "#3FD9C0",
+      "scene": "cargo",
+      "difficulty": 4,
+      "skills": [
+        "lists",
+        "search"
+      ],
+      "reward": null,
+      "access": "free",
+      "i18n": {
+        "fr": {
+          "name": "Comète Cargo",
+          "tag": "7 missions · les listes",
+          "brand": "Comète Cargo · 7 missions",
+          "locked": "Termine la Lune Écho pour embarquer sur la Comète Cargo.",
+          "start": "Embarquer sur la Comète Cargo",
+          "doneTitle": "Cargo livré !",
+          "doneText": "Tu sais ranger, parcourir, fouiller et transformer une liste. D'autres mondes arrivent bientôt !"
+        },
+        "en": {
+          "name": "Cargo Comet",
+          "tag": "7 missions · lists",
+          "brand": "Cargo Comet · 7 missions",
+          "locked": "Finish the Echo Moon to board the Cargo Comet.",
+          "start": "Board the Cargo Comet",
+          "doneTitle": "Cargo delivered!",
+          "doneText": "You can store, go through, search and transform a list. More worlds are coming soon!"
         }
       }
     }

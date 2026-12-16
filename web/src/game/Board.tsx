@@ -38,7 +38,8 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
   const fxRef = useRef<HTMLDivElement>(null)
   const { user } = useAuth()
   /** Bip lit le terminal sur cette image */
-  const reading = frame?.say?.key === 'sim.say.read'
+  const reading = frame?.say?.key === 'sim.say.read' || frame?.say?.key === 'sim.say.readList'
+  const message = world.list ?? def.list
   // Fonderie : temps du monde, moteur, fusée, drones neutralisés
   const time = frame?.t ?? 0
   const power = frame?.power ?? false
@@ -112,8 +113,8 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
             </div>
           )}
           {t === 'term' && (
-            <div className={`term${reading ? ' reading' : ''}`}>
-              {world.code ?? def.doorCode}
+            <div className={`term${reading ? ' reading' : ''}${message ? ' term-list' : ''}`}>
+              {message ? message.join(' ') : world.code ?? def.doorCode}
               <span className="caret blink" />
               {reading && <span className="term-scan" aria-hidden="true" />}
             </div>

@@ -39,6 +39,9 @@ final class Simulator
     private array $drones;
     /** Contenu de la fonction aide(), une fois définie. */
     private ?array $helper;
+    /** La liste « numbers ». Un objet, pas un tableau : une boucle en cours voit les ajouts, comme en Python. */
+    private ?\ArrayObject $list;
+    private array $message;
 
     /** Vrai seulement si le programme réussit dans TOUS les mondes (tirages) du niveau. */
     public function runAllWorlds(array $definition, array $program): SimulationResult
@@ -77,6 +80,8 @@ final class Simulator
         $this->turrets = $definition['turrets'] ?? [];
         $this->drones = $definition['drones'] ?? [];
         $this->helper = null;
+        $this->list = null;
+        $this->message = $world['list'] ?? $definition['list'] ?? [];
 
         $this->mark();
         try {
@@ -332,6 +337,7 @@ final class Simulator
             'wallA' => self::isSolid($this->front()) || ($this->front() === 'door' && !$this->door),
             'laserA' => $this->inBeam(...[...$this->ahead(), static fn (string $st) => $st !== '-']),
             'droneA' => $this->droneInSight() !== null,
+            'fitX' => $this->front() === 'door' && ($this->vars['x'] ?? null) === $this->doorCode,
             default => false,
         };
     }
@@ -343,16 +349,46 @@ final class Simulator
         }
     }
 
+    private function numbers(): \ArrayObject
+    {
+        return $this->list ?? $this->stop(false, 'noList');
+    }
+
+    private function value(): int
+    {
+        return $this->vars['x'] ?? $this->stop(false, 'noX');
+    }
+
+    private function forward(int $steps): void
+    {
+        for ($i = 0; $i < $steps; ++$i) {
+            [$dx, $dy] = self::DIRS[$this->dir];
+            $this->enter($this->x + $dx, $this->y + $dy);
+        }
+    }
+
+    private function openDoor(string $var): void
+    {
+        if ($this->front() !== 'door') {
+            $this->stop(false, 'noDoor');
+        }
+        if (!\array_key_exists($var, $this->vars)) {
+            $this->stop(false, $var === 'x' ? 'noX' : 'noVar');
+        }
+        if ($this->vars[$var] !== $this->doorCode) {
+            $this->stop(false, $var === 'x' ? 'wrongKey' : 'wrongCode');
+        }
+        $this->door = true;
+        $this->pass();
+    }
+
     private function exec(array $b): void
     {
         $this->tick();
         [$dx, $dy] = self::DIRS[$this->dir];
         switch ($b['k']) {
             case 'move':
-                for ($i = 0; $i < $b['n']; ++$i) {
-                    [$mx, $my] = self::DIRS[$this->dir];
-                    $this->enter($this->x + $mx, $this->y + $my);
-                }
+                $this->forward($b['n']);
                 break;
             case 'left':
                 $this->dir = ($this->dir + 3) % 4;
@@ -398,17 +434,47 @@ final class Simulator
                 $this->pass();
                 break;
             case 'open':
-                if ($this->front() !== 'door') {
-                    $this->stop(false, 'noDoor');
-                }
-                if (!\array_key_exists('code', $this->vars)) {
-                    $this->stop(false, 'noVar');
-                }
-                if ($this->vars['code'] !== $this->doorCode) {
-                    $this->stop(false, 'wrongCode');
-                }
-                $this->door = true;
+                $this->openDoor('code');
+                break;
+            case 'openx':
+                $this->openDoor('x');
+                break;
+            case 'list':
+                $this->list = new \ArrayObject($b['l']);
                 $this->pass();
+                break;
+            case 'readlist':
+                $this->list = new \ArrayObject($this->message);
+                $this->pass();
+                break;
+            case 'append':
+                $this->numbers()->append($b['n']);
+                $this->pass();
+                break;
+            case 'reverse':
+                $list = $this->numbers();
+                $list->exchangeArray(array_reverse($list->getArrayCopy()));
+                $this->pass();
+                break;
+            case 'item':
+                $list = $this->numbers();
+                if (!isset($list[$b['v']])) {
+                    $this->stop(false, 'badIndex');
+                }
+                $this->vars['x'] = $list[$b['v']];
+                $this->pass();
+                break;
+            case 'movex':
+                $this->forward($this->value());
+                break;
+            case 'foreach':
+                // La boucle suit la liste de départ, même si « numbers » désigne ensuite une autre liste
+                $list = $this->numbers();
+                for ($i = 0; $i < \count($list); ++$i) {
+                    $this->vars['x'] = $list[$i];
+                    $this->tick();
+                    $this->runList($b['body']);
+                }
                 break;
             case 'repeat':
                 for ($r = 1; $r <= $b['n']; ++$r) {

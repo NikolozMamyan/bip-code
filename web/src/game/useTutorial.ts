@@ -69,6 +69,8 @@ const NO_LEVELS: Level[] = []
 const NO_WORLDS: WorldInfo[] = []
 const NO_HISTORY: { past: Program[]; future: Program[] } = { past: [], future: [] }
 const UNDO_MAX = 50
+/** repère de la liste dans l'historique des valeurs */
+const LIST = '[]'
 const IDLE: RunState = { frames: null, log: [], fi: 0, running: false, outcome: null, failTitle: null, msg: null, partialW: 0 }
 
 function finish(r: RunState, p: Pending | null): RunState {
@@ -95,7 +97,7 @@ function advance(r: RunState, p: Pending | null, stops?: Set<string>): RunState 
 }
 
 /** Échecs pour lesquels Bip a une question dédiée (sinon : question générale). */
-const COACH_FAILS = ['wall', 'doorClosed', 'void', 'pit', 'trap', 'infinite', 'jumpWall', 'noDoor', 'noVar', 'wrongCode', 'missingCrystals', 'notOnExit', 'emptyMsg', 'tooManyMsg', 'laser', 'drone', 'noGear', 'noDrone', 'noFunc']
+const COACH_FAILS = ['wall', 'doorClosed', 'void', 'pit', 'trap', 'infinite', 'jumpWall', 'noDoor', 'noVar', 'wrongCode', 'missingCrystals', 'notOnExit', 'emptyMsg', 'tooManyMsg', 'laser', 'drone', 'noGear', 'noDrone', 'noFunc', 'noList', 'noX', 'badIndex', 'wrongKey']
 const pick = (n: number) => Math.floor(Math.random() * n)
 
 /** Ce que Bip dit après un échec : il pose une question pour faire réfléchir, sans donner la solution. */
@@ -362,7 +364,7 @@ export function useTutorial(session?: PuzzleSession) {
       editProg((d, t) => {
         const b = newBlock(k, def?.conds[0])
         listFor(d, t).push(b)
-        if (k === 'repeat' || k === 'loopwhile' || k === 'func') return { id: b.id, br: 'body' }
+        if (k === 'repeat' || k === 'loopwhile' || k === 'func' || k === 'foreach') return { id: b.id, br: 'body' }
         if (k === 'cond') return { id: b.id, br: 'then' }
       })
     },
@@ -372,7 +374,12 @@ export function useTutorial(session?: PuzzleSession) {
       localStorage.setItem('bipcode.guide.drag', '1')
       editProg((d) => { moveNode(d, id, dest) })
     },
-    bump: (id, delta) => update(id, (b) => { b.n = Math.max(1, Math.min(9, (b.n ?? 1) + delta)) }),
+    bump: (id, delta) => update(id, (b) => {
+      // Les cases d'une liste se comptent à partir de 0
+      if (b.k === 'item') b.v = Math.max(0, Math.min(8, (b.v ?? 0) + delta))
+      else b.n = Math.max(1, Math.min(9, (b.n ?? 1) + delta))
+    }),
+    setList: (id, l) => update(id, (b) => { b.l = l }),
     setVal: (id, raw) => {
       const v = Number.parseInt(raw, 10)
       update(id, (b) => { b.v = Number.isNaN(v) ? 0 : Math.max(0, Math.min(999, v)) })
@@ -517,7 +524,7 @@ export function useTutorial(session?: PuzzleSession) {
   const trace = useMemo(() => {
     const m: Record<string, string[]> = {}
     run.frames?.slice(0, run.fi + 1).forEach((f) => {
-      Object.entries({ ...f.vars, ...f.loops }).forEach(([name, v]) => {
+      Object.entries({ ...f.vars, ...f.loops, ...(f.list && { [LIST]: `[${f.list.join(', ')}]` }) }).forEach(([name, v]) => {
         const list = (m[name] ??= [])
         if (list.at(-1) !== String(v)) list.push(String(v))
       })
@@ -526,7 +533,7 @@ export function useTutorial(session?: PuzzleSession) {
   }, [run.frames, run.fi])
   const box = (tag: string, kind: string) => ([name, val]: [string, string | number]) => ({ name, val: String(val), tag, kind, before: (trace[name] ?? []).slice(-6, -1) })
   const mem = frame
-    ? [...Object.entries(frame.vars).map(box('#FFD25E', 'game.kindVariable')), ...Object.entries(frame.loops).map(box('#B9A6FF', 'game.kindLoop'))]
+    ? [...(frame.list ? [{ ...box('#FFD25E', 'game.kindList')([LIST, `[${frame.list.join(', ')}]`]), name: t('code.listName') }] : []), ...Object.entries(frame.vars).map(box('#FFD25E', 'game.kindVariable')), ...Object.entries(frame.loops).map(box('#B9A6FF', 'game.kindLoop'))]
     : []
   const logLines = frame ? run.log.slice(0, frame.logLen).slice(-60) : []
   const won = !!stars[slug]

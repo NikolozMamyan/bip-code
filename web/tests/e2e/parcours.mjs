@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { after, afterEach, before, test } from 'node:test'
 import fr from '../../src/i18n/locales/fr.json' with { type: 'json' }
 import { launchBrowser } from './browser.mjs'
-import { console_, startStack } from './stack.mjs'
+import { console_, sql, startStack } from './stack.mjs'
 
 const t = (key, params = {}) => key.split('.').reduce((o, k) => o[k], fr).replace(/\{(\w+)\}/g, (_, k) => params[k])
 const PASSWORD = 'robot-de-test-1'
@@ -48,8 +48,8 @@ async function account(p, mode, email, name) {
   await p.gone('.auth-dialog')
 }
 
-/** Construit le programme avec les blocs, le lance et attend que le serveur enregistre la victoire. */
-async function win(p, program) {
+/** Attend que la mission soit jouable : chargement passé, présentations de blocs fermées. */
+async function ready(p) {
   await p.see('[data-guide="run"]')
   await p.eval(() => document.querySelector('.loading-screen')?.click())
   await p.gone('.loading-screen')
@@ -57,15 +57,25 @@ async function win(p, program) {
   await p.see('.intro-card', null, 1500).catch(() => {})
   while (await p.has('.intro-card')) await p.click('.intro-actions .btn-next')
   await p.click('.speed-btn', t('game.speeds.fast'))
+}
+
+/** Lance le programme et attend que le serveur enregistre la victoire. */
+async function run(p) {
+  await p.click('[data-guide="run"]')
+  await p.see('.win-actions')
+  await p.gone('.save-note')
+  assert.equal(await p.has('.save-error'), false)
+}
+
+/** Construit le programme avec les blocs, puis le lance. */
+async function win(p, program) {
+  await ready(p)
   for (const step of program.split(' ')) {
     const [k, n = 1] = step.split(':')
     await p.click(`.palette [data-block="${k}"]`)
     for (let i = 1; i < n; i++) await p.click('.row-block:nth-last-child(2) .stepper-btn:last-child')
   }
-  await p.click('[data-guide="run"]')
-  await p.see('.win-actions')
-  await p.gone('.save-note')
-  assert.equal(await p.has('.save-error'), false)
+  await run(p)
 }
 
 const missions = (p, done) => p.see('.home-play-sub', `Missions ${done}/`)
@@ -193,4 +203,39 @@ test('création → vérification → bibliothèque → partie d\'un autre joueu
   await win(player, 'move:5')
   await player.click('.win-actions .btn-next')
   await player.see('.ui-tabs')
+})
+
+test('Comète Cargo : les 7 missions, en blocs puis en Python, le badge et le certificat', async () => {
+  const p = await guest()
+  await p.see('.home-play')
+  // Les mondes d'avant sont déjà finis
+  sql("INSERT INTO level_progress (user_id, level_id, stars, best_block_count, best_program, completions, first_completed_at, updated_at) SELECT (SELECT MAX(id) FROM user), id, 1, 9, '[]', 1, NOW(), NOW() FROM level WHERE track <> 'cargo'")
+  await p.open('/#play')
+  await p.see('.card-intro h1', 'La première liste')
+  await ready(p)
+  for (const k of ['list', 'foreach', 'movex', 'left', 'move', 'right']) await p.click(`.palette [data-block="${k}"]`)
+  await p.click('.list-box .stepper-btn:last-child')
+  for (const [i, n] of [3, 1, 4].entries()) await p.fill(`.list-num:nth-child(${i + 1})`, n)
+  await run(p)
+  assert.match(await p.text('.mem-list'), /nombres\s*\[3, 1, 4\]/)
+
+  for (const [name, code] of [
+    ['Le message du cargo', 'numbers = read_list()\nfor x in numbers:\n    forward(x)\n    jump()'],
+    ['La bonne case', 'numbers = read_list()\nx = numbers[2]\nforward(x)\nturn_left()\nx = numbers[0]\nforward(x)'],
+    ['Le nombre manquant', 'numbers = read_list()\nnumbers.append(4)\nfor x in numbers:\n    forward(x)\n    turn_right()\n    forward(2)\n    turn_left()'],
+    ["Le message à l'envers", 'numbers = read_list()\nnumbers.reverse()\nfor x in numbers:\n    forward(x)\n    jump()'],
+    ['La bonne clé', 'forward(2)\nnumbers = read_list()\nfor x in numbers:\n    if fits_door(x):\n        open_door(x)\nforward(4)'],
+    ['Le cœur du cargo', 'numbers = read_list()\nnumbers.append(2)\nnumbers.reverse()\nfor x in numbers:\n    forward(x)\n    if ahead() == "trap":\n        jump()\n    else:\n        turn_left()'],
+  ]) {
+    await p.click('.win-actions .btn-next')
+    await p.see('.card-intro h1', name)
+    await ready(p)
+    if (!(await p.has('.py-input'))) await p.click('.view-switch button', 'Python')
+    await p.fill('.py-input', code)
+    await p.see('.py-status', t('py.ok'))
+    await run(p)
+  }
+  await p.see('.win-badge', t('badges.cargo.name'))
+  await p.open('/#certificates')
+  await p.see('.cert-title', t('badges.lists.name'))
 })

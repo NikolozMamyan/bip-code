@@ -15,6 +15,7 @@ export const COND: Record<CondKey, string> = {
   wallA: 'ahead() == "wall"',
   laserA: 'beam_ahead()',
   droneA: 'drone_in_sight()',
+  fitX: 'fits_door(x)',
 }
 
 function line(b: Block): string {
@@ -31,6 +32,14 @@ function line(b: Block): string {
     case 'zap': return 'zap()'
     case 'func': return 'def helper():'
     case 'call': return 'helper()'
+    case 'list': return `numbers = [${(b.l ?? []).join(', ')}]`
+    case 'readlist': return 'numbers = read_list()'
+    case 'append': return `numbers.append(${b.n ?? 1})`
+    case 'reverse': return 'numbers.reverse()'
+    case 'item': return `x = numbers[${b.v ?? 0}]`
+    case 'movex': return 'forward(x)'
+    case 'openx': return 'open_door(x)'
+    case 'foreach': return 'for x in numbers:'
     case 'repeat': return `for i in range(${b.n ?? 1}):`
     case 'loopwhile': return `while ${COND[b.c ?? 'notArr']}:`
     case 'cond': return `if ${COND[b.c ?? 'sigG']}:`
@@ -46,7 +55,7 @@ export function toPython(prog: Program): PyLine[] {
         if (l?.length) walk(l, depth + 1)
         else out.push({ text: 'pass', id: null, depth: depth + 1 })
       }
-      if (b.k === 'repeat' || b.k === 'loopwhile' || b.k === 'func') body(b.body)
+      if (b.k === 'repeat' || b.k === 'loopwhile' || b.k === 'func' || b.k === 'foreach') body(b.body)
       if (b.k === 'cond') {
         body(b.then)
         out.push({ text: 'else:', id: null, depth })

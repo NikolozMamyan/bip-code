@@ -15,6 +15,7 @@ export interface ProgramActions {
   move: (id: string, dest: DropDest) => void
   bump: (id: string, delta: number) => void
   setVal: (id: string, raw: string) => void
+  setList: (id: string, l: number[]) => void
   cycle: (id: string) => void
   setTarget: (t: Target) => void
   clear: () => void
@@ -160,10 +161,29 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
   const stepper = (b: Block) => (
     <span className="stepper">
       <button className="stepper-btn" onClick={() => actions.bump(b.id, -1)} aria-label={t('program.decrease')} disabled={busy}>−</button>
-      <span className="stepper-val">{b.n}</span>
+      <span className="stepper-val">{b.k === 'item' ? b.v : b.n}</span>
       <button className="stepper-btn" onClick={() => actions.bump(b.id, 1)} aria-label={t('program.increase')} disabled={busy}>+</button>
     </span>
   )
+  // Liste : une case par nombre, modifiable ; + et − ajoutent ou retirent la dernière
+  const listBox = (b: Block) => {
+    const l = b.l ?? []
+    return (
+      <span className="list-box">
+        {l.map((v, i) => (
+          <input key={i} className="num list-num" type="number" inputMode="numeric" min={1} max={9} value={v} disabled={busy} aria-label={t('program.listItem', { i })}
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => {
+              // Le dernier chiffre tapé remplace l'ancien : une case contient un nombre de 1 à 9
+              const n = Number(e.target.value.slice(-1))
+              if (n) actions.setList(b.id, l.map((x, j) => (j === i ? n : x)))
+            }} />
+        ))}
+        <button className="stepper-btn" onClick={() => actions.setList(b.id, l.slice(0, -1))} aria-label={t('program.listLess')} disabled={busy || !l.length}>−</button>
+        <button className="stepper-btn" onClick={() => actions.setList(b.id, [...l, 1])} aria-label={t('program.listMore')} disabled={busy || l.length >= 8}>+</button>
+      </span>
+    )
+  }
   const condBtn = (b: Block) => (
     <button className="cond-btn" onClick={() => actions.cycle(b.id)} aria-label={t('program.changeCond')} title={t('program.changeCond')} disabled={busy}>
       {t(`code.cond.${b.c}`)}
@@ -182,6 +202,9 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
       if (b.k === 'move') { pre = t('code.movePre'); mid = stepper(b); post = ')' }
       else if (b.k === 'wait') { pre = t('code.waitPre'); mid = stepper(b); post = ')' }
       else if (b.k === 'repeat') { pre = t('code.repeatPre'); mid = stepper(b); post = t('code.repeatPost') }
+      else if (b.k === 'list') { pre = t('code.listPre'); mid = listBox(b); post = ']' }
+      else if (b.k === 'append') { pre = t('code.appendPre'); mid = stepper(b); post = ')' }
+      else if (b.k === 'item') { pre = t('code.itemPre'); mid = stepper(b); post = ']' }
       else if (b.k === 'setvar') {
         pre = t('code.setvarPre')
         mid = (
@@ -224,7 +247,7 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
         renderList(b[br] ?? [], inner, out)
         out.push(slot(inner, { id: b.id, br }, label))
       }
-      if (b.k === 'repeat' || b.k === 'loopwhile') branch('body', t('program.slotLoop'))
+      if (b.k === 'repeat' || b.k === 'loopwhile' || b.k === 'foreach') branch('body', t('program.slotLoop'))
       if (b.k === 'func') branch('body', t('program.slotFunc'))
       if (b.k === 'cond') {
         branch('then', t('program.slotThen'))

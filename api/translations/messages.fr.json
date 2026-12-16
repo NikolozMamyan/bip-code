@@ -23,6 +23,7 @@
   "program.bad_block": "Bloc mal formé.",
   "program.block_unavailable": "Le bloc « %block% » n'est pas disponible dans ce niveau.",
   "program.bad_loop_condition": "Condition de boucle invalide.",
+  "program.bad_list": "Une liste contient au maximum %max% nombres.",
   "program.bad_condition": "Condition invalide pour ce niveau.",
   "program.out_of_range": "Valeur « %key% » hors limites (%min% à %max%).",
   "error.avatar_locked": "Cette couleur de Bip n'est pas encore débloquée.",

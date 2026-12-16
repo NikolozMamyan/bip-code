@@ -88,10 +88,12 @@ let uid = 0
 const newId = () => `b${++uid}_${Math.floor(Math.random() * 1e6)}`
 export function newBlock(k: BlockKind, firstCond: CondKey | undefined): Block {
   const b: Block = { id: newId(), k }
-  if (k === 'move' || k === 'wait') b.n = 1
+  if (k === 'move' || k === 'wait' || k === 'append') b.n = 1
+  if (k === 'list') b.l = [1, 1]
+  if (k === 'item') b.v = 0
   if (k === 'repeat') { b.n = 4; b.body = [] }
   if (k === 'setvar') b.v = 0
-  if (k === 'func') b.body = []
+  if (k === 'func' || k === 'foreach') b.body = []
   if (k === 'cond') { b.c = firstCond ?? 'sigG'; b.then = []; b.other = [] }
   if (k === 'loopwhile') { b.c = 'notArr'; b.body = [] }
   return b
@@ -102,6 +104,9 @@ export function blockText(b: Block): Msg {
   switch (b.k) {
     case 'move': return msg('code.move', { n: b.n ?? 1 })
     case 'wait': return msg('code.wait', { n: b.n ?? 1 })
+    case 'list': return msg('code.list', { l: (b.l ?? []).join(', ') })
+    case 'append': return msg('code.append', { n: b.n ?? 1 })
+    case 'item': return msg('code.item', { v: b.v ?? 0 })
     case 'setvar': return msg('code.setvar', { v: b.v ?? 0 })
     case 'repeat': return msg('code.repeat', { n: b.n ?? 1 })
     case 'cond': return msg('code.if', { cond: msg(`code.cond.${b.c}`) })

@@ -327,3 +327,20 @@ summary.cert-head::-webkit-details-marker { display: none; }
 @keyframes bl-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
 @keyframes home-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .bl-bip, .home { animation: none; } .bl-ring { animation-duration: 4s; } }
+
+/* Listes (Comète Cargo) */
+.term-list { left: 2px; right: 2px; font-size: 13px; white-space: nowrap; }
+.term-list .caret { display: none; }
+.list-box { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.num.list-num, .m-app .num.list-num { width: 30px; padding: 0; appearance: textfield; }
+.list-num::-webkit-inner-spin-button { display: none; }
+.demo-list .d-box-val, .demo-readlist .d-box-val, .demo-append .d-box-val, .demo-reverse .d-box-val, .demo-item .d-box-val { padding: 0 6px; animation: d-val 3.6s ease-in-out infinite; }
+.demo-readlist .d-term { animation: d-term 3.6s ease-in-out infinite; }
+.demo-foreach .d-bip { animation: d-rep 3.6s ease-in-out infinite; }
+.demo-foreach .d-count i:nth-child(1) { animation: d-c1 3.6s infinite; }
+.demo-foreach .d-count i:nth-child(2) { animation: d-c2 3.6s infinite; }
+.demo-foreach .d-count i:nth-child(3) { animation: d-c3 3.6s infinite; }
+.demo-movex .d-bip { animation: d-move 3.6s ease-in-out infinite; }
+.demo-openx .d-door { animation: d-door 3.6s ease-in-out infinite; }
+.demo-openx .d-bip { animation: d-through 3.6s ease-in-out infinite; }
+.demo-c-fitX .d-bubble { animation: d-bubble 3.6s ease-in-out infinite; }

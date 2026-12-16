@@ -37,6 +37,14 @@ export const BLOCKS: Record<BlockKind, BlockDef> = {
   zap: { cat: 'action', ics: '', icf: 'M13 2L4 14h6l-1 8 9-12h-6z' },
   func: { cat: 'func', ics: 'M8 4C5.5 4 7 11 4 12c3 1 1.500 8 4 8M16 4c2.500 0 1 7 4 8-3 1-1.500 8-4 8M10 12h4', icf: '' },
   call: { cat: 'func', ics: 'M5 12h12M12 6l6 6-6 6M4 5v14', icf: '' },
+  list: { cat: 'variable', ics: 'M3 7h18v10H3zM9 7v10M15 7v10', icf: '' },
+  readlist: { cat: 'variable', ics: 'M3 4h18v10H3zM9 4v10M15 4v10M12 14v6M9 17l3 3 3-3', icf: '' },
+  append: { cat: 'variable', ics: 'M2 7h12v10H2zM8 7v10M20 9v6M17 12h6', icf: '' },
+  reverse: { cat: 'variable', ics: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4', icf: '' },
+  item: { cat: 'variable', ics: 'M3 11h18v9H3zM9 11v9M15 11v9M12 2v6M9.5 5.5L12 8l2.500-2.500', icf: '' },
+  foreach: { cat: 'loop', ics: 'M3 4h18v6H3zM9 4v6M15 4v6M5 15a7 5 0 0 0 13 2M18 13v4h-4', icf: '' },
+  movex: { cat: 'move', ics: 'M3 12h11M10 8l4 4-4 4M17 10l4 5M21 10l-4 5', icf: '' },
+  openx: { cat: 'action', ics: 'M3 15a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M9.8 12.2L18 4M14.500 7.500l2.500 2.500M17 15l4 5M21 15l-4 5', icf: '' },
   cond: { cat: 'cond', ics: 'M12 21v-8M12 13L6 7M12 13l6-6M6 7h4M6 7v4M18 7h-4M18 7v4', icf: '' },
 }
 

@@ -78,6 +78,7 @@
     "memoryNote": "variables live here",
     "memoryEmpty": "Empty for now. Run the program: each variable will show up here as a box with its label.",
     "kindVariable": "variable",
+    "kindList": "list",
     "kindLoop": "loop counter",
     "console": "Console",
     "consoleReady": "Ready. Press Run.",
@@ -172,7 +173,10 @@
     "redo": "Redo",
     "breakpoint": "Breakpoint: Bip will pause here",
     "pyLabel": "Program in Python, editable",
-    "slotFunc": "+ insert into the function"
+    "slotFunc": "+ insert into the function",
+    "listItem": "Slot {i} of the list",
+    "listLess": "Remove the last slot",
+    "listMore": "Add a slot"
   },
   "mission": {
     "aria": "Mission log",
@@ -243,6 +247,38 @@
     "call": {
       "label": "helper()",
       "desc": "Call the function"
+    },
+    "list": {
+      "label": "numbers = [ ]",
+      "desc": "Store several numbers"
+    },
+    "readlist": {
+      "label": "numbers = read_list()",
+      "desc": "Read the message"
+    },
+    "append": {
+      "label": "numbers.append(n)",
+      "desc": "Add at the end"
+    },
+    "reverse": {
+      "label": "numbers.reverse()",
+      "desc": "Flip the list"
+    },
+    "item": {
+      "label": "x = numbers[n]",
+      "desc": "Pick a slot"
+    },
+    "foreach": {
+      "label": "for x in numbers",
+      "desc": "Read one by one"
+    },
+    "movex": {
+      "label": "forward(x)",
+      "desc": "Take x steps"
+    },
+    "openx": {
+      "label": "open_door(x)",
+      "desc": "Open with key x"
     }
   },
   "code": {
@@ -270,7 +306,8 @@
       "notArr": "not arrived",
       "wallA": "ahead == \"wall\"",
       "laserA": "beam ahead",
-      "droneA": "drone in sight"
+      "droneA": "drone in sight",
+      "fitX": "x opens the door"
     },
     "read": "code = read_terminal()",
     "activate": "activate()",
@@ -278,7 +315,19 @@
     "waitPre": "wait(",
     "zap": "zap()",
     "func": "function helper:",
-    "call": "helper()"
+    "call": "helper()",
+    "listName": "numbers",
+    "list": "numbers = [{l}]",
+    "listPre": "numbers = [",
+    "readlist": "numbers = read_list()",
+    "append": "numbers.append({n})",
+    "appendPre": "numbers.append(",
+    "reverse": "numbers.reverse()",
+    "item": "x = numbers[{v}]",
+    "itemPre": "x = numbers[",
+    "foreach": "for x in numbers:",
+    "movex": "forward(x)",
+    "openx": "open_door(x)"
   },
   "sim": {
     "say": {
@@ -315,7 +364,16 @@
       "rocketOff": "The rocket is off…",
       "define": "Recipe noted, I will do it when you call",
       "call": "Following the helper() recipe",
-      "whichFunc": "helper()? Which recipe?"
+      "whichFunc": "helper()? Which recipe?",
+      "storeList": "I store [{l}] in the list",
+      "readList": "Message received: [{l}]",
+      "append": "I add {v} at the end",
+      "reverse": "The other way round: [{l}]",
+      "item": "Slot {i}: I take {v}",
+      "eachTurn": "x is {v} (number {r} of {n})",
+      "whichList": "numbers? What list?",
+      "whichX": "x? Never heard of it…",
+      "noItem": "Slot {i}? It doesn't exist!"
     },
     "fail": {
       "wall": "Bip crashed into a wall. Check the number of steps and which way the turns go.",
@@ -334,7 +392,11 @@
       "drone": "The drone caught Bip! Watch its patrol before crossing.",
       "noGear": "There's no gear right in front of Bip.",
       "noDrone": "Zap into thin air: no drone in sight in front of Bip.",
-      "noFunc": "Bip does not know helper() yet. Put the function before the first call."
+      "noFunc": "Bip does not know helper() yet. Put the function before the first call.",
+      "noList": "Error: the numbers list doesn't exist yet. Create it or read it before using it.",
+      "noX": "Error: x doesn't exist yet. The “for x in numbers” loop or x = numbers[…] gives it a value.",
+      "badIndex": "Slot {i} doesn't exist: the list has {count} number(s), counted from 0 to {last}.",
+      "wrongKey": "Key {value} doesn't open this door. Test each key with an if before opening."
     },
     "log": {
       "crystal": "   crystal collected ({got}/{total})",
@@ -553,6 +615,15 @@
     "echo": {
       "name": "Echo voice",
       "desc": "Finish the 6 Echo Moon missions."
+    },
+    "lists": {
+      "name": "Lists",
+      "desc": "Store numbers in a list and go through them (The cargo message).",
+      "py": "numbers = read_list()\nfor x in numbers:\n    forward(x)\n    jump()"
+    },
+    "cargo": {
+      "name": "Cargo chief",
+      "desc": "Finish the 7 Cargo Comet missions."
     }
   },
   "cert": {
@@ -665,6 +736,42 @@
     "call": {
       "text": "The name of the recipe is enough: Bip does everything it contains. Define it before you call it.",
       "code": "helper()\nhelper()"
+    },
+    "list": {
+      "text": "A list is a row of boxes under a single name. You store several numbers in it, in order.",
+      "code": "numbers = [2, 3, 1]"
+    },
+    "readlist": {
+      "text": "Bip reads the whole list shown on the terminal and stores it in “numbers”. It changes with every draw!",
+      "code": "numbers = read_list()"
+    },
+    "append": {
+      "text": "Puts one more number at the end of the list. The others don't move.",
+      "code": "numbers.append(4)"
+    },
+    "reverse": {
+      "text": "Flips the list: the last number moves to the front. [1, 2, 3] becomes [3, 2, 1].",
+      "code": "numbers.reverse()"
+    },
+    "item": {
+      "text": "Takes a single slot of the list and stores it in x. Careful: the first slot is number 0!",
+      "code": "x = numbers[0]"
+    },
+    "foreach": {
+      "text": "Bip takes the numbers of the list one by one. On each turn, x is the next number.",
+      "code": "for x in numbers:\n    forward(x)"
+    },
+    "movex": {
+      "text": "Bip goes forward by the number stored in x. If x changes, the trip changes too.",
+      "code": "forward(x)"
+    },
+    "openx": {
+      "text": "Bip tries key x on the door ahead. If it's the wrong one, everything stops!",
+      "code": "open_door(x)"
+    },
+    "c:fitX": {
+      "text": "True when Bip faces a door and x is its key. Test before opening, with no risk.",
+      "code": "if x opens the door:\n    open_door(x)"
     }
   },
   "invite": {
@@ -739,7 +846,11 @@
       "drone": "That drone always follows the same path. Where will it be when I get there?",
       "noGear": "I reached out… but nothing was there. Where exactly is the gear?",
       "noDrone": "My bolt doesn't go very far. Was the drone really in range?",
-      "noFunc": "You call helper()… but when did you teach me that recipe?"
+      "noFunc": "You call helper()… but when did you teach me that recipe?",
+      "noList": "You're talking about a list, but nobody gave it to me. When do I receive it?",
+      "noX": "x is empty in my memory… Which block was supposed to fill it?",
+      "badIndex": "I looked everywhere for that slot. What number is the first one again?",
+      "wrongKey": "That key wouldn't turn. How could I know it's the right one before trying to open?"
     },
     "offerHint": "Attempt #{n}: you're getting warmer! The Hint button is there if you want a nudge.",
     "idle": {
@@ -1018,7 +1129,7 @@
     "colon": "The colon “:” is missing at the end.",
     "lonelyElse": "An else must follow an if, lined up with it.",
     "forShape": "A loop is written: for i in range(4):",
-    "variable": "Here the only variable is code, not “{name}”.",
+    "variable": "I don't know the variable “{name}”. You can use code, or numbers and x in the missions about lists.",
     "readAlone": "Store the result in a box: code = read_terminal()",
     "noArg": "{name}() is written with nothing between the parentheses.",
     "parens": "Add parentheses: {name}()",
@@ -1026,7 +1137,11 @@
     "unknown": "I do not understand “{code}”.",
     "indent": "This line is not lined up properly: 4 spaces per level.",
     "tooLong": "This program is too long.",
-    "defShape": "Here the function is written: def helper():"
+    "defShape": "Here the function is written: def helper():",
+    "forEachShape": "To go through the list: for x in numbers:",
+    "listShape": "A list is written between brackets: numbers = [2, 3, 1]",
+    "listLong": "The list holds at most {max} numbers.",
+    "itemShape": "x takes a slot of the list: x = numbers[0]"
   },
   "arena": {
     "short": "Arena",

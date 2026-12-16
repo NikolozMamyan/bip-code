@@ -93,7 +93,7 @@ final class RewardService
         $walk($program);
 
         return array_keys(array_filter([
-            'loop' => isset($kinds['repeat']) || isset($kinds['loopwhile']),
+            'loop' => isset($kinds['repeat']) || isset($kinds['loopwhile']) || isset($kinds['foreach']),
             'cond' => isset($kinds['cond']),
             'var' => isset($kinds['setvar']) || isset($kinds['read']),
             'multi' => \count($definition['worlds'] ?? []) > 1,

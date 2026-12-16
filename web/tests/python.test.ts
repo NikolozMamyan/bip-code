@@ -6,8 +6,8 @@ import { tokens, toPython } from '../src/game/python'
 import type { BlockKind, CondKey, Program } from '../src/game/types'
 
 const ALL = {
-  palette: ['move', 'left', 'right', 'jump', 'open', 'setvar', 'repeat', 'loopwhile', 'cond', 'read', 'activate', 'wait', 'zap', 'func', 'call'] as BlockKind[],
-  conds: ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA'] as CondKey[],
+  palette: ['move', 'left', 'right', 'jump', 'open', 'setvar', 'repeat', 'loopwhile', 'cond', 'read', 'activate', 'wait', 'zap', 'func', 'call', 'list', 'readlist', 'append', 'reverse', 'item', 'foreach', 'movex', 'openx'] as BlockKind[],
+  conds: ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA', 'fitX'] as CondKey[],
 }
 const text = (p: Program) => toPython(p).map((l) => '    '.repeat(l.depth) + l.text).join('\n')
 const parse = (s: string) => parsePython(s, ALL)
@@ -37,6 +37,8 @@ test('écritures tolérées', () => {
   same('forward( 3 )  # avance\n\n\nturn_left()', 'forward(3)\nturn_left()')
   same("if signal=='green':\n  jump()", 'if signal == "green":\n    jump()\nelse:\n    pass')
   same('if ahead() == "trap":\n    jump()\nelif ahead() == "wall":\n    turn_left()\nelse:\n    forward(1)', 'if ahead() == "trap":\n    jump()\nelse:\n    if ahead() == "wall":\n        turn_left()\n    else:\n        forward(1)')
+  same('numbers = [ 2,3 ]\nfor x in numbers :\n  forward( x )', 'numbers = [2, 3]\nfor x in numbers:\n    forward(x)')
+  same('numbers=[]\nnumbers . append( 4 )\nx = numbers [0]', 'numbers = []\nnumbers.append(4)\nx = numbers[0]')
   same('for pas in range(2):\n\tforward()', 'for i in range(2):\n    forward(1)')
 })
 
@@ -44,7 +46,7 @@ test('erreurs expliquées à la bonne ligne', () => {
   fails('forward(3)\nfoward(2)', 'didYouMean', 2)
   fails('forward 3', 'parens', 1)
   fails('forward(12)', 'range', 1)
-  fails('forward(x)', 'number', 1)
+  fails('forward(y)', 'number', 1)
   fails('for i in range(3)\n    jump()', 'colon', 1)
   fails('for i in range(3):\njump()', 'emptyBody', 1)
   fails('  jump()', 'indent', 1)
@@ -53,8 +55,16 @@ test('erreurs expliquées à la bonne ligne', () => {
   fails('else:\n    jump()', 'lonelyElse', 1)
   fails('while True:\n    jump()', 'condition', 1)
   fails('def saut():\n    jump()', 'defShape', 1)
-  fails('x = 3', 'variable', 1)
+  fails('y = 3', 'variable', 1)
   fails('read_terminal()', 'readAlone', 1)
+  fails('for n in numbers:\n    jump()', 'forEachShape', 1)
+  fails('numbers = 3', 'listShape', 1)
+  fails('numbers = [2, 12]', 'range', 1)
+  fails('numbers = [1, 2,]', 'number', 1)
+  fails('numbers = [1,1,1,1,1,1,1,1,1]', 'listLong', 1)
+  fails('x = 3', 'itemShape', 1)
+  fails('numbers.reverse(1)', 'noArg', 1)
+  fails('numbers.push(3)', 'unknown', 1)
 })
 
 test('aucun autre Python ne passe', () => {
@@ -63,6 +73,9 @@ test('aucun autre Python ne passe', () => {
   }
   const r = parsePython('zap()', { palette: ['move'], conds: [] })
   assert.ok(!r.ok && r.error.msg.key === 'py.unavailable')
+  // Hors des missions sur les listes, x n'existe pas
+  const x = parsePython('forward(x)', { palette: ['move'], conds: [] })
+  assert.ok(!x.ok && x.error.msg.key === 'py.number')
 })
 
 test('la coloration ne perd aucun caractère', () => {

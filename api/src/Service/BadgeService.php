@@ -43,6 +43,8 @@ final class BadgeService implements ResetInterface
         'foundry' => ['kind' => 'milestone', 'rule' => 'track_done', 'track' => 'world2'],
         'functions' => ['kind' => 'skill', 'levels' => ['e-appel'], 'related' => ['e-appel', 'e-cristaux', 'e-escaliers', 'e-capteur', 'e-detour', 'e-coeur']],
         'echo' => ['kind' => 'milestone', 'rule' => 'track_done', 'track' => 'echo'],
+        'lists' => ['kind' => 'skill', 'levels' => ['l-message'], 'related' => ['l-liste', 'l-message', 'l-case', 'l-ajout', 'l-envers', 'l-cle', 'l-coeur']],
+        'cargo' => ['kind' => 'milestone', 'rule' => 'track_done', 'track' => 'cargo'],
         'perfect_tutorial' => ['kind' => 'milestone', 'rule' => 'track_perfect', 'track' => 'tutorial'],
         'perfect_station' => ['kind' => 'milestone', 'rule' => 'track_perfect', 'track' => 'world1'],
         'stars_15' => ['kind' => 'milestone', 'rule' => 'stars', 'count' => 15],

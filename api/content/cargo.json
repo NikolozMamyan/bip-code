@@ -1,0 +1,1295 @@
+{
+  "track": "cargo",
+  "levels": [
+    {
+      "slug": "l-liste",
+      "optimalBlocks": 6,
+      "maxBlocks": 7,
+      "definition": {
+        "map": [
+          "        E",
+          "    c....",
+          "   c.    ",
+          "....     "
+        ],
+        "start": [
+          0,
+          3
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "list",
+          "foreach",
+          "movex"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ],
+        "requires": "echo"
+      },
+      "content": {
+        "num": "01",
+        "color": "#3FD9C0",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "list"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "foreach"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Listes",
+            "name": "La première liste",
+            "intro": "Bienvenue sur la Comète Cargo ! Ici, on range plusieurs nombres dans une seule boîte : une liste.",
+            "mission": "Les marches n'ont pas toutes la même longueur. Range les longueurs dans la liste, puis laisse la boucle les lire une par une.",
+            "conceptTitle": "Plusieurs valeurs, un seul nom",
+            "conceptText": "Une liste garde des nombres dans l'ordre. « pour x dans nombres » les prend un par un : x vaut le premier, puis le deuxième…",
+            "example": [
+              {
+                "t": "nombres = [2, 5]",
+                "d": 0
+              },
+              {
+                "t": "pour x dans nombres :",
+                "d": 0
+              },
+              {
+                "t": "avancer(x)",
+                "d": 1
+              }
+            ],
+            "learned": "Tu as créé une liste et tu l'as parcourue du premier au dernier nombre.",
+            "hints": [
+              "Compte les cases de chaque marche : il y a trois longueurs différentes.",
+              "La liste est [3, 1, 4]. Place-la avant la boucle.",
+              "Dans la boucle : avancer(x), gauche(), avancer(1), droite()."
+            ],
+            "checks": [
+              "Crée une liste",
+              "Parcours-la avec une boucle",
+              "Ramasse les cristaux et sors"
+            ],
+            "sector": "Comète Cargo · La première liste"
+          },
+          "en": {
+            "concept": "Lists",
+            "name": "The first list",
+            "intro": "Welcome to the Cargo Comet! Here, we keep several numbers in a single box: a list.",
+            "mission": "The steps don't all have the same length. Put the lengths in the list, then let the loop read them one by one.",
+            "conceptTitle": "Several values, one name",
+            "conceptText": "A list keeps numbers in order. “for x in numbers” takes them one by one: x is the first, then the second…",
+            "example": [
+              {
+                "t": "numbers = [2, 5]",
+                "d": 0
+              },
+              {
+                "t": "for x in numbers:",
+                "d": 0
+              },
+              {
+                "t": "forward(x)",
+                "d": 1
+              }
+            ],
+            "learned": "You created a list and went through it from the first number to the last.",
+            "hints": [
+              "Count the squares of each step: there are three different lengths.",
+              "The list is [3, 1, 4]. Put it before the loop.",
+              "Inside the loop: forward(x), left(), forward(1), right()."
+            ],
+            "checks": [
+              "Create a list",
+              "Go through it with a loop",
+              "Grab the crystals and get out"
+            ],
+            "sector": "Cargo Comet · The first list"
+          }
+        }
+      }
+    },
+    {
+      "slug": "l-message",
+      "optimalBlocks": 4,
+      "maxBlocks": 5,
+      "definition": {
+        "map": [
+          "T            ",
+          "............E"
+        ],
+        "start": [
+          0,
+          1
+        ],
+        "palette": [
+          "move",
+          "jump",
+          "readlist",
+          "foreach",
+          "movex"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "map": [
+              "T            ",
+              "............E"
+            ],
+            "start": [
+              0,
+              1
+            ],
+            "trapsAt": [
+              [
+                3,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                11,
+                1
+              ]
+            ],
+            "list": [
+              2,
+              1,
+              3
+            ]
+          },
+          {
+            "map": [
+              "T            ",
+              "............E"
+            ],
+            "start": [
+              0,
+              1
+            ],
+            "trapsAt": [
+              [
+                2,
+                1
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                11,
+                1
+              ]
+            ],
+            "list": [
+              1,
+              3,
+              2
+            ]
+          },
+          {
+            "map": [
+              "T            ",
+              "............E"
+            ],
+            "start": [
+              0,
+              1
+            ],
+            "trapsAt": [
+              [
+                4,
+                1
+              ],
+              [
+                8,
+                1
+              ],
+              [
+                11,
+                1
+              ]
+            ],
+            "list": [
+              3,
+              2,
+              1
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "02",
+        "color": "#5FD3FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "readlist"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "foreach"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Parcourir",
+            "name": "Le message du cargo",
+            "intro": "Le terminal envoie une liste… et elle change à chaque fois ! Impossible de l'apprendre par cœur.",
+            "mission": "Chaque nombre du message dit combien de cases avancer avant le prochain piège. Écris un programme qui marche pour tous les messages.",
+            "conceptTitle": "Des données inconnues",
+            "conceptText": "Pas besoin de connaître les nombres d'avance : la boucle les découvre au moment où elle passe. Le même programme marche pour toutes les listes.",
+            "example": [
+              {
+                "t": "nombres = lire_liste()",
+                "d": 0
+              },
+              {
+                "t": "pour x dans nombres :",
+                "d": 0
+              },
+              {
+                "t": "avancer(x)",
+                "d": 1
+              }
+            ],
+            "learned": "Ton programme suit une liste que tu ne connais pas : c'est comme ça que travaillent les vrais logiciels.",
+            "hints": [
+              "Regarde le terminal, puis les pièges : le premier nombre mène juste devant le premier piège.",
+              "Lis la liste avant la boucle.",
+              "Dans la boucle : avancer(x), puis sauter()."
+            ],
+            "checks": [
+              "Lis le message",
+              "Parcours la liste",
+              "Sors avec tous les messages"
+            ],
+            "sector": "Comète Cargo · Le message du cargo"
+          },
+          "en": {
+            "concept": "Going through",
+            "name": "The cargo message",
+            "intro": "The terminal sends a list… and it changes every time! No way to learn it by heart.",
+            "mission": "Each number in the message tells how many squares to go before the next trap. Write a program that works for every message.",
+            "conceptTitle": "Unknown data",
+            "conceptText": "You don't need to know the numbers in advance: the loop discovers them as it goes. The same program works for every list.",
+            "example": [
+              {
+                "t": "numbers = read_list()",
+                "d": 0
+              },
+              {
+                "t": "for x in numbers:",
+                "d": 0
+              },
+              {
+                "t": "forward(x)",
+                "d": 1
+              }
+            ],
+            "learned": "Your program follows a list you don't know: that's how real software works.",
+            "hints": [
+              "Look at the terminal, then at the traps: the first number leads right in front of the first trap.",
+              "Read the list before the loop.",
+              "Inside the loop: forward(x), then jump()."
+            ],
+            "checks": [
+              "Read the message",
+              "Go through the list",
+              "Get out with every message"
+            ],
+            "sector": "Cargo Comet · The cargo message"
+          }
+        }
+      }
+    },
+    {
+      "slug": "l-case",
+      "optimalBlocks": 6,
+      "maxBlocks": 7,
+      "definition": {
+        "map": [
+          "    E",
+          "T   .",
+          "....."
+        ],
+        "start": [
+          0,
+          2
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "readlist",
+          "item",
+          "movex"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "map": [
+              "    E",
+              "T   .",
+              "....."
+            ],
+            "start": [
+              0,
+              2
+            ],
+            "list": [
+              2,
+              5,
+              4
+            ]
+          },
+          {
+            "map": [
+              "  E",
+              "  .",
+              "T .",
+              "..."
+            ],
+            "start": [
+              0,
+              3
+            ],
+            "list": [
+              3,
+              1,
+              2
+            ]
+          },
+          {
+            "map": [
+              "T    E",
+              "......"
+            ],
+            "start": [
+              0,
+              1
+            ],
+            "list": [
+              1,
+              4,
+              5
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "03",
+        "color": "#FFD25E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "readlist"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "item"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Accéder",
+            "name": "La bonne case",
+            "intro": "Ce message est brouillé : seuls deux nombres servent. Il faut aller les chercher à leur place.",
+            "mission": "La case numéro 2 donne la longueur du couloir, la case numéro 0 celle de la montée. Ignore l'autre !",
+            "conceptTitle": "On compte à partir de 0",
+            "conceptText": "Chaque case d'une liste a un numéro. La première porte le numéro 0, la deuxième le numéro 1, la troisième le numéro 2.",
+            "example": [
+              {
+                "t": "nombres = [7, 8, 9]",
+                "d": 0
+              },
+              {
+                "t": "x = nombres[0]",
+                "d": 0
+              },
+              {
+                "t": "avancer(x)",
+                "d": 0
+              }
+            ],
+            "learned": "Tu sais prendre une valeur précise dans une liste, sans la parcourir en entier.",
+            "hints": [
+              "Le premier nombre du message est dans la case 0, pas dans la case 1.",
+              "Prends nombres[2] dans x, puis avance de x.",
+              "Ensuite : gauche(), x = nombres[0], avancer(x)."
+            ],
+            "checks": [
+              "Lis le message",
+              "Prends une case de la liste",
+              "Sors avec tous les messages"
+            ],
+            "sector": "Comète Cargo · La bonne case"
+          },
+          "en": {
+            "concept": "Accessing",
+            "name": "The right slot",
+            "intro": "This message is scrambled: only two numbers matter. You have to pick them from their slots.",
+            "mission": "Slot number 2 gives the length of the corridor, slot number 0 the length of the climb. Ignore the other one!",
+            "conceptTitle": "Counting starts at 0",
+            "conceptText": "Each slot of a list has a number. The first one is number 0, the second is number 1, the third is number 2.",
+            "example": [
+              {
+                "t": "numbers = [7, 8, 9]",
+                "d": 0
+              },
+              {
+                "t": "x = numbers[0]",
+                "d": 0
+              },
+              {
+                "t": "forward(x)",
+                "d": 0
+              }
+            ],
+            "learned": "You can pick a precise value from a list, without going through all of it.",
+            "hints": [
+              "The first number of the message is in slot 0, not in slot 1.",
+              "Take numbers[2] into x, then go forward x.",
+              "Then: left(), x = numbers[0], forward(x)."
+            ],
+            "checks": [
+              "Read the message",
+              "Pick a slot of the list",
+              "Get out with every message"
+            ],
+            "sector": "Cargo Comet · The right slot"
+          }
+        }
+      }
+    },
+    {
+      "slug": "l-ajout",
+      "optimalBlocks": 7,
+      "maxBlocks": 8,
+      "definition": {
+        "map": [
+          "...       ",
+          "T .       ",
+          "  c...    ",
+          "     .    ",
+          "     c....",
+          "         .",
+          "         E"
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "readlist",
+          "append",
+          "foreach",
+          "movex"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "map": [
+              "...       ",
+              "T .       ",
+              "  c...    ",
+              "     .    ",
+              "     c....",
+              "         .",
+              "         E"
+            ],
+            "start": [
+              0,
+              0
+            ],
+            "list": [
+              2,
+              3
+            ]
+          },
+          {
+            "map": [
+              "....     ",
+              "T  .     ",
+              "   c.    ",
+              "    .    ",
+              "    c....",
+              "        .",
+              "        E"
+            ],
+            "start": [
+              0,
+              0
+            ],
+            "list": [
+              3,
+              1
+            ]
+          },
+          {
+            "map": [
+              "..      ",
+              "T.      ",
+              " c..    ",
+              "   .    ",
+              "   c....",
+              "       .",
+              "       E"
+            ],
+            "start": [
+              0,
+              0
+            ],
+            "list": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "04",
+        "color": "#B9A6FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "readlist"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "append"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "foreach"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Ajouter",
+            "name": "Le nombre manquant",
+            "intro": "Zut, le message est coupé ! Le dernier nombre s'est perdu dans l'espace.",
+            "mission": "La dernière marche fait toujours 4 cases, mais le message l'a oubliée. Ajoute 4 à la liste avant de la suivre.",
+            "conceptTitle": "Une liste peut grandir",
+            "conceptText": "ajouter() met un nombre à la fin de la liste. Ensuite, la boucle le traite comme tous les autres.",
+            "example": [
+              {
+                "t": "nombres = [1, 2]",
+                "d": 0
+              },
+              {
+                "t": "nombres.ajouter(3)",
+                "d": 0
+              },
+              {
+                "t": "pour x dans nombres :",
+                "d": 0
+              },
+              {
+                "t": "avancer(x)",
+                "d": 1
+              }
+            ],
+            "learned": "Tu as complété une liste : la boucle n'a même pas vu la différence.",
+            "hints": [
+              "Sans le 4, Bip s'arrête avant la dernière marche.",
+              "Ajoute 4 après avoir lu la liste, et avant la boucle.",
+              "Dans la boucle : avancer(x), droite(), avancer(2), gauche()."
+            ],
+            "checks": [
+              "Lis le message",
+              "Ajoute le nombre manquant",
+              "Parcours la liste",
+              "Sors avec tous les messages"
+            ],
+            "sector": "Comète Cargo · Le nombre manquant"
+          },
+          "en": {
+            "concept": "Adding",
+            "name": "The missing number",
+            "intro": "Oh no, the message is cut off! The last number got lost in space.",
+            "mission": "The last step is always 4 squares long, but the message forgot it. Add 4 to the list before following it.",
+            "conceptTitle": "A list can grow",
+            "conceptText": "append() puts a number at the end of the list. Then the loop treats it like all the others.",
+            "example": [
+              {
+                "t": "numbers = [1, 2]",
+                "d": 0
+              },
+              {
+                "t": "numbers.append(3)",
+                "d": 0
+              },
+              {
+                "t": "for x in numbers:",
+                "d": 0
+              },
+              {
+                "t": "forward(x)",
+                "d": 1
+              }
+            ],
+            "learned": "You completed a list: the loop didn't even notice.",
+            "hints": [
+              "Without the 4, Bip stops before the last step.",
+              "Append 4 after reading the list, and before the loop.",
+              "Inside the loop: forward(x), right(), forward(2), left()."
+            ],
+            "checks": [
+              "Read the message",
+              "Add the missing number",
+              "Go through the list",
+              "Get out with every message"
+            ],
+            "sector": "Cargo Comet · The missing number"
+          }
+        }
+      }
+    },
+    {
+      "slug": "l-envers",
+      "optimalBlocks": 5,
+      "maxBlocks": 6,
+      "definition": {
+        "map": [
+          "T            ",
+          "...c...c....E"
+        ],
+        "start": [
+          0,
+          1
+        ],
+        "palette": [
+          "move",
+          "jump",
+          "readlist",
+          "reverse",
+          "foreach",
+          "movex"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "map": [
+              "T            ",
+              "...c...c....E"
+            ],
+            "start": [
+              0,
+              1
+            ],
+            "trapsAt": [
+              [
+                2,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                11,
+                1
+              ]
+            ],
+            "list": [
+              3,
+              2,
+              1
+            ]
+          },
+          {
+            "map": [
+              "T            ",
+              "....c..c....E"
+            ],
+            "start": [
+              0,
+              1
+            ],
+            "trapsAt": [
+              [
+                3,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                11,
+                1
+              ]
+            ],
+            "list": [
+              3,
+              1,
+              2
+            ]
+          },
+          {
+            "map": [
+              "T            ",
+              ".....c..c...E"
+            ],
+            "start": [
+              0,
+              1
+            ],
+            "trapsAt": [
+              [
+                4,
+                1
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                11,
+                1
+              ]
+            ],
+            "list": [
+              2,
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "05",
+        "color": "#FF8FD0",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "readlist"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "reverse"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "foreach"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Transformer",
+            "name": "Le message à l'envers",
+            "intro": "Ce message a été écrit depuis la sortie. Pour Bip, il est donc à l'envers !",
+            "mission": "Remets la liste dans le bon sens, puis suis-la jusqu'à la sortie.",
+            "conceptTitle": "Changer une liste",
+            "conceptText": "inverser() retourne toute la liste : le dernier nombre devient le premier. La liste change pour de bon.",
+            "example": [
+              {
+                "t": "nombres = [1, 2, 3]",
+                "d": 0
+              },
+              {
+                "t": "nombres.inverser()",
+                "d": 0
+              },
+              {
+                "t": "# nombres vaut [3, 2, 1]",
+                "d": 0
+              }
+            ],
+            "learned": "Tu prépares tes données avant de t'en servir : un réflexe de vrai développeur.",
+            "hints": [
+              "Compare le message et les pièges : le premier trajet correspond au dernier nombre.",
+              "Place inverser() entre la lecture et la boucle.",
+              "Dans la boucle : avancer(x), puis sauter()."
+            ],
+            "checks": [
+              "Lis le message",
+              "Retourne la liste",
+              "Parcours la liste",
+              "Sors avec tous les messages"
+            ],
+            "sector": "Comète Cargo · Le message à l'envers"
+          },
+          "en": {
+            "concept": "Transforming",
+            "name": "The backwards message",
+            "intro": "This message was written from the exit. So for Bip, it's backwards!",
+            "mission": "Put the list the right way round, then follow it to the exit.",
+            "conceptTitle": "Changing a list",
+            "conceptText": "reverse() flips the whole list: the last number becomes the first. The list changes for good.",
+            "example": [
+              {
+                "t": "numbers = [1, 2, 3]",
+                "d": 0
+              },
+              {
+                "t": "numbers.reverse()",
+                "d": 0
+              },
+              {
+                "t": "# numbers is now [3, 2, 1]",
+                "d": 0
+              }
+            ],
+            "learned": "You prepare your data before using it: a true developer's habit.",
+            "hints": [
+              "Compare the message and the traps: the first stretch matches the last number.",
+              "Put reverse() between the reading and the loop.",
+              "Inside the loop: forward(x), then jump()."
+            ],
+            "checks": [
+              "Read the message",
+              "Flip the list",
+              "Go through the list",
+              "Get out with every message"
+            ],
+            "sector": "Cargo Comet · The backwards message"
+          }
+        }
+      }
+    },
+    {
+      "slug": "l-cle",
+      "optimalBlocks": 6,
+      "maxBlocks": 7,
+      "definition": {
+        "map": [
+          "T      ",
+          "...D..E"
+        ],
+        "start": [
+          0,
+          1
+        ],
+        "palette": [
+          "move",
+          "readlist",
+          "foreach",
+          "cond",
+          "openx"
+        ],
+        "conds": [
+          "fitX"
+        ],
+        "worlds": [
+          {
+            "list": [
+              4,
+              7,
+              2
+            ],
+            "code": 7
+          },
+          {
+            "list": [
+              9,
+              3,
+              5
+            ],
+            "code": 5
+          },
+          {
+            "list": [
+              6,
+              1,
+              8
+            ],
+            "code": 6
+          }
+        ]
+      },
+      "content": {
+        "num": "06",
+        "color": "#FF9A7E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "readlist"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "foreach"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "cond"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Rechercher",
+            "name": "La bonne clé",
+            "intro": "Le terminal te donne tout un trousseau, mais une seule clé ouvre la porte. Laquelle ? Ça change à chaque fois.",
+            "mission": "Va devant la porte, essaie les clés une par une, et n'ouvre que si la clé convient.",
+            "conceptTitle": "Chercher dans une liste",
+            "conceptText": "Pour trouver une valeur, on regarde chaque case et on pose la même question : est-ce que c'est celle-là ?",
+            "example": [
+              {
+                "t": "pour x dans nombres :",
+                "d": 0
+              },
+              {
+                "t": "si x ouvre la porte :",
+                "d": 1
+              },
+              {
+                "t": "ouvrir_porte(x)",
+                "d": 2
+              }
+            ],
+            "learned": "C'est ta première recherche dans une liste. Les moteurs de recherche commencent pareil !",
+            "hints": [
+              "Bip ne peut tester les clés que s'il est juste devant la porte.",
+              "Dans la boucle, mets un si : x ouvre la porte.",
+              "avancer(2), lire la liste, la boucle avec le si et ouvrir_porte(x), puis avancer(4)."
+            ],
+            "checks": [
+              "Lis le message",
+              "Parcours la liste",
+              "Teste chaque clé",
+              "Sors avec tous les trousseaux"
+            ],
+            "sector": "Comète Cargo · La bonne clé"
+          },
+          "en": {
+            "concept": "Searching",
+            "name": "The right key",
+            "intro": "The terminal gives you a whole bunch of keys, but only one opens the door. Which one? It changes every time.",
+            "mission": "Go to the door, try the keys one by one, and only open if the key fits.",
+            "conceptTitle": "Searching a list",
+            "conceptText": "To find a value, you look at each slot and ask the same question: is it this one?",
+            "example": [
+              {
+                "t": "for x in numbers:",
+                "d": 0
+              },
+              {
+                "t": "if x opens the door:",
+                "d": 1
+              },
+              {
+                "t": "open_door(x)",
+                "d": 2
+              }
+            ],
+            "learned": "This is your first search in a list. Search engines start the same way!",
+            "hints": [
+              "Bip can only test the keys when standing right in front of the door.",
+              "Inside the loop, use an if: x opens the door.",
+              "forward(2), read the list, the loop with the if and open_door(x), then forward(4)."
+            ],
+            "checks": [
+              "Read the message",
+              "Go through the list",
+              "Test each key",
+              "Get out with every bunch of keys"
+            ],
+            "sector": "Cargo Comet · The right key"
+          }
+        }
+      }
+    },
+    {
+      "slug": "l-coeur",
+      "optimalBlocks": 8,
+      "maxBlocks": 9,
+      "definition": {
+        "map": [
+          "      E.",
+          "T      .",
+          "........"
+        ],
+        "start": [
+          0,
+          2
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "jump",
+          "readlist",
+          "append",
+          "reverse",
+          "foreach",
+          "movex",
+          "cond"
+        ],
+        "conds": [
+          "trapA",
+          "clearA"
+        ],
+        "worlds": [
+          {
+            "map": [
+              "      E.",
+              "T      .",
+              "........"
+            ],
+            "start": [
+              0,
+              2
+            ],
+            "trapsAt": [
+              [
+                3,
+                2
+              ]
+            ],
+            "list": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "map": [
+              " E.",
+              "  .",
+              "  .",
+              "  .",
+              "  .",
+              "T .",
+              "..."
+            ],
+            "start": [
+              0,
+              6
+            ],
+            "trapsAt": [
+              [
+                2,
+                2
+              ]
+            ],
+            "list": [
+              1,
+              1,
+              3
+            ]
+          },
+          {
+            "map": [
+              "E.....",
+              "     .",
+              "   T .",
+              "   ..."
+            ],
+            "start": [
+              3,
+              3
+            ],
+            "trapsAt": [
+              [
+                3,
+                0
+              ]
+            ],
+            "list": [
+              2,
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "07",
+        "color": "#B6F36B",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "readlist"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "append"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "reverse"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "foreach"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "cond"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Grand final",
+            "name": "Le cœur du cargo",
+            "intro": "Le message du capitaine est à l'envers ET il manque un nombre. À toi de tout réparer !",
+            "mission": "Le trajet commence toujours par 2 cases, mais le message l'a oublié. Après chaque trajet : saute s'il y a un piège, sinon tourne à gauche.",
+            "conceptTitle": "L'ordre compte",
+            "conceptText": "Ajouter puis inverser ne donne pas la même liste qu'inverser puis ajouter. Essaie sur un papier avant de lancer !",
+            "example": [
+              {
+                "t": "nombres = [1, 2]",
+                "d": 0
+              },
+              {
+                "t": "nombres.ajouter(3)",
+                "d": 0
+              },
+              {
+                "t": "nombres.inverser()",
+                "d": 0
+              },
+              {
+                "t": "# nombres vaut [3, 2, 1]",
+                "d": 0
+              }
+            ],
+            "learned": "Lire, compléter, retourner, parcourir, décider : la Comète Cargo n'a plus de secret pour toi !",
+            "hints": [
+              "ajouter() met le nombre à la fin. Or il faut que 2 soit le premier du trajet…",
+              "Lis, ajoute 2, puis inverse : le 2 passe devant.",
+              "Dans la boucle : avancer(x), puis si devant est un piège : sauter(), sinon : gauche()."
+            ],
+            "checks": [
+              "Lis le message",
+              "Ajoute le nombre manquant",
+              "Retourne la liste",
+              "Parcours la liste",
+              "Utilise une condition",
+              "Sors avec tous les messages"
+            ],
+            "sector": "Comète Cargo · Le cœur du cargo"
+          },
+          "en": {
+            "concept": "Grand finale",
+            "name": "The heart of the cargo",
+            "intro": "The captain's message is backwards AND one number is missing. It's up to you to fix it all!",
+            "mission": "The trip always starts with 2 squares, but the message forgot it. After each stretch: jump if there is a trap, otherwise turn left.",
+            "conceptTitle": "Order matters",
+            "conceptText": "Appending then reversing doesn't give the same list as reversing then appending. Try it on paper before you run!",
+            "example": [
+              {
+                "t": "numbers = [1, 2]",
+                "d": 0
+              },
+              {
+                "t": "numbers.append(3)",
+                "d": 0
+              },
+              {
+                "t": "numbers.reverse()",
+                "d": 0
+              },
+              {
+                "t": "# numbers is now [3, 2, 1]",
+                "d": 0
+              }
+            ],
+            "learned": "Read, complete, flip, go through, decide: the Cargo Comet has no secrets left for you!",
+            "hints": [
+              "append() puts the number at the end. But 2 has to come first in the trip…",
+              "Read, append 2, then reverse: the 2 moves to the front.",
+              "Inside the loop: forward(x), then if there is a trap ahead: jump(), else: left()."
+            ],
+            "checks": [
+              "Read the message",
+              "Add the missing number",
+              "Flip the list",
+              "Go through the list",
+              "Use a condition",
+              "Get out with every message"
+            ],
+            "sector": "Cargo Comet · The heart of the cargo"
+          }
+        }
+      }
+    }
+  ]
+}

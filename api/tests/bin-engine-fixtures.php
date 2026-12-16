@@ -22,17 +22,23 @@ $random = static function (array $palette, array $conds, int $depth) use (&$rand
     $out = [];
     for ($i = $rng->getInt(1, 5); $i > 0; --$i) {
         $k = $palette[$rng->getInt(0, count($palette) - 1)];
-        if ($depth >= 3 && in_array($k, ['repeat', 'loopwhile', 'cond', 'func'], true)) {
+        if ($depth >= 3 && in_array($k, ['repeat', 'loopwhile', 'cond', 'func', 'foreach'], true)) {
             $k = 'move';
         }
         $b = ['k' => $k];
-        if (in_array($k, ['move', 'wait', 'repeat'], true)) {
+        if (in_array($k, ['move', 'wait', 'repeat', 'append'], true)) {
             $b['n'] = $rng->getInt(1, $k === 'repeat' ? 5 : 4);
+        }
+        if ($k === 'list') {
+            $b['l'] = array_map(static fn () => $rng->getInt(1, 9), array_fill(0, $rng->getInt(0, 4), 0));
+        }
+        if ($k === 'item') {
+            $b['v'] = $rng->getInt(0, 3);
         }
         if ($k === 'setvar') {
             $b['v'] = $rng->getInt(0, 999);
         }
-        if (in_array($k, ['repeat', 'loopwhile', 'func'], true)) {
+        if (in_array($k, ['repeat', 'loopwhile', 'func', 'foreach'], true)) {
             $b['body'] = $random($palette, $conds, $depth + 1);
         }
         if ($k === 'loopwhile') {
@@ -60,8 +66,10 @@ $run = static function (array $definition, array $program) use ($sim): array {
 };
 
 $levels = [];
-foreach (glob(dirname(__DIR__).'/content/*.json') as $file) {
-    foreach (json_decode(file_get_contents($file), true)['levels'] as $l) {
+// Ordre figé : un nouveau monde s'ajoute à $later, pour que les programmes tirés au sort des cas existants ne bougent pas
+$later = ['cargo'];
+foreach (['tutorial', 'world1', 'world2', 'echo'] as $track) {
+    foreach (json_decode(file_get_contents(dirname(__DIR__)."/content/$track.json"), true)['levels'] as $l) {
         $levels[$l['slug']] = [$l['definition'], []];
     }
 }
@@ -75,7 +83,7 @@ foreach (PuzzleGenerator::FAMILIES as $family) {
 $levels['mix'] = [[
     'map' => ['X.Tc..#', 'R.D.G.M', '.u.c.F.', '.d...PE'], 'start' => [0, 1], 'dir' => 1, 'doorCode' => 7,
     'palette' => ['move', 'left', 'right', 'jump', 'open', 'setvar', 'repeat', 'loopwhile', 'cond', 'read', 'activate', 'wait', 'zap'],
-    'conds' => ProgramValidator::CONDITIONS,
+    'conds' => ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA'],
     'worlds' => [['safe' => 'haut', 'signal' => 'vert', 'trapsAt' => [[4, 2]]], ['safe' => 'bas', 'signal' => 'rouge', 'phase' => 1, 'dir' => 0, 'code' => 9]],
     'turrets' => [['at' => [0, 0], 'dir' => 0, 'pattern' => '--~*'], ['at' => [0, 0], 'dir' => 1]],
     'drones' => [['from' => [3, 3], 'to' => [3, 1]], ['from' => [1, 2], 'to' => [1, 2], 'phase' => 1]],
@@ -99,9 +107,37 @@ $levels['cible-fonction'] = [['map' => ['R....E'], 'start' => [0, 0], 'palette' 
     [['k' => 'func', 'body' => [$move(1)]], $call, ['k' => 'func', 'body' => [$move(4)]], $call],
 ]];
 
+foreach ($later as $track) {
+    $solutions = json_decode(file_get_contents(__DIR__."/fixtures/$track-solutions.json"), true);
+    foreach (json_decode(file_get_contents(dirname(__DIR__)."/content/$track.json"), true)['levels'] as $l) {
+        $levels[$l['slug']] = [$l['definition'], [$solutions[$l['slug']]]];
+    }
+}
+$b = static fn (string $k, array $o = []) => ['k' => $k] + $o;
+$each = static fn (array ...$body) => ['k' => 'foreach', 'body' => $body];
+[$x, $read, $flip] = [$b('movex'), $b('readlist'), $b('reverse')];
+$add = static fn (int $n) => ['k' => 'append', 'n' => $n];
+$levels['cible-liste'] = [[
+    'map' => ['R........DE'], 'start' => [0, 0], 'list' => [1, 2], 'doorCode' => 7,
+    'palette' => ['move', 'jump', 'list', 'readlist', 'append', 'reverse', 'item', 'foreach', 'movex', 'openx', 'open', 'setvar', 'cond', 'repeat', 'func', 'call'],
+    'conds' => ['fitX', 'clearA'], 'worlds' => [[], ['list' => [3, 1, 4]], ['list' => [], 'code' => 5]],
+], [
+    [$x], [$each($x)], [$add(2)], [$flip], [$b('item', ['v' => 0])], [$b('openx')],
+    [$b('list', ['l' => []]), $each($x), $x],
+    [$read, $b('item', ['v' => 1]), $x, $b('item', ['v' => 2]), $x],
+    [$read, $flip, $add(5), $each($x)], [$read, $add(5), $flip, $each($x)],
+    // Après la boucle, x garde sa dernière valeur ; une boucle voit les ajouts faits pendant qu'elle tourne
+    [$read, $each($x), $x], [$b('list', ['l' => [1]]), $each($x, $add(1))], [$b('list', ['l' => [1]]), $each($add(1))],
+    // Remplacer la liste pendant la boucle ne change pas la boucle en cours ; la retourner, si
+    [$read, $each($x, $b('list', ['l' => [9, 9, 9]])), $b('item', ['v' => 0]), $x], [$read, $each($flip, $x)],
+    [$read, $each($each($x))], [$move(8), $b('list', ['l' => [5, 7]]), $each($b('openx'))],
+    [$move(8), $b('list', ['l' => [5, 7, 4]]), $each($b('cond', ['c' => 'fitX', 'then' => [$b('openx')], 'other' => []])), $move(2)],
+    [$b('func', ['body' => [$b('movex')]]), $read, $each($call)], [$move(8), $b('setvar', ['v' => 7]), $b('openx')], [$move(8), $b('list', ['l' => [7]]), $each($b('open'))],
+]];
+
 $cases = [];
 foreach ($levels as $name => [$definition, $programs]) {
-    for ($i = 0; $i < ($name === 'mix' ? 160 : 14); ++$i) {
+    for ($i = 0; $i < (['mix' => 160, 'cible-liste' => 200][$name] ?? 14); ++$i) {
         $programs[] = $random($definition['palette'], $definition['conds'] ?: ['notArr'], 1);
     }
     unset($definition['starter']);

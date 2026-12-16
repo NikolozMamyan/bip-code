@@ -16,8 +16,9 @@ interface Rules { palette: BlockKind[]; conds: CondKey[] }
 const CALLS: Record<string, BlockKind> = {
   turn_left: 'left', turn_right: 'right', jump: 'jump', open_door: 'open', activate: 'activate', zap: 'zap', helper: 'call', forward: 'move', wait: 'wait',
 }
-const WORDS = [...Object.keys(CALLS), 'read_terminal', 'code', 'def', 'for', 'while', 'if', 'else', 'elif', 'pass']
+const WORDS = [...Object.keys(CALLS), 'read_terminal', 'code', 'numbers', 'read_list', 'fits_door', 'def', 'for', 'while', 'if', 'else', 'elif', 'pass']
 const MAX_LINES = 200
+const MAX_LIST = 8
 
 class Stop extends Error {
   readonly error: PyError
@@ -123,6 +124,12 @@ export function parsePython(source: string, rules: Rules): PyResult {
       node.body = body(line)
       return node
     }
+    if (head === 'for' && rules.palette.includes('foreach') && /\bin\s+numbers\b/.test(s)) {
+      if (!/^for\s+x\s+in\s+numbers\s*:$/.test(s)) throw new Stop(line.n, 'forEachShape')
+      const node = make(line, 'foreach')
+      node.body = body(line)
+      return node
+    }
     if (head === 'for') {
       const m = /^for\s+[A-Za-z_]\w*\s+in\s+range\s*\((.*)\)\s*:$/.exec(s)
       if (!m) throw new Stop(line.n, 'forShape')
@@ -142,6 +149,25 @@ export function parsePython(source: string, rules: Rules): PyResult {
       return node
     }
     const set = /^([A-Za-z_]\w*)\s*=(?!=)\s*(.*)$/.exec(s)
+    if (set?.[1] === 'numbers') {
+      if (/^read_list\s*\(\s*\)$/.test(set[2])) return make(line, 'readlist')
+      const items = /^\[(.*)\]$/.exec(set[2])?.[1].trim()
+      if (items === undefined) throw new Stop(line.n, 'listShape')
+      const l = items ? items.split(',').map((v) => int(line, v, 1, 9)) : []
+      if (l.length > MAX_LIST) throw new Stop(line.n, 'listLong', { max: MAX_LIST })
+      return make(line, 'list', { l })
+    }
+    if (set?.[1] === 'x' && rules.palette.includes('item')) {
+      const i = /^numbers\s*\[(.*)\]$/.exec(set[2])
+      if (!i) throw new Stop(line.n, 'itemShape')
+      return make(line, 'item', { v: int(line, i[1], 0, MAX_LIST) })
+    }
+    const method = /^numbers\s*\.\s*(append|reverse)\s*\((.*)\)$/.exec(s)
+    if (method) {
+      if (method[1] === 'append') return make(line, 'append', { n: int(line, method[2], 1, 9) })
+      if (method[2].trim()) throw new Stop(line.n, 'noArg', { name: 'numbers.reverse' })
+      return make(line, 'reverse')
+    }
     if (set) {
       if (set[1] !== 'code') throw new Stop(line.n, 'variable', { name: set[1] })
       if (/^read_terminal\s*\(\s*\)$/.test(set[2])) return make(line, 'read')
@@ -152,6 +178,8 @@ export function parsePython(source: string, rules: Rules): PyResult {
       const [, name, arg] = call
       if (name === 'read_terminal') throw new Stop(line.n, 'readAlone')
       const k = Object.hasOwn(CALLS, name) ? CALLS[name] : undefined
+      if (arg.trim() === 'x' && k === 'move' && rules.palette.includes('movex')) return make(line, 'movex')
+      if (arg.trim() === 'x' && k === 'open' && rules.palette.includes('openx')) return make(line, 'openx')
       if (k === 'move' || k === 'wait') return make(line, k, { n: arg.trim() ? int(line, arg, 1, 9) : 1 })
       if (k) {
         if (arg.trim() && !(k === 'open' && arg.trim() === 'code')) throw new Stop(line.n, 'noArg', { name })
@@ -190,7 +218,7 @@ export function parsePython(source: string, rules: Rules): PyResult {
   }
 }
 
-const shape = (list: Program | undefined): unknown => list?.map((b) => [b.k, b.n, b.v, b.c, shape(b.body), shape(b.then), shape(b.other)])
+const shape = (list: Program | undefined): unknown => list?.map((b) => [b.k, b.n, b.v, b.l, b.c, shape(b.body), shape(b.then), shape(b.other)])
 /** Empreinte d'un programme sans ses identifiants : deux programmes identiques ont la même. */
 export const signature = (prog: Program) => JSON.stringify(shape(prog))
 

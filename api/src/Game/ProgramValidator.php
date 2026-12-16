@@ -5,14 +5,15 @@ namespace App\Game;
 /**
  * Vérifie et nettoie un programme envoyé par un client (web, Flutter…).
  *
- * Format d'un bloc : {"id"?: string, "k": string, "n"?: int, "v"?: int, "c"?: string,
+ * Format d'un bloc : {"id"?: string, "k": string, "n"?: int, "v"?: int, "l"?: int[], "c"?: string,
  *                     "body"?: Bloc[], "then"?: Bloc[], "other"?: Bloc[]}
  */
 final class ProgramValidator
 {
     public const MAX_NODES = 60;
     public const MAX_DEPTH = 5;
-    public const CONDITIONS = ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA'];
+    public const CONDITIONS = ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA', 'fitX'];
+    public const MAX_LIST = 8;
 
     /** @return array{0: array, 1: int} programme nettoyé et nombre de blocs */
     public function validate(array $def, mixed $program): array
@@ -64,6 +65,7 @@ final class ProgramValidator
         switch ($k) {
             case 'move':
             case 'wait':
+            case 'append':
                 $clean['n'] = $this->int($node, 'n', 1, 9);
                 break;
             case 'setvar':
@@ -73,7 +75,14 @@ final class ProgramValidator
                 $clean['n'] = $this->int($node, 'n', 1, 9);
                 $clean['body'] = $this->list($node['body'] ?? null, $palette, $conds, $depth + 1, $count);
                 break;
+            case 'item':
+                $clean['v'] = $this->int($node, 'v', 0, self::MAX_LIST);
+                break;
+            case 'list':
+                $clean['l'] = $this->numbers($node['l'] ?? null);
+                break;
             case 'func':
+            case 'foreach':
                 $clean['body'] = $this->list($node['body'] ?? null, $palette, $conds, $depth + 1, $count);
                 break;
             case 'loopwhile':
@@ -94,6 +103,15 @@ final class ProgramValidator
         }
 
         return $clean;
+    }
+
+    private function numbers(mixed $list): array
+    {
+        if (!\is_array($list) || !array_is_list($list) || \count($list) > self::MAX_LIST) {
+            throw new InvalidProgramException('program.bad_list', ['%max%' => self::MAX_LIST]);
+        }
+
+        return array_map(fn (mixed $v) => $this->int(['l' => $v], 'l', 1, 9), $list);
     }
 
     private function int(array $node, string $key, int $min, int $max): int

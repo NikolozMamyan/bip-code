@@ -23,6 +23,7 @@
   "program.bad_block": "Malformed block.",
   "program.block_unavailable": "The “%block%” block isn't available in this level.",
   "program.bad_loop_condition": "Invalid loop condition.",
+  "program.bad_list": "A list holds at most %max% numbers.",
   "program.bad_condition": "Invalid condition for this level.",
   "program.out_of_range": "Value “%key%” out of range (%min% to %max%).",
   "error.avatar_locked": "This Bip color isn't unlocked yet.",

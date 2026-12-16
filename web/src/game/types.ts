@@ -1,7 +1,8 @@
 import type { Msg } from '../i18n/i18n'
 
 export type BlockKind = 'move' | 'left' | 'right' | 'jump' | 'open' | 'setvar' | 'repeat' | 'loopwhile' | 'cond' | 'read' | 'activate' | 'wait' | 'zap' | 'func' | 'call'
-export type CondKey = 'sigG' | 'sigR' | 'trapA' | 'clearA' | 'notArr' | 'wallA' | 'laserA' | 'droneA'
+  | 'list' | 'readlist' | 'append' | 'reverse' | 'item' | 'foreach' | 'movex' | 'openx'
+export type CondKey = 'sigG' | 'sigR' | 'trapA' | 'clearA' | 'notArr' | 'wallA' | 'laserA' | 'droneA' | 'fitX'
 export type Branch = 'body' | 'then' | 'other'
 
 /** Un bloc du programme. Même format que celui envoyé à l'API (et à l'app Flutter). */
@@ -10,6 +11,8 @@ export interface Block {
   k: BlockKind
   n?: number
   v?: number
+  /** nombres d'une liste écrite par le joueur */
+  l?: number[]
   c?: CondKey
   body?: Block[]
   then?: Block[]
@@ -29,6 +32,8 @@ export interface World {
   trapsAt?: [number, number][]
   /** code de la porte pour ce tirage (sinon doorCode) */
   code?: number
+  /** message du terminal pour ce tirage (sinon celui de la mission) */
+  list?: number[]
   /** décalage dans le temps des tourelles et des drones pour ce tirage */
   phase?: number
   /** carte, départ et orientation propres à ce tirage (un même programme doit réussir sur plusieurs cartes) */
@@ -61,6 +66,8 @@ export interface LevelDefinition {
   /** orientation de départ (0 droite, 1 bas, 2 gauche, 3 haut) ; 0 par défaut */
   dir?: number
   doorCode?: number
+  /** message lu par read_list() */
+  list?: number[]
   palette: BlockKind[]
   conds: CondKey[]
   worlds: World[]
@@ -76,7 +83,7 @@ export type CheckRule =
   | { type: 'has'; block: BlockKind }
   | { type: 'varEquals'; value: number }
   | { type: 'condBranches'; options: { c: CondKey; then: BlockKind; other: BlockKind }[] }
-  | { type: 'loopBody'; loop: 'repeat' | 'loopwhile'; minLength?: number; contains: BlockKind[] }
+  | { type: 'loopBody'; loop: 'repeat' | 'loopwhile' | 'foreach'; minLength?: number; contains: BlockKind[] }
   | { type: 'won' }
   | { type: 'maxBlocks'; max: number }
 
@@ -108,6 +115,7 @@ export interface Frame {
   door: boolean
   got: Record<string, true>
   vars: Record<string, number>
+  list: number[] | null
   loops: Record<string, string | number>
   logLen: number
   active: string | null
