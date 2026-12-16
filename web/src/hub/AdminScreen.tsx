@@ -5,6 +5,8 @@ import type { AdminStats, FunnelCounts, VisitorStatus } from '../api/types'
 import { useTrans } from '../i18n/useTrans'
 import { AdminGame } from './AdminGame'
 import { HubTop } from './HubTop'
+import { Tabs } from './ui'
+import { useTab } from './useTab'
 
 const PERIODS = [7, 30, 90, 0]
 const SHARE = ['tiktok', 'instagram', 'facebook', 'youtube', 'x', 'linkedin']
@@ -13,6 +15,7 @@ const pct = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)} %` :
 /** Audience (admins) : visiteurs par source et ce qu'ils deviennent — prospect → joueur → inscrit. */
 export function AdminScreen() {
   const { t, locale } = useTrans()
+  const [tab, setTab] = useTab<'audience' | 'game'>('admin', 'audience')
   const [days, setDays] = useState(30)
   const [filter, setFilter] = useState<VisitorStatus | 'all'>('all')
   const [copied, setCopied] = useState('')
@@ -46,6 +49,7 @@ export function AdminScreen() {
         </button>
       </HubTop>
       <div className="hub-scroll">
+        <Tabs value={tab} onChange={setTab} tabs={[{ id: 'audience', icon: 'chart', label: t('admin.tabAudience') }, { id: 'game', icon: 'flag', label: t('admin.tabGame') }]} />
         <div className="adm-chips" role="group" aria-label={t('admin.period')}>
           {PERIODS.map((d) => (
             <button key={d} className={`tap adm-chip${d === days ? ' on' : ''}`} onClick={() => setDays(d)}>
@@ -57,7 +61,8 @@ export function AdminScreen() {
         {isError && <div className="screen-center"><button className="hov btn-primary" onClick={() => refetch()}>{t('common.retry')}</button></div>}
         {!data && !isError && <div className="screen-center"><span className="loader" aria-label={t('common.loading')} /></div>}
 
-        {data && (
+        {tab === 'game' && <AdminGame days={days} />}
+        {tab === 'audience' && data && (
           <>
             <div className="adm-funnel">
               {steps(data.totals).map((s) => (
@@ -110,8 +115,6 @@ export function AdminScreen() {
                 </div>
               )}
             </section>
-
-            <AdminGame days={days} />
 
             <section className="adm-card">
               <h2>{t('admin.links')}</h2>

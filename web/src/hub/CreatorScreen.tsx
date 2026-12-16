@@ -12,6 +12,8 @@ import { HubTop } from './HubTop'
 import { ShareButton } from './ShareButton'
 import { puzzleLink, useCreateDuel, useCreations } from './useArena'
 import { goTo } from './useScreen'
+import { Empty, Icon, IconButton, Tabs } from './ui'
+import { useTab } from './useTab'
 
 /** Créateur : mes missions, la bibliothèque validée, et l'éditeur (#creator/edit). */
 export function CreatorScreen({ param }: { param: string }) {
@@ -20,6 +22,7 @@ export function CreatorScreen({ param }: { param: string }) {
 
 function Lists() {
   const { t } = useTrans()
+  const [tab, setTab] = useTab<'mine' | 'library'>('creator', 'mine')
   const mine = useCreations('mine')
   const library = useCreations('library')
   // Remix : le plateau d'une création devient le point de départ d'une nouvelle mission (à renommer et réussir soi-même)
@@ -35,30 +38,30 @@ function Lists() {
   })
   return (
     <div className="hub creator">
-      <HubTop title={t('creator.title')} />
+      <HubTop title={t('creator.title')} info={t(tab === 'mine' ? 'creator.intro' : 'creator.libraryHint')} />
       <div className="hub-scroll">
-        <p className="certs-intro">{t('creator.intro')}</p>
-        <button className="hov btn-primary" onClick={() => goTo('creator', 'edit')}>{t('creator.new')}</button>
-        <section className="v2-panel">
-          <h2>{t('creator.mine')}</h2>
-          {mine.isError && <p className="form-error">{mine.error.message}</p>}
-          {mine.data?.length === 0 && <p>{t('creator.mineEmpty')}</p>}
-          {mine.data?.map((c) => <Mine key={c.code} c={c} />)}
-        </section>
-        <section className="v2-panel">
-          <h2>{t('creator.library')}</h2>
-          <p>{t('creator.libraryHint')}</p>
-          {remix.isError && <p className="form-error">{remix.error.message}</p>}
-          {library.isError && <p className="form-error">{library.error.message}</p>}
-          {library.data?.length === 0 && <p>{t('creator.libraryEmpty')}</p>}
-          {!!library.data?.length && (
-            <ul className="v2-list">
-              {library.data.map((c) => (
-                <li key={c.code} className="lib-row"><button className="tap" onClick={() => goTo('puzzle', c.code)}><b>{c.name}</b><span>{c.author ?? t('arena.unknown')}</span><span>{t('daily.players', { count: c.players })}</span></button><button className="tap lib-remix" disabled={remix.isPending} onClick={() => remix.mutate(c)}>{t('creator.remix')}</button></li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <Tabs value={tab} onChange={setTab} tabs={[{ id: 'mine', icon: 'creator', label: t('creator.mine') }, { id: 'library', icon: 'book', label: t('creator.library') }]} />
+        {tab === 'mine' && (
+          <>
+            <button className="hov btn-primary ui-wide" onClick={() => goTo('creator', 'edit')}><Icon name="plus" size={20} />{t('creator.new')}</button>
+            {mine.isError && <p className="form-error">{mine.error.message}</p>}
+            {mine.data?.length === 0 && <Empty icon="creator" text={t('creator.mineEmpty')} />}
+            {mine.data?.map((c) => <Mine key={c.code} c={c} />)}
+          </>
+        )}
+        {tab === 'library' && (
+          <>
+            {remix.isError && <p className="form-error">{remix.error.message}</p>}
+            {library.isError && <p className="form-error">{library.error.message}</p>}
+            {library.data?.length === 0 && <Empty icon="book" text={t('creator.libraryEmpty')} />}
+            {library.data?.map((c) => (
+              <div key={c.code} className="ui-item">
+                <button className="tap ui-item-main" onClick={() => goTo('puzzle', c.code)}><span className="ui-ico m-creator"><Icon name="play" /></span><span className="ui-row-text"><b>{c.name}</b><small>{c.author ?? t('arena.unknown')}</small></span></button>
+                <button className="tap adm-chip" disabled={remix.isPending} onClick={() => remix.mutate(c)}>{t('creator.remix')}</button>
+              </div>
+            ))}
+          </>
+        )}
       </div>
     </div>
   )
@@ -74,15 +77,17 @@ function Mine({ c }: { c: Creation }) {
     onSuccess: () => client.invalidateQueries({ queryKey: ['creations'] }),
   })
   return (
-    <div className="creation">
-      <div><b>{c.name}</b><span>{t('overlay.blocks', { count: c.blocks })} · {t('daily.players', { count: c.players })} · {t(`creator.status.${c.status}`)}</span></div>
+    <div className="ui-item">
+      <button className="tap ui-item-main" disabled={c.status === 'hidden'} onClick={() => goTo('puzzle', c.code)}>
+        <span className="ui-ico m-creator"><Icon name="play" /></span>
+        <span className="ui-row-text"><b>{c.name}</b><small>{t(`creator.status.${c.status}`)}{c.players > 0 && ` · ${t('daily.players', { count: c.players })}`}</small></span>
+      </button>
       {c.status !== 'hidden' && (
-        <div className="v2-row">
-          <button className="hov btn-sec" onClick={() => goTo('puzzle', c.code)}>{t('arena.play')}</button>
-          <ShareButton className="hov btn-sec" text={t('creator.shareText', { name: c.name })} url={puzzleLink(c.code)} label={t('creator.share')} />
-          <button className="hov btn-sec" disabled={duel.isPending} onClick={() => duel.mutate([{ puzzle: c.code }])}>{t('arena.challenge')}</button>
+        <>
+          <ShareButton icon text={t('creator.shareText', { name: c.name })} url={puzzleLink(c.code)} label={t('creator.share')} />
+          <IconButton icon="arena" label={t('arena.challenge')} disabled={duel.isPending} onClick={() => duel.mutate([{ puzzle: c.code }])} />
           {!user?.guest && <button className="link-btn" disabled={share.isPending} onClick={() => share.mutate(c.status === 'private')}>{t(c.status === 'private' ? 'creator.propose' : 'creator.withdraw')}</button>}
-        </div>
+        </>
       )}
       {(share.isError || duel.isError) && <p className="form-error" role="alert">{(share.error ?? duel.error)!.message}</p>}
     </div>
@@ -194,14 +199,13 @@ function Editor() {
   if (session) return <TutorialGame session={session} />
   return (
     <div className="hub creator">
-      <HubTop title={t('creator.editor')} />
+      <HubTop title={t('creator.editor')} info={t('creator.editorHint')} />
       <div className="hub-scroll">
-        <p className="certs-intro">{t('creator.editorHint')}</p>
         <label className="v2-field">{t('creator.name')}
           <input className="v2-input" value={s.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} placeholder={t('creator.namePlaceholder')} autoComplete="off" />
         </label>
-        <div className="adm-chips" role="group" aria-label={t('creator.tools')}>
-          {TOOLS.map((k) => <button key={k} className={`tap adm-chip${tool === k ? ' on' : ''}`} aria-pressed={tool === k} onClick={() => setTool(k)}>{t(`creator.tool.${TOOL_NAMES[k]}`)}</button>)}
+        <div className="creator-tools" role="group" aria-label={t('creator.tools')}>
+          {TOOLS.map((k) => <button key={k} className={`tap creator-tool${tool === k ? ' on' : ''}`} aria-pressed={tool === k} onClick={() => setTool(k)}><span aria-hidden="true">{TOOL_ICONS[k]}</span>{t(`creator.tool.${TOOL_NAMES[k]}`)}</button>)}
         </div>
         <div className="creator-board" style={{ aspectRatio: `${w} / ${h}` }}>
           <div className="creator-preview" aria-hidden="true"><Fit w={w} h={h}>{(scale) => <Board def={def} world={def.worlds[0]} frame={null} moveMs={0} fx="" fxKey="" scale={scale} />}</Fit></div>
@@ -221,8 +225,8 @@ function Editor() {
             </label>
           )}
         </div>
-        <section className="v2-panel">
-          <h2>{t('creator.blocks')}</h2>
+        <details className="ui-fold">
+          <summary><b>{t('creator.blocks')}</b><i className="mode-dot">{s.palette.length}</i></summary>
           <div className="adm-chips">
             {PALETTE.map((k) => {
               const needed = k === 'move' || (def.doorCode !== undefined && (k === 'open' || k === 'setvar'))
@@ -230,10 +234,10 @@ function Editor() {
               return <button key={k} className={`tap adm-chip${on ? ' on' : ''}`} aria-pressed={on} disabled={needed} onClick={() => set({ palette: PALETTE.filter((p) => (p === k ? !on : s.palette.includes(p))) })}>{t(`blocks.${k}.label`)}</button>
             })}
           </div>
-        </section>
+        </details>
         {(!hasExit || !nameOk) && <p className="adm-hint">{t(!nameOk ? 'creator.needName' : 'creator.needExit')}</p>}
         <div className="v2-row">
-          <button className="hov btn-primary" disabled={!hasExit || !nameOk} onClick={() => setTesting(true)}>{t('creator.tryIt')}</button>
+          <button className="hov btn-primary with-ico" disabled={!hasExit || !nameOk} onClick={() => setTesting(true)}><Icon name="play" size={20} />{t('creator.tryIt')}</button>
           <button className="link-btn" onClick={() => set(BLANK)}>{t('creator.reset')}</button>
         </div>
       </div>
@@ -241,6 +245,7 @@ function Editor() {
   )
 }
 
+const TOOL_ICONS: Record<Tool, string> = { '.': '⬜', ' ': '🕳️', '#': '🧱', E: '🎯', c: '💎', '^': '🔺', D: '🚪', B: '🤖' }
 const TOOL_NAMES: Record<Tool, string> = { '.': 'floor', ' ': 'void', '#': 'wall', E: 'exit', c: 'crystal', '^': 'trap', D: 'door', B: 'bip' }
 
 /** Échelle du plateau pour remplir la largeur disponible. */

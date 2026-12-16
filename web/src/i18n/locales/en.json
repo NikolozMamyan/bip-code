@@ -13,11 +13,11 @@
     "back": "Back"
   },
   "welcome": {
-    "tagline": "Learn to code by playing. Variables, conditions, loops: guide Bip through the tutorial, then Orbit Station and the Orbital Foundry.",
+    "tagline": "Learn to code by playing.",
     "play": "Play",
     "preparing": "Getting ready…",
     "haveAccount": "I already have an account",
-    "note": "No account needed to start. Create one whenever you like to keep your progress on all your devices.",
+    "note": "No account needed: you can create one later.",
     "startError": "Couldn't start the game."
   },
   "auth": {
@@ -399,7 +399,7 @@
     "earnedOn": "Earned on {date}",
     "seeCertificate": "See the certificate",
     "certsIntro": "Every skill you learn earns a certificate: a real little Python program with your name, ready to copy or download.",
-    "certsEmpty": "Complete your first level to receive your first certificate!",
+    "certsEmpty": "Clear a mission to earn your first certificate!",
     "certsLocked": "To unlock",
     "certKicker": "Certificate of skill",
     "copy": "Copy code",
@@ -416,7 +416,9 @@
     "refresh": "Refresh",
     "skins": "Bip outfits",
     "continue": "CONTINUE",
-    "allDone": "All missions cleared: go for 3 stars"
+    "allDone": "All missions cleared: go for 3 stars",
+    "mine": "My space",
+    "look": "Look"
   },
   "colors": {
     "lime": "Lime",
@@ -846,10 +848,8 @@
     },
     "moderation": "Creations to review",
     "moderationEmpty": "Nothing to review.",
-    "reports": {
-      "one": "{count} report",
-      "other": "{count} reports"
-    },
+    "reports_one": "{count} report",
+    "reports_other": "{count} reports",
     "creation": "Creation",
     "decide": {
       "public": "Publish",
@@ -885,7 +885,9 @@
       "teacher": "Teacher added, school"
     },
     "founderCount_one": "{count} interested account",
-    "founderCount_other": "{count} interested accounts"
+    "founderCount_other": "{count} interested accounts",
+    "tabAudience": "Audience",
+    "tabGame": "Game"
   },
   "xp": {
     "adventure": "Mission",
@@ -905,36 +907,35 @@
     "intro": "Always-new missions that match your level. Each one has been checked: there is always a solution.",
     "homeText": "A new mission at your level, whenever you like",
     "resume": "Resume my mission",
-    "resumeHint": "You have a mission in progress",
     "next": "Next mission",
     "again": "New run",
     "modes": {
       "classic": {
         "name": "Classic",
-        "text": "A surprise mission at your difficulty"
+        "text": "Surprise mission"
       },
       "optimize": {
         "name": "Optimisation",
-        "text": "No block limit: find the shortest program"
+        "text": "As short as possible"
       },
       "debug": {
         "name": "Debugging",
-        "text": "An almost correct program: find what is wrong"
+        "text": "Find the mistake"
       },
       "autonomy": {
         "name": "Autonomy",
-        "text": "One single program for several maps"
+        "text": "One code, several maps"
       },
       "survival": {
         "name": "Survival",
-        "text": "Three lives, missions that keep getting harder"
+        "text": "3 lives"
       },
       "training": {
         "name": "Training",
         "text": "Pick a concept and practise it as much as you want."
       }
     },
-    "modeLocked": "Keep going in the adventure to open this mode",
+    "modeLocked": "Unlock it in the adventure",
     "survivalResume": "Run in progress: {n}",
     "runOver": "Run over",
     "runScore_one": "{count} mission cleared",
@@ -947,12 +948,12 @@
     "familyLocked": "Discover it in the adventure",
     "difficulty": "Difficulty",
     "auto": "Auto",
-    "train": "Train"
+    "train": "Train",
+    "tabPlay": "Play"
   },
   "daily": {
     "short": "Daily",
     "title": "Daily challenge",
-    "intro": "the same for everyone",
     "tiers": {
       "beginner": "Beginner",
       "intermediate": "Intermediate",
@@ -964,16 +965,17 @@
     "backToList": "Back to challenges",
     "players_one": "{count} player cleared it",
     "players_other": "{count} players cleared it",
-    "ranking": "Today's ranking",
     "rankingRule": "Fewest blocks first, then fewest Bip actions. Time doesn't count.",
-    "rankingEmpty": "Nobody has cleared this challenge yet: your turn!",
+    "rankingEmpty": "Nobody yet: your turn!",
     "actions_one": "{count} action",
     "actions_other": "{count} actions",
-    "archive": "Past challenges",
+    "archive": "Past",
     "archiveHint": "Still playable, but not ranked.",
-    "archiveOpen": "See the last 30 days",
     "archiveEmpty": "No archives yet: come back tomorrow.",
-    "toPlay": "To play"
+    "toPlay": "To play",
+    "info": "Three challenges, the same for everyone. They change every day.",
+    "today": "Today",
+    "rank": "Ranking"
   },
   "week": {
     "title": "Your week",
@@ -1031,19 +1033,17 @@
     "title": "Arena",
     "homeText": "Same mission, one after the other: who writes the shortest code?",
     "intro": "Pick a mission, send the link. Everyone plays when they like: only the program counts, never speed.",
-    "new": "Start a challenge",
-    "newHint": "One mission: a duel. Up to {max} missions: a private tournament.",
+    "newHint": "Pick 1 to {max} missions",
     "needWin": "Clear an adventure mission first.",
     "createDuel": "Create the duel",
     "createTournament": "Create the tournament ({n} missions)",
-    "history": "My challenges",
+    "history": "My duels",
     "duel": "Duel",
     "tournament": "Private tournament",
     "byMe": "started by me",
     "unknown": "a player",
     "finished": "{n} of {count} cleared it",
     "rank": "no. {n}",
-    "rankings": "Rankings",
     "scope": "Players shown",
     "everyone": "Everyone",
     "friends": "Friends",
@@ -1061,44 +1061,32 @@
     },
     "boardEmpty": "Nobody yet.",
     "score": {
-      "weekly": {
-        "one": "{count} XP",
-        "other": "{count} XP"
-      },
-      "stars": {
-        "one": "{count} star",
-        "other": "{count} stars"
-      },
-      "infinite": {
-        "one": "{count} mission",
-        "other": "{count} missions"
-      },
-      "perfect": {
-        "one": "{count} perfect",
-        "other": "{count} perfect"
-      }
+      "weekly_one": "{count} XP",
+      "weekly_other": "{count} XP",
+      "stars_one": "{count} star",
+      "stars_other": "{count} stars",
+      "infinite_one": "{count} mission",
+      "infinite_other": "{count} missions",
+      "perfect_one": "{count} perfect",
+      "perfect_other": "{count} perfect"
     },
     "friendsHint": "Swap your codes. You become friends once the other player accepts, and there is no messaging.",
-    "myCode": "Your code:",
+    "myCode": "Your code",
     "codePlaceholder": "A friend's code",
-    "addFriend": "Ask",
+    "addFriend": "Add",
     "requestSent": "Request sent.",
     "accept": "Accept",
     "refuse": "Decline",
     "removeFriend": "Remove",
-    "waiting": {
-      "one": "{count} request pending.",
-      "other": "{count} requests pending."
-    },
+    "waiting_one": "{count} request pending.",
+    "waiting_other": "{count} requests pending.",
     "myChallenge": "Your challenge is ready",
     "challengedBy": "{name} is challenging you!",
     "rule": "The ranking counts missions cleared, then fewest blocks, then fewest Bip actions.",
     "join": "Take the challenge",
     "share": "Send the link",
-    "shareText": {
-      "one": "I challenge you on Bip·Code: write it shorter than me!",
-      "other": "Join my Bip·Code tournament: {count} missions!"
-    },
+    "shareText_one": "I challenge you on Bip·Code: write it shorter than me!",
+    "shareText_other": "Join my Bip·Code tournament: {count} missions!",
     "play": "Play",
     "improve": "Play again",
     "results": "Results",
@@ -1108,7 +1096,10 @@
     "solutionsShow": "See them anyway",
     "challenge": "Challenge a friend",
     "backToDuel": "See the duel",
-    "welcome": "Someone challenged you! Play right now, no account needed."
+    "welcome": "Someone challenged you! Play right now, no account needed.",
+    "tabDuel": "Challenge",
+    "tabRank": "Ranking",
+    "historyEmpty": "No duel yet."
   },
   "creator": {
     "short": "Creator",
@@ -1117,10 +1108,10 @@
     "intro": "Draw a mission, prove it can be done by clearing it, then share its link.",
     "new": "New mission",
     "mine": "My missions",
-    "mineEmpty": "You have not created a mission yet.",
+    "mineEmpty": "Your first mission will appear here.",
     "library": "Library",
     "libraryHint": "Missions by players, checked one by one before publication.",
-    "libraryEmpty": "The library is empty for now.",
+    "libraryEmpty": "Empty for now.",
     "status": {
       "private": "by link",
       "pending": "waiting for review",
@@ -1178,7 +1169,6 @@
     "homeText": "No goal, no stars: try, keep, download as Python.",
     "intro": "Nothing to win or lose here. Try your ideas, keep your projects and download them: they also run with real Python on a computer.",
     "mine": "My projects",
-    "empty": "No project yet.",
     "new": "New project",
     "name": "Project name",
     "placeholder": "Bip's dance",
@@ -1189,7 +1179,6 @@
       "vault": "Code vault"
     },
     "create": "Create",
-    "open": "Open",
     "delete": "Delete",
     "deleteSure": "Delete forever",
     "saved": "Saved",
@@ -1214,8 +1203,9 @@
     "nothing": "empty",
     "byBadge": "“{name}” badge",
     "byLevel": "Level {n}",
-    "trophies": "Trophy room",
-    "noTrophy": "Your badges will show up here."
+    "trophies": "Trophies",
+    "noTrophy": "Your badges will show up here.",
+    "decor": "Decor"
   },
   "offers": {
     "title": "Upcoming offers",
@@ -1268,5 +1258,9 @@
     "undo": "Undo",
     "redo": "Redo",
     "focus": "Focus"
+  },
+  "ui": {
+    "tabs": "Sections",
+    "help": "Help"
   }
 }

@@ -3,7 +3,7 @@ import { useState, type CSSProperties } from 'react'
 import { api } from '../api/client'
 import type { Badge } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
-import { Star } from '../components/Icons'
+import { LockIcon, Star } from '../components/Icons'
 import { play } from '../game/sfx'
 import { useTrans } from '../i18n/useTrans'
 import { BadgeMedal } from './BadgeMedal'
@@ -12,6 +12,7 @@ import { certificateCode, runnableCertificate, tokenize } from './certificate'
 import { HubTop } from './HubTop'
 import { downloadText } from './lab'
 import { ShareButton } from './ShareButton'
+import { Empty } from './ui'
 import { useLevelNames, useProfile } from './useProfile'
 
 export function CertificatesScreen() {
@@ -23,23 +24,14 @@ export function CertificatesScreen() {
 
   return (
     <div className="hub certs">
-      <HubTop title={t('hub.certificates')} />
+      <HubTop title={t('hub.certificates')} info={t('hub.certsIntro')} />
       <div className="hub-scroll">
-        <p className="certs-intro">{t('hub.certsIntro')}</p>
-        {data && !earned.length && <p className="certs-empty">{t('hub.certsEmpty')}</p>}
+        {data && !earned.length && <Empty icon="certificates" text={t('hub.certsEmpty')} />}
         {earned.map((b) => <Certificate key={b.id} badge={b} />)}
-        {locked.length > 0 && <h3 className="certs-locked-title">{t('hub.certsLocked')}</h3>}
-        <div className="certs-locked">
-          {locked.map((b) => (
-            <div key={b.id} className="cert-locked">
-              <BadgeMedal id={b.id} earned={false} size={44} />
-              <div>
-                <b>{t(`badges.${b.id}.name`)}</b>
-                <span>{t(`badges.${b.id}.desc`)}</span>
-              </div>
-            </div>
-          ))}
-        </div>
+        {locked.length > 0 && <h3 className="certs-locked-title"><LockIcon size={14} /> {t('hub.certsLocked')}</h3>}
+        <ul className="ship-trophies">
+          {locked.map((b) => <li key={b.id} title={t(`badges.${b.id}.desc`)}><BadgeMedal id={b.id} earned={false} size={56} /><span>{t(`badges.${b.id}.name`)}</span></li>)}
+        </ul>
       </div>
     </div>
   )
@@ -70,18 +62,17 @@ function Certificate({ badge }: { badge: Badge }) {
   }
 
   return (
-    <article className="cert" style={{ '--c': color } as CSSProperties}>
-      <header className="cert-head">
+    <details className="cert" style={{ '--c': color } as CSSProperties}>
+      <summary className="cert-head">
         <BadgeMedal id={badge.id} earned size={54} />
         <div className="cert-title">
-          <span className="cert-kicker">{t('hub.certKicker')}</span>
           <b>{t(`badges.${badge.id}.name`)}</b>
           {badge.certificate && (
             <span className="cert-stars"><Star on size={13} /> {badge.certificate.stars}/{badge.certificate.maxStars}</span>
           )}
         </div>
-        <span className="cert-seal" aria-hidden="true">✔</span>
-      </header>
+        <svg className="home-week-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+      </summary>
       <div className="cert-file">
         <span className="cert-tab"><i /><i /><i /> bipcode_{badge.id}.py</span>
         <pre className="cert-code"><code>
@@ -98,7 +89,7 @@ function Certificate({ badge }: { badge: Badge }) {
         <button className="hov tap btn-next" onClick={download}>{t('hub.download')}</button>
       </div>
       <PublicLink badge={badge.id} />
-    </article>
+    </details>
   )
 }
 

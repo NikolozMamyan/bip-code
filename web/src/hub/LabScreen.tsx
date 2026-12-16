@@ -9,6 +9,7 @@ import { useTrans } from '../i18n/useTrans'
 import { HubTop } from './HubTop'
 import { downloadText, LAB, standalonePython, TERRAINS, type Terrain } from './lab'
 import { goTo } from './useScreen'
+import { Icon, IconButton } from './ui'
 
 /** Labo : programmer sans objectif, garder ses projets et les emporter en Python. */
 export function LabScreen({ code }: { code: string }) {
@@ -19,16 +20,12 @@ export function LabScreen({ code }: { code: string }) {
   if (open) return <Bench key={code} project={open} />
   return (
     <div className="hub lab">
-      <HubTop title={t('lab.title')} />
+      <HubTop title={t('lab.title')} info={t('lab.intro')} />
       <div className="hub-scroll">
-        <p className="certs-intro">{t('lab.intro')}</p>
         {list.isError && <p className="form-error">{list.error.message} <button className="link-btn" onClick={() => list.refetch()}>{t('common.retry')}</button></p>}
         <NewProject />
-        <section className="v2-panel">
-          <h2>{t('lab.mine')}</h2>
-          {list.data?.length === 0 && <p>{t('lab.empty')}</p>}
-          {list.data?.map((p) => <Row key={p.code} p={p} />)}
-        </section>
+        {!!list.data?.length && <h2 className="ui-h">{t('lab.mine')}</h2>}
+        {list.data?.map((p) => <Row key={p.code} p={p} />)}
       </div>
     </div>
   )
@@ -57,10 +54,14 @@ function NewProject() {
       <label className="v2-field">{t('lab.name')}
         <input className="v2-input" value={name} minLength={2} maxLength={40} required onChange={(e) => setName(e.target.value)} placeholder={t('lab.placeholder')} autoComplete="off" />
       </label>
-      <div className="adm-chips" role="group" aria-label={t('lab.terrain')}>
-        {TERRAINS.map((k) => <button key={k} type="button" className={`tap adm-chip${terrain === k ? ' on' : ''}`} aria-pressed={terrain === k} onClick={() => setTerrain(k)}>{t(`lab.terrains.${k}`)}</button>)}
+      <div className="ui-tiles small three" role="group" aria-label={t('lab.terrain')}>
+        {TERRAINS.map((k) => (
+          <button key={k} type="button" className={`tap ui-tile flat${terrain === k ? ' on' : ''}`} aria-pressed={terrain === k} onClick={() => setTerrain(k)}>
+            <Icon name={k} size={30} /><b>{t(`lab.terrains.${k}`)}</b>
+          </button>
+        ))}
       </div>
-      <button className="hov btn-primary" disabled={create.isPending}>{t('lab.create')}</button>
+      <button className="hov btn-primary ui-wide" disabled={create.isPending}><Icon name="plus" size={20} />{t('lab.create')}</button>
       {create.isError && <p className="form-error" role="alert">{create.error.message}</p>}
     </form>
   )
@@ -75,14 +76,14 @@ function Row({ p }: { p: Project }) {
     onSuccess: () => client.invalidateQueries({ queryKey: ['projects'] }),
   })
   return (
-    <div className="creation">
-      <div><b>{p.name}</b><span>{t(`lab.terrains.${p.terrain}`)} · {new Date(p.updatedAt).toLocaleDateString(locale)}</span></div>
-      <div className="v2-row">
-        <button className="hov btn-sec" onClick={() => goTo('lab', p.code)}>{t('lab.open')}</button>
-        {sure
-          ? <><button className="link-btn" disabled={remove.isPending} onClick={() => remove.mutate()}>{t('lab.deleteSure')}</button><button className="link-btn" onClick={() => setSure(false)}>{t('common.cancel')}</button></>
-          : <button className="link-btn" onClick={() => setSure(true)}>{t('lab.delete')}</button>}
-      </div>
+    <div className="ui-item">
+      <button className="tap ui-item-main" onClick={() => goTo('lab', p.code)}>
+        <span className="ui-ico m-lab"><Icon name={p.terrain} /></span>
+        <span className="ui-row-text"><b>{p.name}</b><small>{new Date(p.updatedAt).toLocaleDateString(locale)}</small></span>
+      </button>
+      {sure
+        ? <><button className="link-btn" disabled={remove.isPending} onClick={() => remove.mutate()}>{t('lab.deleteSure')}</button><button className="link-btn" onClick={() => setSure(false)}>{t('common.cancel')}</button></>
+        : <IconButton icon="trash" label={t('lab.delete')} onClick={() => setSure(true)} />}
       {remove.isError && <p className="form-error">{remove.error.message}</p>}
     </div>
   )

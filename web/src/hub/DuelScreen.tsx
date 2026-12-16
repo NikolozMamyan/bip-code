@@ -11,6 +11,7 @@ import { HubTop } from './HubTop'
 import { ShareButton } from './ShareButton'
 import { duelLink, useDuel } from './useArena'
 import { goTo } from './useScreen'
+import { Icon } from './ui'
 
 /** Un duel (une mission) ou un tournoi privé (plusieurs) : missions, classement, solutions après réussite. */
 export function DuelScreen({ code }: { code: string }) {
@@ -29,15 +30,15 @@ export function DuelScreen({ code }: { code: string }) {
 
   return (
     <div className="hub duel">
-      <HubTop title={t(many ? 'arena.tournament' : 'arena.duel')} />
+      <HubTop title={t(many ? 'arena.tournament' : 'arena.duel')} info={t('arena.rule')} />
       <div className="hub-scroll">
         {isError && <p className="form-error">{error.message} <button className="link-btn" onClick={() => goTo('arena')}>{t('arena.title')}</button></p>}
         {!d && !isError && <span className="loader" aria-label={t('common.loading')} />}
         {d && (
           <>
-            <section className="v2-panel">
+            <section className="ui-empty">
+              <Icon name="arena" size={44} />
               <h2>{d.mine ? t('arena.myChallenge') : t('arena.challengedBy', { name: d.owner ?? t('arena.unknown') })}</h2>
-              <p>{t('arena.rule')}</p>
               {!d.joined
                 ? <button className="hov btn-primary" disabled={join.isPending} onClick={() => join.mutate()}>{t('arena.join')}</button>
                 : <ShareButton text={t('arena.shareText', { count: d.puzzles.length })} url={duelLink(d.code)} label={t('arena.share')} onShare={() => logEvent('arena_challenge_shared', { mode: 'arena', ref: d.code })} />}
@@ -54,8 +55,8 @@ export function DuelScreen({ code }: { code: string }) {
                 </div>
               ))}
             </div>
-            <section className="v2-panel">
-              <h2>{t('arena.results')}</h2>
+            <section className="ui-group">
+              <h2 className="ui-h">{t('arena.results')}</h2>
               <ol className="lb">
                 {d.players.map((p, i) => (
                   <li key={i} className={`lb-row${p.me ? ' me' : ''}`}>

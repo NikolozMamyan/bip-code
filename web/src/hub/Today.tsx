@@ -1,17 +1,11 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTrans } from '../i18n/useTrans'
 import type { Progression } from '../api/types'
 import { useDaily } from './useProfile'
-import { goTo, type Screen } from './useScreen'
+import { goTo } from './useScreen'
+import { Icon } from './ui'
 
-const MODES: { id: Screen; flag: string; icon: ReactNode }[] = [
-  { id: 'daily', flag: 'daily', icon: <><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2.2 2.2L15.5 13" /></> },
-  { id: 'infinite', flag: 'infinite', icon: <path d="M12 12c-2-2.7-3.6-4-5.6-4a4 4 0 0 0 0 8c2 0 3.6-1.3 5.6-4s3.6-4 5.6-4a4 4 0 0 1 0 8c-2 0-3.6-1.3-5.6-4z" /> },
-  { id: 'arena', flag: 'arena', icon: <path d="M4 4l11.5 11.5M20 4L8.5 15.5M13 18l5-5M11 18l-5-5M17 17l3 3M7 17l-3 3" /> },
-  { id: 'creator', flag: 'creator', icon: <path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19zM14 6.5l3.5 3.5" /> },
-  { id: 'lab', flag: 'lab', icon: <path d="M9 3h6M10 3v6l-5 8.5A2.3 2.3 0 0 0 7 21h10a2.3 2.3 0 0 0 2-3.5L14 9V3M7.5 15h9" /> },
-  { id: 'ship', flag: 'home', icon: <><path d="M12 2.5c3.5 2.5 5 6 5 9.5l-1.5 5h-7L7 12c0-3.5 1.5-7 5-9.5z" /><circle cx="12" cy="10" r="1.8" /><path d="M7 12.5L4 16v3l4-2M17 12.5l3 3.5v3l-4-2M12 19.5V22" /></> },
-]
+const MODES = [['daily', 'daily'], ['infinite', 'infinite'], ['arena', 'arena'], ['creator', 'creator'], ['lab', 'lab'], ['ship', 'home']] as const
 
 /** Les modes de jeu : une icône et un mot chacun. La pastille compte les défis du jour restants. */
 export function HomeModes({ features }: { features: Record<string, boolean> | undefined }) {
@@ -20,13 +14,13 @@ export function HomeModes({ features }: { features: Record<string, boolean> | un
   const left = data?.challenges.filter((c) => !c.done).length ?? 0
   return (
     <nav className="mode-grid" aria-label={t('hub.modes')}>
-      {MODES.filter((m) => features?.[m.flag]).map((m) => (
-        <button key={m.id} className={`tap mode m-${m.id}`} title={m.id === 'daily' ? undefined : t(`${m.id}.homeText`)} onClick={() => goTo(m.id)}>
+      {MODES.filter(([, flag]) => features?.[flag]).map(([id]) => (
+        <button key={id} className={`tap mode m-${id}`} title={id === 'daily' ? undefined : t(`${id}.homeText`)} onClick={() => goTo(id)}>
           <span className="mode-ico">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{m.icon}</svg>
-            {m.id === 'daily' && left > 0 && <i className="mode-dot" role="img" aria-label={t('daily.left', { count: left })}>{left}</i>}
+            <Icon name={id} size={30} />
+            {id === 'daily' && left > 0 && <i className="mode-dot" role="img" aria-label={t('daily.left', { count: left })}>{left}</i>}
           </span>
-          <b>{t(`${m.id}.short`)}</b>
+          <b>{t(`${id}.short`)}</b>
         </button>
       ))}
     </nav>

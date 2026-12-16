@@ -8,6 +8,7 @@ import { useTrans } from '../i18n/useTrans'
 import { HubTop } from './HubTop'
 import { useLevelNames } from './useProfile'
 import { goTo } from './useScreen'
+import { Empty } from './ui'
 
 /** Classes : l'élève voit ses missions, l'enseignant·e crée ses classes et suit leur avancement (#class/CODE). */
 export function ClassScreen({ code }: { code: string }) {
@@ -43,7 +44,7 @@ function Overview() {
   }
   return (
     <div className="hub classes">
-      <HubTop title={t('class.title')} />
+      <HubTop title={t('class.title')} info={t('class.joinHint')} />
       <div className="hub-scroll">
         {isError && <p className="form-error">{error.message}</p>}
         {data?.schools.map((s) => (
@@ -77,14 +78,13 @@ function Overview() {
             </div>
           </section>
         ))}
-        <form className="v2-panel" onSubmit={submit}>
+        {!isError && <form className="v2-panel" onSubmit={submit}>
           <h2>{t('class.join')}</h2>
-          <p>{t('class.joinHint')}</p>
           <label className="v2-field">{t('class.code')}<input className="v2-input mono" value={join.code} required maxLength={8} onChange={(e) => setJoin({ ...join, code: e.target.value.toUpperCase() })} autoComplete="off" /></label>
           <label className="v2-field">{t('class.alias')}<input className="v2-input" value={join.alias} required minLength={2} maxLength={30} onChange={(e) => setJoin({ ...join, alias: e.target.value })} autoComplete="off" /></label>
           <button className="hov btn-primary" disabled={change.isPending}>{t('class.joinButton')}</button>
           {change.isError && <p className="form-error" role="alert">{change.error.message}</p>}
-        </form>
+        </form>}
       </div>
     </div>
   )
@@ -106,7 +106,7 @@ function Report({ code }: { code: string }) {
   const slugs = Object.values(allLevels).flatMap((l) => l?.map((x) => x.slug) ?? [])
   return (
     <div className="hub classes">
-      <HubTop title={data?.name ?? t('class.title')} />
+      <HubTop title={data?.name ?? t('class.title')} info={t('class.assignedHint')} />
       <div className="hub-scroll">
         {isError && <p className="form-error">{error.message}</p>}
         {data && (
@@ -115,19 +115,18 @@ function Report({ code }: { code: string }) {
               <p>{data.school}{!data.open && ` · ${t('class.ended')}`}</p>
               <p>{t('class.giveCode')} <b className="arena-code">{data.code}</b></p>
             </section>
-            <section className="v2-panel">
-              <h2>{t('class.assigned')}</h2>
-              <p>{t('class.assignedHint')}</p>
+            <details className="ui-fold" open={!data.assignments.length}>
+              <summary><b>{t('class.assigned')}</b><i className="mode-dot">{data.assignments.length}</i></summary>
               <div className="adm-chips">
                 {slugs.map((s) => {
                   const on = data.assignments.includes(s)
                   return <button key={s} className={`tap adm-chip${on ? ' on' : ''}`} aria-pressed={on} disabled={!data.open || save.isPending} onClick={() => save.mutate({ assignments: on ? data.assignments.filter((x) => x !== s) : [...data.assignments, s] })}>{names[s] ?? s}</button>
                 })}
               </div>
-            </section>
+            </details>
             <section className="v2-panel">
               <h2>{t('class.students', { count: data.students.length })}</h2>
-              {data.students.length === 0 ? <p>{t('class.empty')}</p> : (
+              {data.students.length === 0 ? <Empty icon="friends" text={t('class.empty')} /> : (
                 <div className="adm-table-wrap">
                   <table className="adm-table">
                     <thead><tr><th>{t('class.alias')}</th><th>{t('class.missions')}</th><th>★</th><th>{t('class.lastDay')}</th>{data.assignments.map((s) => <th key={s}>{names[s] ?? s}</th>)}<th /></tr></thead>

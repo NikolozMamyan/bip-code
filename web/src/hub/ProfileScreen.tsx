@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useRef, useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Badge } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { LockIcon, Star } from '../components/Icons'
@@ -10,6 +10,8 @@ import { BadgeMedal } from './BadgeMedal'
 import { BipAvatar } from './BipAvatar'
 import { HubTop } from './HubTop'
 import { goTo } from './useScreen'
+import { Icon, Tabs } from './ui'
+import { useTab } from './useTab'
 import { useProfile } from './useProfile'
 
 export function ProfileScreen() {
@@ -17,6 +19,7 @@ export function ProfileScreen() {
   const { user, updateAvatar } = useAuth()
   const queryClient = useQueryClient()
   const { data, isError, refetch } = useProfile()
+  const [tab, setTab] = useTab<'look' | 'badges'>('profile', 'look')
   const [open, setOpen] = useState<Badge | null>(null)
   const [error, setError] = useState('')
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -50,8 +53,8 @@ export function ProfileScreen() {
     )
   }
   const s = data?.stats
-  const stat = (v: string | number, label: string, cls = '') => (
-    <div className={`p-stat ${cls}`}><b>{v}</b><span>{label}</span></div>
+  const stat = (icon: ReactNode, v: string | number, label: string) => (
+    <div className="p-stat" role="img" aria-label={`${v} ${label}`} title={label}>{icon}<b>{v}</b></div>
   )
 
   return (
@@ -73,15 +76,16 @@ export function ProfileScreen() {
 
         {s && (
           <section className="p-stats">
-            {stat(s.stars, t('hub.statStars', { max: s.maxStars }), 'gold')}
-            {stat(`${s.levelsDone}/${s.levelsTotal}`, t('hub.statMissions'))}
-            {stat(s.perfectLevels, t('hub.statPerfect'))}
-            {stat(s.badges, t('hub.statBadges'))}
-            {stat(s.rank ? `#${s.rank}` : '–', t('hub.statRank', { n: s.players }))}
+            {stat(<Star on size={22} />, s.stars, t('hub.statStars', { max: s.maxStars }))}
+            {stat(<Icon name="flag" />, `${s.levelsDone}/${s.levelsTotal}`, t('hub.statMissions'))}
+            {stat(<Icon name="spark" />, s.perfectLevels, t('hub.statPerfect'))}
+            {stat(<Icon name="trophy" />, s.rank ? `#${s.rank}` : '–', t('hub.statRank', { n: s.players }))}
           </section>
         )}
 
-        {[
+        <Tabs value={tab} onChange={setTab} tabs={[{ id: 'look', icon: 'look', label: t('hub.look') }, { id: 'badges', icon: 'medal', label: `${t('hub.badges')} ${s?.badges ?? 0}/${data?.badges.length ?? 0}` }]} />
+
+        {tab === 'look' && [
           { title: t('hub.skins'), list: data?.avatars.filter((a) => SKINS.includes(a.id)) },
           { title: t('hub.colors'), list: data?.avatars.filter((a) => !SKINS.includes(a.id)) },
         ].map((group) => (
@@ -109,8 +113,7 @@ export function ProfileScreen() {
         ))}
         {error && <p className="form-error">{error}</p>}
 
-        <section className="p-section">
-          <h3>{t('hub.badges')} <span className="p-count">{s?.badges ?? 0}/{data?.badges.length ?? 0}</span></h3>
+        {tab === 'badges' && (
           <div className="badge-grid">
             {data?.badges.map((b) => (
               <button key={b.id} className={`tap badge-cell${b.earned ? ' on' : ''}`} onClick={() => showBadge(b)}>
@@ -122,7 +125,7 @@ export function ProfileScreen() {
               </button>
             ))}
           </div>
-        </section>
+        )}
       </div>
 
       <dialog ref={dialogRef} className="badge-dialog" onClose={() => setOpen(null)} onClick={(e) => { if (e.target === e.currentTarget) dialogRef.current?.close() }}>

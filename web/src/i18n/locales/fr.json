@@ -13,11 +13,11 @@
     "back": "Retour"
   },
   "welcome": {
-    "tagline": "Apprends à programmer en jouant. Variables, conditions, boucles : guide Bip à travers le tutoriel puis la station Orbite et la Fonderie Orbitale.",
+    "tagline": "Apprends à coder en jouant.",
     "play": "Jouer",
     "preparing": "Préparation…",
     "haveAccount": "J'ai déjà un compte",
-    "note": "Pas besoin de compte pour commencer. Crée-en un quand tu veux pour retrouver ta progression sur tous tes appareils.",
+    "note": "Sans compte : tu pourras en créer un plus tard.",
     "startError": "Impossible de démarrer la partie."
   },
   "auth": {
@@ -399,7 +399,7 @@
     "earnedOn": "Obtenu le {date}",
     "seeCertificate": "Voir le certificat",
     "certsIntro": "Chaque compétence apprise te donne un certificat : un vrai petit programme Python à ton nom, à copier ou télécharger.",
-    "certsEmpty": "Réussis ton premier niveau pour recevoir ton premier certificat !",
+    "certsEmpty": "Réussis une mission pour gagner ton premier certificat !",
     "certsLocked": "À débloquer",
     "certKicker": "Certificat de compétence",
     "copy": "Copier le code",
@@ -416,7 +416,9 @@
     "refresh": "Actualiser",
     "skins": "Costumes de Bip",
     "continue": "CONTINUER",
-    "allDone": "Toutes les missions réussies : vise les 3 étoiles"
+    "allDone": "Toutes les missions réussies : vise les 3 étoiles",
+    "mine": "Mon espace",
+    "look": "Look"
   },
   "colors": {
     "lime": "Citron vert",
@@ -846,10 +848,8 @@
     },
     "moderation": "Créations à vérifier",
     "moderationEmpty": "Rien à vérifier.",
-    "reports": {
-      "one": "{count} signalement",
-      "other": "{count} signalements"
-    },
+    "reports_one": "{count} signalement",
+    "reports_other": "{count} signalements",
     "creation": "Création",
     "decide": {
       "public": "Publier",
@@ -885,7 +885,9 @@
       "teacher": "Enseignant·e ajouté·e, établissement"
     },
     "founderCount_one": "{count} compte intéressé",
-    "founderCount_other": "{count} comptes intéressés"
+    "founderCount_other": "{count} comptes intéressés",
+    "tabAudience": "Audience",
+    "tabGame": "Jeu"
   },
   "xp": {
     "adventure": "Mission",
@@ -905,36 +907,35 @@
     "intro": "Des missions toujours nouvelles, adaptées à ton niveau. Chacune a été vérifiée : elle a toujours une solution.",
     "homeText": "Une nouvelle mission à ton niveau, quand tu veux",
     "resume": "Reprendre ma mission",
-    "resumeHint": "Tu as une mission en cours",
     "next": "Mission suivante",
     "again": "Nouvelle série",
     "modes": {
       "classic": {
         "name": "Classique",
-        "text": "Une mission surprise, à ta difficulté"
+        "text": "Mission surprise"
       },
       "optimize": {
         "name": "Optimisation",
-        "text": "Aucune limite de blocs : trouve le programme le plus court"
+        "text": "Le plus court possible"
       },
       "debug": {
         "name": "Débogage",
-        "text": "Un programme presque juste : trouve ce qui cloche"
+        "text": "Trouve l'erreur"
       },
       "autonomy": {
         "name": "Autonomie",
-        "text": "Un seul programme pour plusieurs cartes"
+        "text": "Un code, plusieurs cartes"
       },
       "survival": {
         "name": "Survie",
-        "text": "Trois vies, des missions de plus en plus dures"
+        "text": "3 vies"
       },
       "training": {
         "name": "Entraînement",
         "text": "Choisis une notion et répète-la autant que tu veux."
       }
     },
-    "modeLocked": "Continue l'aventure pour ouvrir ce mode",
+    "modeLocked": "À ouvrir dans l'aventure",
     "survivalResume": "Série en cours : {n}",
     "runOver": "Série terminée",
     "runScore_one": "{count} mission réussie",
@@ -947,12 +948,12 @@
     "familyLocked": "À découvrir dans l'aventure",
     "difficulty": "Difficulté",
     "auto": "Auto",
-    "train": "S'entraîner"
+    "train": "S'entraîner",
+    "tabPlay": "Jouer"
   },
   "daily": {
     "short": "Défi",
     "title": "Défi du jour",
-    "intro": "le même pour tout le monde",
     "tiers": {
       "beginner": "Débutant",
       "intermediate": "Intermédiaire",
@@ -964,16 +965,17 @@
     "backToList": "Retour aux défis",
     "players_one": "{count} joueur a réussi",
     "players_other": "{count} joueurs ont réussi",
-    "ranking": "Classement du jour",
     "rankingRule": "Le moins de blocs d'abord, puis le moins d'actions de Bip. Le temps ne compte pas.",
-    "rankingEmpty": "Personne n'a encore réussi ce défi : à toi !",
+    "rankingEmpty": "Personne encore : à toi !",
     "actions_one": "{count} action",
     "actions_other": "{count} actions",
-    "archive": "Défis passés",
+    "archive": "Passés",
     "archiveHint": "Toujours jouables, mais hors classement.",
-    "archiveOpen": "Voir les 30 derniers jours",
     "archiveEmpty": "Pas encore d'archives : reviens demain.",
-    "toPlay": "À jouer"
+    "toPlay": "À jouer",
+    "info": "Trois défis, les mêmes pour tout le monde. Ils changent chaque jour.",
+    "today": "Aujourd'hui",
+    "rank": "Classement"
   },
   "week": {
     "title": "Ta semaine",
@@ -1031,19 +1033,17 @@
     "title": "Arène",
     "homeText": "Même mission, chacun son tour : qui code le plus court ?",
     "intro": "Choisis une mission, envoie le lien. Chacun joue quand il veut : seul le programme compte, jamais la vitesse.",
-    "new": "Lancer un défi",
-    "newHint": "Une mission : un duel. Jusqu'à {max} missions : un tournoi privé.",
+    "newHint": "Choisis 1 à {max} missions",
     "needWin": "Réussis d'abord une mission de l'aventure.",
     "createDuel": "Créer le duel",
     "createTournament": "Créer le tournoi ({n} missions)",
-    "history": "Mes défis",
+    "history": "Mes duels",
     "duel": "Duel",
     "tournament": "Tournoi privé",
     "byMe": "lancé par moi",
     "unknown": "un joueur",
     "finished": "{n} sur {count} ont réussi",
     "rank": "n° {n}",
-    "rankings": "Classements",
     "scope": "Joueurs affichés",
     "everyone": "Tout le monde",
     "friends": "Amis",
@@ -1061,44 +1061,32 @@
     },
     "boardEmpty": "Personne pour l'instant.",
     "score": {
-      "weekly": {
-        "one": "{count} XP",
-        "other": "{count} XP"
-      },
-      "stars": {
-        "one": "{count} étoile",
-        "other": "{count} étoiles"
-      },
-      "infinite": {
-        "one": "{count} mission",
-        "other": "{count} missions"
-      },
-      "perfect": {
-        "one": "{count} parfaite",
-        "other": "{count} parfaites"
-      }
+      "weekly_one": "{count} XP",
+      "weekly_other": "{count} XP",
+      "stars_one": "{count} étoile",
+      "stars_other": "{count} étoiles",
+      "infinite_one": "{count} mission",
+      "infinite_other": "{count} missions",
+      "perfect_one": "{count} parfaite",
+      "perfect_other": "{count} parfaites"
     },
     "friendsHint": "Échangez vos codes. L'amitié commence quand l'autre accepte, et il n'y a pas de messagerie.",
-    "myCode": "Ton code :",
+    "myCode": "Ton code",
     "codePlaceholder": "Code d'un ami",
-    "addFriend": "Demander",
+    "addFriend": "Ajouter",
     "requestSent": "Demande envoyée.",
     "accept": "Accepter",
     "refuse": "Refuser",
     "removeFriend": "Retirer",
-    "waiting": {
-      "one": "{count} demande en attente.",
-      "other": "{count} demandes en attente."
-    },
+    "waiting_one": "{count} demande en attente.",
+    "waiting_other": "{count} demandes en attente.",
     "myChallenge": "Ton défi est prêt",
     "challengedBy": "{name} te défie !",
     "rule": "Le classement compte les missions réussies, puis le moins de blocs, puis le moins d'actions de Bip.",
     "join": "Relever le défi",
     "share": "Envoyer le lien",
-    "shareText": {
-      "one": "Je te défie sur Bip·Code : fais plus court que moi !",
-      "other": "Rejoins mon tournoi Bip·Code : {count} missions !"
-    },
+    "shareText_one": "Je te défie sur Bip·Code : fais plus court que moi !",
+    "shareText_other": "Rejoins mon tournoi Bip·Code : {count} missions !",
     "play": "Jouer",
     "improve": "Rejouer",
     "results": "Résultats",
@@ -1108,7 +1096,10 @@
     "solutionsShow": "Voir quand même",
     "challenge": "Défier un ami",
     "backToDuel": "Voir le duel",
-    "welcome": "On t'a lancé un défi ! Joue tout de suite, sans compte."
+    "welcome": "On t'a lancé un défi ! Joue tout de suite, sans compte.",
+    "tabDuel": "Défier",
+    "tabRank": "Classement",
+    "historyEmpty": "Pas encore de duel."
   },
   "creator": {
     "short": "Créateur",
@@ -1117,10 +1108,10 @@
     "intro": "Dessine une mission, prouve qu'elle est faisable en la réussissant, puis partage son lien.",
     "new": "Nouvelle mission",
     "mine": "Mes missions",
-    "mineEmpty": "Tu n'as pas encore créé de mission.",
+    "mineEmpty": "Ta première mission apparaîtra ici.",
     "library": "Bibliothèque",
     "libraryHint": "Missions de joueurs, vérifiées une par une avant publication.",
-    "libraryEmpty": "La bibliothèque est vide pour l'instant.",
+    "libraryEmpty": "Vide pour l'instant.",
     "status": {
       "private": "par lien",
       "pending": "en attente de vérification",
@@ -1178,7 +1169,6 @@
     "homeText": "Sans objectif ni étoiles : essaie, garde, télécharge en Python.",
     "intro": "Ici, rien à gagner ni à perdre. Essaie tes idées, garde tes projets et télécharge-les : ils tournent aussi avec le vrai Python, sur un ordinateur.",
     "mine": "Mes projets",
-    "empty": "Pas encore de projet.",
     "new": "Nouveau projet",
     "name": "Nom du projet",
     "placeholder": "La danse de Bip",
@@ -1189,7 +1179,6 @@
       "vault": "Coffre à code"
     },
     "create": "Créer",
-    "open": "Ouvrir",
     "delete": "Supprimer",
     "deleteSure": "Supprimer pour toujours",
     "saved": "Enregistré",
@@ -1214,8 +1203,9 @@
     "nothing": "vide",
     "byBadge": "Badge « {name} »",
     "byLevel": "Niveau {n}",
-    "trophies": "Salle des trophées",
-    "noTrophy": "Tes badges apparaîtront ici."
+    "trophies": "Trophées",
+    "noTrophy": "Tes badges apparaîtront ici.",
+    "decor": "Décor"
   },
   "offers": {
     "title": "Offres à venir",
@@ -1268,5 +1258,9 @@
     "undo": "Annuler",
     "redo": "Rétablir",
     "focus": "Concentration"
+  },
+  "ui": {
+    "tabs": "Rubriques",
+    "help": "Aide"
   }
 }

@@ -8,6 +8,7 @@ import { useAuth } from '../auth/AuthContext'
 import { useTrans } from '../i18n/useTrans'
 import { avatarColor } from './avatars'
 import { BipAvatar } from './BipAvatar'
+import { Icon } from './ui'
 import { goTo } from './useScreen'
 import { play } from '../game/sfx'
 import { useProfile, useProgression } from './useProfile'
@@ -89,27 +90,15 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
           </div>
         )}
 
-        <nav className="home-tiles">
-          <button className="tap home-tile t-profile" onClick={() => goTo('profile')}>
-            <span className="tile-ico">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
-            </span>
-            <b>{t('hub.profile')}</b>
-            <span>{t('hub.badgesCount', { n: s?.badges ?? 0, total: data?.badges.length ?? 0 })}</span>
+        <nav className="mode-grid home-tiles" aria-label={t('hub.mine')}>
+          <button className="tap mode m-ship" title={t('hub.badgesCount', { n: s?.badges ?? 0, total: data?.badges.length ?? 0 })} onClick={() => goTo('profile')}>
+            <span className="mode-ico"><Icon name="profile" size={30} /></span><b>{t('hub.profile')}</b>
           </button>
-          <button className="tap home-tile t-certs" onClick={() => goTo('certificates')}>
-            <span className="tile-ico">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M7 9h6M7 12h4" /><circle cx="17" cy="17" r="3" /><path d="M15.5 19.5L15 23l2-1 2 1-.5-3.5" /></svg>
-            </span>
-            <b>{t('hub.certificates')}</b>
-            <span>{t('hub.certsCount', { n: certs, total: skills.length })}</span>
+          <button className="tap mode m-daily" title={t('hub.certsCount', { n: certs, total: skills.length })} onClick={() => goTo('certificates')}>
+            <span className="mode-ico"><Icon name="certificates" size={30} /></span><b>{t('hub.certificates')}</b>
           </button>
-          <button className="tap home-tile t-community" onClick={() => goTo('community')}>
-            <span className="tile-ico">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" /></svg>
-            </span>
-            <b>{t('hub.community')}</b>
-            <span>{s?.rank ? t('hub.rank', { n: s.rank }) : t('hub.unranked')}</span>
+          <button className="tap mode m-creator" title={s?.rank ? t('hub.rank', { n: s.rank }) : t('hub.unranked')} onClick={() => goTo('community')}>
+            <span className="mode-ico"><Icon name="trophy" size={30} />{!!s?.rank && <i className="mode-dot">#{s.rank}</i>}</span><b>{t('hub.community')}</b>
           </button>
         </nav>
 

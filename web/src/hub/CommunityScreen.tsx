@@ -5,6 +5,7 @@ import { useTrans } from '../i18n/useTrans'
 import { avatarColor } from './avatars'
 import { BipAvatar } from './BipAvatar'
 import { HubTop } from './HubTop'
+import { Empty } from './ui'
 import { useLeaderboard } from './useProfile'
 
 /** Classement : podium des 3 premiers puis la liste ; la ligne du joueur est mise en avant. */
@@ -28,7 +29,7 @@ export function CommunityScreen() {
       <div className="hub-scroll">
         {isError && <div className="screen-center"><button className="hov btn-primary" onClick={() => refetch()}>{t('common.retry')}</button></div>}
         {data && <p className="lb-total">{t('hub.players', { count: data.total })}</p>}
-        {data && !players.length && <p className="certs-empty">{t('hub.lbEmpty')}</p>}
+        {data && !players.length && <Empty icon="trophy" text={t('hub.lbEmpty')} />}
 
         {players.length > 0 && (
           <div className="podium">
@@ -53,7 +54,7 @@ export function CommunityScreen() {
               <span className="lb-av"><BipAvatar avatar={p.avatar} size={36} /></span>
               <span className="lb-who">
                 <b>{name(p)}</b>
-                <span>{t('hub.level', { n: p.playerLevel })} · {t('hub.badgesShort', { count: p.badges })}{p.guest ? ` · ${t('hub.guest')}` : ''}</span>
+                <span>{t('hub.level', { n: p.playerLevel })}</span>
               </span>
               <span className="lb-stars"><Star on size={14} />{p.stars}</span>
             </li>
