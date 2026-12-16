@@ -36,6 +36,17 @@ const ICONS = {
   share: <path d="M12 15V3.5M8 7l4-3.5L16 7M5 12v8h14v-8" />,
   check: <path d="M5 12.5l4.5 4.5L19 7" />,
   trash: <path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" />,
+  lock: <><rect x="5" y="11" width="14" height="9.5" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M4 7.5l8 6 8-6" /></>,
+  eye: <><path d="M2.5 12C5 7.5 8.5 5.5 12 5.5s7 2 9.5 6.5c-2.5 4.5-6 6.5-9.5 6.5S5 16.5 2.5 12z" /><circle cx="12" cy="12" r="2.8" /></>,
+  link: <path d="M10 14a4.5 4.5 0 0 0 6.5.3l3-3a4.5 4.5 0 0 0-6.4-6.4L12 6M14 10a4.5 4.5 0 0 0-6.5-.3l-3 3a4.5 4.5 0 0 0 6.4 6.4L12 18" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  focus: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
+  save: <path d="M6 3.5h12V21l-6-4.5L6 21z" />,
+  download: <path d="M12 3.5V15M8 11.5l4 3.5 4-3.5M5 16v4h14v-4" />,
+  box: <path d="M4 9h16v11H4zM4 9l2-4h12l2 4M10 13h4" />,
+  steps: <path d="M5 12h12M12 6.5l6 5.5-6 5.5" />,
+  blocks: <><rect x="3.5" y="4" width="11" height="6.5" rx="2" /><rect x="3.5" y="13.5" width="17" height="6.5" rx="2" /></>,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5h.01" /></>,
 } as const
 export type IconName = keyof typeof ICONS
@@ -54,7 +65,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
   return (
     <div className="ui-tabs" role="group" aria-label={t('ui.tabs')}>
       {tabs.map((tab) => (
-        <button key={tab.id} className={`tap ui-tab${value === tab.id ? ' on' : ''}`} aria-pressed={value === tab.id} onClick={() => onChange(tab.id)}>
+        <button type="button" key={tab.id} className={`tap ui-tab${value === tab.id ? ' on' : ''}`} aria-pressed={value === tab.id} onClick={() => onChange(tab.id)}>
           <Icon name={tab.icon} size={20} /><span>{tab.label}</span>
           {!!tab.count && <i className="mode-dot">{tab.count}</i>}
         </button>
@@ -71,6 +82,17 @@ export function Empty({ icon, text, children }: { icon: IconName; text: string; 
       <p>{text}</p>
       {children}
     </div>
+  )
+}
+
+/** Aide « ⓘ » repliée : l'explication n'apparaît que si on la demande. Le parent doit être en position relative. */
+export function Info({ text }: { text: string }) {
+  const { t } = useTrans()
+  return (
+    <details className="hub-info" onBlur={(e) => { e.currentTarget.open = false }}>
+      <summary aria-label={t('ui.help')} title={t('ui.help')}><Icon name="info" /></summary>
+      <p>{text}</p>
+    </details>
   )
 }
 

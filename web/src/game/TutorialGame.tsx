@@ -41,8 +41,8 @@ export function TutorialGame({ session }: { session?: PuzzleSession }) {
 
   if (g.status === 'error') {
     return (
-      <div className="screen-center">
-        <p>{t('game.loadError')}</p>
+      <div className="screen-center ui-empty">
+        <p role="alert">{t('game.loadError')}</p>
         <button className="hov btn-primary" onClick={g.retryLoad}>{t('common.retry')}</button>
       </div>
     )

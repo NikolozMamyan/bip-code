@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTrans } from '../i18n/useTrans'
+import { Icon, Info } from '../hub/ui'
 import type { Tutorial } from './useTutorial'
 
 /** Blocs de contenu communs aux mises en page ordinateur et mobile. */
@@ -97,10 +98,10 @@ export function MemoryCard({ g }: { g: Tutorial }) {
     <section className="panel panel-memory" aria-label={t('game.memory')}>
       <div className="panel-head">
         <span className="label">{t('game.memory')}</span>
-        <span className="panel-note">{t('game.memoryNote')}</span>
+        <Info text={t('game.memoryEmpty')} />
       </div>
       {g.mem.length === 0 ? (
-        <span className="mem-empty">{t('game.memoryEmpty')}</span>
+        <span className="mem-empty"><Icon name="box" size={26} />{t('game.memoryNone')}</span>
       ) : (
         <div className="mem-list">
           {g.mem.map((m) => (
@@ -145,6 +146,7 @@ export function BlockCount({ g, className = 'pill pill-count' }: { g: Tutorial; 
   const { t } = useTrans()
   return (
     <span className={className} style={{ color: g.over ? '#FF7E67' : '#C9C4EE' }}>
+      <Icon name="blocks" size={14} />
       {g.maxBlocks !== null ? t('game.blocksMax', { count: g.count, max: g.maxBlocks }) : t('game.blocks', { count: g.count })}
     </span>
   )

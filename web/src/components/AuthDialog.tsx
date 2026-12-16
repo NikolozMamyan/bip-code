@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { useTrans } from '../i18n/useTrans'
+import { BipAvatar } from '../hub/BipAvatar'
+import { Icon, IconButton, Info, Tabs } from '../hub/ui'
 
 export type AuthMode = 'login' | 'register'
 
@@ -21,6 +23,7 @@ export function AuthDialog({ mode: initialMode, onClose, onMerged }: Props) {
   const [displayName, setDisplayName] = useState(user?.guest ? '' : user?.displayName ?? '')
   const [error, setError] = useState<ApiError | null>(null)
   const [pending, setPending] = useState(false)
+  const [clear, setClear] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const isGuest = !!user?.guest
 
@@ -55,46 +58,39 @@ export function AuthDialog({ mode: initialMode, onClose, onMerged }: Props) {
     <dialog ref={dialogRef} className="auth-dialog" onClose={onClose} aria-labelledby="auth-title">
       <form className="auth-card" onSubmit={submit} noValidate>
         <div className="auth-head">
+          <BipAvatar avatar={user?.avatar ?? 'lime'} size={48} className="auth-bip" />
           <h2 id="auth-title">
             {mode === 'login' ? t('auth.titleLogin') : isGuest ? t('auth.titleSave') : t('auth.titleRegister')}
           </h2>
+          {isGuest && <Info text={t(mode === 'register' ? 'auth.infoRegisterGuest' : 'auth.infoLoginGuest')} />}
           <button type="button" className="icon-btn" onClick={onClose} aria-label={t('common.close')}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9C4EE" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
 
-        <div className="auth-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'on' : ''} onClick={() => { setMode('register'); setError(null) }}>
-            {t('auth.tabRegister')}
-          </button>
-          <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'on' : ''} onClick={() => { setMode('login'); setError(null) }}>
-            {t('auth.tabLogin')}
-          </button>
-        </div>
-
-        {isGuest && (
-          <p className="auth-info">
-            {mode === 'register'
-              ? t('auth.infoRegisterGuest')
-              : t('auth.infoLoginGuest')}
-          </p>
-        )}
+        <Tabs value={mode} onChange={(m) => { setMode(m); setError(null) }} tabs={[
+          { id: 'register', icon: 'spark', label: t('auth.tabRegister') },
+          { id: 'login', icon: 'profile', label: t('auth.tabLogin') },
+        ]} />
 
         {mode === 'register' && (
           <label className="field">
-            <span>{t('auth.displayName')}</span>
+            <span><Icon name="profile" size={16} />{t('auth.displayName')}</span>
             <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={24} autoComplete="nickname" required aria-invalid={!!field('displayName')} />
             {field('displayName') && <small className="field-error">{field('displayName')}</small>}
           </label>
         )}
         <label className="field">
-          <span>{t('auth.email')}</span>
+          <span><Icon name="mail" size={16} />{t('auth.email')}</span>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required aria-invalid={!!field('email')} />
           {field('email') && <small className="field-error">{field('email')}</small>}
         </label>
         <label className="field">
-          <span>{t('auth.password')}</span>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={mode === 'register' ? 8 : undefined} aria-invalid={!!field('password')} />
+          <span><Icon name="lock" size={16} />{t('auth.password')}</span>
+          <span className="field-pass">
+            <input type={clear ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={mode === 'register' ? 8 : undefined} aria-invalid={!!field('password')} />
+            <IconButton icon="eye" label={t(clear ? 'auth.hidePassword' : 'auth.showPassword')} onClick={() => setClear(!clear)} />
+          </span>
           {mode === 'register' && !field('password') && <small className="field-hint">{t('auth.passwordHint')}</small>}
           {field('password') && <small className="field-error">{field('password')}</small>}
         </label>

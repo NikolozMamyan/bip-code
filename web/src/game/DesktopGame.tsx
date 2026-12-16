@@ -1,6 +1,5 @@
 import { AccountMenu } from '../components/AccountMenu'
 import { BipLogo } from '../components/Icons'
-import { LanguageSwitch } from '../components/LanguageSwitch'
 import type { AuthMode } from '../components/AuthDialog'
 import { useState } from 'react'
 import { SoundToggle } from '../components/SoundToggle'
@@ -13,7 +12,8 @@ import { LevelPicker } from './LevelPicker'
 import { BlockCount, ConceptCard, ConsoleCard, Hints, MemoryCard, ObjectivesCard } from './Panels'
 import { Palette, ProgramList } from './ProgramEditor'
 import { GuideHand } from './GuideHand'
-import { Hearts, SessionTitle, ShortcutHelp, UndoRedo } from './GameTools'
+import { Icon } from '../hub/ui'
+import { ClearButton, Hearts, ObjectivePill, SessionTitle, ShortcutHelp, UndoRedo } from './GameTools'
 import { useShortcuts } from './useShortcuts'
 import { Bubble, FailOverlay, WinOverlay } from './StageOverlay'
 import type { Tutorial } from './useTutorial'
@@ -67,15 +67,14 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
           </button>
           <MusicToggle />
           <SoundToggle />
-          <LanguageSwitch />
-          <AccountMenu onAuth={onAuth} />
+          <AccountMenu onAuth={onAuth} compact />
         </div>
       </header>
 
       <main className="layout">
         <aside className="mission" aria-label={t('mission.aria')}>
           <section className="card card-intro">
-            <span className="lv-badge" style={{ background: c.color }}>{t('mission.badge', { num: c.num, concept: c.concept })}</span>
+            {c.concept && <span className="lv-badge" style={{ background: c.color }}>{t('mission.badge', { num: c.num, concept: c.concept })}</span>}
             <h1>{c.name}</h1>
             <p className="lv-mission">{c.mission}</p>
           </section>
@@ -89,7 +88,7 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
             <div className={`stage sky${failed ? ' stage-fail' : ''}`} ref={stageRef}>
               <StageBackdrop key={g.slug} theme={g.scene} color={c.color} seed={g.slug} />
               <div className="stage-tags">
-                {g.checks.length > 0 && <span className={`pill obj-pill${nOk === g.checks.length ? ' done' : ''}`}>{t('mission.objectivesShort', { ok: nOk, total: g.checks.length })}</span>}
+                {g.checks.length > 0 && <span className={`pill obj-pill${nOk === g.checks.length ? ' done' : ''}`}><ObjectivePill g={g} /></span>}
                 <span className="pill pill-sector">{c.sector}</span>
                 {g.session?.hearts !== undefined && <Hearts n={g.session.hearts} />}
                 {def.worlds.length > 1 && (
@@ -140,26 +139,24 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#14240A" /></svg>
               {runLabel}
             </button>
-            <button className="hov btn-sec" onClick={g.step} disabled={g.busy}>
+            <button className="hov btn-sec" onClick={g.step} disabled={g.busy} aria-label={t('game.step')} title={t('game.step')}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5FD3FF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5l8 7-8 7z" /><path d="M17 5v14" /></svg>
-              {t('game.step')}
+              {t('mobile.step')}
             </button>
-            <button className="hov btn-sec" onClick={g.reset}>
+            <button className="hov btn-sec only" onClick={g.reset} aria-label={t('game.reset')} title={t('game.reset')}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9A7E" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7" /><path d="M4 4v5h5" /></svg>
-              {t('game.reset')}
             </button>
             <div className="spacer" />
             <div className="zoom" role="group" aria-label={t('game.zoom')}>
               <button className="tap tool-btn" onClick={() => setZoom((z) => Math.max(0.6, z - 0.2))} aria-label={t('game.zoomOut')}>−</button>
               <button className="tap tool-btn" onClick={() => setZoom((z) => Math.min(2, z + 0.2))} aria-label={t('game.zoomIn')}>+</button>
             </div>
-            <button className={`tap tool-btn wide${focus ? ' on' : ''}`} onClick={toggleFocus} aria-pressed={focus} title={t('game.focusHint')}>{t('game.focus')}</button>
+            <button className={`tap tool-btn${focus ? ' on' : ''}`} onClick={toggleFocus} aria-pressed={focus} aria-label={t('game.focus')} title={t('game.focusHint')}><Icon name="focus" size={18} /></button>
             <ShortcutHelp />
             <div className="speed" role="group" aria-label={t('game.speed')}>
-              <span className="speed-label">{t('game.speed')}</span>
               {SPEED_KEYS.map((k, i) => (
-                <button key={k} className={`speed-btn${g.speed === i ? ' on' : ''}`} onClick={() => g.setSpeed(i)} aria-pressed={g.speed === i}>
-                  {t(`game.speeds.${k}`)}
+                <button key={k} className={`speed-btn${g.speed === i ? ' on' : ''}`} onClick={() => g.setSpeed(i)} aria-pressed={g.speed === i} aria-label={t(`game.speeds.${k}`)} title={t(`game.speeds.${k}`)}>
+                  {i + 1}×
                 </button>
               ))}
             </div>
@@ -175,15 +172,17 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
           <div className="program-head">
             <span className="program-title">{t('program.title')}</span>
             <UndoRedo g={g} />
-            <button className="btn-clear" onClick={g.actions.clear} disabled={g.busy || !g.prog.length}>{t('program.clear')}</button>
+            <ClearButton g={g} />
           </div>
           <div className="palette-wrap">
-            <span className="label">{t('program.paletteLabel')}</span>
             <Palette palette={def.palette} busy={g.busy} onAdd={g.actions.add} onHelp={onHelp} onHover={g.hoverTurn} />
           </div>
-          <div className="target-info">
-            <span>{t('program.targetPrefix')} <b>{tm(g.targetLabel)}</b></span>
-          </div>
+          {g.target && (
+            <div className="target-info">
+              <span>{t('program.targetPrefix')} <b>{tm(g.targetLabel)}</b></span>
+              <button className="link-btn" onClick={() => g.actions.setTarget(null)} disabled={g.busy}>{t('mobile.toEnd')}</button>
+            </div>
+          )}
           <div className="prog-scroll">
             <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('program.emptyText')} trail={g.trail} errId={g.errId} palette={def.palette} conds={def.conds} breakpoints={g.breakpoints} />
           </div>

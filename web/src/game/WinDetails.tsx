@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { shareText } from '../components/share'
 import type { Rewards } from '../api/types'
 import { useCreateDuel, type Mission } from '../hub/useArena'
+import { Icon, type IconName } from '../hub/ui'
 import { useTrans } from '../i18n/useTrans'
 
 export interface WinInfo {
@@ -18,29 +19,20 @@ export interface WinInfo {
 }
 
 /** Bilan d'une victoire : ce qui a été vérifié, le coût, le record, puis l'XP gagnée. */
-export function WinDetails({ info, stars, blockCount }: { info: WinInfo; stars: number; blockCount: number }) {
+export function WinDetails({ info }: { info: WinInfo }) {
   const { t } = useTrans()
-  const [shared, setShared] = useState(false)
   const r = info.rewards
-  const duel = useCreateDuel()
-  const facts = [
-    { k: 'objectives', v: info.objectives },
-    { k: 'actions', v: info.actions },
-    ...(info.scenarios > 1 ? [{ k: 'scenarios', v: `${info.scenarios}/${info.scenarios}` }] : []),
-    { k: 'best', v: t('overlay.blocks', { count: info.best }) },
+  const facts: { k: string; icon: IconName; v: string | number }[] = [
+    { k: 'objectives', icon: 'flag', v: info.objectives },
+    { k: 'actions', icon: 'steps', v: info.actions },
+    ...(info.scenarios > 1 ? [{ k: 'scenarios', icon: 'maps' as const, v: `${info.scenarios}/${info.scenarios}` }] : []),
+    { k: 'best', icon: 'trophy', v: t('overlay.blocks', { count: info.best }) },
   ]
-  const share = async () => {
-    const text = t('overlay.shareText', { name: info.shareName, stars: '⭐'.repeat(stars), blocks: t('overlay.blocks', { count: blockCount }) })
-    if ((await shareText(text, window.location.origin)) === 'copied') {
-      setShared(true)
-      setTimeout(() => setShared(false), 2000)
-    }
-  }
 
   return (
     <div className="win-details">
       <dl className="win-facts">
-        {facts.map((f) => <div key={f.k}><dt>{t(`overlay.fact.${f.k}`)}</dt><dd>{f.v}</dd></div>)}
+        {facts.map((f) => <div key={f.k} title={t(`overlay.fact.${f.k}`)}><dt><Icon name={f.icon} size={18} /><span className="sr-only">{t(`overlay.fact.${f.k}`)}</span></dt><dd>{f.v}</dd></div>)}
       </dl>
       {r && (
         <div className="win-xp">
@@ -49,7 +41,7 @@ export function WinDetails({ info, stars, blockCount }: { info: WinInfo; stars: 
             <span>{r.xp.levelUp ? t('overlay.levelUp', { n: r.xp.level }) : t('hub.level', { n: r.xp.level })}</span>
           </div>
           <span className="win-xp-bar" aria-hidden="true"><i style={{ width: `${(r.xp.into / r.xp.needed) * 100}%` }} /></span>
-          {r.items.length > 0 && (
+          {r.items.length > 1 && (
             <div className="win-xp-items">
               {r.items.map((i) => <span key={i.kind}>{t(`xp.${i.kind}`)} +{i.amount}</span>)}
             </div>
@@ -58,11 +50,27 @@ export function WinDetails({ info, stars, blockCount }: { info: WinInfo; stars: 
           {r.expedition?.justCompleted && <span className="win-streak">{t('overlay.expeditionDone')}</span>}
         </div>
       )}
-      <div className="win-links">
-        <button className="link-btn win-share" onClick={share}>{shared ? t('hub.copied') : t('overlay.share')}</button>
-        {info.challenge && <button className="link-btn" disabled={duel.isPending} onClick={() => duel.mutate([info.challenge!])}>{t('arena.challenge')}</button>}
-      </div>
-      {duel.isError && <p className="form-error" role="alert">{duel.error.message}</p>}
     </div>
+  )
+}
+
+/** Partager son résultat ou défier un ami, à côté des boutons de fin. */
+export function WinLinks({ info, stars, blockCount }: { info: WinInfo; stars: number; blockCount: number }) {
+  const { t } = useTrans()
+  const [shared, setShared] = useState(false)
+  const duel = useCreateDuel()
+  const share = async () => {
+    const text = t('overlay.shareText', { name: info.shareName, stars: '⭐'.repeat(stars), blocks: t('overlay.blocks', { count: blockCount }) })
+    if ((await shareText(text, window.location.origin)) === 'copied') {
+      setShared(true)
+      setTimeout(() => setShared(false), 2000)
+    }
+  }
+  return (
+    <>
+      {duel.isError && <p className="form-error" role="alert">{duel.error.message}</p>}
+      <button className="tap win-act" onClick={share} aria-label={t('overlay.share')}><Icon name={shared ? 'check' : 'share'} size={20} /><span role="status">{t(shared ? 'hub.copied' : 'invite.share')}</span></button>
+      {info.challenge && <button className="tap win-act" disabled={duel.isPending} onClick={() => duel.mutate([info.challenge!])} aria-label={t('arena.challenge')}><Icon name="arena" size={20} />{t('overlay.duel')}</button>}
+    </>
   )
 }

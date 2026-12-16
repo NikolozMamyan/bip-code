@@ -5,12 +5,16 @@ import { useTrans } from '../i18n/useTrans'
 import { BadgeMedal } from './BadgeMedal'
 import { BipAvatar } from './BipAvatar'
 import { inviteLink } from './invite'
+import { Icon, IconButton, Info } from './ui'
 
 /** Inviter des amis : lien et code à partager, amis inscrits et récompenses (badges + costumes). */
 export function InviteDialog({ profile, onClose }: { profile: Profile; onClose: () => void }) {
   const { t } = useTrans()
   const ref = useRef<HTMLDialogElement>(null)
+  const copyRef = useRef<HTMLButtonElement>(null)
   const [copied, setCopied] = useState(false)
+  // Presse-papiers refusé : on montre le lien, à copier à la main
+  const [manual, setManual] = useState(false)
   const { code, invited, active } = profile.invite
   const link = inviteLink(code)
   const rewards = [
@@ -20,6 +24,7 @@ export function InviteDialog({ profile, onClose }: { profile: Profile; onClose: 
 
   useEffect(() => {
     ref.current?.showModal()
+    copyRef.current?.focus()
     play('whoosh')
   }, [])
 
@@ -30,7 +35,7 @@ export function InviteDialog({ profile, onClose }: { profile: Profile; onClose: 
       setCopied(true)
       setTimeout(() => setCopied(false), 1800)
     } catch {
-      // presse-papiers refusé : le lien reste affiché et sélectionnable
+      setManual(true)
     }
   }
   async function share() {
@@ -45,23 +50,27 @@ export function InviteDialog({ profile, onClose }: { profile: Profile; onClose: 
     <dialog ref={ref} className="badge-dialog" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) ref.current?.close() }}>
       <div className="badge-dialog-body invite pop">
         <span className="bd-rays" aria-hidden="true" />
+        <div className="invite-top">
+          <Info text={`${t('invite.text')} ${t('invite.note')}`} />
+          <IconButton icon="close" label={t('common.close')} onClick={() => ref.current?.close()} />
+        </div>
         <div className="invite-bips" aria-hidden="true">
           <BipAvatar avatar="party" size={64} className="home-bip" />
           <BipAvatar avatar="neon" size={52} className="home-bip invite-bip2" />
         </div>
         <h2>{t('invite.title')}</h2>
-        <p>{t('invite.text')}</p>
         <div className="invite-code" aria-label={t('invite.codeAria')}>
           {code.split('').map((c, i) => <span key={i} style={{ animationDelay: `${i * 0.06}s` }}>{c}</span>)}
         </div>
-        <input className="invite-link" readOnly value={link} onFocus={(e) => e.currentTarget.select()} aria-label={t('invite.linkAria')} />
+        {manual && <input className="invite-link" readOnly value={link} onFocus={(e) => e.currentTarget.select()} aria-label={t('invite.linkAria')} />}
         <div className="bd-actions">
-          <button className="hov tap btn-next" onClick={copy} autoFocus>{copied ? t('hub.copied') : t('invite.copy')}</button>
-          {'share' in navigator && <button className="hov tap btn-replay" onClick={share}>{t('invite.share')}</button>}
+          <button ref={copyRef} className="hov tap btn-next" onClick={copy}><Icon name={copied ? 'check' : 'link'} size={20} />{copied ? t('hub.copied') : t('invite.copy')}</button>
+          {'share' in navigator && <IconButton icon="share" label={t('invite.share')} onClick={share} />}
         </div>
         <div className="invite-stats">
-          <span><b>{invited}</b>{t('invite.joined', { count: invited })}</span>
-          <span><b>{active}</b>{t('invite.active', { count: active })}</span>
+          <Icon name="friends" size={20} />
+          <span><b>{invited}</b> {t('invite.joined', { count: invited })}</span>
+          <span><b>{active}</b> {t('invite.active', { count: active })}</span>
         </div>
         <ul className="invite-rewards">
           {rewards.map((r) => {
@@ -71,16 +80,14 @@ export function InviteDialog({ profile, onClose }: { profile: Profile; onClose: 
                 <BadgeMedal id={r.badge} earned={done} size={40} />
                 <span className="ir-text">
                   <b>{t(`badges.${r.badge}.name`)}</b>
-                  <span>{t('invite.reward', { count: r.need, skin: t(`colors.${r.skin}`) })}</span>
+                  <span>{t('invite.reward', { count: r.need })}</span>
                   <span className="badge-prog"><i style={{ width: `${Math.min(1, active / r.need) * 100}%` }} /></span>
                 </span>
-                <BipAvatar avatar={r.skin} size={40} />
+                <span role="img" aria-label={t(`colors.${r.skin}`)} title={t(`colors.${r.skin}`)}><BipAvatar avatar={r.skin} size={40} /></span>
               </li>
             )
           })}
         </ul>
-        <span className="invite-note">{t('invite.note')}</span>
-        <button className="hov tap btn-replay" onClick={() => ref.current?.close()}>{t('common.close')}</button>
       </div>
     </dialog>
   )

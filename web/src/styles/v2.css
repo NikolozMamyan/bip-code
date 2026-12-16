@@ -344,3 +344,55 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .demo-openx .d-door { animation: d-door 3.6s ease-in-out infinite; }
 .demo-openx .d-bip { animation: d-through 3.6s ease-in-out infinite; }
 .demo-c-fitX .d-bubble { animation: d-bubble 3.6s ease-in-out infinite; }
+
+/* ---------- Écran de jeu et fenêtres, dans le style du menu ---------- */
+.auth-head, .invite-top, .panel-head { position: relative; z-index: 3; }
+.auth-head { gap: 8px; }
+.auth-head h2 { flex: 1; min-width: 0; font-size: 22px; line-height: 1.15; }
+.auth-head .icon-btn { width: 44px; height: 44px; flex: none; border: 0; border-radius: 14px; background: #2A2568; }
+.auth-head .hub-info p, .invite-top .hub-info p, .panel-head .hub-info p { right: 0; top: calc(100% + 4px); width: min(300px, 100%); text-align: left; color: #1B1840; font-size: 14px; }
+.auth-bip { flex: none; overflow: visible; }
+.field > span:first-child { display: flex; align-items: center; gap: 6px; }
+.field-pass { position: relative; display: block; }
+.field-pass input { width: 100%; box-sizing: border-box; padding-right: 52px; }
+.field-pass .ui-icon-btn { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); background: none; color: #A9A3D9; }
+.badge-dialog-body.invite { padding-top: 16px; }
+.invite-top { align-self: stretch; display: flex; justify-content: space-between; margin-bottom: -44px; }
+.invite-top .hub-info p { right: auto; left: 0; }
+.invite .btn-next { display: flex; align-items: center; gap: 8px; }
+.invite .bd-actions { align-items: center; margin: 2px 0; }
+.invite .bd-actions .ui-icon-btn { width: 52px; height: 52px; }
+.invite-stats { align-items: center; justify-content: center; gap: 12px; color: #A9A3D9; }
+.invite-stats span { flex: none; display: inline; padding: 0; border: 0; background: none; font-size: 14px; }
+.invite-stats b { font-size: 18px; }
+.invite-rewards li { border-color: transparent; background: rgba(52, 46, 128, .5); }
+
+.stage-tags .pill, .m-stage-tags .pill, .pill-count { display: inline-flex; align-items: center; gap: 5px; }
+.app-game:not(.focus) .stage-tags .obj-pill { display: none; }
+.controls { gap: 8px; }
+.controls .btn-sec.only { width: 54px; padding: 0; justify-content: center; }
+.controls .speed-btn { min-width: 34px; padding: 0 5px; }
+.program-head .tool-btn.btn-clear { padding: 0 8px; color: #F3F1FF; }
+.target-info { justify-content: space-between; }
+.target-info .link-btn { font-size: 13px; white-space: nowrap; }
+.panel-head .hub-info summary { width: 32px; height: 32px; margin: -8px -6px -8px 0; }
+.panel-head .hub-info p { font-size: 13px; line-height: 1.4; padding: 10px 12px; }
+.mem-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #8F87D6; }
+.session-title { flex-direction: row; align-items: center; gap: 8px; }
+.session-title > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bench-tools { flex-wrap: nowrap; gap: 6px; }
+
+/* Victoire : plein écran, et les boutons restent toujours visibles */
+.app-game .win { position: fixed; z-index: 40; }
+.win-facts { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); }
+.win-facts div { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 4px; white-space: nowrap; }
+.win-facts dt { color: #B9A6FF; }
+.win button.guest-nudge { align-self: stretch; flex-direction: row; align-items: center; gap: 12px; border: 0; text-align: left; color: #B6F36B; }
+.win button.guest-nudge span { display: flex; flex-direction: column; gap: 1px; }
+.win button.guest-nudge b { font-size: 14px; }
+.win button.guest-nudge small { font-size: 12px; color: #C9C4EE; }
+.win-card .win-actions, .m-app .win-card .win-actions { width: auto; position: sticky; bottom: 0; z-index: 2; flex-direction: row; align-self: stretch; flex-wrap: wrap; gap: 8px; margin: 0 -6px -10px; padding: 10px 6px; background: linear-gradient(transparent, #1A1744 10px); }
+.win-actions .form-error { width: 100%; margin: 0; }
+.win-actions .win-act, .m-app .win-actions .win-act { width: auto; min-width: 58px; min-height: 52px; padding: 4px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; border-radius: 14px; background: #2A2568; color: #F3F1FF; font-size: 11px; font-weight: 600; }
+.win-actions .btn-next, .m-app .win-actions .btn-next { flex: 1 1 130px; width: auto; justify-content: center; padding-inline: 10px; }
+:is(.win-act, .guest-nudge):focus-visible { outline: 3px solid #B6F36B; outline-offset: 2px; }

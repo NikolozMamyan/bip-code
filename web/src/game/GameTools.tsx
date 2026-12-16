@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTrans } from '../i18n/useTrans'
+import { Icon as UiIcon, IconButton } from '../hub/ui'
 import type { Tutorial } from './useTutorial'
 
 const Icon = ({ d }: { d: string }) => (
@@ -18,6 +19,25 @@ export function UndoRedo({ g }: { g: Tutorial }) {
   )
 }
 
+/** Vider le programme (annulable). */
+export function ClearButton({ g }: { g: Tutorial }) {
+  const { t } = useTrans()
+  return <button className="tap tool-btn btn-clear" onClick={g.actions.clear} disabled={g.busy || !g.prog.length} aria-label={t('program.clear')} title={t('program.clear')}><UiIcon name="trash" size={18} /></button>
+}
+
+/** Objectifs atteints, en une icône et deux nombres. */
+export function ObjectivePill({ g }: { g: Tutorial }) {
+  const { t } = useTrans()
+  const ok = g.checks.filter((x) => x.ok).length
+  return (
+    <>
+      <UiIcon name="flag" size={14} />
+      <span aria-hidden="true">{ok}/{g.checks.length}</span>
+      <span className="sr-only">{t('mission.objectivesShort', { ok, total: g.checks.length })}</span>
+    </>
+  )
+}
+
 /** Vies restantes (Survie). */
 export function Hearts({ n }: { n: number }) {
   const { t } = useTrans()
@@ -29,8 +49,10 @@ export function SessionTitle({ g }: { g: Tutorial }) {
   const s = g.session!
   return (
     <div className="session-title">
-      <b>{s.title}</b>
-      <span>{g.level!.content.name}</span>
+      <div>
+        <b>{s.title}</b>
+        <span>{g.level!.content.name}</span>
+      </div>
       {s.onReport && <Report send={s.onReport} />}
       {s.sandbox && <Bench g={g} sandbox={s.sandbox} />}
     </div>
@@ -44,8 +66,8 @@ function Bench({ g, sandbox }: { g: Tutorial; sandbox: NonNullable<NonNullable<T
   const saved = save.isSuccess && save.data === g.prog
   return (
     <span className="bench-tools">
-      <button className="link-btn" disabled={save.isPending || saved} onClick={() => save.mutate()}>{t(saved ? 'lab.saved' : 'common.save')}</button>
-      <button className="link-btn" disabled={!g.prog.length} onClick={() => sandbox.download(g.prog)}>{t('lab.download')}</button>
+      <IconButton icon={saved ? 'check' : 'save'} label={t(saved ? 'lab.saved' : 'common.save')} disabled={save.isPending || saved} onClick={() => save.mutate()} />
+      <IconButton icon="download" label={t('lab.download')} disabled={!g.prog.length} onClick={() => sandbox.download(g.prog)} />
       {save.isError && <small role="alert">{save.error.message}</small>}
     </span>
   )
@@ -70,5 +92,5 @@ export function ShortcutHelp() {
 function Report({ send }: { send: () => Promise<unknown> }) {
   const { t } = useTrans()
   const [done, setDone] = useState(false)
-  return <button className="link-btn session-report" disabled={done} onClick={() => send().then(() => setDone(true), () => {})}>{t(done ? 'creator.reported' : 'creator.report')}</button>
+  return <IconButton icon={done ? 'check' : 'flag'} label={t(done ? 'creator.reported' : 'creator.report')} disabled={done} onClick={() => { send().then(() => setDone(true), () => {}) }} />
 }

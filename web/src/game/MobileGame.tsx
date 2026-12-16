@@ -11,7 +11,8 @@ import { BlockCount, ConceptCard, ConsoleCard, Hints, MemoryCard, ObjectivesCard
 import { LevelPicker } from './LevelPicker'
 import { Palette, ProgramList } from './ProgramEditor'
 import { GuideHand } from './GuideHand'
-import { Hearts, SessionTitle, UndoRedo } from './GameTools'
+import { Icon } from '../hub/ui'
+import { ClearButton, Hearts, ObjectivePill, SessionTitle, UndoRedo } from './GameTools'
 import { Bubble, FailOverlay, WinOverlay } from './StageOverlay'
 import type { Tutorial } from './useTutorial'
 import { StageBackdrop } from './StageBackdrop'
@@ -146,7 +147,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
         <div className="m-stage-tags">
           <span className="m-tags-left">
             <button className={`tap pill obj-pill${nOk === g.checks.length ? ' done' : ''}`} onClick={() => setTab('mission')}>
-              {g.checks.length ? t('mission.objectivesShort', { ok: nOk, total: g.checks.length }) : t('lab.title')}
+              {g.checks.length ? <ObjectivePill g={g} /> : t('lab.title')}
             </button>
             {def.worlds.length > 1 && <span className="pill pill-gold">{t('mobile.draw', { n: g.worldIndex + 1, total: def.worlds.length })}</span>}
           </span>
@@ -154,8 +155,8 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
             {g.session?.hearts !== undefined && <Hearts n={g.session.hearts} />}
             {paused && <button className="tap pill m-restart" onClick={g.reset}>↺ {t('mobile.reset')}</button>}
             <BlockCount g={g} className="pill" />
-            <button className="tap pill m-help" onClick={toggleTall} aria-pressed={tall} aria-label={t('mobile.resize')} title={t('mobile.resize')}>{tall ? '▴' : '▾'}</button>
-            <button className="tap pill m-help" onClick={onHelp} aria-label={t('intro.help')} title={t('intro.help')}>?</button>
+            <button className="tap pill m-help" onClick={toggleTall} aria-pressed={tall} aria-label={t('mobile.resize')} title={t('mobile.resize')}><Icon name="focus" size={15} /></button>
+            <button className="tap pill m-help" onClick={onHelp} aria-label={t('intro.help')} title={t('intro.help')}><Icon name="info" size={17} /></button>
           </span>
         </div>
         <Board
@@ -195,7 +196,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
             {(g.prog.length > 0 || g.canUndo) && (
               <div className="m-edit">
                 <UndoRedo g={g} />
-                <button className="tap m-clear" onClick={g.actions.clear} disabled={g.busy || !g.prog.length}>{t('program.clear')}</button>
+                <ClearButton g={g} />
               </div>
             )}
           </div>
@@ -203,7 +204,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
         {tab === 'mission' && (
           <div className="m-col">
             <div className="m-title">
-              <span className="m-badge" style={{ background: c.color }}>{c.num} · {c.concept}</span>
+              {c.concept && <span className="m-badge" style={{ background: c.color }}>{c.num} · {c.concept}</span>}
               <h1>{c.name}</h1>
               <MusicToggle className="m-sound" />
               <SoundToggle className="m-sound" />

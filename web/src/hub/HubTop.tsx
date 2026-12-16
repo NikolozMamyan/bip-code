@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTrans } from '../i18n/useTrans'
-import { Icon } from './ui'
+import { Info } from './ui'
 import { goTo } from './useScreen'
 
 /** Barre du haut des écrans du menu : retour, titre et aide « ⓘ » repliée. */
@@ -15,12 +15,7 @@ export function HubTop({ title, info, children }: { title: string; info?: string
       </button>
       <h1>{title}</h1>
       {children}
-      {info && (
-        <details className="hub-info" onBlur={(e) => { e.currentTarget.open = false }}>
-          <summary aria-label={t('ui.help')} title={t('ui.help')}><Icon name="info" /></summary>
-          <p>{info}</p>
-        </details>
-      )}
+      {info && <Info text={info} />}
     </header>
   )
 }

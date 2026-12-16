@@ -5,7 +5,8 @@ import { useTrans } from '../i18n/useTrans'
 import { BadgeMedal } from '../hub/BadgeMedal'
 import { goTo } from '../hub/useScreen'
 import { play } from './sfx'
-import { WinDetails, type WinInfo } from './WinDetails'
+import { Icon } from '../hub/ui'
+import { WinDetails, WinLinks, type WinInfo } from './WinDetails'
 
 const CONFETTI_COLORS = ['#B6F36B', '#FFD25E', '#5FD3FF', '#FF7E67', '#B9A6FF', '#FFFFFF']
 const STAR_DELAY = 450
@@ -90,7 +91,7 @@ export function WinOverlay(p: WinProps) {
         {p.record && <span className="win-record pop">{t('overlay.record')}</span>}
         <span className="win-text">{p.learned}</span>
         <span className="win-stat">{stat}</span>
-        <WinDetails info={p} stars={p.stars} blockCount={p.blockCount} />
+        <WinDetails info={p} />
 
         {p.save === 'saving' && <span className="save-note">{t('overlay.saving')}</span>}
         {p.save === 'error' && (
@@ -100,10 +101,10 @@ export function WinOverlay(p: WinProps) {
           </span>
         )}
         {p.save === 'saved' && p.guest && (
-          <div className="guest-nudge">
-            <span>{t('overlay.guestNudge')}</span>
-            <button className="link-btn" onClick={p.onCreateAccount}>{t('overlay.guestNudgeCta')}</button>
-          </div>
+          <button className="tap guest-nudge" onClick={p.onCreateAccount}>
+            <Icon name="lock" size={20} />
+            <span><b>{t('overlay.guestNudgeCta')}</b><small>{t('overlay.guestNudge')}</small></span>
+          </button>
         )}
         {badgeCount > 0 && (
           <div className="win-badges">
@@ -121,7 +122,8 @@ export function WinOverlay(p: WinProps) {
         {p.endText && <span className="win-text win-end">{p.endText}</span>}
 
         <div className="win-actions">
-          <button className="hov tap btn-replay" onClick={p.onReplay}>{t(p.stars < 3 ? 'overlay.optimize' : 'overlay.replay')}</button>
+          <WinLinks info={p} stars={p.stars} blockCount={p.blockCount} />
+          <button className="tap win-act" onClick={p.onReplay}><Icon name="repeat" size={20} />{t(p.stars < 3 ? 'overlay.optimize' : 'overlay.replay')}</button>
           <button className="hov tap btn-next" onClick={p.onNext}>
             {p.nextLabel}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14240A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
