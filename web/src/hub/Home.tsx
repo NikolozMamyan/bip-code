@@ -1,6 +1,7 @@
 import { AccountMenu } from '../components/AccountMenu'
 import type { AuthMode } from '../components/AuthDialog'
 import { Star } from '../components/Icons'
+import { BipLoader } from '../components/BipLoader'
 import { LanguageSwitch } from '../components/LanguageSwitch'
 import { SoundToggle } from '../components/SoundToggle'
 import { MusicToggle } from '../components/MusicToggle'
@@ -11,16 +12,18 @@ import { BipAvatar } from './BipAvatar'
 import { Icon } from './ui'
 import { goTo } from './useScreen'
 import { play } from '../game/sfx'
-import { useProfile, useProgression } from './useProfile'
+import { useDaily, useProfile, useProgression } from './useProfile'
 import { HomeModes, WeekStrip } from './Today'
 import { useAdventure } from '../game/useAdventure'
 import { resumePoint } from '../game/tracks'
 import { InviteDialog } from './InviteDialog'
 import { HomeBip } from './HomeBip'
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 
 /** Missions réussies avant de montrer les autres modes : un débutant ne voit d'abord que l'aventure. */
 const MODES_AFTER = 2
+/** Attente maximale avant d'afficher l'accueil, même incomplet (ms). */
+const MAX_WAIT = 6000
 
 /** Menu principal, façon jeu mobile : Bip au centre, gros bouton Jouer, accès au profil, certificats et communauté. */
 export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
@@ -40,6 +43,17 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
   const more = !!s && s.levelsDone >= MODES_AFTER
   const features = adv.config?.features
   const [inviting, setInviting] = useState(false)
+
+  // La page s'affiche d'un coup, une fois tout reçu. Si une réponse tarde trop, on montre ce qu'on a.
+  const daily = useDaily(features?.daily !== false)
+  const complete = !!data && !!progression && adv.loaded && !!adv.progress && (!more || !features?.daily || !!daily.data || daily.isError)
+  const [shown, setShown] = useState(complete)
+  if (complete && !shown) setShown(true)
+  useEffect(() => {
+    const id = setTimeout(() => setShown(true), MAX_WAIT)
+    return () => clearTimeout(id)
+  }, [])
+  if (!shown) return <BipLoader avatar={avatar} />
 
   return (
     <div className="hub home" style={{ '--av': avatarColor(avatar) } as CSSProperties}>

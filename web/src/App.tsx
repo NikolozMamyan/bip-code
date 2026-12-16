@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { trackVisit } from './analytics'
 import { useAuth } from './auth/AuthContext'
+import { BipLoader } from './components/BipLoader'
 import { useTrans } from './i18n/useTrans'
 import { Hub } from './hub/Hub'
 import { useScreen } from './hub/useScreen'
@@ -17,7 +18,7 @@ export default function App() {
     if (status !== 'loading') trackVisit(userId)
   }, [status, userId])
   if (screen === 'certificate' && param) return <Suspense fallback={null}><PublicCertificate key={param} code={param} /></Suspense>
-  if (status === 'loading') return <div className="screen-center"><span className="loader" aria-label={t('common.loading')} /></div>
+  if (status === 'loading') return <BipLoader />
   if (status === 'offline') {
     return (
       <div className="screen-center ui-empty">

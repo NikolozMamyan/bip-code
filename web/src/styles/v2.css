@@ -313,3 +313,17 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .v2-field { align-self: stretch; }
 .v2-field .v2-input { width: 100%; }
 .hub-scroll > .loader { align-self: center; margin: 32px 0; }
+
+/* Attente plein écran, puis arrivée en douceur de l'accueil */
+.bip-loader { align-items: center; justify-content: center; }
+.bl-ring { position: absolute; width: 190px; height: 190px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 25%, var(--av)); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); animation: spin 1.1s linear infinite; }
+.bl-bip { animation: bl-float 1.6s ease-in-out infinite; }
+.bl-dots { position: absolute; top: calc(50% + 122px); display: flex; gap: 8px; }
+.bl-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--av); animation: bl-dot 1.1s ease-in-out infinite; }
+.bl-dots i:nth-child(2) { animation-delay: .15s; }
+.bl-dots i:nth-child(3) { animation-delay: .3s; }
+.home { animation: home-in .35s ease-out; }
+@keyframes bl-float { 50% { transform: translateY(-9px); } }
+@keyframes bl-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+@keyframes home-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bl-bip, .home { animation: none; } .bl-ring { animation-duration: 4s; } }
