@@ -29,5 +29,6 @@
   "error.feature_disabled": "This mode isn't open yet.",
   "error.family_locked": "Discover this concept in the adventure first.",
   "error.puzzle_gone": "This mission no longer exists.",
-  "error.no_survival": "No run in progress."
+  "error.no_survival": "No run in progress.",
+  "error.feature_not_ready": "This mode is not ready yet."
 }

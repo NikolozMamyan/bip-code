@@ -765,7 +765,41 @@
       "player": "Joueur",
       "levels": "Niveaux",
       "visits": "Visites",
-      "lastSeen": "Dernière visite"
+      "lastSeen": "Dernière visite",
+      "week": "Semaine du",
+      "mode": "Mode",
+      "wins": "Réussites",
+      "mission": "Mission",
+      "started": "Ouverte",
+      "completed": "Réussie",
+      "fails": "Échecs",
+      "hints": "Indices",
+      "abandoned": "Abandonnée"
+    },
+    "retention": "Retour des joueurs",
+    "retentionHint": "Part des joueurs revenus exactement N jours après leur arrivée, par semaine d'arrivée. « trop tôt » : ce jour n'est pas encore passé, ce n'est pas un zéro.",
+    "dayN": "J{n}",
+    "tooEarly": "trop tôt",
+    "modes": "Modes joués",
+    "missions": "Missions",
+    "trackedSince": "Joueurs par mission, mesurés depuis le {date}. Avant cette date, les données sont absentes.",
+    "notTracked": "Aucune mission mesurée pour l'instant.",
+    "failures": "Échecs les plus fréquents",
+    "flags": "Modes ouverts",
+    "flagsHint": "Un mode fermé disparaît du jeu pour tout le monde, sans effacer aucune progression. Chaque changement est noté ci-dessous.",
+    "on": "ouvert",
+    "off": "fermé",
+    "flag": {
+      "daily": "Défi du jour",
+      "expeditions": "Expéditions",
+      "infinite": "Bip Infinite",
+      "arena": "Arène",
+      "lab": "Labo Python",
+      "creator": "Créateur",
+      "home": "Vaisseau",
+      "founder_interest": "Intérêt Fondateur",
+      "payments": "Paiements",
+      "education": "Éducation"
     }
   },
   "xp": {
@@ -775,7 +809,9 @@
     "infinite": "Infinite",
     "streak": "Régularité",
     "expedition": "Expédition",
-    "duel": "Duel"
+    "duel": "Duel",
+    "level": "Duel",
+    "creator": "Création"
   },
   "infinite": {
     "title": "Bip Infinite",

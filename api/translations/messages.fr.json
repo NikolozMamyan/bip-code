@@ -29,5 +29,6 @@
   "error.feature_disabled": "Ce mode n'est pas encore ouvert.",
   "error.family_locked": "Découvre d'abord cette notion dans l'aventure.",
   "error.puzzle_gone": "Cette mission n'existe plus.",
-  "error.no_survival": "Aucune série en cours."
+  "error.no_survival": "Aucune série en cours.",
+  "error.feature_not_ready": "Ce mode n'est pas encore prêt."
 }

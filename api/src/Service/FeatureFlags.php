@@ -23,6 +23,9 @@ final class FeatureFlags
         'education' => false,
     ];
 
+    /** Modes construits : les seuls qu'un admin peut allumer ou éteindre. */
+    public const READY = ['daily', 'expeditions', 'infinite'];
+
     /** @var array<string, bool>|null */
     private ?array $all = null;
 

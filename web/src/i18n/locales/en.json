@@ -765,7 +765,41 @@
       "player": "Player",
       "levels": "Levels",
       "visits": "Visits",
-      "lastSeen": "Last visit"
+      "lastSeen": "Last visit",
+      "week": "Week of",
+      "mode": "Mode",
+      "wins": "Wins",
+      "mission": "Mission",
+      "started": "Opened",
+      "completed": "Cleared",
+      "fails": "Failures",
+      "hints": "Hints",
+      "abandoned": "Abandoned"
+    },
+    "retention": "Returning players",
+    "retentionHint": "Share of players who came back exactly N days after arriving, by arrival week. “too early”: that day has not passed yet, it is not a zero.",
+    "dayN": "D{n}",
+    "tooEarly": "too early",
+    "modes": "Modes played",
+    "missions": "Missions",
+    "trackedSince": "Players per mission, measured since {date}. Before that date the data is missing.",
+    "notTracked": "No mission measured yet.",
+    "failures": "Most frequent failures",
+    "flags": "Open modes",
+    "flagsHint": "A closed mode disappears from the game for everyone, without erasing any progress. Each change is logged below.",
+    "on": "open",
+    "off": "closed",
+    "flag": {
+      "daily": "Daily challenge",
+      "expeditions": "Expeditions",
+      "infinite": "Bip Infinite",
+      "arena": "Arena",
+      "lab": "Python Lab",
+      "creator": "Creator",
+      "home": "Ship",
+      "founder_interest": "Founder interest",
+      "payments": "Payments",
+      "education": "Education"
     }
   },
   "xp": {
@@ -775,7 +809,9 @@
     "infinite": "Infinite",
     "streak": "Consistency",
     "expedition": "Expedition",
-    "duel": "Duel"
+    "duel": "Duel",
+    "level": "Duel",
+    "creator": "Creation"
   },
   "infinite": {
     "title": "Bip Infinite",

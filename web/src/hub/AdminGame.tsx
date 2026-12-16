@@ -1,0 +1,121 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api } from '../api/client'
+import type { AdminFlags, AdminInsights } from '../api/types'
+import { useLevelNames } from './useProfile'
+import { useTrans } from '../i18n/useTrans'
+
+const DAYS = [1, 3, 7, 14, 30]
+
+/** Télécharge un tableau en CSV (séparateur « ; » et BOM : s'ouvre directement dans Excel). */
+function downloadCsv(name: string, rows: (string | number | null)[][]) {
+  const cell = (v: string | number | null) => {
+    // Un texte qui commence par = + - @ serait exécuté comme une formule par le tableur
+    const s = String(v ?? '').replace(/^[=+\-@]/, "'$&")
+    return /[";\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s
+  }
+  const url = URL.createObjectURL(new Blob([`\uFEFF${rows.map((r) => r.map(cell).join(';')).join('\r\n')}`], { type: 'text/csv' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `bipcode-${name}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+/** Retour des joueurs, missions, modes et interrupteurs. */
+export function AdminGame({ days }: { days: number }) {
+  const { t, locale } = useTrans()
+  const names = useLevelNames()
+  const client = useQueryClient()
+  const { data } = useQuery({ queryKey: ['admin-insights', days], queryFn: () => api<AdminInsights>(`/admin/insights?days=${days}`) })
+  const flags = useQuery({ queryKey: ['admin-flags'], queryFn: () => api<AdminFlags>('/admin/flags') })
+  const toggle = useMutation({
+    mutationFn: (f: { name: string; enabled: boolean }) => api<AdminFlags>(`/admin/flags/${f.name}`, { method: 'PATCH', body: { enabled: f.enabled } }),
+    onSuccess: (d) => {
+      client.setQueryData(['admin-flags'], d)
+      client.invalidateQueries({ queryKey: ['config'] })
+    },
+  })
+  const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+  const rate = (c: { eligible: number; returned: number }) => (c.eligible ? `${Math.round((c.returned / c.eligible) * 100)} %` : null)
+
+  return (
+    <>
+      {data && (
+        <>
+          <section className="adm-card">
+            <h2>{t('admin.retention')} <button className="link-btn" onClick={() => downloadCsv('retention', [['semaine', 'arrivees', ...DAYS.flatMap((n) => [`j${n}_eligibles`, `j${n}_revenus`])], ...data.retention.map((c) => [c.week, c.size, ...DAYS.flatMap((n) => [c.days[n].eligible, c.days[n].returned])])])}>CSV</button></h2>
+            <p className="adm-hint">{t('admin.retentionHint')}</p>
+            {data.retention.length === 0 ? <p className="adm-empty">{t('admin.empty')}</p> : (
+              <div className="adm-table-wrap">
+                <table className="adm-table">
+                  <thead><tr><th>{t('admin.col.week')}</th><th>{t('admin.step.players')}</th>{DAYS.map((n) => <th key={n}>{t('admin.dayN', { n })}</th>)}</tr></thead>
+                  <tbody>
+                    {data.retention.map((c) => (
+                      <tr key={c.week}>
+                        <td>{day(c.week)}</td><td>{c.size}</td>
+                        {DAYS.map((n) => {
+                          const r = rate(c.days[n])
+                          return <td key={n}>{r ? <>{r} <small>{c.days[n].returned}/{c.days[n].eligible}</small></> : <small>{t('admin.tooEarly')}</small>}</td>
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section className="adm-card">
+            <h2>{t('admin.modes')}</h2>
+            {data.modes.length === 0 ? <p className="adm-empty">{t('admin.empty')}</p> : (
+              <div className="adm-table-wrap">
+                <table className="adm-table">
+                  <thead><tr><th>{t('admin.col.mode')}</th><th>{t('admin.step.players')}</th><th>{t('admin.col.wins')}</th></tr></thead>
+                  <tbody>{data.modes.map((m) => <tr key={m.mode}><td>{t(`xp.${m.mode}`)}</td><td>{m.players}</td><td>{m.wins}</td></tr>)}</tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section className="adm-card">
+            <h2>{t('admin.missions')} <button className="link-btn" onClick={() => downloadCsv('missions', [['mode', 'mission', 'ouvertures', 'reussites', 'echecs', 'indices', 'abandons'], ...data.missions.map((m) => [m.mode, m.ref, m.started, m.completed, m.fails, m.hints, m.abandoned])])}>CSV</button></h2>
+            <p className="adm-hint">{data.trackedSince ? t('admin.trackedSince', { date: day(data.trackedSince) }) : t('admin.notTracked')}</p>
+            {data.missions.length > 0 && (
+              <div className="adm-table-wrap">
+                <table className="adm-table">
+                  <thead><tr><th>{t('admin.col.mission')}</th><th>{t('admin.col.started')}</th><th>{t('admin.col.completed')}</th><th>{t('admin.col.fails')}</th><th>{t('admin.col.hints')}</th><th>{t('admin.col.abandoned')}</th></tr></thead>
+                  <tbody>
+                    {data.missions.map((m) => (
+                      <tr key={`${m.mode}${m.ref}`}><td>{names[m.ref] ?? `${t(`xp.${m.mode}`)} ${m.ref}`}</td><td>{m.started}</td><td>{m.completed}</td><td>{m.fails}</td><td>{m.hints}</td><td>{m.abandoned}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {data.failures.length > 0 && <p className="adm-hint">{t('admin.failures')} : {data.failures.map((f) => `${f.reason} (${f.total})`).join(', ')}</p>}
+          </section>
+        </>
+      )}
+
+      {flags.data && (
+        <section className="adm-card">
+          <h2>{t('admin.flags')}</h2>
+          <p className="adm-hint">{t('admin.flagsHint')}</p>
+          <div className="adm-chips">
+            {flags.data.flags.filter((f) => f.ready).map((f) => (
+              <button key={f.name} role="switch" aria-checked={f.enabled} className={`tap adm-chip${f.enabled ? ' on' : ''}`} disabled={toggle.isPending} onClick={() => toggle.mutate({ name: f.name, enabled: !f.enabled })}>
+                {t(`admin.flag.${f.name}`)} · {t(f.enabled ? 'admin.on' : 'admin.off')}
+              </button>
+            ))}
+          </div>
+          {toggle.isError && <p className="form-error">{toggle.error.message}</p>}
+          {flags.data.log.length > 0 && (
+            <ul className="v2-list adm-log">
+              {flags.data.log.map((a, i) => <li key={i}>{new Date(a.at).toLocaleString(locale)} · {a.admin ?? '–'} · {t(`admin.flag.${a.target}`)} → {t(a.detail === 'on' ? 'admin.on' : 'admin.off')}</li>)}
+            </ul>
+          )}
+        </section>
+      )}
+    </>
+  )
+}

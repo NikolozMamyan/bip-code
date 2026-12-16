@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Command;
+
+use Doctrine\DBAL\Connection;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+
+/**
+ * À lancer chaque semaine (cron) : missions Infinite jamais réussies de plus de 30 jours et événements de plus de 400 jours.
+ * Ne touche jamais à une mission réussie, à un défi du jour, ni à une série Survie.
+ */
+#[AsCommand(name: 'app:game:purge', description: 'Supprime les missions générées abandonnées et les vieux événements')]
+final class PurgeGameDataCommand extends Command
+{
+    public function __construct(private readonly Connection $db)
+    {
+        parent::__construct();
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $ago = static fn (int $days) => (new \DateTimeImmutable("-$days days"))->format('Y-m-d H:i:s');
+        $puzzles = $this->db->executeStatement(<<<'SQL'
+            DELETE p FROM puzzle p
+            LEFT JOIN puzzle_result r ON r.puzzle_id = p.id
+            LEFT JOIN survival_run s ON s.current_id = p.id
+            WHERE p.source = 'infinite' AND p.created_at < ? AND r.id IS NULL AND s.id IS NULL
+            SQL, [$ago(30)]);
+        $events = $this->db->executeStatement('DELETE FROM game_event WHERE created_at < ?', [$ago(400)]);
+        $output->writeln("$puzzles mission(s) et $events événement(s) supprimés.");
+
+        return Command::SUCCESS;
+    }
+}

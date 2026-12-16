@@ -256,3 +256,16 @@ export interface AdminStats {
     stars: number
   }[]
 }
+
+export interface AdminInsights {
+  trackedSince: string | null
+  retention: { week: string; size: number; days: Record<number, { eligible: number; returned: number }> }[]
+  modes: { mode: string; players: number; wins: number }[]
+  missions: { mode: string; ref: string; started: number; completed: number; fails: number; hints: number; abandoned: number }[]
+  failures: { reason: string; total: number }[]
+}
+
+export interface AdminFlags {
+  flags: { name: Feature; enabled: boolean; ready: boolean }[]
+  log: { admin: string | null; action: string; target: string; detail: string | null; at: string }[]
+}

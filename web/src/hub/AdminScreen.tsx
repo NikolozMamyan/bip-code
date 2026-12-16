@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { api } from '../api/client'
 import type { AdminStats, FunnelCounts, VisitorStatus } from '../api/types'
 import { useTrans } from '../i18n/useTrans'
+import { AdminGame } from './AdminGame'
 import { HubTop } from './HubTop'
 
 const PERIODS = [7, 30, 90, 0]
@@ -109,6 +110,8 @@ export function AdminScreen() {
                 </div>
               )}
             </section>
+
+            <AdminGame days={days} />
 
             <section className="adm-card">
               <h2>{t('admin.links')}</h2>
