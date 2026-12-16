@@ -1,6 +1,7 @@
 import { msg, type Msg } from '../i18n/i18n'
+import { loopConds } from './program'
 import { COND } from './python'
-import type { Block, BlockKind, CondKey, Program } from './types'
+import type { Block, BlockKind, CalcOp, CondKey, Program } from './types'
 
 /**
  * Lit un petit sous-ensemble de Python et le traduit en blocs. Rien n'est exécuté : chaque ligne doit correspondre
@@ -16,7 +17,9 @@ interface Rules { palette: BlockKind[]; conds: CondKey[] }
 const CALLS: Record<string, BlockKind> = {
   turn_left: 'left', turn_right: 'right', jump: 'jump', open_door: 'open', activate: 'activate', zap: 'zap', helper: 'call', forward: 'move', wait: 'wait',
 }
-const WORDS = [...Object.keys(CALLS), 'read_terminal', 'code', 'numbers', 'read_list', 'fits_door', 'def', 'for', 'while', 'if', 'else', 'elif', 'pass']
+const WORDS = [...Object.keys(CALLS), 'read_terminal', 'code', 'numbers', 'read_list', 'fits_door', 'distance', 'result', 'def', 'for', 'while', 'if', 'else', 'elif', 'pass']
+const X_BLOCKS: BlockKind[] = ['scan', 'calc']
+const R_BLOCKS: BlockKind[] = ['setr', 'keep', 'addr', 'inc']
 const MAX_LINES = 200
 const MAX_LIST = 8
 
@@ -79,13 +82,17 @@ export function parsePython(source: string, rules: Rules): PyResult {
     if (n < min || n > max) throw new Stop(line.n, 'range', { min, max })
     return n
   }
-  const condition = (line: Line, raw: string, loop: boolean): CondKey => {
+  const condition = (line: Line, raw: string, loop: boolean): Pick<Block, 'c' | 'n'> => {
+    const allowed = loop ? loopConds(rules.conds) : rules.conds
+    // Comparer x à un nombre : le nombre fait partie du bloc
+    const cmp = /^x(>|<|==)([^=].*)$/.exec(squash(raw).replace(/^\((.*)\)$/, '$1'))
+    const key = cmp && ({ '>': 'gtN', '<': 'ltN', '==': 'eqN' } as const)[cmp[1] as '>' | '<' | '==']
+    if (key && cmp[2] !== 'result' && allowed.includes(key)) return { c: key, n: int(line, cmp[2], 0, 9) }
     const c = CONDS.find((x) => x.flat === squash(raw).replace(/^\((.*)\)$/, '$1') || x.flat === squash(raw))
-    const allowed = loop ? (['notArr'] as CondKey[]) : rules.conds
     if (!c || !allowed.includes(c.key)) {
       throw new Stop(line.n, 'condition', { options: CONDS.filter((x) => allowed.includes(x.key)).map((x) => x.text).join('  |  ') })
     }
-    return c.key
+    return { c: c.key }
   }
   /** Lignes indentées sous `head`. */
   const body = (head: Line): Program => {
@@ -106,7 +113,7 @@ export function parsePython(source: string, rules: Rules): PyResult {
       return []
     }
     at++
-    const node = make(next, 'cond', { c: condition(next, elif[1], false) })
+    const node = make(next, 'cond', condition(next, elif[1], false))
     node.then = body(next)
     node.other = elseBranch(next)
     return [node]
@@ -138,12 +145,12 @@ export function parsePython(source: string, rules: Rules): PyResult {
       return node
     }
     if (head === 'while') {
-      const node = make(line, 'loopwhile', { c: condition(line, s.slice(5, -1).trim(), true) })
+      const node = make(line, 'loopwhile', condition(line, s.slice(5, -1).trim(), true))
       node.body = body(line)
       return node
     }
     if (head === 'if') {
-      const node = make(line, 'cond', { c: condition(line, s.slice(2, -1).trim(), false) })
+      const node = make(line, 'cond', condition(line, s.slice(2, -1).trim(), false))
       node.then = body(line)
       node.other = elseBranch(line)
       return node
@@ -156,6 +163,23 @@ export function parsePython(source: string, rules: Rules): PyResult {
       const l = items ? items.split(',').map((v) => int(line, v, 1, 9)) : []
       if (l.length > MAX_LIST) throw new Stop(line.n, 'listLong', { max: MAX_LIST })
       return make(line, 'list', { l })
+    }
+    // x et result : seulement les calculs qui ont un bloc ; « x += 2 » vaut « x = x + 2 »
+    const short = /^(x|result)\s*(\+|-|\*|\/\/)=\s*(.*)$/.exec(s)
+    const name = short?.[1] ?? set?.[1]
+    const value = (short ? `${short[1]}${short[2]}${short[3]}` : set?.[2] ?? '').replace(/\s+/g, '')
+    if (name === 'x' && X_BLOCKS.some((k) => rules.palette.includes(k))) {
+      if (value === 'distance()') return make(line, 'scan')
+      const calc = /^x(\+|-|\*|\/\/)(.*)$/.exec(value)
+      if (calc) return make(line, 'calc', { op: calc[1] as CalcOp, n: int(line, calc[2], 1, 9) })
+      if (!rules.palette.includes('item')) throw new Stop(line.n, 'calcShape')
+    }
+    if (name === 'result' && R_BLOCKS.some((k) => rules.palette.includes(k))) {
+      if (value === 'x') return make(line, 'keep')
+      if (value === 'result+x' || value === 'x+result') return make(line, 'addr')
+      if (value === 'result+1') return make(line, 'inc')
+      if (!/^\d+$/.test(value)) throw new Stop(line.n, 'resultShape')
+      return make(line, 'setr', { v: int(line, value, 0, 9) })
     }
     if (set?.[1] === 'x' && rules.palette.includes('item')) {
       const i = /^numbers\s*\[(.*)\]$/.exec(set[2])
@@ -180,6 +204,7 @@ export function parsePython(source: string, rules: Rules): PyResult {
       const k = Object.hasOwn(CALLS, name) ? CALLS[name] : undefined
       if (arg.trim() === 'x' && k === 'move' && rules.palette.includes('movex')) return make(line, 'movex')
       if (arg.trim() === 'x' && k === 'open' && rules.palette.includes('openx')) return make(line, 'openx')
+      if (arg.trim() === 'result' && k === 'move' && rules.palette.includes('mover')) return make(line, 'mover')
       if (k === 'move' || k === 'wait') return make(line, k, { n: arg.trim() ? int(line, arg, 1, 9) : 1 })
       if (k) {
         if (arg.trim() && !(k === 'open' && arg.trim() === 'code')) throw new Stop(line.n, 'noArg', { name })
@@ -218,7 +243,7 @@ export function parsePython(source: string, rules: Rules): PyResult {
   }
 }
 
-const shape = (list: Program | undefined): unknown => list?.map((b) => [b.k, b.n, b.v, b.l, b.c, shape(b.body), shape(b.then), shape(b.other)])
+const shape = (list: Program | undefined): unknown => list?.map((b) => [b.k, b.n, b.v, b.l, b.c, b.op, shape(b.body), shape(b.then), shape(b.other)])
 /** Empreinte d'un programme sans ses identifiants : deux programmes identiques ont la même. */
 export const signature = (prog: Program) => JSON.stringify(shape(prog))
 

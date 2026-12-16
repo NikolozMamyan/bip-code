@@ -1,0 +1,1405 @@
+{
+  "track": "zenith",
+  "levels": [
+    {
+      "slug": "z-mesure",
+      "optimalBlocks": 5,
+      "maxBlocks": 7,
+      "definition": {
+        "map": [
+          "    E",
+          "    .",
+          "    .",
+          "....c"
+        ],
+        "start": [
+          0,
+          3
+        ],
+        "palette": [
+          "left",
+          "right",
+          "scan",
+          "movex"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "map": [
+              "    E",
+              "    .",
+              "    .",
+              "....c"
+            ],
+            "start": [
+              0,
+              3
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "  E",
+              "  .",
+              "  .",
+              "  .",
+              "..c"
+            ],
+            "start": [
+              0,
+              4
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "      E",
+              "      .",
+              "......c"
+            ],
+            "start": [
+              0,
+              2
+            ],
+            "dir": 0
+          }
+        ],
+        "requires": "cargo"
+      },
+      "content": {
+        "num": "01",
+        "color": "#FFD25E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "scan"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "movex"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Mesurer",
+            "name": "Le télémètre",
+            "intro": "Bienvenue à l'Observatoire Zénith ! Ici, les couloirs changent de longueur, mais Bip sait les mesurer.",
+            "mission": "Mesure le couloir, puis avance d'autant de cases. Recommence après le virage.",
+            "conceptTitle": "Mesurer avant de bouger",
+            "conceptText": "distance() compte les cases libres devant Bip et range le nombre dans x. Le même programme marche alors pour toutes les longueurs.",
+            "example": [
+              {
+                "t": "x = distance()",
+                "d": 0
+              },
+              {
+                "t": "avancer(x)",
+                "d": 0
+              }
+            ],
+            "learned": "Tu ne comptes plus les cases : ton programme les mesure lui-même.",
+            "hints": [
+              "La longueur change à chaque tirage : un nombre fixe ne suffira pas.",
+              "Place x = distance() juste avant avancer(x).",
+              "Après gauche(), x contient encore l'ancienne longueur : mesure à nouveau."
+            ],
+            "checks": [
+              "Mesure une distance",
+              "Avance de x cases",
+              "Rejoins la sortie"
+            ],
+            "sector": "Observatoire Zénith · Le télémètre"
+          },
+          "en": {
+            "concept": "Measuring",
+            "name": "The range finder",
+            "intro": "Welcome to the Zenith Observatory! Here, corridors change length, but Bip can measure them.",
+            "mission": "Measure the corridor, then move that many squares. Do it again after the turn.",
+            "conceptTitle": "Measure before you move",
+            "conceptText": "distance() counts the free squares in front of Bip and puts the number in x. The same program then works for every length.",
+            "example": [
+              {
+                "t": "x = distance()",
+                "d": 0
+              },
+              {
+                "t": "forward(x)",
+                "d": 0
+              }
+            ],
+            "learned": "You no longer count the squares: your program measures them itself.",
+            "hints": [
+              "The length changes every time: a fixed number won't be enough.",
+              "Put x = distance() right before forward(x).",
+              "After left(), x still holds the old length: measure again."
+            ],
+            "checks": [
+              "Measure a distance",
+              "Move x squares",
+              "Reach the exit"
+            ],
+            "sector": "Zenith Observatory · The range finder"
+          }
+        }
+      }
+    },
+    {
+      "slug": "z-moins",
+      "optimalBlocks": 6,
+      "maxBlocks": 8,
+      "definition": {
+        "map": [
+          "   E ",
+          "   . ",
+          "   . ",
+          "...c."
+        ],
+        "start": [
+          0,
+          3
+        ],
+        "palette": [
+          "left",
+          "right",
+          "scan",
+          "calc",
+          "movex"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "map": [
+              "   E ",
+              "   . ",
+              "   . ",
+              "...c."
+            ],
+            "start": [
+              0,
+              3
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "     E ",
+              "     . ",
+              ".....c."
+            ],
+            "start": [
+              0,
+              2
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              ".    ",
+              ".    ",
+              "c...E",
+              ".    "
+            ],
+            "start": [
+              0,
+              0
+            ],
+            "dir": 1
+          }
+        ]
+      },
+      "content": {
+        "num": "02",
+        "color": "#5FD3FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "scan"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "calc"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Soustraire",
+            "name": "Une case de moins",
+            "intro": "Le virage n'est pas au bout du couloir, mais une case avant. Le télémètre, lui, mesure jusqu'au bout…",
+            "mission": "Arrête Bip une case avant la fin du couloir, puis tourne à gauche.",
+            "conceptTitle": "Calculer avec une variable",
+            "conceptText": "x = x − 1 prend l'ancien x, enlève 1 et range le résultat dans x. Touche le signe du bloc pour changer d'opération.",
+            "example": [
+              {
+                "t": "x = 5",
+                "d": 0
+              },
+              {
+                "t": "x = x - 1",
+                "d": 0
+              },
+              {
+                "t": "# x vaut 4",
+                "d": 0
+              }
+            ],
+            "learned": "Tu corriges une mesure avec un calcul avant de t'en servir.",
+            "hints": [
+              "Que se passe-t-il si Bip avance de toute la distance ?",
+              "Entre la mesure et avancer(x), enlève 1 à x.",
+              "distance(), x − 1, avancer(x), gauche(), puis mesure encore."
+            ],
+            "checks": [
+              "Mesure une distance",
+              "Change x avec un calcul",
+              "Rejoins la sortie"
+            ],
+            "sector": "Observatoire Zénith · Une case de moins"
+          },
+          "en": {
+            "concept": "Subtracting",
+            "name": "One square less",
+            "intro": "The turn isn't at the end of the corridor, but one square before. The range finder measures all the way…",
+            "mission": "Stop Bip one square before the end of the corridor, then turn left.",
+            "conceptTitle": "Calculating with a variable",
+            "conceptText": "x = x − 1 takes the old x, removes 1 and puts the result back in x. Tap the sign on the block to change the operation.",
+            "example": [
+              {
+                "t": "x = 5",
+                "d": 0
+              },
+              {
+                "t": "x = x - 1",
+                "d": 0
+              },
+              {
+                "t": "# x is 4",
+                "d": 0
+              }
+            ],
+            "learned": "You correct a measurement with a calculation before using it.",
+            "hints": [
+              "What happens if Bip moves the whole distance?",
+              "Between measuring and forward(x), take 1 away from x.",
+              "distance(), x − 1, forward(x), left(), then measure again."
+            ],
+            "checks": [
+              "Measure a distance",
+              "Change x with a calculation",
+              "Reach the exit"
+            ],
+            "sector": "Zenith Observatory · One square less"
+          }
+        }
+      }
+    },
+    {
+      "slug": "z-double",
+      "optimalBlocks": 5,
+      "maxBlocks": 7,
+      "definition": {
+        "map": [
+          "    .",
+          "E...c",
+          "    .",
+          "   .c"
+        ],
+        "start": [
+          3,
+          3
+        ],
+        "palette": [
+          "left",
+          "right",
+          "scan",
+          "calc",
+          "movex",
+          "repeat"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "map": [
+              "    .",
+              "E...c",
+              "    .",
+              "   .c"
+            ],
+            "start": [
+              3,
+              3
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "        .",
+              "E.......c",
+              "        .",
+              "        .",
+              "        .",
+              "      ..c"
+            ],
+            "start": [
+              6,
+              5
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "..c...c",
+              "  .   .",
+              "  .   .",
+              "  .    ",
+              "  .    ",
+              "  .    ",
+              "  .    ",
+              "  .    ",
+              "  E    "
+            ],
+            "start": [
+              6,
+              2
+            ],
+            "dir": 3
+          }
+        ]
+      },
+      "content": {
+        "num": "03",
+        "color": "#B9A6FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "calc"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "repeat"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Multiplier",
+            "name": "Toujours le double",
+            "intro": "Cette spirale suit une règle : chaque couloir est deux fois plus long que le précédent.",
+            "mission": "Mesure le premier couloir seulement. Ensuite, calcule : les autres ont des cases en trop qui trompent le télémètre !",
+            "conceptTitle": "Une valeur qui évolue",
+            "conceptText": "Dans une boucle, x = x * 2 double x à chaque tour : 1, 2, 4, 8… La règle remplace toutes les mesures.",
+            "example": [
+              {
+                "t": "x = 1",
+                "d": 0
+              },
+              {
+                "t": "répéter 3 fois :",
+                "d": 0
+              },
+              {
+                "t": "x = x * 2",
+                "d": 1
+              },
+              {
+                "t": "# x vaut 8",
+                "d": 0
+              }
+            ],
+            "learned": "Tu as trouvé la règle et laissé le calcul faire le reste.",
+            "hints": [
+              "Compare les trois couloirs : 1, 2, 4… Quelle est la règle ?",
+              "Une seule mesure, tout au début, avant la boucle.",
+              "Dans la boucle : avancer(x), gauche(), x = x * 2."
+            ],
+            "checks": [
+              "Multiplie x",
+              "Utilise une boucle",
+              "Rejoins la sortie"
+            ],
+            "sector": "Observatoire Zénith · Toujours le double"
+          },
+          "en": {
+            "concept": "Multiplying",
+            "name": "Always double",
+            "intro": "This spiral follows a rule: each corridor is twice as long as the one before.",
+            "mission": "Measure only the first corridor. Then calculate: the others have extra squares that fool the range finder!",
+            "conceptTitle": "A value that grows",
+            "conceptText": "In a loop, x = x * 2 doubles x every time: 1, 2, 4, 8… The rule replaces all the measurements.",
+            "example": [
+              {
+                "t": "x = 1",
+                "d": 0
+              },
+              {
+                "t": "repeat 3 times:",
+                "d": 0
+              },
+              {
+                "t": "x = x * 2",
+                "d": 1
+              },
+              {
+                "t": "# x is 8",
+                "d": 0
+              }
+            ],
+            "learned": "You found the rule and let the calculation do the rest.",
+            "hints": [
+              "Compare the three corridors: 1, 2, 4… What's the rule?",
+              "Only one measurement, at the very start, before the loop.",
+              "Inside the loop: forward(x), left(), x = x * 2."
+            ],
+            "checks": [
+              "Multiply x",
+              "Use a loop",
+              "Reach the exit"
+            ],
+            "sector": "Zenith Observatory · Always double"
+          }
+        }
+      }
+    },
+    {
+      "slug": "z-moitie",
+      "optimalBlocks": 6,
+      "maxBlocks": 8,
+      "definition": {
+        "map": [
+          "  E  ",
+          "  .  ",
+          "  .  ",
+          "..c.."
+        ],
+        "start": [
+          0,
+          3
+        ],
+        "palette": [
+          "left",
+          "right",
+          "scan",
+          "calc",
+          "movex"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "map": [
+              "  E  ",
+              "  .  ",
+              "  .  ",
+              "..c.."
+            ],
+            "start": [
+              0,
+              3
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "  E   ",
+              "  .   ",
+              "..c..."
+            ],
+            "start": [
+              0,
+              2
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "    E    ",
+              "    .    ",
+              "....c...."
+            ],
+            "start": [
+              0,
+              2
+            ],
+            "dir": 0
+          }
+        ]
+      },
+      "content": {
+        "num": "04",
+        "color": "#3FD9C0",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "scan"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "calc"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Diviser",
+            "name": "À mi-chemin",
+            "intro": "La porte secrète est toujours au milieu du couloir. Même quand le milieu ne tombe pas juste !",
+            "mission": "Avance de la moitié du couloir, puis tourne à gauche.",
+            "conceptTitle": "La division entière",
+            "conceptText": "x // 2 coupe x en deux et garde seulement la partie entière : 5 // 2 donne 2, pas 2,5. Bip ne fait pas de demi-pas !",
+            "example": [
+              {
+                "t": "x = 5",
+                "d": 0
+              },
+              {
+                "t": "x = x // 2",
+                "d": 0
+              },
+              {
+                "t": "# x vaut 2",
+                "d": 0
+              }
+            ],
+            "learned": "Tu connais la division entière, très utile pour trouver un milieu.",
+            "hints": [
+              "Le signe // divise et oublie le reste.",
+              "Mesure, divise par 2, avance.",
+              "distance(), x // 2, avancer(x), gauche(), distance(), avancer(x)."
+            ],
+            "checks": [
+              "Mesure une distance",
+              "Divise x",
+              "Rejoins la sortie"
+            ],
+            "sector": "Observatoire Zénith · À mi-chemin"
+          },
+          "en": {
+            "concept": "Dividing",
+            "name": "Halfway there",
+            "intro": "The secret door is always in the middle of the corridor. Even when the middle isn't exact!",
+            "mission": "Move half the corridor, then turn left.",
+            "conceptTitle": "Whole division",
+            "conceptText": "x // 2 cuts x in two and keeps only the whole part: 5 // 2 gives 2, not 2.5. Bip can't take half steps!",
+            "example": [
+              {
+                "t": "x = 5",
+                "d": 0
+              },
+              {
+                "t": "x = x // 2",
+                "d": 0
+              },
+              {
+                "t": "# x is 2",
+                "d": 0
+              }
+            ],
+            "learned": "You know whole division, very handy to find a middle.",
+            "hints": [
+              "The // sign divides and forgets the remainder.",
+              "Measure, divide by 2, move.",
+              "distance(), x // 2, forward(x), left(), distance(), forward(x)."
+            ],
+            "checks": [
+              "Measure a distance",
+              "Divide x",
+              "Reach the exit"
+            ],
+            "sector": "Zenith Observatory · Halfway there"
+          }
+        }
+      }
+    },
+    {
+      "slug": "z-compare",
+      "optimalBlocks": 5,
+      "maxBlocks": 7,
+      "definition": {
+        "map": [
+          ".     ",
+          ".     ",
+          "..c..E"
+        ],
+        "start": [
+          0,
+          2
+        ],
+        "palette": [
+          "left",
+          "right",
+          "scan",
+          "movex",
+          "cond"
+        ],
+        "conds": [
+          "gtN",
+          "ltN"
+        ],
+        "worlds": [
+          {
+            "map": [
+              ".     ",
+              ".     ",
+              "..c..E"
+            ],
+            "start": [
+              0,
+              2
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "E  ",
+              ".  ",
+              "c  ",
+              ".  ",
+              "..."
+            ],
+            "start": [
+              0,
+              4
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "E ",
+              ". ",
+              "c ",
+              ".."
+            ],
+            "start": [
+              0,
+              3
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              ".    ",
+              ".c..E"
+            ],
+            "start": [
+              0,
+              1
+            ],
+            "dir": 0
+          }
+        ]
+      },
+      "content": {
+        "num": "05",
+        "color": "#FF9A7E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "scan"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "cond"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Comparer",
+            "name": "Assez long ?",
+            "intro": "Deux couloirs partent d'ici. Le bon mesure toujours au moins 3 cases ; l'autre est un cul-de-sac.",
+            "mission": "Mesure tout droit. Si c'est trop court, tourne à gauche et mesure à nouveau.",
+            "conceptTitle": "Comparer deux nombres",
+            "conceptText": "x < 3 est vrai si x est plus petit que 3, et x > 3 s'il est plus grand. La réponse est toujours vrai ou faux.",
+            "example": [
+              {
+                "t": "x = distance()",
+                "d": 0
+              },
+              {
+                "t": "si x < 3 :",
+                "d": 0
+              },
+              {
+                "t": "gauche()",
+                "d": 1
+              }
+            ],
+            "learned": "Ton programme prend ses décisions en comparant des nombres.",
+            "hints": [
+              "Quelles longueurs peut avoir un cul-de-sac ? Et le bon couloir ?",
+              "Si x < 3 : tourne à gauche et mesure le nouveau couloir.",
+              "avancer(x) peut rester après le si : il sert dans les deux cas."
+            ],
+            "checks": [
+              "Mesure une distance",
+              "Compare x à un nombre",
+              "Rejoins la sortie"
+            ],
+            "sector": "Observatoire Zénith · Assez long ?"
+          },
+          "en": {
+            "concept": "Comparing",
+            "name": "Long enough?",
+            "intro": "Two corridors start here. The right one is always at least 3 squares long; the other is a dead end.",
+            "mission": "Measure straight ahead. If it's too short, turn left and measure again.",
+            "conceptTitle": "Comparing two numbers",
+            "conceptText": "x < 3 is true if x is smaller than 3, and x > 3 if it's bigger. The answer is always true or false.",
+            "example": [
+              {
+                "t": "x = distance()",
+                "d": 0
+              },
+              {
+                "t": "if x < 3:",
+                "d": 0
+              },
+              {
+                "t": "left()",
+                "d": 1
+              }
+            ],
+            "learned": "Your program makes decisions by comparing numbers.",
+            "hints": [
+              "How long can a dead end be? And the right corridor?",
+              "If x < 3: turn left and measure the new corridor.",
+              "forward(x) can stay after the if: it works in both cases."
+            ],
+            "checks": [
+              "Measure a distance",
+              "Compare x with a number",
+              "Reach the exit"
+            ],
+            "sector": "Zenith Observatory · Long enough?"
+          }
+        }
+      }
+    },
+    {
+      "slug": "z-tour",
+      "optimalBlocks": 9,
+      "maxBlocks": 11,
+      "definition": {
+        "map": [
+          ". c.E",
+          "...  ",
+          "..   "
+        ],
+        "start": [
+          0,
+          2
+        ],
+        "dir": 3,
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "scan",
+          "calc",
+          "loopwhile"
+        ],
+        "conds": [
+          "gtN"
+        ],
+        "worlds": [
+          {
+            "map": [
+              ". c.E",
+              "...  ",
+              "..   "
+            ],
+            "start": [
+              0,
+              2
+            ],
+            "dir": 3
+          },
+          {
+            "map": [
+              ".   c.E",
+              ".  ..  ",
+              ". ..   ",
+              "...    ",
+              "..     "
+            ],
+            "start": [
+              0,
+              4
+            ],
+            "dir": 3
+          },
+          {
+            "map": [
+              ".  c.E",
+              ". ..  ",
+              "...   ",
+              "..    "
+            ],
+            "start": [
+              0,
+              3
+            ],
+            "dir": 3
+          }
+        ]
+      },
+      "content": {
+        "num": "06",
+        "color": "#FF8FD0",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "scan"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "loopwhile"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "calc"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Compte à rebours",
+            "name": "L'escalier de la tour",
+            "intro": "L'escalier a exactement autant de marches que la tour a d'étages. Et la tour est juste devant Bip.",
+            "mission": "Mesure la tour, tourne à droite, puis monte une marche par étage. La sortie est 2 cases après la dernière marche.",
+            "conceptTitle": "Tant que x > 0",
+            "conceptText": "On part d'un nombre et on enlève 1 à chaque tour. Quand x vaut 0, la boucle s'arrête : c'est un compte à rebours.",
+            "example": [
+              {
+                "t": "x = 3",
+                "d": 0
+              },
+              {
+                "t": "tant que x > 0 :",
+                "d": 0
+              },
+              {
+                "t": "avancer(1)",
+                "d": 1
+              },
+              {
+                "t": "x = x - 1",
+                "d": 1
+              }
+            ],
+            "learned": "Tu contrôles une boucle avec un compteur que tu fais descendre toi-même.",
+            "hints": [
+              "Touche « non arrivé » dans la boucle pour choisir x > 0.",
+              "Une marche : avancer(1), gauche(), avancer(1), droite().",
+              "Sans x = x − 1 à la fin du tour, la boucle ne s'arrête jamais."
+            ],
+            "checks": [
+              "Mesure la tour",
+              "Répète tant que x > 0",
+              "Compte à rebours",
+              "Rejoins la sortie"
+            ],
+            "sector": "Observatoire Zénith · L'escalier de la tour"
+          },
+          "en": {
+            "concept": "Countdown",
+            "name": "The tower stairs",
+            "intro": "The stairs have exactly as many steps as the tower has floors. And the tower is right in front of Bip.",
+            "mission": "Measure the tower, turn right, then climb one step per floor. The exit is 2 squares after the last step.",
+            "conceptTitle": "While x > 0",
+            "conceptText": "Start from a number and take 1 away every time. When x is 0, the loop stops: it's a countdown.",
+            "example": [
+              {
+                "t": "x = 3",
+                "d": 0
+              },
+              {
+                "t": "while x > 0:",
+                "d": 0
+              },
+              {
+                "t": "forward(1)",
+                "d": 1
+              },
+              {
+                "t": "x = x - 1",
+                "d": 1
+              }
+            ],
+            "learned": "You control a loop with a counter that you bring down yourself.",
+            "hints": [
+              "Tap “not arrived” in the loop to choose x > 0.",
+              "One step: forward(1), left(), forward(1), right().",
+              "Without x = x − 1 at the end of the turn, the loop never stops."
+            ],
+            "checks": [
+              "Measure the tower",
+              "Repeat while x > 0",
+              "Count down",
+              "Reach the exit"
+            ],
+            "sector": "Zenith Observatory · The tower stairs"
+          }
+        }
+      }
+    },
+    {
+      "slug": "z-somme",
+      "optimalBlocks": 9,
+      "maxBlocks": 11,
+      "definition": {
+        "map": [
+          "...c",
+          "....",
+          ".   ",
+          ".   ",
+          ".   ",
+          ".   ",
+          "cE  ",
+          ".   ",
+          ".   "
+        ],
+        "start": [
+          1,
+          1
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "scan",
+          "movex",
+          "setr",
+          "addr",
+          "mover",
+          "repeat"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "map": [
+              "...c",
+              "....",
+              ".   ",
+              ".   ",
+              ".   ",
+              ".   ",
+              "cE  ",
+              ".   ",
+              ".   "
+            ],
+            "start": [
+              1,
+              1
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "....",
+              ".  .",
+              ". .c",
+              ".   ",
+              ".   ",
+              ".   ",
+              "cE  ",
+              ".   "
+            ],
+            "start": [
+              2,
+              2
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "c....",
+              ".....",
+              ".    ",
+              ".    ",
+              ".    ",
+              ".    ",
+              ".    ",
+              ".    ",
+              "cE   ",
+              ".    "
+            ],
+            "start": [
+              1,
+              1
+            ],
+            "dir": 0
+          }
+        ]
+      },
+      "content": {
+        "num": "07",
+        "color": "#5FD3FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "addr"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "mover"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "repeat"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Additionner",
+            "name": "Le total",
+            "intro": "Trois couloirs, puis un quatrième. Sa longueur utile ? La somme des trois premiers !",
+            "mission": "Additionne les trois distances dans resultat. Avance de ce total, puis tourne à gauche vers la sortie.",
+            "conceptTitle": "Accumuler",
+            "conceptText": "On part de resultat = 0, puis on ajoute une valeur à chaque tour. À la fin, resultat contient la somme de tout.",
+            "example": [
+              {
+                "t": "resultat = 0",
+                "d": 0
+              },
+              {
+                "t": "répéter 3 fois :",
+                "d": 0
+              },
+              {
+                "t": "resultat = resultat + x",
+                "d": 1
+              }
+            ],
+            "learned": "Tu sais accumuler un total : c'est la base des scores, des compteurs et des statistiques.",
+            "hints": [
+              "resultat doit exister avant la boucle : commence à 0.",
+              "Dans la boucle : mesure, avance, ajoute x, tourne à gauche.",
+              "Après la boucle : avancer(resultat), gauche(), avancer(1)."
+            ],
+            "checks": [
+              "Additionne les distances",
+              "Avance du total",
+              "Utilise une boucle",
+              "Rejoins la sortie"
+            ],
+            "sector": "Observatoire Zénith · Le total"
+          },
+          "en": {
+            "concept": "Adding up",
+            "name": "The total",
+            "intro": "Three corridors, then a fourth. How far to go? The sum of the first three!",
+            "mission": "Add the three distances in result. Move by this total, then turn left to the exit.",
+            "conceptTitle": "Accumulating",
+            "conceptText": "Start with result = 0, then add a value every time. At the end, result holds the sum of everything.",
+            "example": [
+              {
+                "t": "result = 0",
+                "d": 0
+              },
+              {
+                "t": "repeat 3 times:",
+                "d": 0
+              },
+              {
+                "t": "result = result + x",
+                "d": 1
+              }
+            ],
+            "learned": "You can build up a total: it's the basis of scores, counters and statistics.",
+            "hints": [
+              "result must exist before the loop: start at 0.",
+              "Inside the loop: measure, move, add x, turn left.",
+              "After the loop: forward(result), left(), forward(1)."
+            ],
+            "checks": [
+              "Add up the distances",
+              "Move by the total",
+              "Use a loop",
+              "Reach the exit"
+            ],
+            "sector": "Zenith Observatory · The total"
+          }
+        }
+      }
+    },
+    {
+      "slug": "z-miroir",
+      "optimalBlocks": 7,
+      "maxBlocks": 9,
+      "definition": {
+        "map": [
+          "   .    ",
+          "   c....",
+          "   .  . ",
+          "..... . ",
+          "      . ",
+          "      E ",
+          "      . "
+        ],
+        "start": [
+          0,
+          3
+        ],
+        "palette": [
+          "left",
+          "right",
+          "scan",
+          "calc",
+          "movex",
+          "loopwhile",
+          "cond"
+        ],
+        "conds": [
+          "gtN",
+          "ltN"
+        ],
+        "worlds": [
+          {
+            "map": [
+              "   .    ",
+              "   c....",
+              "   .  . ",
+              "..... . ",
+              "      . ",
+              "      E ",
+              "      . "
+            ],
+            "start": [
+              0,
+              3
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "..c. . ",
+              "  .  E ",
+              "  .  . ",
+              "  ...c.",
+              "  .    "
+            ],
+            "start": [
+              0,
+              0
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              ".       ",
+              "....c.  ",
+              ".   .   ",
+              ".   ..E.",
+              ".   .   "
+            ],
+            "start": [
+              0,
+              4
+            ],
+            "dir": 3
+          },
+          {
+            "map": [
+              "      . ",
+              ".E..... ",
+              "      . ",
+              "      . ",
+              "  ....c."
+            ],
+            "start": [
+              2,
+              4
+            ],
+            "dir": 0
+          }
+        ]
+      },
+      "content": {
+        "num": "08",
+        "color": "#B6F36B",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "loopwhile"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "cond"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "calc"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Grand final",
+            "name": "Le grand miroir",
+            "intro": "Le miroir de l'Observatoire renvoie des échos : chaque couloir semble avoir une case de trop.",
+            "mission": "Le virage est toujours une case avant la fin. Écris une seule règle qui marche dans tous les couloirs, à gauche comme à droite.",
+            "conceptTitle": "Une règle pour tous les cas",
+            "conceptText": "Mesure, puis décide : s'il y a plus d'une case, avance de x − 1 et essaie à gauche. Sinon, ce n'est pas par là : pivote à droite.",
+            "example": [
+              {
+                "t": "tant que non arrivé :",
+                "d": 0
+              },
+              {
+                "t": "x = distance()",
+                "d": 1
+              },
+              {
+                "t": "si x > 1 :",
+                "d": 1
+              },
+              {
+                "t": "# avance",
+                "d": 2
+              },
+              {
+                "t": "sinon :",
+                "d": 1
+              },
+              {
+                "t": "# cherche ailleurs",
+                "d": 2
+              }
+            ],
+            "learned": "Mesurer, calculer, comparer, répéter : l'Observatoire Zénith brille à nouveau grâce à toi !",
+            "hints": [
+              "Une seule case libre devant Bip, c'est l'écho du miroir : il ne faut pas y aller.",
+              "Si x > 1 : x = x − 1, avancer(x), gauche().",
+              "Sinon : droite(). La boucle mesurera le couloir suivant."
+            ],
+            "checks": [
+              "Répète jusqu'à la sortie",
+              "Compare la mesure",
+              "Corrige la mesure",
+              "Rejoins la sortie"
+            ],
+            "sector": "Observatoire Zénith · Le grand miroir"
+          },
+          "en": {
+            "concept": "Grand finale",
+            "name": "The great mirror",
+            "intro": "The Observatory's mirror sends back echoes: every corridor seems to have one extra square.",
+            "mission": "The turn is always one square before the end. Write a single rule that works in every corridor, left or right.",
+            "conceptTitle": "One rule for every case",
+            "conceptText": "Measure, then decide: if there is more than one square, move x − 1 and try left. Otherwise it's not that way: turn right.",
+            "example": [
+              {
+                "t": "while not arrived:",
+                "d": 0
+              },
+              {
+                "t": "x = distance()",
+                "d": 1
+              },
+              {
+                "t": "if x > 1:",
+                "d": 1
+              },
+              {
+                "t": "# move",
+                "d": 2
+              },
+              {
+                "t": "else:",
+                "d": 1
+              },
+              {
+                "t": "# look elsewhere",
+                "d": 2
+              }
+            ],
+            "learned": "Measure, calculate, compare, repeat: the Zenith Observatory shines again thanks to you!",
+            "hints": [
+              "A single free square in front of Bip is the mirror's echo: don't go there.",
+              "If x > 1: x = x − 1, forward(x), left().",
+              "Otherwise: right(). The loop will measure the next corridor."
+            ],
+            "checks": [
+              "Repeat until the exit",
+              "Compare the measurement",
+              "Correct the measurement",
+              "Reach the exit"
+            ],
+            "sector": "Zenith Observatory · The great mirror"
+          }
+        }
+      }
+    }
+  ]
+}

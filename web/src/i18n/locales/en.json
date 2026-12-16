@@ -178,7 +178,8 @@
     "slotFunc": "+ insert into the function",
     "listItem": "Slot {i} of the list",
     "listLess": "Remove the last slot",
-    "listMore": "Add a slot"
+    "listMore": "Add a slot",
+    "changeOp": "Change the operation (now: {op})"
   },
   "mission": {
     "aria": "Mission log",
@@ -281,6 +282,34 @@
     "openx": {
       "label": "open_door(x)",
       "desc": "Open with key x"
+    },
+    "scan": {
+      "label": "x = distance()",
+      "desc": "Measure ahead of Bip"
+    },
+    "calc": {
+      "label": "x = x + n",
+      "desc": "Calculate with x"
+    },
+    "setr": {
+      "label": "result = n",
+      "desc": "Set the start value"
+    },
+    "addr": {
+      "label": "result = result + x",
+      "desc": "Add x to the total"
+    },
+    "inc": {
+      "label": "result = result + 1",
+      "desc": "Count one more"
+    },
+    "keep": {
+      "label": "result = x",
+      "desc": "Keep x"
+    },
+    "mover": {
+      "label": "forward(​result)",
+      "desc": "Take result steps"
     }
   },
   "code": {
@@ -309,7 +338,12 @@
       "wallA": "ahead == \"wall\"",
       "laserA": "beam ahead",
       "droneA": "drone in sight",
-      "fitX": "x opens the door"
+      "fitX": "x opens the door",
+      "gtN": "x > {n}",
+      "ltN": "x < {n}",
+      "eqN": "x == {n}",
+      "gtR": "x > result",
+      "ltR": "x < result"
     },
     "read": "code = read_terminal()",
     "activate": "activate()",
@@ -329,7 +363,22 @@
     "itemPre": "x = numbers[",
     "foreach": "for x in numbers:",
     "movex": "forward(x)",
-    "openx": "open_door(x)"
+    "openx": "open_door(x)",
+    "resultName": "result",
+    "scan": "x = distance()",
+    "calc": "x = x {op} {n}",
+    "calcPre": "x = x",
+    "setr": "result = {v}",
+    "setrPre": "result =",
+    "addr": "result = result + x",
+    "inc": "result = result + 1",
+    "keep": "result = x",
+    "mover": "forward(result)",
+    "condPre": {
+      "gtN": "x >",
+      "ltN": "x <",
+      "eqN": "x =="
+    }
   },
   "sim": {
     "say": {
@@ -375,7 +424,12 @@
       "eachTurn": "x is {v} (number {r} of {n})",
       "whichList": "numbers? What list?",
       "whichX": "x? Never heard of it…",
-      "noItem": "Slot {i}? It doesn't exist!"
+      "noItem": "Slot {i}? It doesn't exist!",
+      "scan": "Distance measured: {v}",
+      "calc": "Now x is {v}",
+      "result": "Noted: result is {v}",
+      "whichResult": "result? Never heard of it…",
+      "tooBig": "Too big for my memory!"
     },
     "fail": {
       "wall": "Bip crashed into a wall. Check the number of steps and which way the turns go.",
@@ -398,7 +452,9 @@
       "noList": "Error: the numbers list doesn't exist yet. Create it or read it before using it.",
       "noX": "Error: x doesn't exist yet. The “for x in numbers” loop or x = numbers[…] gives it a value.",
       "badIndex": "Slot {i} doesn't exist: the list has {count} number(s), counted from 0 to {last}.",
-      "wrongKey": "Key {value} doesn't open this door. Test each key with an if before opening."
+      "wrongKey": "Key {value} doesn't open this door. Test each key with an if before opening.",
+      "noResult": "Error: result doesn't exist yet. Give it a start value (result = 0) before using it.",
+      "tooBig": "This number goes over {max}: Bip's memory overflows. Check the calculation in your loop."
     },
     "log": {
       "crystal": "   crystal collected ({got}/{total})",
@@ -626,6 +682,34 @@
     "cargo": {
       "name": "Cargo chief",
       "desc": "Finish the 7 Cargo Comet missions."
+    },
+    "math": {
+      "name": "Calculations",
+      "desc": "Correct a measurement with a calculation (One square less).",
+      "py": "x = distance()\nx = x - 1\nforward(x)"
+    },
+    "comparisons": {
+      "name": "Comparisons",
+      "desc": "Decide by comparing numbers (Long enough?).",
+      "py": "x = distance()\nif x < 3:\n    turn_left()\n    x = distance()\nforward(x)"
+    },
+    "zenith": {
+      "name": "Astronomer",
+      "desc": "Finish the 8 missions of the Zenith Observatory."
+    },
+    "best": {
+      "name": "Finding the best",
+      "desc": "Find the biggest number in a list (The biggest).",
+      "py": "numbers = read_list()\nresult = 0\nfor x in numbers:\n    if x > result:\n        result = x\nforward(result)"
+    },
+    "choices": {
+      "name": "Greedy algorithm",
+      "desc": "Pick the best corridor at every step (The crossroads).",
+      "py": "x = distance()\nresult = x\nturn_right()\nx = distance()\nif x < result:\n    turn_left()\nforward(x)"
+    },
+    "dedale": {
+      "name": "Labyrinth master",
+      "desc": "Finish the 7 missions of the Labyrinth Nebula."
     }
   },
   "cert": {
@@ -774,6 +858,54 @@
     "c:fitX": {
       "text": "True when Bip faces a door and x is its key. Test before opening, with no risk.",
       "code": "if x opens the door:\n    open_door(x)"
+    },
+    "scan": {
+      "text": "Bip counts the free squares straight ahead, up to the first obstacle, and puts the number in x.",
+      "code": "x = distance()\nforward(x)"
+    },
+    "calc": {
+      "text": "Changes x with a calculation. Tap the sign to choose: + adds, - subtracts, * multiplies, // divides and keeps the whole part.",
+      "code": "x = x - 1"
+    },
+    "setr": {
+      "text": "result is a second box, to keep an answer. Always give it a start value.",
+      "code": "result = 0"
+    },
+    "addr": {
+      "text": "Adds x to what result already holds. In a loop, result becomes the total.",
+      "code": "result = 0\nrepeat 3 times:\n    x = distance()\n    result = result + x"
+    },
+    "inc": {
+      "text": "Adds 1: result becomes a counter.",
+      "code": "if x == 7:\n    result = result + 1"
+    },
+    "keep": {
+      "text": "Copies x into result. The old value is replaced.",
+      "code": "if x > result:\n    result = x"
+    },
+    "mover": {
+      "text": "Bip moves by the number stored in result.",
+      "code": "forward(result)"
+    },
+    "c:gtN": {
+      "text": "True when x is bigger than the number. Set the number with − and +.",
+      "code": "if x > 3:\n    forward(x)"
+    },
+    "c:ltN": {
+      "text": "True when x is smaller than the number.",
+      "code": "if x < 3:\n    left()"
+    },
+    "c:eqN": {
+      "text": "True when x is exactly equal to the number. Two = signs to compare, only one to store!",
+      "code": "if x == 7:\n    result = result + 1"
+    },
+    "c:gtR": {
+      "text": "True when x beats the value kept in result.",
+      "code": "if x > result:\n    result = x"
+    },
+    "c:ltR": {
+      "text": "True when x is smaller than the value kept in result.",
+      "code": "if x < result:\n    result = x"
     }
   },
   "invite": {
@@ -852,7 +984,9 @@
       "noList": "You're talking about a list, but nobody gave it to me. When do I receive it?",
       "noX": "x is empty in my memory… Which block was supposed to fill it?",
       "badIndex": "I looked everywhere for that slot. What number is the first one again?",
-      "wrongKey": "That key wouldn't turn. How could I know it's the right one before trying to open?"
+      "wrongKey": "That key wouldn't turn. How could I know it's the right one before trying to open?",
+      "noResult": "You talk about a result… but what was its value at the start?",
+      "tooBig": "This number grows every time… What was supposed to stop it?"
     },
     "offerHint": "Attempt #{n}: you're getting warmer! The Hint button is there if you want a nudge.",
     "idle": {
@@ -1131,7 +1265,7 @@
     "colon": "The colon “:” is missing at the end.",
     "lonelyElse": "An else must follow an if, lined up with it.",
     "forShape": "A loop is written: for i in range(4):",
-    "variable": "I don't know the variable “{name}”. You can use code, or numbers and x in the missions about lists.",
+    "variable": "I don't know the variable “{name}”. Depending on the mission, you can use code, numbers, x or result.",
     "readAlone": "Store the result in a box: code = read_terminal()",
     "noArg": "{name}() is written with nothing between the parentheses.",
     "parens": "Add parentheses: {name}()",
@@ -1143,7 +1277,9 @@
     "forEachShape": "To go through the list: for x in numbers:",
     "listShape": "A list is written between brackets: numbers = [2, 3, 1]",
     "listLong": "The list holds at most {max} numbers.",
-    "itemShape": "x takes a slot of the list: x = numbers[0]"
+    "itemShape": "x takes a slot of the list: x = numbers[0]",
+    "calcShape": "Here, x is measured or calculated: x = distance() or x = x - 1",
+    "resultShape": "result is written: result = 0, result = x, result = result + x or result = result + 1"
   },
   "arena": {
     "short": "Arena",

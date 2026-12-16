@@ -1,6 +1,19 @@
 import { msg, type Msg } from '../i18n/i18n'
 import type { Block, BlockKind, Branch, CondKey, Program, Target } from './types'
 
+/** Conditions qui comparent x à un nombre écrit dans le bloc (n). */
+export const WITH_NUMBER: (CondKey | undefined)[] = ['gtN', 'ltN', 'eqN']
+const COMPARE: CondKey[] = ['gtN', 'ltN', 'eqN', 'gtR', 'ltR']
+/** Conditions possibles d'un « tant que » dans une mission : les comparaisons s'ajoutent à « non arrivé ». */
+export const loopConds = (conds: CondKey[]): CondKey[] => ['notArr', ...conds.filter((c) => COMPARE.includes(c))]
+
+/** Change la condition d'un bloc ; seule une comparaison avec un nombre garde ce nombre. */
+export function setCond(b: Block, c: CondKey) {
+  b.c = c
+  if (WITH_NUMBER.includes(c)) b.n ??= 1
+  else delete b.n
+}
+
 /** Opérations immuables sur l'arbre du programme. */
 
 const BRANCHES: Branch[] = ['body', 'then', 'other']
@@ -90,11 +103,12 @@ export function newBlock(k: BlockKind, firstCond: CondKey | undefined): Block {
   const b: Block = { id: newId(), k }
   if (k === 'move' || k === 'wait' || k === 'append') b.n = 1
   if (k === 'list') b.l = [1, 1]
-  if (k === 'item') b.v = 0
+  if (k === 'item' || k === 'setr') b.v = 0
+  if (k === 'calc') { b.op = '+'; b.n = 1 }
   if (k === 'repeat') { b.n = 4; b.body = [] }
   if (k === 'setvar') b.v = 0
   if (k === 'func' || k === 'foreach') b.body = []
-  if (k === 'cond') { b.c = firstCond ?? 'sigG'; b.then = []; b.other = [] }
+  if (k === 'cond') { setCond(b, firstCond ?? 'sigG'); b.then = []; b.other = [] }
   if (k === 'loopwhile') { b.c = 'notArr'; b.body = [] }
   return b
 }
@@ -109,8 +123,10 @@ export function blockText(b: Block): Msg {
     case 'item': return msg('code.item', { v: b.v ?? 0 })
     case 'setvar': return msg('code.setvar', { v: b.v ?? 0 })
     case 'repeat': return msg('code.repeat', { n: b.n ?? 1 })
-    case 'cond': return msg('code.if', { cond: msg(`code.cond.${b.c}`) })
-    case 'loopwhile': return msg('code.while', { cond: msg(`code.cond.${b.c}`) })
+    case 'cond': return msg('code.if', { cond: msg(`code.cond.${b.c}`, { n: b.n ?? 0 }) })
+    case 'loopwhile': return msg('code.while', { cond: msg(`code.cond.${b.c}`, { n: b.n ?? 0 }) })
+    case 'calc': return msg('code.calc', { op: b.op ?? '+', n: b.n ?? 1 })
+    case 'setr': return msg('code.setr', { v: b.v ?? 0 })
     default: return msg(`code.${b.k}`)
   }
 }

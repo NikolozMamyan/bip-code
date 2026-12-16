@@ -3,7 +3,7 @@ import { BlockIcon } from '../components/Icons'
 import { logEvent } from '../events'
 import { useTrans } from '../i18n/useTrans'
 import { BLOCKS, CAT_COLOR } from './blocks'
-import { blockText, lineMap, type DropDest } from './program'
+import { blockText, lineMap, WITH_NUMBER, type DropDest } from './program'
 import { revealInScroller } from './scroll'
 import { PythonEditor } from './PythonEditor'
 import type { Block, BlockKind, Branch, CondKey, Program, Target } from './types'
@@ -161,7 +161,7 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
   const stepper = (b: Block) => (
     <span className="stepper">
       <button className="stepper-btn" onClick={() => actions.bump(b.id, -1)} aria-label={t('program.decrease')} disabled={busy}>−</button>
-      <span className="stepper-val">{b.k === 'item' ? b.v : b.n}</span>
+      <span className="stepper-val">{b.k === 'item' || b.k === 'setr' ? b.v : b.n}</span>
       <button className="stepper-btn" onClick={() => actions.bump(b.id, 1)} aria-label={t('program.increase')} disabled={busy}>+</button>
     </span>
   )
@@ -185,12 +185,22 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
     )
   }
   const condBtn = (b: Block) => (
+    <>
     <button className="cond-btn" onClick={() => actions.cycle(b.id)} aria-label={t('program.changeCond')} title={t('program.changeCond')} disabled={busy}>
-      {t(`code.cond.${b.c}`)}
+      {WITH_NUMBER.includes(b.c) ? t(`code.condPre.${b.c}`) : t(`code.cond.${b.c}`)}
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFD9CC" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" />
       </svg>
     </button>
+    {WITH_NUMBER.includes(b.c) && stepper(b)}
+    </>
+  )
+  // Calcul : toucher le signe pour en changer
+  const calcBox = (b: Block) => (
+    <>
+      <button className="cond-btn op-btn" onClick={() => actions.cycle(b.id)} aria-label={t('program.changeOp', { op: b.op ?? '+' })} title={t('program.changeOp', { op: b.op ?? '+' })} disabled={busy}>{b.op}</button>
+      {stepper(b)}
+    </>
   )
 
   const renderList = (list: Program, rails: string[], out: ReactNode[]) => {
@@ -205,6 +215,8 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
       else if (b.k === 'list') { pre = t('code.listPre'); mid = listBox(b); post = ']' }
       else if (b.k === 'append') { pre = t('code.appendPre'); mid = stepper(b); post = ')' }
       else if (b.k === 'item') { pre = t('code.itemPre'); mid = stepper(b); post = ']' }
+      else if (b.k === 'calc') { pre = t('code.calcPre'); mid = calcBox(b) }
+      else if (b.k === 'setr') { pre = t('code.setrPre'); mid = stepper(b) }
       else if (b.k === 'setvar') {
         pre = t('code.setvarPre')
         mid = (

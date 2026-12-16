@@ -92,7 +92,7 @@ export function PythonEditor({ prog, palette, conds, busy, activeId, trail, errI
       <details className="py-help">
         <summary>{t('py.helpTitle')}</summary>
         <ul>
-          {palette.map((b) => <li key={b}><code>{toPython([{ id: '', k: b, n: 2, v: b === 'item' ? 0 : 42, l: [2, 3, 1], c: b === 'loopwhile' ? 'notArr' : conds[0] }])[0].text}</code> {t(`blocks.${b}.desc`)}</li>)}
+          {palette.map((b) => <li key={b}><code>{toPython([{ id: '', k: b, n: 2, v: b === 'item' || b === 'setr' ? 0 : 42, op: '+', l: [2, 3, 1], c: b === 'loopwhile' ? 'notArr' : conds[0] }])[0].text}</code> {t(`blocks.${b}.desc`)}</li>)}
         </ul>
         <p>{t('py.helpKeys')}</p>
       </details>

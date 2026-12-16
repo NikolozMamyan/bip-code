@@ -63,12 +63,13 @@ def on_left(): return "empty"
 def beam_ahead(): return _turns == 2
 def read_terminal(): return 42
 def read_list(): return [2, 1, 3]
+def distance(): return 4
 # The same commands in French
 feu, arrive, devant, a_gauche, lire_terminal = "vert", arrived, ahead, on_left, read_terminal
 def _say(name): return lambda *a: print("  Bip:", name, *a)
 for _n in "{names}".split(): globals()[_n] = _say(_n)
 `
-const KNOWN = ['arrived', 'ahead', 'on_left', 'beam_ahead', 'read_terminal', 'read_list', 'arrive', 'devant', 'a_gauche', 'lire_terminal', 'range', 'print', 'helper']
+const KNOWN = ['arrived', 'ahead', 'on_left', 'beam_ahead', 'read_terminal', 'read_list', 'distance', 'arrive', 'devant', 'a_gauche', 'lire_terminal', 'range', 'print', 'helper']
 
 /** @param learned code de la compétence, tel qu'affiché dans le certificat */
 export function runnableCertificate(code: string, learned: string) {

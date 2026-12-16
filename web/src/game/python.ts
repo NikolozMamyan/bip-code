@@ -16,6 +16,16 @@ export const COND: Record<CondKey, string> = {
   laserA: 'beam_ahead()',
   droneA: 'drone_in_sight()',
   fitX: 'fits_door(x)',
+  gtN: 'x > 3',
+  ltN: 'x < 3',
+  eqN: 'x == 3',
+  gtR: 'x > result',
+  ltR: 'x < result',
+}
+const SIGN: Partial<Record<CondKey, string>> = { gtN: '>', ltN: '<', eqN: '==' }
+const condition = (b: Block, or: CondKey) => {
+  const sign = b.c && SIGN[b.c]
+  return sign ? `x ${sign} ${b.n ?? 0}` : COND[b.c ?? or]
 }
 
 function line(b: Block): string {
@@ -41,8 +51,15 @@ function line(b: Block): string {
     case 'openx': return 'open_door(x)'
     case 'foreach': return 'for x in numbers:'
     case 'repeat': return `for i in range(${b.n ?? 1}):`
-    case 'loopwhile': return `while ${COND[b.c ?? 'notArr']}:`
-    case 'cond': return `if ${COND[b.c ?? 'sigG']}:`
+    case 'loopwhile': return `while ${condition(b, 'notArr')}:`
+    case 'cond': return `if ${condition(b, 'sigG')}:`
+    case 'scan': return 'x = distance()'
+    case 'calc': return `x = x ${b.op ?? '+'} ${b.n ?? 1}`
+    case 'setr': return `result = ${b.v ?? 0}`
+    case 'addr': return 'result = result + x'
+    case 'inc': return 'result = result + 1'
+    case 'keep': return 'result = x'
+    case 'mover': return 'forward(result)'
   }
 }
 

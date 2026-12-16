@@ -35,6 +35,12 @@ $random = static function (array $palette, array $conds, int $depth) use (&$rand
         if ($k === 'item') {
             $b['v'] = $rng->getInt(0, 3);
         }
+        if ($k === 'calc') {
+            $b += ['op' => ['+', '-', '*', '//'][$rng->getInt(0, 3)], 'n' => $rng->getInt(1, 4)];
+        }
+        if ($k === 'setr') {
+            $b['v'] = $rng->getInt(0, 9);
+        }
         if ($k === 'setvar') {
             $b['v'] = $rng->getInt(0, 999);
         }
@@ -42,12 +48,17 @@ $random = static function (array $palette, array $conds, int $depth) use (&$rand
             $b['body'] = $random($palette, $conds, $depth + 1);
         }
         if ($k === 'loopwhile') {
-            $b['c'] = 'notArr';
+            // Les comparaisons ne se tirent que dans les missions qui en ont : les anciens cas ne bougent pas
+            $loops = ['notArr', ...array_values(array_intersect($conds, ['gtN', 'ltN', 'eqN', 'gtR', 'ltR']))];
+            $b['c'] = $loops[count($loops) > 1 ? $rng->getInt(0, count($loops) - 1) : 0];
         }
         if ($k === 'cond') {
             $b['c'] = $conds[$rng->getInt(0, count($conds) - 1)];
             $b['then'] = $random($palette, $conds, $depth + 1);
             $b['other'] = $rng->getInt(0, 1) ? $random($palette, $conds, $depth + 1) : [];
+        }
+        if (in_array($b['c'] ?? '', ['gtN', 'ltN', 'eqN'], true)) {
+            $b['n'] = $rng->getInt(0, 5);
         }
         $out[] = $b;
     }
@@ -107,12 +118,13 @@ $levels['cible-fonction'] = [['map' => ['R....E'], 'start' => [0, 0], 'palette' 
     [['k' => 'func', 'body' => [$move(1)]], $call, ['k' => 'func', 'body' => [$move(4)]], $call],
 ]];
 
-foreach ($later as $track) {
+$append = static function (string $track) use (&$levels): void {
     $solutions = json_decode(file_get_contents(__DIR__."/fixtures/$track-solutions.json"), true);
     foreach (json_decode(file_get_contents(dirname(__DIR__)."/content/$track.json"), true)['levels'] as $l) {
         $levels[$l['slug']] = [$l['definition'], [$solutions[$l['slug']]]];
     }
-}
+};
+array_map($append, $later);
 $b = static fn (string $k, array $o = []) => ['k' => $k] + $o;
 $each = static fn (array ...$body) => ['k' => 'foreach', 'body' => $body];
 [$x, $read, $flip] = [$b('movex'), $b('readlist'), $b('reverse')];
@@ -135,9 +147,27 @@ $levels['cible-liste'] = [[
     [$b('func', ['body' => [$b('movex')]]), $read, $each($call)], [$move(8), $b('setvar', ['v' => 7]), $b('openx')], [$move(8), $b('list', ['l' => [7]]), $each($b('open'))],
 ]];
 
+// Calculs et comparaisons, après tout le reste
+array_map($append, ['zenith', 'dedale']);
+$levels['cible-calcul'] = [[
+    'map' => ['......#', '.uTD.E.', '.......'], 'start' => [0, 0], 'doorCode' => 4, 'list' => [3, 1, 4],
+    'palette' => ['move', 'left', 'right', 'jump', 'scan', 'calc', 'setr', 'addr', 'inc', 'keep', 'mover', 'movex', 'openx', 'readlist', 'item', 'foreach', 'cond', 'repeat', 'loopwhile', 'func', 'call'],
+    'conds' => ['gtN', 'ltN', 'eqN', 'gtR', 'ltR', 'fitX', 'clearA'], 'worlds' => [['safe' => 'haut'], ['safe' => 'bas', 'trapsAt' => [[3, 0]]], ['start' => [4, 1], 'dir' => 2], ['start' => [6, 2], 'dir' => 3]],
+], [
+    [$b('scan'), $x], [$b('mover')], [$b('keep')], [$b('addr')], [$b('inc')], [$b('calc', ['op' => '+', 'n' => 1])], [$b('setr', ['v' => 2]), $b('addr')],
+    [$b('setr', ['v' => 3]), $b('inc'), $b('mover')],
+    // Division entière d'un nombre négatif : arrondie vers le bas, comme en Python ; avancer d'un nombre négatif ne fait rien
+    [$b('scan'), $b('calc', ['op' => '-', 'n' => 9]), $b('calc', ['op' => '//', 'n' => 2]), $x, $b('calc', ['op' => '+', 'n' => 5]), $x],
+    // Débordement, et comparaison avec une boîte vide
+    [$b('scan'), $b('calc', ['op' => '+', 'n' => 2]), $b('repeat', ['n' => 9, 'body' => [$b('calc', ['op' => '*', 'n' => 9])]])],
+    [$b('cond', ['c' => 'gtN', 'n' => 1, 'then' => [], 'other' => []])], [$b('scan'), $b('cond', ['c' => 'ltR', 'then' => [], 'other' => []])],
+    [$b('scan'), $b('loopwhile', ['c' => 'gtN', 'n' => 0, 'body' => [$b('move', ['n' => 1]), $b('calc', ['op' => '-', 'n' => 1])]])],
+    [$b('scan'), $b('loopwhile', ['c' => 'eqN', 'n' => 5, 'body' => [$b('right')]])],
+]];
+
 $cases = [];
 foreach ($levels as $name => [$definition, $programs]) {
-    for ($i = 0; $i < (['mix' => 160, 'cible-liste' => 200][$name] ?? 14); ++$i) {
+    for ($i = 0; $i < (['mix' => 160, 'cible-liste' => 200, 'cible-calcul' => 300][$name] ?? 14); ++$i) {
         $programs[] = $random($definition['palette'], $definition['conds'] ?: ['notArr'], 1);
     }
     unset($definition['starter']);

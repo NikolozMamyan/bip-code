@@ -2,7 +2,10 @@ import type { Msg } from '../i18n/i18n'
 
 export type BlockKind = 'move' | 'left' | 'right' | 'jump' | 'open' | 'setvar' | 'repeat' | 'loopwhile' | 'cond' | 'read' | 'activate' | 'wait' | 'zap' | 'func' | 'call'
   | 'list' | 'readlist' | 'append' | 'reverse' | 'item' | 'foreach' | 'movex' | 'openx'
-export type CondKey = 'sigG' | 'sigR' | 'trapA' | 'clearA' | 'notArr' | 'wallA' | 'laserA' | 'droneA' | 'fitX'
+  | 'scan' | 'calc' | 'setr' | 'addr' | 'inc' | 'keep' | 'mover'
+export type CondKey = 'sigG' | 'sigR' | 'trapA' | 'clearA' | 'notArr' | 'wallA' | 'laserA' | 'droneA' | 'fitX' | 'gtN' | 'ltN' | 'eqN' | 'gtR' | 'ltR'
+/** Opération de « x = x … n » ; « // » est la division entière de Python. */
+export type CalcOp = '+' | '-' | '*' | '//'
 export type Branch = 'body' | 'then' | 'other'
 
 /** Un bloc du programme. Même format que celui envoyé à l'API (et à l'app Flutter). */
@@ -14,6 +17,7 @@ export interface Block {
   /** nombres d'une liste écrite par le joueur */
   l?: number[]
   c?: CondKey
+  op?: CalcOp
   body?: Block[]
   then?: Block[]
   other?: Block[]

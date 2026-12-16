@@ -5,14 +5,19 @@ namespace App\Game;
 /**
  * Vérifie et nettoie un programme envoyé par un client (web, Flutter…).
  *
- * Format d'un bloc : {"id"?: string, "k": string, "n"?: int, "v"?: int, "l"?: int[], "c"?: string,
+ * Format d'un bloc : {"id"?: string, "k": string, "n"?: int, "v"?: int, "l"?: int[], "c"?: string, "op"?: string,
  *                     "body"?: Bloc[], "then"?: Bloc[], "other"?: Bloc[]}
  */
 final class ProgramValidator
 {
     public const MAX_NODES = 60;
     public const MAX_DEPTH = 5;
-    public const CONDITIONS = ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA', 'fitX'];
+    public const CONDITIONS = ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA', 'fitX', 'gtN', 'ltN', 'eqN', 'gtR', 'ltR'];
+    /** Conditions qui comparent x à un nombre écrit dans le bloc (n). */
+    private const WITH_NUMBER = ['gtN', 'ltN', 'eqN'];
+    /** Conditions permises dans un « tant que », en plus de notArr, si la mission les propose. */
+    private const LOOPS = ['gtN', 'ltN', 'eqN', 'gtR', 'ltR'];
+    private const OPERATIONS = ['+', '-', '*', '//'];
     public const MAX_LIST = 8;
 
     /** @return array{0: array, 1: int} programme nettoyé et nombre de blocs */
@@ -75,6 +80,16 @@ final class ProgramValidator
                 $clean['n'] = $this->int($node, 'n', 1, 9);
                 $clean['body'] = $this->list($node['body'] ?? null, $palette, $conds, $depth + 1, $count);
                 break;
+            case 'calc':
+                if (!\in_array($node['op'] ?? null, self::OPERATIONS, true)) {
+                    throw new InvalidProgramException('program.bad_operation');
+                }
+                $clean['op'] = $node['op'];
+                $clean['n'] = $this->int($node, 'n', 1, 9);
+                break;
+            case 'setr':
+                $clean['v'] = $this->int($node, 'v', 0, 9);
+                break;
             case 'item':
                 $clean['v'] = $this->int($node, 'v', 0, self::MAX_LIST);
                 break;
@@ -86,23 +101,29 @@ final class ProgramValidator
                 $clean['body'] = $this->list($node['body'] ?? null, $palette, $conds, $depth + 1, $count);
                 break;
             case 'loopwhile':
-                if (($node['c'] ?? null) !== 'notArr') {
+                $c = $node['c'] ?? null;
+                if ($c !== 'notArr' && !(\in_array($c, self::LOOPS, true) && \in_array($c, $conds, true))) {
                     throw new InvalidProgramException('program.bad_loop_condition');
                 }
-                $clean['c'] = 'notArr';
+                $clean += $this->condition($node);
                 $clean['body'] = $this->list($node['body'] ?? null, $palette, $conds, $depth + 1, $count);
                 break;
             case 'cond':
                 if (!\in_array($node['c'] ?? null, $conds, true)) {
                     throw new InvalidProgramException('program.bad_condition');
                 }
-                $clean['c'] = $node['c'];
+                $clean += $this->condition($node);
                 $clean['then'] = $this->list($node['then'] ?? null, $palette, $conds, $depth + 1, $count);
                 $clean['other'] = $this->list($node['other'] ?? null, $palette, $conds, $depth + 1, $count);
                 break;
         }
 
         return $clean;
+    }
+
+    private function condition(array $node): array
+    {
+        return ['c' => $node['c']] + (\in_array($node['c'], self::WITH_NUMBER, true) ? ['n' => $this->int($node, 'n', 0, 9)] : []);
     }
 
     private function numbers(mixed $list): array

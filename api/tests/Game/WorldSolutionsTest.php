@@ -12,6 +12,8 @@ final class WorldSolutionsTest extends TestCase
 {
     #[TestWith(['echo', 6])]
     #[TestWith(['cargo', 7])]
+    #[TestWith(['zenith', 8])]
+    #[TestWith(['dedale', 7])]
     public function testEveryLevelHasItsOptimalSolution(string $track, int $missions): void
     {
         $levels = json_decode(file_get_contents(__DIR__."/../../content/$track.json"), true)['levels'];

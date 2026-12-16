@@ -15,6 +15,8 @@ final class Simulator
     private const MAX_STEPS = 300;
     private const DEFAULT_PATTERN = '-~*';
     private const ZAP_RANGE = 3;
+    /** x et result restent entre -MAX_VALUE et MAX_VALUE. */
+    private const MAX_VALUE = 999;
 
     private array $map;
     private array $start;
@@ -326,9 +328,9 @@ final class Simulator
         }
     }
 
-    private function cond(string $c): bool
+    private function cond(array $b): bool
     {
-        return match ($c) {
+        return match ($b['c']) {
             'sigG' => ($this->world['signal'] ?? null) === 'vert',
             'sigR' => ($this->world['signal'] ?? null) === 'rouge',
             'trapA' => $this->front() === 'trap',
@@ -338,6 +340,11 @@ final class Simulator
             'laserA' => $this->inBeam(...[...$this->ahead(), static fn (string $st) => $st !== '-']),
             'droneA' => $this->droneInSight() !== null,
             'fitX' => $this->front() === 'door' && ($this->vars['x'] ?? null) === $this->doorCode,
+            'gtN' => $this->value() > $b['n'],
+            'ltN' => $this->value() < $b['n'],
+            'eqN' => $this->value() === $b['n'],
+            'gtR' => $this->value() > $this->total(),
+            'ltR' => $this->value() < $this->total(),
             default => false,
         };
     }
@@ -357,6 +364,32 @@ final class Simulator
     private function value(): int
     {
         return $this->vars['x'] ?? $this->stop(false, 'noX');
+    }
+
+    private function total(): int
+    {
+        return $this->vars['result'] ?? $this->stop(false, 'noResult');
+    }
+
+    private function store(string $name, int $value): void
+    {
+        if (abs($value) > self::MAX_VALUE) {
+            $this->stop(false, 'tooBig');
+        }
+        $this->vars[$name] = $value;
+        $this->pass();
+    }
+
+    /** Cases libres devant Bip, jusqu'au premier obstacle : mur, porte fermée, piège ou vide. */
+    private function distance(): int
+    {
+        [$dx, $dy] = self::DIRS[$this->dir];
+        for ($k = 1; ; ++$k) {
+            $c = $this->at($this->x + $dx * $k, $this->y + $dy * $k);
+            if (self::isSolid($c) || ($c === 'door' && !$this->door) || \in_array($c, ['void', 'pit', 'trap'], true)) {
+                return $k - 1;
+            }
+        }
     }
 
     private function forward(int $steps): void
@@ -467,6 +500,33 @@ final class Simulator
             case 'movex':
                 $this->forward($this->value());
                 break;
+            case 'mover':
+                $this->forward($this->total());
+                break;
+            case 'scan':
+                $this->store('x', $this->distance());
+                break;
+            case 'calc':
+                $x = $this->value();
+                $this->store('x', match ($b['op']) {
+                    '+' => $x + $b['n'],
+                    '-' => $x - $b['n'],
+                    '*' => $x * $b['n'],
+                    '//' => (int) floor($x / $b['n']),
+                });
+                break;
+            case 'setr':
+                $this->store('result', $b['v']);
+                break;
+            case 'keep':
+                $this->store('result', $this->value());
+                break;
+            case 'addr':
+                $this->store('result', $this->total() + $this->value());
+                break;
+            case 'inc':
+                $this->store('result', $this->total() + 1);
+                break;
             case 'foreach':
                 // La boucle suit la liste de départ, même si « numbers » désigne ensuite une autre liste
                 $list = $this->numbers();
@@ -493,12 +553,12 @@ final class Simulator
                 $this->runList($this->helper);
                 break;
             case 'cond':
-                $this->runList($this->cond($b['c']) ? $b['then'] : $b['other']);
+                $this->runList($this->cond($b) ? $b['then'] : $b['other']);
                 break;
             case 'loopwhile':
                 while (true) {
                     $this->tick();
-                    if (!$this->cond($b['c'])) {
+                    if (!$this->cond($b)) {
                         break;
                     }
                     $this->runList($b['body']);

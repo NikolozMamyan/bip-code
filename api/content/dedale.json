@@ -1,0 +1,1434 @@
+{
+  "track": "dedale",
+  "levels": [
+    {
+      "slug": "a-compter",
+      "optimalBlocks": 8,
+      "maxBlocks": 10,
+      "definition": {
+        "map": [
+          "    E  ",
+          "    .  ",
+          "T...c.."
+        ],
+        "start": [
+          1,
+          2
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "readlist",
+          "foreach",
+          "setr",
+          "inc",
+          "mover",
+          "cond"
+        ],
+        "conds": [
+          "eqN",
+          "gtN",
+          "ltN"
+        ],
+        "worlds": [
+          {
+            "map": [
+              "    E  ",
+              "    .  ",
+              "T...c.."
+            ],
+            "start": [
+              1,
+              2
+            ],
+            "dir": 0,
+            "list": [
+              7,
+              2,
+              7,
+              7
+            ]
+          },
+          {
+            "map": [
+              "   E  ",
+              "   .  ",
+              "T..c.."
+            ],
+            "start": [
+              1,
+              2
+            ],
+            "dir": 0,
+            "list": [
+              7,
+              4,
+              1,
+              7
+            ]
+          },
+          {
+            "map": [
+              "     E ",
+              "     . ",
+              "T....c."
+            ],
+            "start": [
+              1,
+              2
+            ],
+            "dir": 0,
+            "list": [
+              3,
+              7,
+              7,
+              7,
+              5,
+              7
+            ]
+          }
+        ],
+        "requires": "zenith"
+      },
+      "content": {
+        "num": "01",
+        "color": "#B9A6FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "foreach"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "inc"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "mover"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Compter",
+            "name": "Les balises 7",
+            "intro": "Bienvenue dans la Nébuleuse Dédale ! Ici, la bonne réponse se cherche avec une méthode : un algorithme.",
+            "mission": "Compte combien de fois 7 apparaît dans le message. Avance d'autant de cases, puis tourne à gauche : la sortie est à 2 cases.",
+            "conceptTitle": "Compter ce qui correspond",
+            "conceptText": "Commence à 0, regarde chaque nombre, et ajoute 1 seulement quand il correspond. C'est ton premier algorithme de comptage.",
+            "example": [
+              {
+                "t": "resultat = 0",
+                "d": 0
+              },
+              {
+                "t": "pour x dans nombres :",
+                "d": 0
+              },
+              {
+                "t": "si x == 7 :",
+                "d": 1
+              },
+              {
+                "t": "resultat = resultat + 1",
+                "d": 2
+              }
+            ],
+            "learned": "Tu sais compter tout ce qui respecte une règle, dans n'importe quelle liste.",
+            "hints": [
+              "Le compteur part de 0, avant la boucle.",
+              "Touche la condition jusqu'à x ==, puis règle le nombre sur 7.",
+              "Après la boucle : avancer(resultat), gauche(), avancer(2)."
+            ],
+            "checks": [
+              "Parcours la liste",
+              "Compte",
+              "Avance du résultat",
+              "Rejoins la sortie"
+            ],
+            "sector": "Nébuleuse Dédale · Les balises 7"
+          },
+          "en": {
+            "concept": "Counting",
+            "name": "The 7 beacons",
+            "intro": "Welcome to the Labyrinth Nebula! Here, you find the right answer with a method: an algorithm.",
+            "mission": "Count how many times 7 appears in the message. Move that many squares, then turn left: the exit is 2 squares away.",
+            "conceptTitle": "Counting what matches",
+            "conceptText": "Start at 0, look at each number, and add 1 only when it matches. That's your first counting algorithm.",
+            "example": [
+              {
+                "t": "result = 0",
+                "d": 0
+              },
+              {
+                "t": "for x in numbers:",
+                "d": 0
+              },
+              {
+                "t": "if x == 7:",
+                "d": 1
+              },
+              {
+                "t": "result = result + 1",
+                "d": 2
+              }
+            ],
+            "learned": "You can count everything that follows a rule, in any list.",
+            "hints": [
+              "The counter starts at 0, before the loop.",
+              "Tap the condition until x ==, then set the number to 7.",
+              "After the loop: forward(result), left(), forward(2)."
+            ],
+            "checks": [
+              "Go through the list",
+              "Count",
+              "Move by the result",
+              "Reach the exit"
+            ],
+            "sector": "Labyrinth Nebula · The 7 beacons"
+          }
+        }
+      }
+    },
+    {
+      "slug": "a-grand",
+      "optimalBlocks": 8,
+      "maxBlocks": 10,
+      "definition": {
+        "map": [
+          "      E  ",
+          "      .  ",
+          "T.....c.."
+        ],
+        "start": [
+          1,
+          2
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "readlist",
+          "foreach",
+          "setr",
+          "keep",
+          "mover",
+          "cond"
+        ],
+        "conds": [
+          "gtR",
+          "ltR"
+        ],
+        "worlds": [
+          {
+            "map": [
+              "      E  ",
+              "      .  ",
+              "T.....c.."
+            ],
+            "start": [
+              1,
+              2
+            ],
+            "dir": 0,
+            "list": [
+              2,
+              5,
+              3
+            ]
+          },
+          {
+            "map": [
+              "       E ",
+              "       . ",
+              "T......c."
+            ],
+            "start": [
+              1,
+              2
+            ],
+            "dir": 0,
+            "list": [
+              6,
+              1,
+              4,
+              2
+            ]
+          },
+          {
+            "map": [
+              "     E   ",
+              "     .   ",
+              "T....c..."
+            ],
+            "start": [
+              1,
+              2
+            ],
+            "dir": 0,
+            "list": [
+              1,
+              3,
+              2,
+              4
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "02",
+        "color": "#FFD25E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "foreach"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "keep"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "mover"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Maximum",
+            "name": "Le plus grand",
+            "intro": "Un seul nombre du message est le bon : le plus grand. Mais il n'est jamais à la même place.",
+            "mission": "Trouve le plus grand nombre, avance d'autant de cases, puis tourne à gauche : la sortie est à 2 cases.",
+            "conceptTitle": "Garder le meilleur",
+            "conceptText": "Garde dans resultat le plus grand nombre vu jusqu'ici. Si x le dépasse, x prend sa place. À la fin, il ne reste que le plus grand.",
+            "example": [
+              {
+                "t": "si x > resultat :",
+                "d": 0
+              },
+              {
+                "t": "resultat = x",
+                "d": 1
+              }
+            ],
+            "learned": "Trouver un maximum : un algorithme utilisé partout, des jeux aux moteurs de recherche.",
+            "hints": [
+              "Comme un podium : chaque nombre essaie de battre le record actuel.",
+              "Dans la boucle : si x > resultat, alors resultat = x.",
+              "N'oublie pas resultat = 0 avant la boucle, sinon le record n'existe pas."
+            ],
+            "checks": [
+              "Parcours la liste",
+              "Garde le meilleur",
+              "Avance du résultat",
+              "Rejoins la sortie"
+            ],
+            "sector": "Nébuleuse Dédale · Le plus grand"
+          },
+          "en": {
+            "concept": "Maximum",
+            "name": "The biggest",
+            "intro": "Only one number in the message is right: the biggest. But it's never in the same place.",
+            "mission": "Find the biggest number, move that many squares, then turn left: the exit is 2 squares away.",
+            "conceptTitle": "Keeping the best",
+            "conceptText": "Keep in result the biggest number seen so far. If x beats it, x takes its place. In the end, only the biggest is left.",
+            "example": [
+              {
+                "t": "if x > result:",
+                "d": 0
+              },
+              {
+                "t": "result = x",
+                "d": 1
+              }
+            ],
+            "learned": "Finding a maximum: an algorithm used everywhere, from games to search engines.",
+            "hints": [
+              "Like a podium: each number tries to beat the current record.",
+              "Inside the loop: if x > result, then result = x.",
+              "Don't forget result = 0 before the loop, otherwise there is no record."
+            ],
+            "checks": [
+              "Go through the list",
+              "Keep the best",
+              "Move by the result",
+              "Reach the exit"
+            ],
+            "sector": "Labyrinth Nebula · The biggest"
+          }
+        }
+      }
+    },
+    {
+      "slug": "a-court",
+      "optimalBlocks": 8,
+      "maxBlocks": 10,
+      "definition": {
+        "map": [
+          "T..c...",
+          "   .   ",
+          "   E   "
+        ],
+        "start": [
+          1,
+          0
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "readlist",
+          "foreach",
+          "setr",
+          "keep",
+          "mover",
+          "cond"
+        ],
+        "conds": [
+          "gtR",
+          "ltR"
+        ],
+        "worlds": [
+          {
+            "map": [
+              "T..c...",
+              "   .   ",
+              "   E   "
+            ],
+            "start": [
+              1,
+              0
+            ],
+            "dir": 0,
+            "list": [
+              4,
+              2,
+              5
+            ]
+          },
+          {
+            "map": [
+              "T...c.",
+              "    . ",
+              "    E "
+            ],
+            "start": [
+              1,
+              0
+            ],
+            "dir": 0,
+            "list": [
+              3,
+              7,
+              4,
+              8
+            ]
+          },
+          {
+            "map": [
+              "T.c...",
+              "  .   ",
+              "  E   "
+            ],
+            "start": [
+              1,
+              0
+            ],
+            "dir": 0,
+            "list": [
+              6,
+              9,
+              5,
+              1
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "03",
+        "color": "#FF9A7E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "foreach"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "keep"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "mover"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Minimum",
+            "name": "Le plus court",
+            "intro": "Cette fois, il faut le plus petit nombre. Presque pareil… sauf un détail qui piège tout le monde !",
+            "mission": "Trouve le plus petit nombre, avance d'autant de cases, puis tourne à droite : la sortie est à 2 cases.",
+            "conceptTitle": "Bien choisir le départ",
+            "conceptText": "Aucun nombre n'est plus petit que 0 : si resultat part de 0, rien ne change jamais. Pars d'un nombre plus grand que tous les autres.",
+            "example": [
+              {
+                "t": "resultat = 9",
+                "d": 0
+              },
+              {
+                "t": "si x < resultat :",
+                "d": 0
+              },
+              {
+                "t": "resultat = x",
+                "d": 1
+              }
+            ],
+            "learned": "Tu sais que la valeur de départ compte autant que la boucle.",
+            "hints": [
+              "Reprends l'idée du maximum, en changeant le sens de la comparaison.",
+              "Avec resultat = 0, x < resultat est toujours faux…",
+              "Règle le départ sur 9 : tous les nombres du message feront au moins aussi bien."
+            ],
+            "checks": [
+              "Parcours la liste",
+              "Garde le meilleur",
+              "Avance du résultat",
+              "Rejoins la sortie"
+            ],
+            "sector": "Nébuleuse Dédale · Le plus court"
+          },
+          "en": {
+            "concept": "Minimum",
+            "name": "The shortest",
+            "intro": "This time, you need the smallest number. Almost the same… except for a detail that tricks everyone!",
+            "mission": "Find the smallest number, move that many squares, then turn right: the exit is 2 squares away.",
+            "conceptTitle": "Choosing the right start",
+            "conceptText": "No number is smaller than 0: if result starts at 0, nothing ever changes. Start from a number bigger than all the others.",
+            "example": [
+              {
+                "t": "result = 9",
+                "d": 0
+              },
+              {
+                "t": "if x < result:",
+                "d": 0
+              },
+              {
+                "t": "result = x",
+                "d": 1
+              }
+            ],
+            "learned": "You know the starting value matters as much as the loop.",
+            "hints": [
+              "Use the maximum idea again, with the comparison the other way round.",
+              "With result = 0, x < result is always false…",
+              "Set the start to 9: every number in the message will do at least as well."
+            ],
+            "checks": [
+              "Go through the list",
+              "Keep the best",
+              "Move by the result",
+              "Reach the exit"
+            ],
+            "sector": "Labyrinth Nebula · The shortest"
+          }
+        }
+      }
+    },
+    {
+      "slug": "a-moitie",
+      "optimalBlocks": 5,
+      "maxBlocks": 7,
+      "definition": {
+        "map": [
+          "        .",
+          "    ..c.c",
+          "      E .",
+          "        .",
+          "        .",
+          "........c"
+        ],
+        "start": [
+          0,
+          5
+        ],
+        "palette": [
+          "left",
+          "right",
+          "scan",
+          "calc",
+          "movex",
+          "loopwhile"
+        ],
+        "conds": [
+          "gtN"
+        ],
+        "worlds": [
+          {
+            "map": [
+              "        .",
+              "    ..c.c",
+              "      E .",
+              "        .",
+              "        .",
+              "........c"
+            ],
+            "start": [
+              0,
+              5
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "      .",
+              "   ..Ec",
+              "      .",
+              "      .",
+              "......c"
+            ],
+            "start": [
+              0,
+              4
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "...c",
+              " E .",
+              "   .",
+              "   .",
+              "   ."
+            ],
+            "start": [
+              3,
+              4
+            ],
+            "dir": 3
+          }
+        ]
+      },
+      "content": {
+        "num": "04",
+        "color": "#3FD9C0",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "loopwhile"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "calc"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Diviser pour régner",
+            "name": "La spirale",
+            "intro": "Au centre de la spirale, la sortie. À chaque virage, le couloir est deux fois plus court.",
+            "mission": "Mesure le premier couloir, puis divise par 2 à chaque virage à gauche jusqu'au centre.",
+            "conceptTitle": "Couper en deux",
+            "conceptText": "Couper en deux va très vite : 8, 4, 2, 1 et c'est fini ! C'est ainsi qu'on retrouve un mot parmi des milliers dans un dictionnaire.",
+            "example": [
+              {
+                "t": "tant que x > 0 :",
+                "d": 0
+              },
+              {
+                "t": "x = x // 2",
+                "d": 1
+              }
+            ],
+            "learned": "Diviser pour régner : même un très grand nombre devient petit en quelques tours.",
+            "hints": [
+              "Seul le premier couloir se mesure : les autres ont des cases en trop.",
+              "Dans la boucle : avancer(x), gauche(), x = x // 2.",
+              "Tu ne sais pas combien de virages il y aura : c'est un « tant que »."
+            ],
+            "checks": [
+              "Répète avec une boucle",
+              "Divise x",
+              "Rejoins la sortie"
+            ],
+            "sector": "Nébuleuse Dédale · La spirale"
+          },
+          "en": {
+            "concept": "Divide and conquer",
+            "name": "The spiral",
+            "intro": "The exit is at the heart of the spiral. At every turn, the corridor is half as long.",
+            "mission": "Measure the first corridor, then divide by 2 at every left turn until you reach the centre.",
+            "conceptTitle": "Cutting in half",
+            "conceptText": "Cutting in half is very fast: 8, 4, 2, 1 and it's done! That's how you find one word among thousands in a dictionary.",
+            "example": [
+              {
+                "t": "while x > 0:",
+                "d": 0
+              },
+              {
+                "t": "x = x // 2",
+                "d": 1
+              }
+            ],
+            "learned": "Divide and conquer: even a huge number becomes small in a few turns.",
+            "hints": [
+              "Only measure the first corridor: the others have extra squares.",
+              "Inside the loop: forward(x), left(), x = x // 2.",
+              "You don't know how many turns there will be: that's a “while”."
+            ],
+            "checks": [
+              "Repeat with a loop",
+              "Divide x",
+              "Reach the exit"
+            ],
+            "sector": "Labyrinth Nebula · The spiral"
+          }
+        }
+      }
+    },
+    {
+      "slug": "a-direction",
+      "optimalBlocks": 11,
+      "maxBlocks": 13,
+      "definition": {
+        "map": [
+          "  E   ",
+          "  .   ",
+          "  c   ",
+          "  .   ",
+          "  .   ",
+          "  .   ",
+          "......",
+          "  .   "
+        ],
+        "start": [
+          2,
+          6
+        ],
+        "palette": [
+          "left",
+          "right",
+          "jump",
+          "scan",
+          "setr",
+          "keep",
+          "movex",
+          "mover",
+          "repeat",
+          "loopwhile",
+          "cond"
+        ],
+        "conds": [
+          "gtR",
+          "ltR"
+        ],
+        "worlds": [
+          {
+            "map": [
+              "  E   ",
+              "  .   ",
+              "  c   ",
+              "  .   ",
+              "  .   ",
+              "  .   ",
+              "......",
+              "  .   "
+            ],
+            "start": [
+              2,
+              6
+            ],
+            "dir": 0,
+            "trapsAt": [
+              [
+                2,
+                1
+              ]
+            ]
+          },
+          {
+            "map": [
+              "       .    ",
+              "       .    ",
+              "E.c.........",
+              "       .    "
+            ],
+            "start": [
+              7,
+              2
+            ],
+            "dir": 0,
+            "trapsAt": [
+              [
+                1,
+                2
+              ]
+            ]
+          },
+          {
+            "map": [
+              "  . ",
+              "  . ",
+              "....",
+              "  . ",
+              "  . ",
+              "  c ",
+              "  . ",
+              "  E "
+            ],
+            "start": [
+              2,
+              2
+            ],
+            "dir": 0,
+            "trapsAt": [
+              [
+                2,
+                6
+              ]
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "05",
+        "color": "#5FD3FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "scan"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "keep"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "loopwhile"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Chercher, puis retrouver",
+            "name": "Quatre directions",
+            "intro": "Quatre couloirs partent de Bip. La sortie est cachée derrière le piège, au bout du plus long.",
+            "mission": "Mesure les quatre directions et retiens la plus grande distance. Puis tourne jusqu'à la retrouver, avance et saute !",
+            "conceptTitle": "Deux étapes",
+            "conceptText": "D'abord, chercher la meilleure valeur. Ensuite, refaire le tour jusqu'à retomber dessus : tant que x < resultat, on continue.",
+            "example": [
+              {
+                "t": "tant que x < resultat :",
+                "d": 0
+              },
+              {
+                "t": "gauche()",
+                "d": 1
+              },
+              {
+                "t": "x = distance()",
+                "d": 1
+              }
+            ],
+            "learned": "Tu as découpé un gros problème en deux petits : chercher, puis retrouver.",
+            "hints": [
+              "Étape 1 : répéter 4 fois « gauche(), mesurer, garder le record ».",
+              "Après 4 virages, Bip regarde à nouveau comme au début et x contient cette distance.",
+              "Étape 2 : tant que x < resultat : gauche(), x = distance(). Puis avancer(x) et sauter()."
+            ],
+            "checks": [
+              "Mesure les directions",
+              "Garde la plus longue",
+              "Retrouve la direction",
+              "Rejoins la sortie"
+            ],
+            "sector": "Nébuleuse Dédale · Quatre directions"
+          },
+          "en": {
+            "concept": "Search, then find again",
+            "name": "Four directions",
+            "intro": "Four corridors start from Bip. The exit is hidden behind the trap, at the end of the longest one.",
+            "mission": "Measure the four directions and remember the greatest distance. Then turn until you find it again, move and jump!",
+            "conceptTitle": "Two steps",
+            "conceptText": "First, search for the best value. Then go round again until you land on it: while x < result, keep going.",
+            "example": [
+              {
+                "t": "while x < result:",
+                "d": 0
+              },
+              {
+                "t": "left()",
+                "d": 1
+              },
+              {
+                "t": "x = distance()",
+                "d": 1
+              }
+            ],
+            "learned": "You split one big problem into two small ones: search, then find again.",
+            "hints": [
+              "Step 1: repeat 4 times “left(), measure, keep the record”.",
+              "After 4 turns, Bip faces the same way as at the start and x holds that distance.",
+              "Step 2: while x < result: left(), x = distance(). Then forward(x) and jump()."
+            ],
+            "checks": [
+              "Measure the directions",
+              "Keep the longest",
+              "Find the direction again",
+              "Reach the exit"
+            ],
+            "sector": "Labyrinth Nebula · Four directions"
+          }
+        }
+      }
+    },
+    {
+      "slug": "a-carrefour",
+      "optimalBlocks": 12,
+      "maxBlocks": 14,
+      "definition": {
+        "map": [
+          "        .",
+          "........c",
+          "  .     .",
+          "  .     E",
+          "  .      ",
+          "  .      ",
+          "  .      ",
+          "  .      "
+        ],
+        "start": [
+          2,
+          6
+        ],
+        "palette": [
+          "left",
+          "right",
+          "jump",
+          "scan",
+          "keep",
+          "movex",
+          "mover",
+          "loopwhile",
+          "cond"
+        ],
+        "conds": [
+          "gtR",
+          "ltR"
+        ],
+        "worlds": [
+          {
+            "map": [
+              "        .",
+              "........c",
+              "  .     .",
+              "  .     E",
+              "  .      ",
+              "  .      ",
+              "  .      ",
+              "  .      "
+            ],
+            "start": [
+              2,
+              6
+            ],
+            "dir": 0,
+            "trapsAt": [
+              [
+                2,
+                2
+              ],
+              [
+                7,
+                1
+              ]
+            ]
+          },
+          {
+            "map": [
+              "     .c.E",
+              " .    .  ",
+              " .    .  ",
+              " .    .  ",
+              " .    .  ",
+              " .    .  ",
+              ".c.....  ",
+              "      .  ",
+              "      .  "
+            ],
+            "start": [
+              1,
+              2
+            ],
+            "dir": 0,
+            "trapsAt": [
+              [
+                1,
+                5
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                1
+              ]
+            ]
+          },
+          {
+            "map": [
+              "       .    ",
+              "........    ",
+              "       .    ",
+              "       .    ",
+              "       .    ",
+              "    ...c...E"
+            ],
+            "start": [
+              2,
+              1
+            ],
+            "dir": 3,
+            "trapsAt": [
+              [
+                6,
+                1
+              ],
+              [
+                7,
+                4
+              ]
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "06",
+        "color": "#FF8FD0",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "loopwhile"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "keep"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Meilleur choix",
+            "name": "Les carrefours",
+            "intro": "À chaque carrefour, le bon couloir est le plus long, et il finit par un piège à sauter. Au bout de l'autre : le vide ! Combien de carrefours ? Personne ne le sait !",
+            "mission": "À chaque carrefour : mesure à gauche, mesure à droite, prends le plus long, puis saute. Recommence jusqu'à la sortie.",
+            "conceptTitle": "Choisir à chaque étape",
+            "conceptText": "Un algorithme « glouton » prend la meilleure option à chaque étape, sans regarder plus loin. Simple, rapide, et souvent suffisant.",
+            "example": [
+              {
+                "t": "resultat = x",
+                "d": 0
+              },
+              {
+                "t": "# regarde de l'autre côté",
+                "d": 0
+              },
+              {
+                "t": "si x < resultat :",
+                "d": 0
+              },
+              {
+                "t": "# reviens",
+                "d": 1
+              }
+            ],
+            "learned": "Tu as écrit un algorithme glouton, comme ceux qui guident certains GPS.",
+            "hints": [
+              "Mesure à gauche et garde la distance dans resultat.",
+              "Deux fois droite() : Bip regarde de l'autre côté. Mesure encore.",
+              "Tant que x < resultat : gauche(), x = distance(). Bip retrouve tout seul le bon côté, puis avancer(x) et sauter()."
+            ],
+            "checks": [
+              "Répète jusqu'à la sortie",
+              "Retiens une mesure",
+              "Rejoins la sortie"
+            ],
+            "sector": "Nébuleuse Dédale · Les carrefours"
+          },
+          "en": {
+            "concept": "Best choice",
+            "name": "The crossroads",
+            "intro": "At each crossroads, the right corridor is the longest one, and it ends with a trap to jump over. At the end of the other: the void! How many crossroads? Nobody knows!",
+            "mission": "At each crossroads: measure on the left, measure on the right, take the longest, then jump. Repeat until the exit.",
+            "conceptTitle": "Choosing at every step",
+            "conceptText": "A “greedy” algorithm takes the best option at each step, without looking further. Simple, fast, and often good enough.",
+            "example": [
+              {
+                "t": "result = x",
+                "d": 0
+              },
+              {
+                "t": "# look the other way",
+                "d": 0
+              },
+              {
+                "t": "if x < result:",
+                "d": 0
+              },
+              {
+                "t": "# come back",
+                "d": 1
+              }
+            ],
+            "learned": "You wrote a greedy algorithm, like the ones that guide some GPS devices.",
+            "hints": [
+              "Measure on the left and keep the distance in result.",
+              "right() twice: Bip faces the other side. Measure again.",
+              "While x < result: left(), x = distance(). Bip finds the right side by itself, then forward(x) and jump()."
+            ],
+            "checks": [
+              "Repeat until the exit",
+              "Remember a measurement",
+              "Reach the exit"
+            ],
+            "sector": "Labyrinth Nebula · The crossroads"
+          }
+        }
+      }
+    },
+    {
+      "slug": "a-coeur",
+      "optimalBlocks": 13,
+      "maxBlocks": 15,
+      "definition": {
+        "map": [
+          "       E",
+          "       .",
+          ".......c",
+          "   .   .",
+          "   .   .",
+          "   .    ",
+          "   .    ",
+          "   .    ",
+          "   .    ",
+          "   .    "
+        ],
+        "start": [
+          3,
+          7
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "jump",
+          "scan",
+          "keep",
+          "movex",
+          "mover",
+          "loopwhile",
+          "cond",
+          "func",
+          "call"
+        ],
+        "conds": [
+          "gtR",
+          "ltR",
+          "trapA",
+          "clearA"
+        ],
+        "worlds": [
+          {
+            "map": [
+              "       E",
+              "       .",
+              ".......c",
+              "   .   .",
+              "   .   .",
+              "   .    ",
+              "   .    ",
+              "   .    ",
+              "   .    ",
+              "   .    "
+            ],
+            "start": [
+              3,
+              7
+            ],
+            "dir": 0,
+            "trapsAt": [
+              [
+                3,
+                3
+              ],
+              [
+                3,
+                9
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                7,
+                4
+              ]
+            ]
+          },
+          {
+            "map": [
+              "  .  ..c..E",
+              "  .    .   ",
+              "  .    .   ",
+              "  .    .   ",
+              "..c.....   ",
+              "       .   ",
+              "       .   ",
+              "       .   "
+            ],
+            "start": [
+              2,
+              2
+            ],
+            "dir": 0,
+            "trapsAt": [
+              [
+                6,
+                4
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                7,
+                7
+              ],
+              [
+                5,
+                0
+              ]
+            ]
+          },
+          {
+            "map": [
+              "        .       ",
+              "        .      E",
+              "........c      .",
+              "        .      .",
+              "     ..........c"
+            ],
+            "start": [
+              3,
+              2
+            ],
+            "dir": 3,
+            "trapsAt": [
+              [
+                7,
+                2
+              ],
+              [
+                14,
+                4
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                8,
+                0
+              ],
+              [
+                5,
+                4
+              ]
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "07",
+        "color": "#B6F36B",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "loopwhile"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "keep"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "cond"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "jump"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Grand final",
+            "name": "Le cœur du dédale",
+            "intro": "Les carrefours sont de retour, mais seuls certains bons couloirs finissent par un piège. Et derrière les pièges des culs-de-sac, il n'y a rien du tout !",
+            "mission": "Prends toujours le couloir le plus long. Au bout, s'il y a un piège, saute par-dessus pour atteindre le carrefour suivant.",
+            "conceptTitle": "Combiner ses outils",
+            "conceptText": "Un grand programme, c'est plusieurs petits : choisir, avancer, réagir. Teste chaque morceau, puis assemble-les.",
+            "example": [
+              {
+                "t": "# 1. choisir le côté",
+                "d": 0
+              },
+              {
+                "t": "# 2. avancer",
+                "d": 0
+              },
+              {
+                "t": "si devant == \"piège\" :",
+                "d": 0
+              },
+              {
+                "t": "sauter()",
+                "d": 1
+              }
+            ],
+            "learned": "Chercher, comparer, choisir, réagir : tu penses comme un vrai concepteur d'algorithmes !",
+            "hints": [
+              "Reprends ton programme des carrefours : il ne manque presque rien.",
+              "distance() s'arrête juste avant un piège : avancer(x) est donc sans danger.",
+              "Après avancer(x) : si devant est un piège, sauter()."
+            ],
+            "checks": [
+              "Répète jusqu'à la sortie",
+              "Retiens une mesure",
+              "Réagis aux pièges",
+              "Saute",
+              "Rejoins la sortie"
+            ],
+            "sector": "Nébuleuse Dédale · Le cœur du dédale"
+          },
+          "en": {
+            "concept": "Grand finale",
+            "name": "The heart of the labyrinth",
+            "intro": "The crossroads are back, but only some of the right corridors end with a trap. And behind the traps of the dead ends, there is nothing at all!",
+            "mission": "Always take the longest corridor. At the end, if there is a trap, jump over it to reach the next crossroads.",
+            "conceptTitle": "Combining your tools",
+            "conceptText": "A big program is several small ones: choose, move, react. Test each part, then put them together.",
+            "example": [
+              {
+                "t": "# 1. choose the side",
+                "d": 0
+              },
+              {
+                "t": "# 2. move",
+                "d": 0
+              },
+              {
+                "t": "if ahead == \"trap\":",
+                "d": 0
+              },
+              {
+                "t": "jump()",
+                "d": 1
+              }
+            ],
+            "learned": "Search, compare, choose, react: you think like a real algorithm designer!",
+            "hints": [
+              "Start from your crossroads program: almost nothing is missing.",
+              "distance() stops right before a trap: so forward(x) is safe.",
+              "After forward(x): if there is a trap ahead, jump()."
+            ],
+            "checks": [
+              "Repeat until the exit",
+              "Remember a measurement",
+              "React to traps",
+              "Jump",
+              "Reach the exit"
+            ],
+            "sector": "Labyrinth Nebula · The heart of the labyrinth"
+          }
+        }
+      }
+    }
+  ]
+}

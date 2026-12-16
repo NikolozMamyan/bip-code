@@ -370,6 +370,7 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .stage-tags .pill, .m-stage-tags .pill, .pill-count { display: inline-flex; align-items: center; gap: 5px; }
 .app-game:not(.focus) .stage-tags .obj-pill { display: none; }
 .controls { gap: 8px; }
+.controls .spacer { flex: 1 1 0; min-width: 0; margin: 0 -8px 0 0; }
 .controls .btn-sec.only { width: 54px; padding: 0; justify-content: center; }
 .controls .speed-btn { min-width: 34px; padding: 0 5px; }
 .program-head .tool-btn.btn-clear { padding: 0 8px; color: #F3F1FF; }
@@ -396,3 +397,14 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .win-actions .win-act, .m-app .win-actions .win-act { width: auto; min-width: 58px; min-height: 52px; padding: 4px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; border-radius: 14px; background: #2A2568; color: #F3F1FF; font-size: 11px; font-weight: 600; }
 .win-actions .btn-next, .m-app .win-actions .btn-next { flex: 1 1 130px; width: auto; justify-content: center; padding-inline: 10px; }
 :is(.win-act, .guest-nudge):focus-visible { outline: 3px solid #B6F36B; outline-offset: 2px; }
+
+/* Calculs et comparaisons (Observatoire Zénith, Nébuleuse Dédale) */
+.op-btn { min-width: 32px; justify-content: center; background: #FFF6DC; color: #16123A; font-size: 16px; }
+.pal-label { overflow-wrap: anywhere; }
+/* Les étiquettes de la scène laissent la place au compteur de blocs */
+.scene .stage-tags { max-width: calc(100% - 170px); }
+.scene .stage-tags .pill { flex-shrink: 0; }
+.scene .stage-tags .pill-sector { display: block; flex: 0 1 auto; min-width: 0; }
+:is(.demo-calc, .demo-setr, .demo-addr, .demo-inc, .demo-keep) .d-box-val { padding: 0 6px; animation: d-val 3.6s ease-in-out infinite; }
+.demo-mover .d-bip { animation: d-move 3.6s ease-in-out infinite; }
+:is(.demo-scan, .demo-c-gtN, .demo-c-ltN, .demo-c-eqN, .demo-c-gtR, .demo-c-ltR) .d-bubble { animation: d-bubble 3.6s ease-in-out infinite; }

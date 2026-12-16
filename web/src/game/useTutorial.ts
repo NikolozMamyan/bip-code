@@ -9,14 +9,14 @@ import { useTrans } from '../i18n/useTrans'
 import { SPEEDS } from './blocks'
 import { readDrafts, writeDraft } from './drafts'
 import { checkRule, countBlocks, programCost, simulate, starsFor, worldDef } from './engine'
-import { blockText, edit, findNode, lineMap, listFor, moveNode, newBlock, removeNode, withIds } from './program'
+import { blockText, edit, findNode, lineMap, listFor, loopConds, moveNode, newBlock, removeNode, setCond, withIds } from './program'
 import type { ProgramActions } from './ProgramEditor'
 import type { BipMood } from '../hub/BipFigure'
 import { toPython } from './python'
 import { play } from './sfx'
 import type { SaveState, SayKind } from './StageOverlay'
 import { levelOpen, resumePoint, type TrackId } from './tracks'
-import type { Block, BlockKind, Frame, Program, Target } from './types'
+import type { Block, BlockKind, CalcOp, Frame, Program, Target } from './types'
 import { useAdventure } from './useAdventure'
 
 /**
@@ -71,6 +71,7 @@ const NO_HISTORY: { past: Program[]; future: Program[] } = { past: [], future: [
 const UNDO_MAX = 50
 /** repère de la liste dans l'historique des valeurs */
 const LIST = '[]'
+const OPS: CalcOp[] = ['+', '-', '*', '//']
 const IDLE: RunState = { frames: null, log: [], fi: 0, running: false, outcome: null, failTitle: null, msg: null, partialW: 0 }
 
 function finish(r: RunState, p: Pending | null): RunState {
@@ -97,7 +98,7 @@ function advance(r: RunState, p: Pending | null, stops?: Set<string>): RunState 
 }
 
 /** Échecs pour lesquels Bip a une question dédiée (sinon : question générale). */
-const COACH_FAILS = ['wall', 'doorClosed', 'void', 'pit', 'trap', 'infinite', 'jumpWall', 'noDoor', 'noVar', 'wrongCode', 'missingCrystals', 'notOnExit', 'emptyMsg', 'tooManyMsg', 'laser', 'drone', 'noGear', 'noDrone', 'noFunc', 'noList', 'noX', 'badIndex', 'wrongKey']
+const COACH_FAILS = ['wall', 'doorClosed', 'void', 'pit', 'trap', 'infinite', 'jumpWall', 'noDoor', 'noVar', 'wrongCode', 'missingCrystals', 'notOnExit', 'emptyMsg', 'tooManyMsg', 'laser', 'drone', 'noGear', 'noDrone', 'noFunc', 'noList', 'noX', 'badIndex', 'wrongKey', 'noResult', 'tooBig']
 const pick = (n: number) => Math.floor(Math.random() * n)
 
 /** Ce que Bip dit après un échec : il pose une question pour faire réfléchir, sans donner la solution. */
@@ -377,6 +378,8 @@ export function useTutorial(session?: PuzzleSession) {
     bump: (id, delta) => update(id, (b) => {
       // Les cases d'une liste se comptent à partir de 0
       if (b.k === 'item') b.v = Math.max(0, Math.min(8, (b.v ?? 0) + delta))
+      else if (b.k === 'setr') b.v = Math.max(0, Math.min(9, (b.v ?? 0) + delta))
+      else if (b.k === 'cond' || b.k === 'loopwhile') b.n = Math.max(0, Math.min(9, (b.n ?? 0) + delta))
       else b.n = Math.max(1, Math.min(9, (b.n ?? 1) + delta))
     }),
     setList: (id, l) => update(id, (b) => { b.l = l }),
@@ -386,8 +389,9 @@ export function useTutorial(session?: PuzzleSession) {
     },
     cycle: (id) =>
       update(id, (b) => {
-        const opts = b.k === 'loopwhile' ? (['notArr'] as const) : def?.conds ?? []
-        b.c = opts[(opts.indexOf(b.c as never) + 1) % opts.length]
+        if (b.k === 'calc') { b.op = OPS[(OPS.indexOf(b.op ?? '+') + 1) % OPS.length]; return }
+        const opts = b.k === 'loopwhile' ? loopConds(def?.conds ?? []) : def?.conds ?? []
+        setCond(b, opts[(opts.indexOf(b.c as never) + 1) % opts.length])
       }),
     setTarget: (t) => { if (!run.running) setTargets((all) => ({ ...all, [slug]: t })) },
     clear: () => editProg((d) => { d.splice(0, d.length); return null }),
@@ -531,7 +535,7 @@ export function useTutorial(session?: PuzzleSession) {
     })
     return m
   }, [run.frames, run.fi])
-  const box = (tag: string, kind: string) => ([name, val]: [string, string | number]) => ({ name, val: String(val), tag, kind, before: (trace[name] ?? []).slice(-6, -1) })
+  const box = (tag: string, kind: string) => ([name, val]: [string, string | number]) => ({ name: name === 'result' ? t('code.resultName') : name, val: String(val), tag, kind, before: (trace[name] ?? []).slice(-6, -1) })
   const mem = frame
     ? [...(frame.list ? [{ ...box('#FFD25E', 'game.kindList')([LIST, `[${frame.list.join(', ')}]`]), name: t('code.listName') }] : []), ...Object.entries(frame.vars).map(box('#FFD25E', 'game.kindVariable')), ...Object.entries(frame.loops).map(box('#B9A6FF', 'game.kindLoop'))]
     : []

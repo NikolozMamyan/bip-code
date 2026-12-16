@@ -205,11 +205,76 @@ test('création → vérification → bibliothèque → partie d\'un autre joueu
   await player.see('.ui-tabs')
 })
 
+/** Finit tous les mondes d'avant, sans les jouer. */
+const finish = (...tracks) => sql(`INSERT INTO level_progress (user_id, level_id, stars, best_block_count, best_program, completions, first_completed_at, updated_at) SELECT (SELECT MAX(id) FROM user), id, 1, 9, '[]', 1, NOW(), NOW() FROM level WHERE track IN (${tracks.map((x) => `'${x}'`).join(',')})`)
+
+/** Joue des missions à la suite, en Python tapé, depuis la première affichée. */
+async function winInPython(p, missions) {
+  for (const [i, [name, code]] of missions.entries()) {
+    if (i) await p.click('.win-actions .btn-next')
+    await p.see('.card-intro h1', name)
+    await ready(p)
+    if (!(await p.has('.py-input'))) await p.click('.view-switch button', 'Python')
+    await p.fill('.py-input', code)
+    await p.see('.py-status', t('py.ok'))
+    await run(p)
+  }
+}
+
+test('Observatoire Zénith : calculs et comparaisons, en blocs puis en Python', async () => {
+  const p = await guest()
+  await p.see('.home-play')
+  finish('tutorial', 'world1', 'world2', 'echo', 'cargo')
+  await p.open('/#play')
+  await winInPython(p, [['Le télémètre', 'x = distance()\nforward(x)\nturn_left()\nx = distance()\nforward(x)']])
+  // Deuxième mission en blocs : le signe du calcul se change au toucher
+  await p.click('.win-actions .btn-next')
+  await p.see('.card-intro h1', 'Une case de moins')
+  await ready(p)
+  await p.click('.view-switch button', t('program.viewBlocks'))
+  for (const k of ['scan', 'calc', 'movex', 'left', 'scan', 'movex']) await p.click(`.palette [data-block="${k}"]`)
+  await p.click('.op-btn', '+')
+  await p.see('.op-btn', '-')
+  await run(p)
+  await p.see('.win-badge', t('badges.math.name'))
+  await p.click('.win-actions .btn-next')
+  await winInPython(p, [
+    ['Toujours le double', 'x = distance()\nfor i in range(3):\n    forward(x)\n    turn_left()\n    x = x * 2'],
+    ['À mi-chemin', 'x = distance()\nx = x // 2\nforward(x)\nturn_left()\nx = distance()\nforward(x)'],
+    ['Assez long ?', 'x = distance()\nif x < 3:\n    turn_left()\n    x = distance()\nforward(x)'],
+    ["L'escalier de la tour", 'x = distance()\nturn_right()\nwhile x > 0:\n    forward(1)\n    turn_left()\n    forward(1)\n    turn_right()\n    x = x - 1\nforward(2)'],
+    ['Le total', 'result = 0\nfor i in range(3):\n    x = distance()\n    forward(x)\n    result = result + x\n    turn_left()\nforward(result)\nturn_left()\nforward(1)'],
+    ['Le grand miroir', 'while not arrived():\n    x = distance()\n    if x > 1:\n        x = x - 1\n        forward(x)\n        turn_left()\n    else:\n        turn_right()'],
+  ])
+  await p.see('.win-badge', t('badges.zenith.name'))
+})
+
+test('Nébuleuse Dédale : compter, chercher le meilleur, choisir', async () => {
+  const p = await guest()
+  await p.see('.home-play')
+  finish('tutorial', 'world1', 'world2', 'echo', 'cargo', 'zenith')
+  await p.open('/#play')
+  const best = (start, sign) => `numbers = read_list()\nresult = ${start}\nfor x in numbers:\n    if x ${sign} result:\n        result = x\nforward(result)\n`
+  const choose = '    turn_left()\n    x = distance()\n    result = x\n    turn_right()\n    turn_right()\n    x = distance()\n    while x < result:\n        turn_left()\n        x = distance()\n    forward(x)\n'
+  await winInPython(p, [
+    ['Les balises 7', 'numbers = read_list()\nresult = 0\nfor x in numbers:\n    if x == 7:\n        result = result + 1\nforward(result)\nturn_left()\nforward(2)'],
+    ['Le plus grand', `${best(0, '>')}turn_left()\nforward(2)`],
+    ['Le plus court', `${best(9, '<')}turn_right()\nforward(2)`],
+    ['La spirale', 'x = distance()\nwhile x > 0:\n    forward(x)\n    turn_left()\n    x = x // 2'],
+    ['Quatre directions', 'result = 0\nfor i in range(4):\n    turn_left()\n    x = distance()\n    if x > result:\n        result = x\nwhile x < result:\n    turn_left()\n    x = distance()\nforward(x)\njump()'],
+    ['Les carrefours', `while not arrived():\n${choose}    jump()`],
+    ['Le cœur du dédale', `while not arrived():\n${choose}    if ahead() == "trap":\n        jump()`],
+  ])
+  await p.see('.win-badge', t('badges.dedale.name'))
+  await p.open('/#certificates')
+  await p.see('.cert-title', t('badges.choices.name'))
+})
+
 test('Comète Cargo : les 7 missions, en blocs puis en Python, le badge et le certificat', async () => {
   const p = await guest()
   await p.see('.home-play')
   // Les mondes d'avant sont déjà finis
-  sql("INSERT INTO level_progress (user_id, level_id, stars, best_block_count, best_program, completions, first_completed_at, updated_at) SELECT (SELECT MAX(id) FROM user), id, 1, 9, '[]', 1, NOW(), NOW() FROM level WHERE track <> 'cargo'")
+  finish('tutorial', 'world1', 'world2', 'echo')
   await p.open('/#play')
   await p.see('.card-intro h1', 'La première liste')
   await ready(p)
@@ -219,22 +284,15 @@ test('Comète Cargo : les 7 missions, en blocs puis en Python, le badge et le ce
   await run(p)
   assert.match(await p.text('.mem-list'), /nombres\s*\[3, 1, 4\]/)
 
-  for (const [name, code] of [
+  await p.click('.win-actions .btn-next')
+  await winInPython(p, [
     ['Le message du cargo', 'numbers = read_list()\nfor x in numbers:\n    forward(x)\n    jump()'],
     ['La bonne case', 'numbers = read_list()\nx = numbers[2]\nforward(x)\nturn_left()\nx = numbers[0]\nforward(x)'],
     ['Le nombre manquant', 'numbers = read_list()\nnumbers.append(4)\nfor x in numbers:\n    forward(x)\n    turn_right()\n    forward(2)\n    turn_left()'],
     ["Le message à l'envers", 'numbers = read_list()\nnumbers.reverse()\nfor x in numbers:\n    forward(x)\n    jump()'],
     ['La bonne clé', 'forward(2)\nnumbers = read_list()\nfor x in numbers:\n    if fits_door(x):\n        open_door(x)\nforward(4)'],
     ['Le cœur du cargo', 'numbers = read_list()\nnumbers.append(2)\nnumbers.reverse()\nfor x in numbers:\n    forward(x)\n    if ahead() == "trap":\n        jump()\n    else:\n        turn_left()'],
-  ]) {
-    await p.click('.win-actions .btn-next')
-    await p.see('.card-intro h1', name)
-    await ready(p)
-    if (!(await p.has('.py-input'))) await p.click('.view-switch button', 'Python')
-    await p.fill('.py-input', code)
-    await p.see('.py-status', t('py.ok'))
-    await run(p)
-  }
+  ])
   await p.see('.win-badge', t('badges.cargo.name'))
   await p.open('/#certificates')
   await p.see('.cert-title', t('badges.lists.name'))

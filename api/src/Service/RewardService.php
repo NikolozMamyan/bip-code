@@ -95,7 +95,7 @@ final class RewardService
         return array_keys(array_filter([
             'loop' => isset($kinds['repeat']) || isset($kinds['loopwhile']) || isset($kinds['foreach']),
             'cond' => isset($kinds['cond']),
-            'var' => isset($kinds['setvar']) || isset($kinds['read']),
+            'var' => (bool) array_intersect_key($kinds, array_flip(['setvar', 'read', 'calc', 'setr'])),
             'multi' => \count($definition['worlds'] ?? []) > 1,
             'perfect' => $stars === 3,
             'limited' => $maxBlocks !== null,

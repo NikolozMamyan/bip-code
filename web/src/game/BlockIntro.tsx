@@ -7,7 +7,7 @@ import { play } from './sfx'
 
 type Cell = '' | 'trap' | 'door' | 'term' | 'wall' | 'exit' | 'gear'
 /** Mini-scène animée de chaque bloc : cases, position de départ de Bip, éléments en plus. */
-const SCENES: Record<string, { cells: Cell[]; bip: number; box?: boolean; list?: string; light?: boolean; bubble?: string; beam?: boolean; drone?: boolean; rocket?: boolean }> = {
+const SCENES: Record<string, { cells: Cell[]; bip: number; box?: boolean; list?: string; name?: 'x' | 'result'; light?: boolean; bubble?: string; beam?: boolean; drone?: boolean; rocket?: boolean }> = {
   move: { cells: ['', '', '', 'exit'], bip: 0 },
   left: { cells: ['', '', '', ''], bip: 1 },
   right: { cells: ['', '', '', ''], bip: 1 },
@@ -35,6 +35,18 @@ const SCENES: Record<string, { cells: Cell[]; bip: number; box?: boolean; list?:
   movex: { cells: ['', '', '', 'exit'], bip: 0 },
   openx: { cells: ['', '', 'door', 'exit'], bip: 1 },
   'c:fitX': { cells: ['', '', 'door', ''], bip: 1, bubble: '?' },
+  scan: { cells: ['', '', '', 'wall'], bip: 0, bubble: '2' },
+  calc: { cells: ['', '', '', ''], bip: 3, list: '4 − 1', name: 'x' },
+  setr: { cells: ['', '', '', ''], bip: 3, list: '0', name: 'result' },
+  addr: { cells: ['', '', '', ''], bip: 3, list: '3 + x', name: 'result' },
+  inc: { cells: ['', '', '', ''], bip: 3, list: '2 + 1', name: 'result' },
+  keep: { cells: ['', '', '', ''], bip: 3, list: 'x', name: 'result' },
+  mover: { cells: ['', '', '', 'exit'], bip: 0 },
+  'c:gtN': { cells: ['', '', '', ''], bip: 1, bubble: '>' },
+  'c:ltN': { cells: ['', '', '', ''], bip: 1, bubble: '<' },
+  'c:eqN': { cells: ['', '', '', ''], bip: 1, bubble: '=' },
+  'c:gtR': { cells: ['', '', '', ''], bip: 1, bubble: '>' },
+  'c:ltR': { cells: ['', '', '', ''], bip: 1, bubble: '<' },
   'c:laserA': { cells: ['', '', '', 'exit'], bip: 0, beam: true, bubble: '!' },
   'c:droneA': { cells: ['', '', '', ''], bip: 0, drone: true, bubble: '!' },
 }
@@ -55,7 +67,7 @@ export function BlockDemo({ id }: { id: string }) {
       )}
       {s.list && (
         <span className="d-box">
-          <span className="d-box-label">{t('code.listName')}</span>
+          <span className="d-box-label">{s.name === 'x' ? 'x' : t(s.name ? 'code.resultName' : 'code.listName')}</span>
           <span className="d-box-val">{s.list}</span>
         </span>
       )}
@@ -114,7 +126,7 @@ export function BlockIntro({ items, onClose }: { items: string[]; onClose: () =>
     <div className="intro-backdrop" role="dialog" aria-modal="true" aria-labelledby="intro-title">
       <div className="intro-card pop" key={id}>
         <span className="intro-kicker">{t(isCond ? 'intro.newCond' : 'intro.newBlock')}</span>
-        <h2 id="intro-title" className="intro-title">{isCond ? t(`code.cond.${id.slice(2)}`) : t(`blocks.${id}.label`)}</h2>
+        <h2 id="intro-title" className="intro-title">{isCond ? t(`code.cond.${id.slice(2)}`, { n: 3 }) : t(`blocks.${id}.label`)}</h2>
         <BlockDemo id={id} />
         <p className="intro-text">{t(`intro.${id}.text`)}</p>
         <pre className="intro-code"><code>{t(`intro.${id}.code`)}</code></pre>

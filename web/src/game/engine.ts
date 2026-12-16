@@ -1,5 +1,5 @@
 import { msg, type Msg, type Params } from '../i18n/i18n'
-import type { Block, CellType, CheckRule, CondKey, Drone, Frame, Fx, LevelDefinition, Program, SimResult, Turret, World } from './types'
+import type { Block, CellType, CheckRule, Drone, Frame, Fx, LevelDefinition, Program, SimResult, Turret, World } from './types'
 
 /**
  * Simulateur côté client : produit les images (frames) de l'animation.
@@ -12,6 +12,8 @@ import type { Block, CellType, CheckRule, CondKey, Drone, Frame, Fx, LevelDefini
 
 export const DIRS: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]]
 const MAX_STEPS = 300
+/** x et result restent entre -MAX_VALUE et MAX_VALUE. */
+const MAX_VALUE = 999
 const DEFAULT_PATTERN = '-~*'
 /** Portée de l'éclair de zapper() (et du détecteur « drone en vue »). */
 export const ZAP_RANGE = 3
@@ -97,7 +99,7 @@ class SimEnd {
   }
 }
 
-const condMsg = (c: CondKey | undefined) => msg(`code.cond.${c ?? 'notArr'}`)
+const condMsg = (b: Block) => msg(`code.cond.${b.c ?? 'notArr'}`, { n: b.n ?? 0 })
 const boolMsg = (b: boolean) => msg(b ? 'common.true' : 'common.false')
 
 /** Définition telle que jouée dans un tirage : il peut avoir sa propre carte et sa propre orientation de départ. */
@@ -219,8 +221,8 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
     danger(id)
   }
 
-  function cond(c: CondKey | undefined): boolean {
-    switch (c) {
+  function cond(b: Block): boolean {
+    switch (b.c) {
       case 'sigG': return w.signal === 'vert'
       case 'sigR': return w.signal === 'rouge'
       case 'trapA': return front() === 'trap'
@@ -230,6 +232,11 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
       case 'laserA': return inBeam(...ahead(), (st) => st !== '-')
       case 'droneA': return droneInSight() !== null
       case 'fitX': return front() === 'door' && s.vars.x === doorCode
+      case 'gtN': return needX(b.id) > (b.n ?? 0)
+      case 'ltN': return needX(b.id) < (b.n ?? 0)
+      case 'eqN': return needX(b.id) === (b.n ?? 0)
+      case 'gtR': return needX(b.id) > needResult(b.id)
+      case 'ltR': return needX(b.id) < needResult(b.id)
       default: return false
     }
   }
@@ -250,6 +257,21 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
   function needX(id: string): number {
     if (!('x' in s.vars)) { snap(id, 'bump', say('whichX')); fail('noX') }
     return s.vars.x
+  }
+  function needResult(id: string): number {
+    if (!('result' in s.vars)) { snap(id, 'bump', say('whichResult')); fail('noResult') }
+    return s.vars.result
+  }
+  function store(id: string, name: 'x' | 'result', v: number, what: string) {
+    if (Math.abs(v) > MAX_VALUE) { snap(id, 'bump', say('tooBig')); fail('tooBig', { max: MAX_VALUE }) }
+    s.vars[name] = v; pass(id); snap(id, '', say(what, { v }))
+  }
+  /** Cases libres devant Bip, jusqu'au premier obstacle : mur, porte fermée, piège ou vide. */
+  function distance(): number {
+    for (let k = 1; ; k++) {
+      const c = at(s.x + DIRS[s.dir][0] * k, s.y + DIRS[s.dir][1] * k)
+      if (isSolid(c) || (c === 'door' && !s.door) || c === 'void' || c === 'pit' || c === 'trap') return k - 1
+    }
   }
   function forward(id: string, n: number) {
     log.push(msg('code.move', { n }))
@@ -331,6 +353,31 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
       case 'movex':
         forward(b.id, needX(b.id))
         break
+      case 'mover':
+        forward(b.id, needResult(b.id))
+        break
+      case 'scan':
+        log.push(msg('code.scan')); store(b.id, 'x', distance(), 'scan')
+        break
+      case 'calc': {
+        const n = b.n ?? 1
+        log.push(msg('code.calc', { op: b.op ?? '+', n }))
+        const x = needX(b.id)
+        store(b.id, 'x', b.op === '-' ? x - n : b.op === '*' ? x * n : b.op === '//' ? Math.floor(x / n) : x + n, 'calc')
+        break
+      }
+      case 'setr':
+        log.push(msg('code.setr', { v: b.v ?? 0 })); store(b.id, 'result', b.v ?? 0, 'result')
+        break
+      case 'keep':
+        log.push(msg('code.keep')); store(b.id, 'result', needX(b.id), 'result')
+        break
+      case 'addr':
+        log.push(msg('code.addr')); store(b.id, 'result', needResult(b.id) + needX(b.id), 'result')
+        break
+      case 'inc':
+        log.push(msg('code.inc')); store(b.id, 'result', needResult(b.id) + 1, 'result')
+        break
       case 'foreach': {
         // La boucle suit la liste de départ, même si « numbers » désigne ensuite une autre liste ; elle voit les ajouts
         const list = numbers(b.id)
@@ -394,9 +441,9 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
         run(helper!)
         break
       case 'cond': {
-        const ok = cond(b.c)
-        log.push(msg('sim.log.cond', { code: msg('code.if', { cond: condMsg(b.c) }), result: boolMsg(ok) }))
-        snap(b.id, '', say('condResult', { cond: condMsg(b.c), result: boolMsg(ok) }))
+        const ok = cond(b)
+        log.push(msg('sim.log.cond', { code: msg('code.if', { cond: condMsg(b) }), result: boolMsg(ok) }))
+        snap(b.id, '', say('condResult', { cond: condMsg(b), result: boolMsg(ok) }))
         run((ok ? b.then : b.other) ?? [])
         break
       }
@@ -404,8 +451,8 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
         let n = 0
         for (;;) {
           tick()
-          const go = cond(b.c)
-          log.push(msg('sim.log.cond', { code: msg('code.while', { cond: condMsg(b.c) }), result: boolMsg(go) }))
+          const go = cond(b)
+          log.push(msg('sim.log.cond', { code: msg('code.while', { cond: condMsg(b) }), result: boolMsg(go) }))
           if (!go) { snap(b.id, '', say('loopExit')); break }
           n++
           s.loops.passage = n

@@ -45,6 +45,13 @@ export const BLOCKS: Record<BlockKind, BlockDef> = {
   foreach: { cat: 'loop', ics: 'M3 4h18v6H3zM9 4v6M15 4v6M5 15a7 5 0 0 0 13 2M18 13v4h-4', icf: '' },
   movex: { cat: 'move', ics: 'M3 12h11M10 8l4 4-4 4M17 10l4 5M21 10l-4 5', icf: '' },
   openx: { cat: 'action', ics: 'M3 15a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M9.8 12.2L18 4M14.500 7.500l2.500 2.500M17 15l4 5M21 15l-4 5', icf: '' },
+  scan: { cat: 'variable', ics: 'M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4', icf: '' },
+  calc: { cat: 'variable', ics: 'M4 8h6M7 5v6M14 8h6M5 15l4 4M9 15l-4 4M14 17h6M17 14.5h.01M17 19.5h.01', icf: '' },
+  setr: { cat: 'variable', ics: 'M5 4h14v16H5zM9 9h6M9 13h6', icf: '' },
+  addr: { cat: 'variable', ics: 'M5 4h14v16H5zM12 8.5v7M8.5 12h7', icf: '' },
+  inc: { cat: 'variable', ics: 'M5 4v16M9.5 4v16M14 4v16M18.5 4v16M3 17L21 7', icf: '' },
+  keep: { cat: 'variable', ics: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4', icf: '' },
+  mover: { cat: 'move', ics: 'M3 12h11M10 8l4 4-4 4M18 5h3v14h-3', icf: '' },
   cond: { cat: 'cond', ics: 'M12 21v-8M12 13L6 7M12 13l6-6M6 7h4M6 7v4M18 7h-4M18 7v4', icf: '' },
 }
 
