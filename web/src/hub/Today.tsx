@@ -2,32 +2,39 @@ import { useState } from 'react'
 import { useTrans } from '../i18n/useTrans'
 import type { Progression } from '../api/types'
 import { useDaily, useReview } from './useProfile'
-import { goTo } from './useScreen'
+import { goTo, type Screen } from './useScreen'
+import { play } from '../game/sfx'
 import { Icon } from './ui'
 
 const MODES = [['daily', 'daily'], ['infinite', 'infinite'], ['arena', 'arena'], ['creator', 'creator'], ['lab', 'lab'], ['ship', 'home'], ['review', 'review']] as const
 
-/** Les modes de jeu : une icône et un mot chacun. La pastille compte ce qui attend : défis du jour, missions à revoir. */
-export function HomeModes({ features }: { features: Record<string, boolean> | undefined }) {
+/** Les modes de jeu : une icône et un mot chacun. La pastille compte ce qui attend : défis du jour, missions à revoir.
+ * @param missing missions encore à réussir avant l'ouverture des modes ; au-dessus de 0, ils sont montrés sous cadenas */
+export function HomeModes({ features, missing }: { features: Record<string, boolean> | undefined; missing: number }) {
   const { t } = useTrans()
-  const { data } = useDaily()
-  const { data: review } = useReview(!!features?.review)
+  const locked = missing > 0
+  const { data } = useDaily(!locked)
+  const { data: review } = useReview(!locked && !!features?.review)
   const waiting: Record<string, number> = { daily: data?.challenges.filter((c) => !c.done).length ?? 0, review: review?.items.length ?? 0 }
+  const open = (id: Screen) => (locked ? play('locked') : goTo(id))
   return (
-    <nav className="mode-grid" aria-label={t('hub.modes')}>
-      <button className="tap mode m-map" title={t('map.homeText')} onClick={() => goTo('map')}>
+    <>
+    {locked && <p className="modes-locked" id="modes-locked"><Icon name="lock" size={18} />{t('hub.modesLocked', { count: missing })}</p>}
+    <nav className={`mode-grid${locked ? ' locked' : ''}`} aria-label={t('hub.modes')} aria-describedby={locked ? 'modes-locked' : undefined}>
+      <button className="tap mode m-map" title={t('map.homeText')} aria-disabled={locked} onClick={() => open('map')}>
         <span className="mode-ico"><Icon name="galaxy" size={30} /></span><b>{t('map.short')}</b>
       </button>
       {MODES.filter(([, flag]) => features?.[flag]).map(([id]) => (
-        <button key={id} className={`tap mode m-${id}`} title={id === 'daily' ? undefined : t(`${id}.homeText`)} onClick={() => goTo(id)}>
+        <button key={id} className={`tap mode m-${id}`} title={id === 'daily' ? undefined : t(`${id}.homeText`)} aria-disabled={locked} onClick={() => open(id)}>
           <span className="mode-ico">
             <Icon name={id === 'review' ? 'repeat' : id} size={30} />
-            {waiting[id] > 0 && <i className="mode-dot" role="img" aria-label={t(`${id}.left`, { count: waiting[id] })}>{waiting[id]}</i>}
+            {!locked && waiting[id] > 0 && <i className="mode-dot" role="img" aria-label={t(`${id}.left`, { count: waiting[id] })}>{waiting[id]}</i>}
           </span>
           <b>{t(`${id}.short`)}</b>
         </button>
       ))}
     </nav>
+    </>
   )
 }
 

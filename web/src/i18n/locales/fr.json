@@ -538,7 +538,9 @@
     "continue": "CONTINUER",
     "allDone": "Toutes les missions réussies : vise les 3 étoiles",
     "mine": "Mon espace",
-    "look": "Look"
+    "look": "Look",
+    "modesLocked_one": "Réussis encore {count} mission pour ouvrir ces modes",
+    "modesLocked_other": "Réussis {count} missions pour ouvrir ces modes"
   },
   "colors": {
     "lime": "Citron vert",

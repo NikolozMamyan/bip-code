@@ -97,6 +97,10 @@ test('une panne passagère ne fait pas perdre la partie d\'un invité', async ()
 
 test('invité → inscription → fusion d\'une autre partie', async () => {
   const p = await guest()
+  // Les autres modes se voient dès le début, fermés
+  await p.see('.modes-locked', t('hub.modesLocked_other', { count: 2 }))
+  await p.click('.mode.m-lab')
+  assert.equal(await p.eval(() => window.location.hash), '')
   await p.hash('play')
   await win(p, 'move:4')
   await p.hash('home')

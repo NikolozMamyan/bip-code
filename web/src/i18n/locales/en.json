@@ -538,7 +538,9 @@
     "continue": "CONTINUE",
     "allDone": "All missions cleared: go for 3 stars",
     "mine": "My space",
-    "look": "Look"
+    "look": "Look",
+    "modesLocked_one": "Finish {count} more mission to open these modes",
+    "modesLocked_other": "Finish {count} missions to open these modes"
   },
   "colors": {
     "lime": "Lime",

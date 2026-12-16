@@ -20,7 +20,7 @@ import { InviteDialog } from './InviteDialog'
 import { HomeBip } from './HomeBip'
 import { useEffect, useState, type CSSProperties } from 'react'
 
-/** Missions réussies avant de montrer les autres modes : un débutant ne voit d'abord que l'aventure. */
+/** Missions réussies avant d'ouvrir les autres modes : un débutant les voit sous cadenas et commence par l'aventure. */
 const MODES_AFTER = 2
 /** Attente maximale avant d'afficher l'accueil, même incomplet (ms). */
 const MAX_WAIT = 6000
@@ -97,10 +97,10 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
           {s && <span className="home-play-sub">{t('hub.missions', { done: s.levelsDone, total: s.levelsTotal })}</span>}
         </button>
 
-        {more && (
+        {s && (
           <div className="home-modes">
-            <HomeModes features={features} />
-            {progression && <WeekStrip p={progression} />}
+            <HomeModes features={features} missing={Math.max(0, MODES_AFTER - s.levelsDone)} />
+            {more && progression && <WeekStrip p={progression} />}
           </div>
         )}
 
