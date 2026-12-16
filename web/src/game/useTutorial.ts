@@ -11,6 +11,7 @@ import { readDrafts, writeDraft } from './drafts'
 import { checkRule, countBlocks, programCost, simulate, starsFor, worldDef } from './engine'
 import { blockText, edit, findNode, lineMap, listFor, loopConds, moveNode, newBlock, removeNode, setCond, withIds } from './program'
 import type { ProgramActions } from './ProgramEditor'
+import { goTo } from '../hub/useScreen'
 import type { BipMood } from '../hub/BipFigure'
 import { toPython } from './python'
 import { play } from './sfx'
@@ -135,8 +136,14 @@ function openingProgram(puzzle: Puzzle, userId: string): Program {
   return withIds(readDrafts(userId)[puzzle.slug] ?? puzzle.result?.program ?? puzzle.definition.starter ?? EMPTY)
 }
 
+/** Mission demandée par la carte ou la révision (#play/slug) ; `review` : on repart d'un programme vide. */
+export interface StartAt {
+  slug: string
+  review: boolean
+}
+
 /** @param session mission hors parcours ; l'écran est alors remonté (key) à chaque nouveau puzzle */
-export function useTutorial(session?: PuzzleSession) {
+export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
   const { user } = useAuth()
   const { t } = useTrans()
   const queryClient = useQueryClient()
@@ -171,6 +178,8 @@ export function useTutorial(session?: PuzzleSession) {
   /** dernière modification faite en Python (pour les statistiques) */
   const pythonRef = useRef(false)
   const initRef = useRef<string | null>(null)
+  /** mission demandée à l'ouverture, retenue même si l'adresse change ensuite */
+  const [asked] = useState(startAt)
   const submittedRef = useRef<Frame[] | null>(null)
   /** Réplique de Bip quand le joueur bloque (inactif ou échec) ; effacée dès qu'il modifie son programme. */
   const [coach, setCoach] = useState<Msg | null>(null)
@@ -187,17 +196,29 @@ export function useTutorial(session?: PuzzleSession) {
     if (initRef.current === key) {
       setProgs((prev) => {
         const next = { ...prev }
-        Object.entries(best).forEach(([slug, p]) => { if (!next[slug]?.length) next[slug] = p })
+        Object.entries(best).forEach(([slug, p]) => { if (!next[slug]?.length && !(asked?.review && slug === asked.slug)) next[slug] = p })
         return next
       })
       return
     }
     initRef.current = key
-    setProgs({ ...best, ...readDrafts(key) })
-    const at = resumePoint(tracks, allLevels, adventure.stars)
+    const opening = { ...best, ...readDrafts(key) }
+    let old: typeof history = {}
+    let at: { track: TrackId; index: number } = resumePoint(tracks, allLevels, adventure.stars)
+    const wanted = tracks.map((track) => ({ track, index: (allLevels[track] ?? []).findIndex((l) => l.slug === asked?.slug) })).find((w) => w.index >= 0)
+    if (asked && wanted && levelOpen(allLevels, adventure.stars, wanted.track, wanted.index)) {
+      at = wanted
+      // Révision : sans l'ancienne solution sous les yeux ; « annuler » la fait revenir
+      if (asked.review && opening[asked.slug]?.length) {
+        old = { [asked.slug]: { past: [opening[asked.slug]], future: [] } }
+        opening[asked.slug] = EMPTY
+      }
+    }
+    setProgs(opening)
+    setHistory(old)
     setTrack(at.track)
     setL(at.index)
-  }, [levelsLoaded, allLevels, tracks, adventure.progress, adventure.stars, user?.id])
+  }, [levelsLoaded, allLevels, tracks, adventure.progress, adventure.stars, user?.id, asked])
 
   const level = levels[L] as Level | undefined
   const slug = level?.slug ?? ''
@@ -248,7 +269,7 @@ export function useTutorial(session?: PuzzleSession) {
       setSave({ state: 'saved', error: '', result })
       writeDraft(userId, v.slug, null)
       if (puzzle) setPuzzleStars((n) => Math.max(n, result.stars))
-      for (const key of ['progress', 'profile', 'leaderboard', 'progression', 'daily', 'infinite', 'puzzle', 'ranking', 'duel', 'duels', 'board']) {
+      for (const key of ['progress', 'profile', 'leaderboard', 'progression', 'daily', 'review', 'infinite', 'puzzle', 'ranking', 'duel', 'duels', 'board']) {
         queryClient.invalidateQueries({ queryKey: [key] })
       }
     },
@@ -476,9 +497,11 @@ export function useTutorial(session?: PuzzleSession) {
   const nextTrack = puzzle ? undefined : tracks[tracks.indexOf(track) + 1] as TrackId | undefined
   const world = config?.worlds.find((w) => w.id === track)
   const isLast = L === levels.length - 1
+  const reviewing = !!asked?.review && slug === asked.slug
   /** Après une victoire : niveau suivant, ou premier niveau du parcours suivant si celui-ci est fini. */
   function next() {
     if (session) return session.onNext()
+    if (reviewing) return goTo('review')
     if (!isLast) return open(track, L + 1)
     // Le niveau qui vient d'être gagné compte, même si la progression n'est pas encore relue
     const done = levels.every((l, i) => i === L || stars[l.slug])
@@ -558,13 +581,14 @@ export function useTutorial(session?: PuzzleSession) {
   const turning = frame && prevFrame && frame.dir !== prevFrame.dir ? ((frame.dir - prevFrame.dir + 4) % 4 === 1 ? 1 : -1) : 0
   const totalStars = levels.reduce((n, l) => n + (stars[l.slug] ?? 0), 0)
 
-  const endOfTrack = !puzzle && isLast
+  const endOfTrack = !puzzle && !reviewing && isLast
   const nextWorld = config?.worlds.find((w) => w.id === nextTrack)
   const previousBest = puzzle ? puzzle.result?.blocks : adventure.progress?.progress.find((p) => p.level === slug)?.bestBlockCount
   const win = {
     title: (endOfTrack && world?.doneTitle) || t('overlay.levelDone'),
-    nextLabel: session ? session.nextLabel : !isLast ? t('overlay.next') : nextWorld?.start ?? t('overlay.review'),
+    nextLabel: session ? session.nextLabel : reviewing ? t('review.back') : !isLast ? t('overlay.next') : nextWorld?.start ?? t('overlay.review'),
     endText: endOfTrack ? world?.doneText : undefined,
+    part: endOfTrack && world?.part && save.result?.firstCompletion ? { icon: world.part, name: world.partName } : undefined,
     record: !!save.result?.newBest && !save.result.firstCompletion,
     newBadges: save.result?.newBadges ?? NO_BADGES,
     rewards: save.result?.rewards ?? null,
@@ -585,7 +609,7 @@ export function useTutorial(session?: PuzzleSession) {
 
   return {
     status, retryLoad, win, trail, errId, mood,
-    session, mode, track, tracks, worlds: config?.worlds ?? NO_WORLDS, scene: puzzle?.track ?? world?.scene ?? track, brand: world?.brand ?? '',
+    session, mode, track, tracks, worlds: config?.worlds ?? NO_WORLDS, scene: puzzle?.track ?? world?.scene ?? track, brand: world?.brand ?? '', worldInfo: world,
     allLevels, levels, L, level, def, slug, stars, totalStars, isOpen,
     undo: () => travel('undo'), redo: () => travel('redo'), canUndo: past > 0 && !run.running, canRedo: future > 0 && !run.running,
     prog, breakpoints, target, targetLabel, count, over, maxBlocks,

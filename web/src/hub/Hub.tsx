@@ -22,6 +22,8 @@ const CreatorScreen = lazy(() => import('./CreatorScreen').then((m) => ({ defaul
 const LabScreen = lazy(() => import('./LabScreen').then((m) => ({ default: m.LabScreen })))
 const ShipScreen = lazy(() => import('./ShipScreen').then((m) => ({ default: m.ShipScreen })))
 const OffersScreen = lazy(() => import('./OffersScreen').then((m) => ({ default: m.OffersScreen })))
+const MapScreen = lazy(() => import('./MapScreen').then((m) => ({ default: m.MapScreen })))
+const ReviewScreen = lazy(() => import('./ReviewScreen').then((m) => ({ default: m.ReviewScreen })))
 const ClassScreen = lazy(() => import('./ClassScreen').then((m) => ({ default: m.ClassScreen })))
 
 /** Navigation entre le menu principal, le jeu et les écrans du joueur. */
@@ -45,7 +47,7 @@ export function Hub() {
   if (screen === 'play') {
     return (
       <>
-        <TutorialGame />
+        <TutorialGame startAt={param ? { slug: param, review: from === 'review' } : undefined} />
         {loading && <LoadingScreen onDone={endLoading} />}
       </>
     )
@@ -61,6 +63,8 @@ export function Hub() {
       {screen === 'ship' && <ShipScreen />}
       {screen === 'offers' && <OffersScreen />}
       {screen === 'class' && <ClassScreen key={param} code={param} />}
+      {screen === 'map' && <MapScreen param={param} />}
+      {screen === 'review' && <ReviewScreen />}
       {screen === 'infinite' && <InfiniteScreen />}
       {screen === 'daily' && <DailyScreen />}
       {screen === 'home' && <Home onAuth={setAuthMode} />}

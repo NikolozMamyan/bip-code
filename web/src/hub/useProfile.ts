@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { api } from '../api/client'
-import type { DailyChallenge, Leaderboard, Profile, Progression } from '../api/types'
+import type { DailyChallenge, Leaderboard, Profile, Progression, Review } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { useAdventure } from '../game/useAdventure'
 import { useTrans } from '../i18n/useTrans'
@@ -21,6 +21,12 @@ export function useProgression() {
   const { user } = useAuth()
   const { locale } = useTrans()
   return useQuery({ queryKey: ['progression', user?.id, locale], queryFn: () => api<Progression>('/me/progression') })
+}
+
+/** Missions à revoir aujourd'hui. */
+export function useReview(enabled = true) {
+  const { user } = useAuth()
+  return useQuery({ queryKey: ['review', user?.id], queryFn: () => api<Review>('/me/review'), enabled, staleTime: 60_000 })
 }
 
 export function useDaily(enabled = true) {

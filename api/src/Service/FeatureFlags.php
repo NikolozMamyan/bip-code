@@ -19,13 +19,14 @@ final class FeatureFlags implements ResetInterface
         'lab' => true,
         'creator' => true,
         'home' => true,
+        'review' => true,
         'founder_interest' => false,
         'payments' => false,
         'education' => false,
     ];
 
     /** Modes construits : les seuls qu'un admin peut allumer ou éteindre. */
-    public const READY = ['daily', 'expeditions', 'infinite', 'arena', 'creator', 'lab', 'home', 'founder_interest', 'education'];
+    public const READY = ['daily', 'expeditions', 'infinite', 'arena', 'creator', 'lab', 'home', 'review', 'founder_interest', 'education'];
 
     /** @var array<string, bool>|null */
     private ?array $all = null;

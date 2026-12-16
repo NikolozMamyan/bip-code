@@ -47,6 +47,13 @@ const ICONS = {
   box: <path d="M4 9h16v11H4zM4 9l2-4h12l2 4M10 13h4" />,
   steps: <path d="M5 12h12M12 6.5l6 5.5-6 5.5" />,
   blocks: <><rect x="3.5" y="4" width="11" height="6.5" rx="2" /><rect x="3.5" y="13.5" width="17" height="6.5" rx="2" /></>,
+  galaxy: <><circle cx="12" cy="12" r="5" /><path d="M7.3 13.8C4 16 2.2 17.8 2.8 18.9c.9 1.6 5.8 0 11-3s8.6-6.3 7.7-7.9c-.6-1.1-3-.7-6.1.5" /></>,
+  dashboard: <><path d="M3.5 18a8.5 8.5 0 1 1 17 0zM12 18l4-6" /><path d="M7 14h.01M9 10.5h.01" /></>,
+  solar: <path d="M6 5h12l3 11H3zM12 5v11M4.5 10.5h15M12 16v4M8 20h8" />,
+  reactor: <><circle cx="12" cy="12" r="1.5" /><ellipse cx="12" cy="12" rx="9.5" ry="4" /><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(60 12 12)" /><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(120 12 12)" /></>,
+  antenna: <path d="M12 12v9M8.5 21h7M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13M12 11.5h.01" />,
+  telescope: <path d="M3 14l2.5 4.3L20 10l-3.5-6zM11 15l-3.5 6M12.5 14.5L16 21" />,
+  compass: <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5h.01" /></>,
 } as const
 export type IconName = keyof typeof ICONS

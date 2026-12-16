@@ -1,24 +1,28 @@
 import { useState } from 'react'
 import { useTrans } from '../i18n/useTrans'
 import type { Progression } from '../api/types'
-import { useDaily } from './useProfile'
+import { useDaily, useReview } from './useProfile'
 import { goTo } from './useScreen'
 import { Icon } from './ui'
 
-const MODES = [['daily', 'daily'], ['infinite', 'infinite'], ['arena', 'arena'], ['creator', 'creator'], ['lab', 'lab'], ['ship', 'home']] as const
+const MODES = [['daily', 'daily'], ['infinite', 'infinite'], ['arena', 'arena'], ['creator', 'creator'], ['lab', 'lab'], ['ship', 'home'], ['review', 'review']] as const
 
-/** Les modes de jeu : une icône et un mot chacun. La pastille compte les défis du jour restants. */
+/** Les modes de jeu : une icône et un mot chacun. La pastille compte ce qui attend : défis du jour, missions à revoir. */
 export function HomeModes({ features }: { features: Record<string, boolean> | undefined }) {
   const { t } = useTrans()
   const { data } = useDaily()
-  const left = data?.challenges.filter((c) => !c.done).length ?? 0
+  const { data: review } = useReview(!!features?.review)
+  const waiting: Record<string, number> = { daily: data?.challenges.filter((c) => !c.done).length ?? 0, review: review?.items.length ?? 0 }
   return (
     <nav className="mode-grid" aria-label={t('hub.modes')}>
+      <button className="tap mode m-map" title={t('map.homeText')} onClick={() => goTo('map')}>
+        <span className="mode-ico"><Icon name="galaxy" size={30} /></span><b>{t('map.short')}</b>
+      </button>
       {MODES.filter(([, flag]) => features?.[flag]).map(([id]) => (
         <button key={id} className={`tap mode m-${id}`} title={id === 'daily' ? undefined : t(`${id}.homeText`)} onClick={() => goTo(id)}>
           <span className="mode-ico">
-            <Icon name={id} size={30} />
-            {id === 'daily' && left > 0 && <i className="mode-dot" role="img" aria-label={t('daily.left', { count: left })}>{left}</i>}
+            <Icon name={id === 'review' ? 'repeat' : id} size={30} />
+            {waiting[id] > 0 && <i className="mode-dot" role="img" aria-label={t(`${id}.left`, { count: waiting[id] })}>{waiting[id]}</i>}
           </span>
           <b>{t(`${id}.short`)}</b>
         </button>

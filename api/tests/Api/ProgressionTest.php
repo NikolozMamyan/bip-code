@@ -97,6 +97,46 @@ final class ProgressionTest extends ApiTestCase
         self::assertSame($shown['puzzle']['optimalBlocks'], $shown['puzzle']['result']['blocks'], 'le meilleur des deux scores est gardé');
     }
 
+    public function testReviewUsesRealHistory(): void
+    {
+        $token = $this->guest();
+        self::assertSame(['items' => [], 'next' => null, 'done' => 0], $this->api('GET', '/me/review', token: $token)[1]);
+        $this->win($token, 'tuto-pas', 'move:4');
+        [$status, $r] = $this->api('GET', '/me/review', token: $token);
+        self::assertSame(200, $status);
+        self::assertSame([], $r['items']);
+        self::assertSame(1, $r['done']);
+
+        // Dix jours plus tard, après des indices
+        $this->db->executeStatement('UPDATE level_progress SET updated_at = updated_at - INTERVAL 10 DAY, stars = 2');
+        $this->api('POST', '/events', ['sessionId' => '11111111-1111-4111-8111-111111111111', 'events' => [
+            ['id' => '22222222-2222-4222-8222-222222222222', 'name' => 'hint_used', 'mode' => 'adventure', 'ref' => 'tuto-pas', 'value' => 2],
+        ]], $token);
+        $r = $this->api('GET', '/me/review', token: $token)[1];
+        self::assertSame('tuto-pas', $r['items'][0]['level']);
+        self::assertSame([['id' => 'hints', 'n' => 2]], $r['items'][0]['reasons']);
+
+        // Les événements d'une autre personne ne comptent pas
+        self::assertSame([], $this->api('GET', '/me/review', token: $this->guest())[1]['items']);
+        self::assertSame(401, $this->api('GET', '/me/review')[0]);
+
+        $this->db->executeStatement("INSERT INTO feature_flag (name, enabled) VALUES ('review', 0)");
+        self::assertSame(404, $this->api('GET', '/me/review', token: $token)[0]);
+    }
+
+    public function testEveryWorldTellsAStory(): void
+    {
+        $catalog = json_decode(file_get_contents(__DIR__.'/../../content/catalog/worlds.json'), true);
+        foreach ($catalog['worlds'] as $w) {
+            foreach (['fr', 'en'] as $lang) {
+                self::assertNotEmpty($w['part']);
+                self::assertNotEmpty($w['i18n'][$lang]['partName'], $w['id']);
+                self::assertCount(2, $w['i18n'][$lang]['story'], $w['id']);
+            }
+        }
+        self::assertCount(2, $this->api('GET', '/config')[1]['worlds'][0]['story']);
+    }
+
     public function testConfigListsWorldsInOrder(): void
     {
         [$status, $c] = $this->api('GET', '/config');

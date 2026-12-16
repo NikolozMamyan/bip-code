@@ -8,6 +8,7 @@ use App\Service\ActivityService;
 use App\Service\EventLog;
 use App\Service\FeatureFlags;
 use App\Service\GameCatalog;
+use App\Service\ReviewService;
 use App\Service\XpService;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -57,6 +58,15 @@ final class GameController extends AbstractController
                 'at' => (new \DateTimeImmutable($r['created_at']))->format(\DATE_ATOM),
             ], $history),
         ]);
+    }
+
+    /** Missions à revoir aujourd'hui, avec la raison ; `next` : prochain jour utile s'il n'y a rien à revoir. */
+    #[Route('/me/review', methods: ['GET'])]
+    public function review(#[CurrentUser] User $user, FeatureFlags $flags, ReviewService $review): JsonResponse
+    {
+        $flags->require('review');
+
+        return $this->json($review->forUser($user));
     }
 
     /** Événements vus par le client, par paquets. Jamais bloquant pour le jeu. */

@@ -1091,7 +1091,8 @@
       "home": "Vaisseau",
       "founder_interest": "Intérêt Fondateur",
       "payments": "Paiements",
-      "education": "Éducation"
+      "education": "Éducation",
+      "review": "Révision"
     },
     "moderation": "Créations à vérifier",
     "moderationEmpty": "Rien à vérifier.",
@@ -1515,5 +1516,50 @@
   "ui": {
     "tabs": "Rubriques",
     "help": "Aide"
+  },
+  "map": {
+    "short": "Carte",
+    "title": "Carte de la galaxie",
+    "homeText": "Tous les mondes de Bip.",
+    "info": "Chaque planète est un monde. Touche-la pour voir ses missions. Finir un monde répare une pièce du vaisseau.",
+    "ship": "Vaisseau",
+    "repaired": "réparé",
+    "missing": "à réparer",
+    "progress": "{done} missions réussies sur {total}",
+    "missions": "Missions",
+    "stars": "Étoiles",
+    "difficulty": "Difficulté",
+    "reward": "Pièce à réparer",
+    "skills": "Compétences"
+  },
+  "story": {
+    "skip": "Passer",
+    "go": "C'est parti !",
+    "replay": "Revoir l'histoire",
+    "repaired": "Pièce réparée"
+  },
+  "review": {
+    "short": "Révision",
+    "title": "Révision",
+    "homeText": "Les missions à revoir.",
+    "info": "Bip choisit d'après tes essais, tes indices et le temps passé depuis la dernière fois. Prendre son temps ne compte jamais contre toi.",
+    "left_one": "{count} mission à revoir",
+    "left_other": "{count} missions à revoir",
+    "none": "Réussis une première mission : Bip te dira ensuite lesquelles revoir.",
+    "fresh": "Rien à revoir aujourd'hui.",
+    "next": "Rien à revoir aujourd'hui. Prochaine révision : {date}.",
+    "back": "Retour à la révision",
+    "why": {
+      "draws": "Ton programme marchait dans un tirage, mais pas dans tous.",
+      "errors_one": "{count} essai raté avant d'y arriver.",
+      "errors_other": "{count} essais ratés avant d'y arriver.",
+      "hints_one": "Tu avais utilisé {count} indice.",
+      "hints_other": "Tu avais utilisé {count} indices.",
+      "skill": "« {skill} » : {count} missions encore fragiles.",
+      "shorter": "Une solution plus courte existe.",
+      "old_one": "Pas jouée depuis {count} jour.",
+      "old_other": "Pas jouée depuis {count} jours.",
+      "prepare": "Un bon entraînement avant de retenter « {name} »."
+    }
   }
 }

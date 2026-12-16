@@ -1091,7 +1091,8 @@
       "home": "Ship",
       "founder_interest": "Founder interest",
       "payments": "Payments",
-      "education": "Education"
+      "education": "Education",
+      "review": "Review"
     },
     "moderation": "Creations to review",
     "moderationEmpty": "Nothing to review.",
@@ -1515,5 +1516,50 @@
   "ui": {
     "tabs": "Sections",
     "help": "Help"
+  },
+  "map": {
+    "short": "Map",
+    "title": "Galaxy map",
+    "homeText": "All of Bip's worlds.",
+    "info": "Each planet is a world. Tap it to see its missions. Finishing a world repairs a part of the ship.",
+    "ship": "Ship",
+    "repaired": "repaired",
+    "missing": "to repair",
+    "progress": "{done} of {total} missions done",
+    "missions": "Missions",
+    "stars": "Stars",
+    "difficulty": "Difficulty",
+    "reward": "Part to repair",
+    "skills": "Skills"
+  },
+  "story": {
+    "skip": "Skip",
+    "go": "Let's go!",
+    "replay": "Watch the story again",
+    "repaired": "Part repaired"
+  },
+  "review": {
+    "short": "Review",
+    "title": "Review",
+    "homeText": "Missions to play again.",
+    "info": "Bip chooses from your tries, your hints and the time since you last played. Taking your time never counts against you.",
+    "left_one": "{count} mission to review",
+    "left_other": "{count} missions to review",
+    "none": "Finish a first mission: Bip will then tell you which ones to review.",
+    "fresh": "Nothing to review today.",
+    "next": "Nothing to review today. Next review: {date}.",
+    "back": "Back to review",
+    "why": {
+      "draws": "Your program worked in one draw, but not in all of them.",
+      "errors_one": "{count} failed try before you got it.",
+      "errors_other": "{count} failed tries before you got it.",
+      "hints_one": "You used {count} hint.",
+      "hints_other": "You used {count} hints.",
+      "skill": "“{skill}”: {count} missions still shaky.",
+      "shorter": "A shorter solution exists.",
+      "old_one": "Not played for {count} day.",
+      "old_other": "Not played for {count} days.",
+      "prepare": "Good training before trying “{name}” again."
+    }
   }
 }

@@ -4,9 +4,11 @@ import { AuthDialog, type AuthMode } from '../components/AuthDialog'
 import { useTrans } from '../i18n/useTrans'
 import { DesktopGame } from './DesktopGame'
 import { MobileGame } from './MobileGame'
-import { useTutorial, type PuzzleSession } from './useTutorial'
+import { useTutorial, type PuzzleSession, type StartAt } from './useTutorial'
 import { BlockIntro } from './BlockIntro'
 import { useBlockIntro } from './useBlockIntro'
+import { WorldStory } from './WorldStory'
+import { useWorldStory } from './useWorldStory'
 
 const MOBILE_QUERY = '(max-width: 820px)'
 const mobileMedia = window.matchMedia(MOBILE_QUERY)
@@ -17,17 +19,18 @@ const subscribe = (cb: () => void) => {
 const useIsMobile = () => useSyncExternalStore(subscribe, () => mobileMedia.matches)
 
 /** L'écran de jeu : une seule logique (useTutorial), deux mises en page (téléphone / ordinateur). */
-export function TutorialGame({ session }: { session?: PuzzleSession }) {
+export function TutorialGame({ session, startAt }: { session?: PuzzleSession; startAt?: StartAt }) {
   const { user } = useAuth()
   const { t } = useTrans()
-  const g = useTutorial(session)
+  const g = useTutorial(session, startAt)
   const isMobile = useIsMobile()
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
   const [toast, setToast] = useState('')
   const intro = useBlockIntro(g.def)
+  const { story, close: closeStory } = useWorldStory(g.worldInfo, g.status === 'ready' && !session && g.L === 0 && !g.stars[g.slug])
   const [help, setHelp] = useState(false)
   const introItems = help ? intro.items : intro.unseen
-  const showIntro = g.status === 'ready' && introItems.length > 0 && (help || (!g.busy && !g.run.outcome))
+  const showIntro = g.status === 'ready' && !story && introItems.length > 0 && (help || (!g.busy && !g.run.outcome))
   const closeIntro = () => {
     intro.markSeen()
     setHelp(false)
@@ -55,6 +58,7 @@ export function TutorialGame({ session }: { session?: PuzzleSession }) {
   return (
     <>
       <Layout g={g} guest={!!user?.guest} onAuth={setAuthMode} onHelp={() => setHelp(true)} />
+      {story && <WorldStory world={story} onClose={closeStory} />}
       {showIntro && <BlockIntro key={g.slug} items={introItems} onClose={closeIntro} />}
       {authMode && (
         <AuthDialog mode={authMode} onClose={() => setAuthMode(null)} onMerged={(n) => setToast(t('game.merged', { count: n }))} />

@@ -5,7 +5,7 @@ import { useTrans } from '../i18n/useTrans'
 import { BadgeMedal } from '../hub/BadgeMedal'
 import { goTo } from '../hub/useScreen'
 import { play } from './sfx'
-import { Icon } from '../hub/ui'
+import { Icon, type IconName } from '../hub/ui'
 import { WinDetails, WinLinks, type WinInfo } from './WinDetails'
 
 const CONFETTI_COLORS = ['#B6F36B', '#FFD25E', '#5FD3FF', '#FF7E67', '#B9A6FF', '#FFFFFF']
@@ -22,6 +22,8 @@ interface WinProps extends WinInfo {
   title: string
   nextLabel: string
   endText?: string
+  /** pièce du vaisseau réparée (fin d'un monde, la première fois) */
+  part?: { icon: IconName; name: string }
   record: boolean
   /** badges gagnés avec cette victoire (calculés par le serveur) */
   newBadges: string[]
@@ -119,6 +121,7 @@ export function WinOverlay(p: WinProps) {
             </div>
           </div>
         )}
+        {p.part && <span className="win-part pop"><Icon name={p.part.icon} size={26} /><span><small>{t('story.repaired')}</small><b>{p.part.name}</b></span></span>}
         {p.endText && <span className="win-text win-end">{p.endText}</span>}
 
         <div className="win-actions">

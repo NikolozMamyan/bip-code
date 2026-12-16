@@ -22,7 +22,12 @@
           "locked": "",
           "start": "Commencer",
           "doneTitle": "Tutoriel terminé !",
-          "doneText": "La station Orbite t'attend : 10 nouvelles missions !"
+          "doneText": "La station Orbite t'attend : 10 nouvelles missions !",
+          "partName": "Tableau de bord",
+          "story": [
+            "Bip… bip… Mon vaisseau est en panne, et ses pièces sont éparpillées dans toute la galaxie !",
+            "Je sais avancer et tourner, mais j'ai besoin de quelqu'un pour me guider. Tu m'aides ?"
+          ]
         },
         "en": {
           "name": "Tutorial",
@@ -31,9 +36,15 @@
           "locked": "",
           "start": "Start",
           "doneTitle": "Tutorial complete!",
-          "doneText": "Orbit Station awaits you: 10 new missions!"
+          "doneText": "Orbit Station awaits you: 10 new missions!",
+          "partName": "Dashboard",
+          "story": [
+            "Beep… beep… My ship broke down, and its parts are scattered all over the galaxy!",
+            "I can move and turn, but I need someone to guide me. Will you help?"
+          ]
         }
-      }
+      },
+      "part": "dashboard"
     },
     {
       "id": "world1",
@@ -57,7 +68,12 @@
           "locked": "Termine le tutoriel pour débloquer la station.",
           "start": "Aller à la station Orbite",
           "doneTitle": "Station sauvée !",
-          "doneText": "La Fonderie Orbitale t'attend : 8 missions avec des machines, des tourelles et des drones !"
+          "doneText": "La Fonderie Orbitale t'attend : 8 missions avec des machines, des tourelles et des drones !",
+          "partName": "Panneaux solaires",
+          "story": [
+            "La station Orbite est dans le noir. Ses couloirs sont devenus un vrai labyrinthe.",
+            "Si on rallume son cœur, elle nous donnera des panneaux solaires tout neufs !"
+          ]
         },
         "en": {
           "name": "Orbit Station",
@@ -66,9 +82,15 @@
           "locked": "Finish the tutorial to unlock the station.",
           "start": "Go to Orbit Station",
           "doneTitle": "Station saved!",
-          "doneText": "The Orbital Foundry awaits: 8 missions with machines, turrets and drones!"
+          "doneText": "The Orbital Foundry awaits: 8 missions with machines, turrets and drones!",
+          "partName": "Solar panels",
+          "story": [
+            "Orbit Station has gone dark. Its corridors have turned into a real maze.",
+            "If we restart its core, it will give us brand new solar panels!"
+          ]
         }
-      }
+      },
+      "part": "solar"
     },
     {
       "id": "world2",
@@ -91,7 +113,12 @@
           "locked": "Termine la station Orbite pour débloquer la Fonderie.",
           "start": "Aller à la Fonderie",
           "doneTitle": "Fonderie sauvée !",
-          "doneText": "Tu as dompté les machines, les tourelles et les drones. La Lune Écho répond au loin : 6 missions sur les fonctions !"
+          "doneText": "Tu as dompté les machines, les tourelles et les drones. La Lune Écho répond au loin : 6 missions sur les fonctions !",
+          "partName": "Réacteur",
+          "story": [
+            "Tu sens cette chaleur ? La Fonderie fabrique des réacteurs, mais ses tourelles ne laissent passer personne.",
+            "Regarde bien avant d'avancer : ici, il faut choisir le bon moment."
+          ]
         },
         "en": {
           "name": "Orbital Foundry",
@@ -100,9 +127,15 @@
           "locked": "Finish Orbit Station to unlock the Foundry.",
           "start": "Go to the Foundry",
           "doneTitle": "Foundry saved!",
-          "doneText": "You tamed the machines, the turrets and the drones. The Echo Moon answers from afar: 6 missions about functions!"
+          "doneText": "You tamed the machines, the turrets and the drones. The Echo Moon answers from afar: 6 missions about functions!",
+          "partName": "Reactor",
+          "story": [
+            "Feel that heat? The Foundry builds reactors, but its turrets won't let anyone through.",
+            "Look carefully before you move: here, timing is everything."
+          ]
         }
-      }
+      },
+      "part": "reactor"
     },
     {
       "id": "echo",
@@ -124,7 +157,12 @@
           "locked": "Termine la Fonderie Orbitale pour rejoindre la Lune Écho.",
           "start": "Aller sur la Lune Écho",
           "doneTitle": "Écho retrouvé !",
-          "doneText": "Tu sais donner un nom à tes idées et les réutiliser. La Comète Cargo passe tout près : 7 missions sur les listes !"
+          "doneText": "Tu sais donner un nom à tes idées et les réutiliser. La Comète Cargo passe tout près : 7 missions sur les listes !",
+          "partName": "Antenne",
+          "story": [
+            "Écoute… sur la Lune Écho, tout ce qu'on nomme une fois peut être répété.",
+            "Mon antenne est quelque part, là-haut. Avec elle, on pourra enfin appeler les autres mondes."
+          ]
         },
         "en": {
           "name": "Echo Moon",
@@ -133,9 +171,15 @@
           "locked": "Finish the Orbital Foundry to reach the Echo Moon.",
           "start": "Go to the Echo Moon",
           "doneTitle": "Echo found!",
-          "doneText": "You can name your ideas and reuse them. The Cargo Comet is passing by: 7 missions about lists!"
+          "doneText": "You can name your ideas and reuse them. The Cargo Comet is passing by: 7 missions about lists!",
+          "partName": "Antenna",
+          "story": [
+            "Listen… on Echo Moon, anything you name once can be repeated.",
+            "My antenna is up there somewhere. With it, we can finally call the other worlds."
+          ]
         }
-      }
+      },
+      "part": "antenna"
     },
     {
       "id": "cargo",
@@ -157,7 +201,12 @@
           "locked": "Termine la Lune Écho pour embarquer sur la Comète Cargo.",
           "start": "Embarquer sur la Comète Cargo",
           "doneTitle": "Cargo livré !",
-          "doneText": "Tu sais ranger, parcourir, fouiller et transformer une liste. L'Observatoire Zénith t'appelle : 8 missions pour mesurer et calculer !"
+          "doneText": "Tu sais ranger, parcourir, fouiller et transformer une liste. L'Observatoire Zénith t'appelle : 8 missions pour mesurer et calculer !",
+          "partName": "Soute",
+          "story": [
+            "La Comète Cargo transporte des milliers de caisses, toutes bien rangées dans des listes.",
+            "Aidons l'équipage à livrer son message : il nous prêtera de quoi réparer ma soute."
+          ]
         },
         "en": {
           "name": "Cargo Comet",
@@ -166,9 +215,15 @@
           "locked": "Finish the Echo Moon to board the Cargo Comet.",
           "start": "Board the Cargo Comet",
           "doneTitle": "Cargo delivered!",
-          "doneText": "You can store, go through, search and transform a list. The Zenith Observatory is calling: 8 missions to measure and calculate!"
+          "doneText": "You can store, go through, search and transform a list. The Zenith Observatory is calling: 8 missions to measure and calculate!",
+          "partName": "Cargo hold",
+          "story": [
+            "The Cargo Comet carries thousands of crates, all neatly stored in lists.",
+            "Let's help the crew deliver its message: they'll lend us what we need to fix my hold."
+          ]
         }
-      }
+      },
+      "part": "box"
     },
     {
       "id": "zenith",
@@ -190,7 +245,12 @@
           "locked": "Termine la Comète Cargo pour monter à l'Observatoire Zénith.",
           "start": "Monter à l'Observatoire Zénith",
           "doneTitle": "Observatoire rallumé !",
-          "doneText": "Tu sais mesurer, calculer et comparer. La Nébuleuse Dédale s'ouvre : 7 missions pour inventer de vrais algorithmes !"
+          "doneText": "Tu sais mesurer, calculer et comparer. La Nébuleuse Dédale s'ouvre : 7 missions pour inventer de vrais algorithmes !",
+          "partName": "Télescope",
+          "story": [
+            "D'ici, on voit toute la galaxie ! Enfin… on la verrait, si l'Observatoire n'était pas éteint.",
+            "Mesure, calcule, compare : c'est comme ça que l'on retrouve son chemin parmi les étoiles."
+          ]
         },
         "en": {
           "name": "Zenith Observatory",
@@ -199,9 +259,15 @@
           "locked": "Finish the Cargo Comet to climb to the Zenith Observatory.",
           "start": "Climb to the Zenith Observatory",
           "doneTitle": "Observatory back on!",
-          "doneText": "You can measure, calculate and compare. The Labyrinth Nebula opens: 7 missions to invent real algorithms!"
+          "doneText": "You can measure, calculate and compare. The Labyrinth Nebula opens: 7 missions to invent real algorithms!",
+          "partName": "Telescope",
+          "story": [
+            "You can see the whole galaxy from here! Well… you could, if the Observatory wasn't switched off.",
+            "Measure, calculate, compare: that's how you find your way among the stars."
+          ]
         }
-      }
+      },
+      "part": "telescope"
     },
     {
       "id": "dedale",
@@ -223,7 +289,12 @@
           "locked": "Termine l'Observatoire Zénith pour entrer dans la Nébuleuse Dédale.",
           "start": "Entrer dans la Nébuleuse Dédale",
           "doneTitle": "Dédale résolu !",
-          "doneText": "Compter, chercher, choisir : tu inventes tes propres algorithmes. D'autres mondes arrivent bientôt !"
+          "doneText": "Compter, chercher, choisir : tu inventes tes propres algorithmes, et mon vaisseau a retrouvé toutes ses pièces. D'autres mondes arrivent bientôt !",
+          "partName": "Boussole stellaire",
+          "story": [
+            "Voilà la Nébuleuse Dédale. Personne n'a jamais trouvé son centre par hasard.",
+            "Ma boussole est tout au bout. Il nous faut une méthode : à toi de l'inventer !"
+          ]
         },
         "en": {
           "name": "Labyrinth Nebula",
@@ -232,9 +303,15 @@
           "locked": "Finish the Zenith Observatory to enter the Labyrinth Nebula.",
           "start": "Enter the Labyrinth Nebula",
           "doneTitle": "Labyrinth solved!",
-          "doneText": "Count, search, choose: you invent your own algorithms. More worlds are coming soon!"
+          "doneText": "Count, search, choose: you invent your own algorithms, and my ship has all its parts back. More worlds are coming soon!",
+          "partName": "Star compass",
+          "story": [
+            "Here is the Labyrinth Nebula. Nobody has ever found its centre by chance.",
+            "My compass is at the very end. We need a method: it's up to you to invent it!"
+          ]
         }
-      }
+      },
+      "part": "compass"
     }
   ]
 }

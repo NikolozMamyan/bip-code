@@ -1,6 +1,8 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
-import { LockIcon, Stars } from '../components/Icons'
+import { useEffect, useRef } from 'react'
+import { IconButton } from '../hub/ui'
+import { goTo } from '../hub/useScreen'
 import { useTrans } from '../i18n/useTrans'
+import { MissionGrid } from './MissionGrid'
 import type { Tutorial } from './useTutorial'
 
 /** Carte des mondes : tous les parcours et leurs niveaux, avec étoiles et verrous. */
@@ -19,9 +21,8 @@ export function LevelPicker({ g, onClose }: { g: Tutorial; onClose: () => void }
       <div className="picker-card">
         <div className="picker-head">
           <h2 id="picker-title">{t('picker.title')}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label={t('common.close')}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9C4EE" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
+          <IconButton icon="galaxy" label={t('map.title')} onClick={() => goTo('map')} />
+          <IconButton icon="close" label={t('common.close')} onClick={onClose} />
         </div>
         <div className="picker-body">
           {g.worlds.map((w) => {
@@ -41,28 +42,7 @@ export function LevelPicker({ g, onClose }: { g: Tutorial; onClose: () => void }
                     {got}/{levels.length * 3}
                   </span>
                 </div>
-                <div className="pick-grid">
-                  {levels.map((l, i) => {
-                    const ok = g.isOpen(tr, i)
-                    const on = tr === g.track && i === g.L
-                    const s = g.stars[l.slug] ?? 0
-                    return (
-                      <button
-                        key={l.slug}
-                        className={`tap pick-lvl${on ? ' on' : ''}${s ? ' done' : ''}`}
-                        disabled={!ok}
-                        onClick={() => { g.goLevel(i, tr); onClose() }}
-                        aria-current={on ? 'step' : undefined}
-                        style={{ '--lvl-color': l.content.color } as CSSProperties}
-                      >
-                        <span className="pick-num">{ok ? Number(l.content.num) : <LockIcon size={16} />}</span>
-                        <span className="pick-name">{ok ? l.content.name : t('picker.locked')}</span>
-                        <span className="pick-concept">{l.content.concept}</span>
-                        <span className="pick-stars"><Stars count={s} size={13} /></span>
-                      </button>
-                    )
-                  })}
-                </div>
+                <MissionGrid levels={levels} stars={g.stars} isOpen={(i) => g.isOpen(tr, i)} current={tr === g.track ? g.L : -1} onPick={(i) => { g.goLevel(i, tr); onClose() }} />
               </section>
             )
           })}

@@ -1,3 +1,4 @@
+import type { IconName } from '../hub/ui'
 import type { LevelContent, LevelDefinition, Program } from '../game/types'
 
 export interface User {
@@ -71,9 +72,29 @@ export interface WorldInfo {
   start: string
   doneTitle: string
   doneText: string
+  /** pièce du vaisseau réparée en finissant ce monde : icône et nom */
+  part: IconName
+  partName: string
+  /** ce que dit Bip en arrivant */
+  story: string[]
 }
 
-export type Feature = 'daily' | 'expeditions' | 'infinite' | 'arena' | 'lab' | 'creator' | 'home' | 'founder_interest' | 'payments' | 'education'
+export interface ReviewReason {
+  id: 'draws' | 'errors' | 'hints' | 'skill' | 'shorter' | 'old' | 'prepare'
+  n: number
+  /** mission à préparer (raison « prepare ») */
+  for?: string
+}
+
+export interface Review {
+  items: { level: string; track: string; stars: number; skill: string | null; reasons: ReviewReason[] }[]
+  /** prochain jour utile, s'il n'y a rien à revoir */
+  next: string | null
+  /** missions réussies : 0 = pas encore d'historique */
+  done: number
+}
+
+export type Feature = 'daily' | 'expeditions' | 'infinite' | 'arena' | 'lab' | 'creator' | 'home' | 'review' | 'founder_interest' | 'payments' | 'education'
 
 export interface GameConfig {
   features: Record<Feature, boolean>

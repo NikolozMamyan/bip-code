@@ -56,7 +56,7 @@ async function ready(p) {
   // Fenêtre « Nouveau bloc ! », ouverte juste après le chargement si le joueur découvre un bloc
   await p.see('.intro-card', null, 1500).catch(() => {})
   while (await p.has('.intro-card')) await p.click('.intro-actions .btn-next')
-  await p.click('.speed-btn', t('game.speeds.fast'))
+  if (await p.has('.speed')) await p.click('.speed-btn', t('game.speeds.fast'))
 }
 
 /** Lance le programme et attend que le serveur enregistre la victoire. */
@@ -266,8 +266,44 @@ test('Nébuleuse Dédale : compter, chercher le meilleur, choisir', async () => 
     ['Le cœur du dédale', `while not arrived():\n${choose}    if ahead() == "trap":\n        jump()`],
   ])
   await p.see('.win-badge', t('badges.dedale.name'))
+  await p.see('.win-part', 'Boussole stellaire')
   await p.open('/#certificates')
   await p.see('.cert-title', t('badges.choices.name'))
+})
+
+test('carte de la galaxie, histoire d\'un monde, puis révision expliquée', async () => {
+  const p = await guest('/', { width: 375, height: 740 })
+  await p.see('.home-play')
+  finish('tutorial', 'world1', 'world2', 'echo')
+  await p.open('/#map')
+  await p.click('.map-world', 'Comète Cargo')
+  await p.see('.map-facts', '0/7')
+  await p.click('.picker .btn-primary')
+  await p.see('[data-guide="run"]')
+  await p.eval(() => document.querySelector('.loading-screen')?.click())
+  await p.see('.story', 'Comète Cargo')
+  await p.click('.intro-actions .btn-next')
+  await p.click('.intro-actions .btn-next')
+  await p.gone('.story')
+  // L'histoire ne revient pas toute seule
+  await p.open('/#play/l-liste')
+  await ready(p)
+  assert.equal(await p.has('.story'), false)
+
+  // Deux étoiles avec des indices, il y a dix jours
+  sql("UPDATE level_progress SET stars = 3, updated_at = NOW() WHERE user_id = (SELECT * FROM (SELECT MAX(id) FROM user) u)")
+  sql("UPDATE level_progress p JOIN level l ON l.id = p.level_id SET p.stars = 2, p.updated_at = NOW() - INTERVAL 10 DAY, p.best_program = '[{\"k\":\"move\",\"n\":4}]' WHERE l.slug = 'tuto-pas' AND p.user_id = (SELECT * FROM (SELECT MAX(id) FROM user) u)")
+  sql("INSERT INTO game_event (name, user_id, mode, ref, value, created_at) SELECT 'hint_used', MAX(id), 'adventure', 'tuto-pas', 2, NOW() - INTERVAL 10 DAY FROM user")
+  await p.open('/#review')
+  await p.see('.review-list', t('review.why.hints_other', { count: 2 }))
+  await p.click('.review-list .ui-row')
+  await ready(p)
+  assert.equal(await p.has('.row-block'), false, 'la révision repart d\'un programme vide')
+  await p.click('[data-block="move"]')
+  for (let i = 1; i < 4; i++) await p.click('.stepper-btn:last-child')
+  await run(p)
+  await p.click('.win-actions .btn-next', t('review.back'))
+  await p.see('.ui-empty')
 })
 
 test('Comète Cargo : les 7 missions, en blocs puis en Python, le badge et le certificat', async () => {
