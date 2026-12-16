@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "node tests/run.mjs",
+    "e2e": "node --test-reporter=spec tests/e2e/parcours.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
