@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { User } from '../api/types'
 
-export type AuthStatus = 'loading' | 'anonymous' | 'authenticated'
+export type AuthStatus = 'loading' | 'anonymous' | 'offline' | 'authenticated'
 
 export interface AuthContextValue {
   status: AuthStatus

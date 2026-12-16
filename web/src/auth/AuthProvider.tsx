@@ -18,8 +18,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(user)
         setStatus('authenticated')
       })
+      // Le client a déjà effacé la session si le serveur l'a refusée. Une panne passagère ne doit pas faire perdre un compte invité.
       .catch(() => {
-        tokenStore.clear()
+        if (tokenStore.has()) setStatus('offline')
       })
   }, [])
 

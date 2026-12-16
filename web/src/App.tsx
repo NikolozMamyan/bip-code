@@ -13,5 +13,13 @@ export default function App() {
     if (status !== 'loading') trackVisit(userId)
   }, [status, userId])
   if (status === 'loading') return <div className="screen-center"><span className="loader" aria-label={t('common.loading')} /></div>
+  if (status === 'offline') {
+    return (
+      <div className="screen-center ui-empty">
+        <p role="alert">{t('common.networkError')}</p>
+        <button className="hov btn-primary" onClick={() => window.location.reload()}>{t('common.retry')}</button>
+      </div>
+    )
+  }
   return status === 'authenticated' ? <Hub /> : <Welcome />
 }
