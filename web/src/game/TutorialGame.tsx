@@ -4,7 +4,7 @@ import { AuthDialog, type AuthMode } from '../components/AuthDialog'
 import { useTrans } from '../i18n/useTrans'
 import { DesktopGame } from './DesktopGame'
 import { MobileGame } from './MobileGame'
-import { useTutorial } from './useTutorial'
+import { useTutorial, type PuzzleSession } from './useTutorial'
 import { BlockIntro } from './BlockIntro'
 import { useBlockIntro } from './useBlockIntro'
 
@@ -16,11 +16,11 @@ const subscribe = (cb: () => void) => {
 }
 const useIsMobile = () => useSyncExternalStore(subscribe, () => mobileMedia.matches)
 
-/** Le tutoriel : une seule logique (useTutorial), deux mises en page (téléphone / ordinateur). */
-export function TutorialGame() {
+/** L'écran de jeu : une seule logique (useTutorial), deux mises en page (téléphone / ordinateur). */
+export function TutorialGame({ session }: { session?: PuzzleSession }) {
   const { user } = useAuth()
   const { t } = useTrans()
-  const g = useTutorial()
+  const g = useTutorial(session)
   const isMobile = useIsMobile()
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
   const [toast, setToast] = useState('')

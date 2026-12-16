@@ -33,8 +33,8 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
   const rows = def.map.length
   const px = frame ? frame.x : def.start[0]
   const py = frame ? frame.y : def.start[1]
-  const dir = frame ? frame.dir : 0
-  const rot = frame ? frame.rot : 0
+  const dir = frame ? frame.dir : def.dir ?? 0
+  const rot = frame ? frame.rot : dir * 90
   const fxRef = useRef<HTMLDivElement>(null)
   const { user } = useAuth()
   /** Bip lit le terminal sur cette image */

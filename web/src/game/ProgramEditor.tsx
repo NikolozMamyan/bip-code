@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { BlockIcon } from '../components/Icons'
+import { logEvent } from '../events'
 import { useTrans } from '../i18n/useTrans'
 import { BLOCKS, CAT_COLOR } from './blocks'
 import { blockText, lineMap, type DropDest } from './program'
@@ -240,7 +241,7 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
   const switcher = (
     <div className="view-switch" role="group" aria-label={t('program.viewLabel')}>
       <button className={!py ? 'on' : ''} onClick={() => setView(false)} aria-pressed={!py}>{t('program.viewBlocks')}</button>
-      <button className={py ? 'on' : ''} onClick={() => setView(true)} aria-pressed={py}>Python</button>
+      <button className={py ? 'on' : ''} onClick={() => { if (!py) logEvent('python_view_opened', { mode: 'adventure' }); setView(true) }} aria-pressed={py}>Python</button>
     </div>
   )
 

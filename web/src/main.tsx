@@ -13,13 +13,16 @@ import './styles/scenes.css'
 import './styles/foundry.css'
 import './styles/game-layout.css'
 import './styles/juice.css'
+import './styles/v2.css'
 import { initMusic } from './game/music'
 import { captureInvite } from './hub/invite'
 import { captureAttribution } from './analytics'
+import { initEvents } from './events'
 
 initMusic()
 captureAttribution()
 captureInvite()
+initEvents()
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },

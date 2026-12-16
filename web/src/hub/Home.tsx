@@ -10,10 +10,27 @@ import { avatarColor } from './avatars'
 import { BipAvatar } from './BipAvatar'
 import { goTo } from './useScreen'
 import { play } from '../game/sfx'
-import { useProfile } from './useProfile'
+import { useProfile, useProgression } from './useProfile'
+import { DailyCard, WeekCard } from './Today'
+import { useAdventure } from '../game/useAdventure'
+import { resumePoint } from '../game/tracks'
+import { BadgeMedal } from './BadgeMedal'
+import type { Profile } from '../api/types'
 import { InviteDialog } from './InviteDialog'
 import { HomeBip } from './HomeBip'
 import { useState, type CSSProperties } from 'react'
+
+/** Missions réussies avant de montrer les autres modes : un débutant ne voit d'abord que l'aventure. */
+const MODES_AFTER = 2
+
+/** Le badge le plus proche d'être gagné parmi ceux qui débloquent une apparence. */
+function nextReward(p: Profile | undefined) {
+  const skins = p?.avatars.filter((a) => a.badge && !a.unlocked) ?? []
+  return skins
+    .map((a) => ({ avatar: a.id, badge: p!.badges.find((b) => b.id === a.badge) }))
+    .filter((r) => r.badge && r.badge.progress.target > 0)
+    .sort((a, b) => b.badge!.progress.current / b.badge!.progress.target - a.badge!.progress.current / a.badge!.progress.target || a.badge!.progress.target - b.badge!.progress.target)[0]
+}
 
 /** Menu principal, façon jeu mobile : Bip au centre, gros bouton Jouer, accès au profil, certificats et communauté. */
 export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
@@ -24,7 +41,15 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
   const s = data?.stats
   const skills = data?.badges.filter((b) => b.kind === 'skill') ?? []
   const certs = skills.filter((b) => b.earned).length
-  const xp = s ? s.stars % 3 : 0
+  const xp = s?.xp
+  const { data: progression } = useProgression()
+  const adv = useAdventure()
+  const at = resumePoint(adv.tracks, adv.allLevels, adv.stars)
+  const mission = adv.loaded && adv.progress ? adv.allLevels[at.track]?.[at.index] : undefined
+  const allDone = at.done && !!mission
+  const more = !!s && s.levelsDone >= MODES_AFTER
+  const features = adv.config?.features
+  const reward = nextReward(data)
   const [inviting, setInviting] = useState(false)
 
   return (
@@ -42,6 +67,7 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
           </span>
         </button>
         <span className="home-stars"><Star on size={16} />{s ? s.stars : '–'}</span>
+        {!!s?.streak.current && <span className="home-stars home-streak" title={t('week.streak', { count: s.streak.current })}><span aria-hidden="true">🔥</span>{s.streak.current}</span>}
         <div className="home-tools">
           <MusicToggle />
           <SoundToggle className="icon-btn sound-btn" />
@@ -58,14 +84,39 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
         </div>
         <div className="home-xp" title={t('hub.xpHint')}>
           <span className="home-xp-lvl">{s?.playerLevel ?? 1}</span>
-          <span className="home-xp-bar"><i style={{ width: `${(xp / 3) * 100}%` }} /></span>
-          <span className="home-xp-txt">{t('hub.xp', { n: xp })}</span>
+          <span className="home-xp-bar"><i style={{ width: `${xp ? (xp.into / xp.needed) * 100 : 0}%` }} /></span>
+          <span className="home-xp-txt">{xp ? t('hub.xp', { n: xp.into, needed: xp.needed }) : ''}</span>
         </div>
 
         <button className="tap home-play" onClick={() => goTo('play')}>
-          <span className="home-play-label">{t('hub.play')}</span>
+          <span className="home-play-label">{t(s?.levelsDone ? 'hub.continue' : 'hub.play')}</span>
+          {mission && <span className="home-play-sub">{allDone ? t('hub.allDone') : mission.content.name}</span>}
           {s && <span className="home-play-sub">{t('hub.missions', { done: s.levelsDone, total: s.levelsTotal })}</span>}
         </button>
+
+        {more && (
+          <div className="home-modes">
+            {features?.daily && <DailyCard />}
+            {features?.infinite && (
+              <button className="tap v2-card home-infinite" onClick={() => goTo('infinite')}>
+                <em>{t('infinite.title')}</em>
+                <b>{t('infinite.homeTitle')}</b>
+                <span>{t('infinite.homeText')}</span>
+              </button>
+            )}
+            {progression && <WeekCard p={progression} />}
+            {reward && (
+              <button className="tap v2-card home-reward" onClick={() => goTo('profile')}>
+                <em>{t('hub.nextReward')}</em>
+                <span className="home-reward-row">
+                  <BadgeMedal id={reward.badge!.id} earned={false} size={38} />
+                  <span><b>{t(`badges.${reward.badge!.id}.name`)}</b><small>{reward.badge!.progress.current}/{reward.badge!.progress.target}</small></span>
+                  <BipAvatar avatar={reward.avatar} size={44} />
+                </span>
+              </button>
+            )}
+          </div>
+        )}
 
         <nav className="home-tiles">
           <button className="tap home-tile t-profile" onClick={() => goTo('profile')}>

@@ -68,6 +68,8 @@ export interface LevelDefinition {
   requires?: string
   turrets?: Turret[]
   drones?: Drone[]
+  /** programme de départ à corriger (mode débogage) */
+  starter?: Program
 }
 
 export type CheckRule =

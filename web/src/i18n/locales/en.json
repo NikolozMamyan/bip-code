@@ -9,10 +9,11 @@
     "true": "True",
     "false": "False",
     "genericError": "Something went wrong.",
-    "networkError": "Can't reach the server. Check your connection."
+    "networkError": "Can't reach the server. Check your connection.",
+    "back": "Back"
   },
   "welcome": {
-    "tagline": "Learn to code by playing. Variables, conditions, loops: guide Bip through the tutorial, then the 10 missions of Orbit Station.",
+    "tagline": "Learn to code by playing. Variables, conditions, loops: guide Bip through the tutorial, then Orbit Station and the Orbital Foundry.",
     "play": "Play",
     "preparing": "Getting ready…",
     "haveAccount": "I already have an account",
@@ -95,12 +96,16 @@
     "soundOn": "Turn sound on",
     "soundOff": "Mute sound",
     "musicOn": "Turn music on",
-    "musicOff": "Turn music off"
+    "musicOff": "Turn music off",
+    "memoryBefore": "Previous values",
+    "zoom": "Board size",
+    "zoomIn": "Make the board bigger",
+    "zoomOut": "Make the board smaller",
+    "focus": "Focus",
+    "focusHint": "Hide the panels (F key)"
   },
   "overlay": {
     "levelDone": "Level complete!",
-    "statPerfect": "{count} blocks · perfect solution!",
-    "statOptimal": "{count} blocks · the ideal solution uses {optimal}",
     "saving": "Saving your progress…",
     "guestNudge": "You're playing as a guest: your progress only exists on this device.",
     "guestNudgeCta": "Create an account to keep it",
@@ -113,7 +118,28 @@
     "starsAria_one": "{count} star out of 3",
     "starsAria_other": "{count} stars out of 3",
     "newBadges_one": "New badge!",
-    "newBadges_other": "{count} new badges!"
+    "newBadges_other": "{count} new badges!",
+    "statPerfect_one": "{count} block · perfect solution!",
+    "statPerfect_other": "{count} blocks · perfect solution!",
+    "statOptimal_one": "{count} block · the ideal solution uses {optimal}",
+    "statOptimal_other": "{count} blocks · the ideal solution uses {optimal}",
+    "optimize": "Optimise",
+    "blocks_one": "{count} block",
+    "blocks_other": "{count} blocks",
+    "fact": {
+      "objectives": "Objectives",
+      "actions": "Bip's actions",
+      "scenarios": "Draws passed",
+      "best": "Your record"
+    },
+    "xpGained": "+{n} XP",
+    "xpNone": "Reward already received",
+    "levelUp": "Level {n} reached!",
+    "streak_one": "{count} day of practice",
+    "streak_other": "{count}-day practice streak",
+    "expeditionDone": "Weekly expedition complete!",
+    "share": "Share my result",
+    "shareText": "Bip·Code · {name} {stars} in {blocks}"
   },
   "program": {
     "aria": "Program",
@@ -142,7 +168,9 @@
     "viewLabel": "Program view",
     "viewBlocks": "Blocks",
     "pyNote": "Your program written in real Python. Blocks and code do exactly the same thing: change the blocks, the code follows.",
-    "pyEmpty": "Add a block: its Python line will appear here"
+    "pyEmpty": "Add a block: its Python line will appear here",
+    "undo": "Undo",
+    "redo": "Redo"
   },
   "mission": {
     "aria": "Mission log",
@@ -317,41 +345,14 @@
     "emptyText": "Tap a colored block below to add it. The program reads from top to bottom, like a recipe.",
     "toCode": "Your turn to code!",
     "stop": "Stop",
-    "toEnd": "End of program ↓"
+    "toEnd": "End of program ↓",
+    "draw": "Draw {n}/{total}",
+    "resize": "Change the board size"
   },
   "picker": {
     "title": "Mission map",
     "open": "Missions",
     "locked": "Locked"
-  },
-  "tracks": {
-    "tutorial": {
-      "name": "Tutorial",
-      "tag": "4 missions to learn the basics",
-      "brand": "Tutorial · learn the basics",
-      "locked": "",
-      "start": "Start",
-      "doneTitle": "Tutorial complete!",
-      "doneText": "Orbit Station awaits you: 10 new missions!"
-    },
-    "world1": {
-      "name": "Orbit Station",
-      "tag": "10 missions · algorithms and mazes",
-      "brand": "Orbit Station · 10 missions",
-      "locked": "Finish the tutorial to unlock the station.",
-      "start": "Go to Orbit Station",
-      "doneTitle": "Station saved!",
-      "doneText": "The Orbital Foundry awaits: 8 missions with machines, turrets and drones!"
-    },
-    "world2": {
-      "name": "Orbital Foundry",
-      "tag": "8 missions · machines, turrets and drones",
-      "brand": "Orbital Foundry · 8 missions",
-      "locked": "Finish Orbit Station to unlock the Foundry.",
-      "start": "Go to the Foundry",
-      "doneTitle": "Foundry saved!",
-      "doneText": "You tamed the machines, the turrets and the drones. More worlds are coming soon!"
-    }
   },
   "hub": {
     "back": "Back to menu",
@@ -359,8 +360,8 @@
     "play": "PLAY",
     "missions": "Missions {done}/{total}",
     "level": "Lv. {n}",
-    "xp": "{n}/3 ★ to next level",
-    "xpHint": "Every 3 stars level you up",
+    "xp": "{n} / {needed} XP",
+    "xpHint": "Every mission, challenge and expedition earns you XP",
     "profile": "Profile",
     "certificates": "Certificates",
     "community": "Community",
@@ -396,7 +397,10 @@
     "yourRank": "Your rank",
     "unrankedHint": "Earn a star to join the leaderboard",
     "refresh": "Refresh",
-    "skins": "Bip outfits"
+    "skins": "Bip outfits",
+    "continue": "CONTINUE",
+    "allDone": "All missions cleared: go for 3 stars",
+    "nextReward": "Next reward"
   },
   "colors": {
     "lime": "Lime",
@@ -762,6 +766,115 @@
       "levels": "Levels",
       "visits": "Visits",
       "lastSeen": "Last visit"
+    }
+  },
+  "xp": {
+    "adventure": "Mission",
+    "record": "Record",
+    "daily": "Daily challenge",
+    "infinite": "Infinite",
+    "streak": "Consistency",
+    "expedition": "Expedition",
+    "duel": "Duel"
+  },
+  "infinite": {
+    "title": "Bip Infinite",
+    "intro": "Always-new missions that match your level. Each one has been checked: there is always a solution.",
+    "homeTitle": "Endless missions",
+    "homeText": "A new mission at your level, whenever you like",
+    "resume": "Resume my mission",
+    "resumeHint": "You have a mission in progress",
+    "next": "Next mission",
+    "again": "New run",
+    "modes": {
+      "classic": {
+        "name": "Classic",
+        "text": "A surprise mission at your difficulty"
+      },
+      "optimize": {
+        "name": "Optimisation",
+        "text": "No block limit: find the shortest program"
+      },
+      "debug": {
+        "name": "Debugging",
+        "text": "An almost correct program: find what is wrong"
+      },
+      "autonomy": {
+        "name": "Autonomy",
+        "text": "One single program for several maps"
+      },
+      "survival": {
+        "name": "Survival",
+        "text": "Three lives, missions that keep getting harder"
+      },
+      "training": {
+        "name": "Training",
+        "text": "Pick a concept and practise it as much as you want."
+      }
+    },
+    "modeLocked": "Keep going in the adventure to open this mode",
+    "survivalResume": "Run in progress: {n}",
+    "runOver": "Run over",
+    "runScore_one": "{count} mission cleared",
+    "runScore_other": "{count} missions cleared",
+    "runBest": "Record: {n}",
+    "hearts_one": "{count} life left",
+    "hearts_other": "{count} lives left",
+    "familyLevel_one": "Level {n} · {count} cleared",
+    "familyLevel_other": "Level {n} · {count} cleared",
+    "familyLocked": "Discover it in the adventure",
+    "difficulty": "Difficulty",
+    "auto": "Auto",
+    "train": "Train"
+  },
+  "daily": {
+    "title": "Daily challenge",
+    "intro": "the same for everyone",
+    "tiers": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "left_one": "{count} challenge left",
+    "left_other": "{count} challenges to take on",
+    "allDone": "All cleared, see you tomorrow!",
+    "backToList": "Back to challenges",
+    "players_one": "{count} player cleared it",
+    "players_other": "{count} players cleared it",
+    "ranking": "Today's ranking",
+    "rankingRule": "Fewest blocks first, then fewest Bip actions. Time doesn't count.",
+    "rankingEmpty": "Nobody has cleared this challenge yet: your turn!",
+    "actions_one": "{count} action",
+    "actions_other": "{count} actions",
+    "archive": "Past challenges",
+    "archiveHint": "Still playable, but not ranked.",
+    "archiveOpen": "See the last 30 days",
+    "archiveEmpty": "No archives yet: come back tomorrow.",
+    "toPlay": "To play"
+  },
+  "week": {
+    "title": "Your week",
+    "start": "Clear a mission to start your streak",
+    "streak_one": "{count} day of practice",
+    "streak_other": "{count}-day practice streak",
+    "played": "played",
+    "notPlayed": "not played",
+    "goal": "{n}/{goal} days this week · rest days left: {rest}",
+    "expedition": "Expedition",
+    "expeditionDone": "Expedition complete!",
+    "tags": {
+      "any": "Missions cleared",
+      "loop": "Using a loop",
+      "cond": "Using an “if”",
+      "var": "Using a variable",
+      "multi": "With several draws",
+      "perfect": "With 3 stars",
+      "limited": "With limited blocks",
+      "debug": "Programs fixed",
+      "daily": "Daily challenges",
+      "infinite": "Infinite missions",
+      "adventure": "Adventure missions",
+      "record": "Records beaten"
     }
   }
 }

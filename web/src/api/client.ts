@@ -108,9 +108,11 @@ async function refreshTokens(): Promise<boolean> {
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
   body?: unknown
+  /** l'envoi continue même si la page se ferme */
+  keepalive?: boolean
 }
 
-export async function api<T>(path: string, { method = 'GET', body }: RequestOptions = {}): Promise<T> {
+export async function api<T>(path: string, { method = 'GET', body, keepalive }: RequestOptions = {}): Promise<T> {
   if (session && session.accessExpiresAt - Date.now() < REFRESH_MARGIN_MS) {
     await refreshTokens()
   }
@@ -119,7 +121,7 @@ export async function api<T>(path: string, { method = 'GET', body }: RequestOpti
     const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': getLocale() }
     if (body !== undefined) headers['Content-Type'] = 'application/json'
     if (session) headers.Authorization = `Bearer ${session.accessToken}`
-    return fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
+    return fetch(`/api${path}`, { method, headers, keepalive, body: body === undefined ? undefined : JSON.stringify(body) })
   }
 
   let res: Response

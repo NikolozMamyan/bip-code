@@ -5,21 +5,22 @@ import { useTrans } from '../i18n/useTrans'
 import { BadgeMedal } from '../hub/BadgeMedal'
 import { goTo } from '../hub/useScreen'
 import { play } from './sfx'
+import { WinDetails, type WinInfo } from './WinDetails'
 
 const CONFETTI_COLORS = ['#B6F36B', '#FFD25E', '#5FD3FF', '#FF7E67', '#B9A6FF', '#FFFFFF']
 const STAR_DELAY = 450
 
 export type SaveState = 'saving' | 'saved' | 'error' | 'idle'
 
-interface WinProps {
+interface WinProps extends WinInfo {
   stars: number
   blockCount: number
   optimal: number
   learned: string
-  /** clés de traduction du titre, du bouton principal et d'un éventuel message de fin de parcours */
-  titleKey: string
-  nextKey: string
-  endKey?: string
+  /** titre, bouton principal et éventuel message de fin de parcours, déjà traduits */
+  title: string
+  nextLabel: string
+  endText?: string
   record: boolean
   /** badges gagnés avec cette victoire (calculés par le serveur) */
   newBadges: string[]
@@ -85,10 +86,11 @@ export function WinOverlay(p: WinProps) {
             )
           })}
         </div>
-        <span className="win-title">{t(p.titleKey)}</span>
+        <span className="win-title">{p.title}</span>
         {p.record && <span className="win-record pop">{t('overlay.record')}</span>}
         <span className="win-text">{p.learned}</span>
         <span className="win-stat">{stat}</span>
+        <WinDetails info={p} stars={p.stars} blockCount={p.blockCount} />
 
         {p.save === 'saving' && <span className="save-note">{t('overlay.saving')}</span>}
         {p.save === 'error' && (
@@ -116,12 +118,12 @@ export function WinOverlay(p: WinProps) {
             </div>
           </div>
         )}
-        {p.endKey && <span className="win-text win-end">{t(p.endKey)}</span>}
+        {p.endText && <span className="win-text win-end">{p.endText}</span>}
 
         <div className="win-actions">
-          <button className="hov tap btn-replay" onClick={p.onReplay}>{t('overlay.replay')}</button>
+          <button className="hov tap btn-replay" onClick={p.onReplay}>{t(p.stars < 3 ? 'overlay.optimize' : 'overlay.replay')}</button>
           <button className="hov tap btn-next" onClick={p.onNext}>
-            {t(p.nextKey)}
+            {p.nextLabel}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14240A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>

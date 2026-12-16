@@ -6,6 +6,9 @@ import { useTrans } from '../i18n/useTrans'
 import { AdminScreen } from './AdminScreen'
 import { CertificatesScreen } from './CertificatesScreen'
 import { CommunityScreen } from './CommunityScreen'
+import { DailyScreen } from './DailyScreen'
+import { InfiniteScreen } from './InfiniteScreen'
+import { PuzzleScreen } from './PuzzleScreen'
 import { Home } from './Home'
 import { ProfileScreen } from './ProfileScreen'
 import { useScreen } from './useScreen'
@@ -14,7 +17,7 @@ import { setMusicTrack } from '../game/music'
 
 /** Navigation entre le menu principal, le jeu et les écrans du joueur. */
 export function Hub() {
-  const screen = useScreen()
+  const { screen, param } = useScreen()
   const { t } = useTrans()
   const { user } = useAuth()
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
@@ -28,7 +31,7 @@ export function Hub() {
     setLoading(screen === 'play')
   }
   const endLoading = useCallback(() => setLoading(false), [])
-  useEffect(() => setMusicTrack(screen === 'play' ? 'game' : 'menu'), [screen])
+  useEffect(() => setMusicTrack(screen === 'play' || screen === 'puzzle' ? 'game' : 'menu'), [screen])
 
   if (screen === 'play') {
     return (
@@ -38,8 +41,11 @@ export function Hub() {
       </>
     )
   }
+  if (screen === 'puzzle') return <PuzzleScreen key={param} code={param} />
   return (
     <>
+      {screen === 'infinite' && <InfiniteScreen />}
+      {screen === 'daily' && <DailyScreen />}
       {screen === 'home' && <Home onAuth={setAuthMode} />}
       {screen === 'profile' && <ProfileScreen />}
       {screen === 'certificates' && <CertificatesScreen />}

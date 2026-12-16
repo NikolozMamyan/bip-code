@@ -9,10 +9,11 @@
     "true": "Vrai",
     "false": "Faux",
     "genericError": "Une erreur est survenue.",
-    "networkError": "Impossible de joindre le serveur. Vérifie ta connexion."
+    "networkError": "Impossible de joindre le serveur. Vérifie ta connexion.",
+    "back": "Retour"
   },
   "welcome": {
-    "tagline": "Apprends à programmer en jouant. Variables, conditions, boucles : guide Bip à travers le tutoriel puis les 10 missions de la station Orbite.",
+    "tagline": "Apprends à programmer en jouant. Variables, conditions, boucles : guide Bip à travers le tutoriel puis la station Orbite et la Fonderie Orbitale.",
     "play": "Jouer",
     "preparing": "Préparation…",
     "haveAccount": "J'ai déjà un compte",
@@ -95,12 +96,16 @@
     "soundOn": "Activer le son",
     "soundOff": "Couper le son",
     "musicOn": "Activer la musique",
-    "musicOff": "Couper la musique"
+    "musicOff": "Couper la musique",
+    "memoryBefore": "Valeurs précédentes",
+    "zoom": "Taille du plateau",
+    "zoomIn": "Agrandir le plateau",
+    "zoomOut": "Réduire le plateau",
+    "focus": "Concentration",
+    "focusHint": "Masquer les panneaux (touche F)"
   },
   "overlay": {
     "levelDone": "Niveau réussi !",
-    "statPerfect": "{count} blocs · solution parfaite !",
-    "statOptimal": "{count} blocs · la solution idéale en utilise {optimal}",
     "saving": "Enregistrement de ta progression…",
     "guestNudge": "Tu joues en invité : ta progression n'existe que sur cet appareil.",
     "guestNudgeCta": "Créer un compte pour la garder",
@@ -113,7 +118,28 @@
     "starsAria_one": "{count} étoile sur 3",
     "starsAria_other": "{count} étoiles sur 3",
     "newBadges_one": "Nouveau badge !",
-    "newBadges_other": "{count} nouveaux badges !"
+    "newBadges_other": "{count} nouveaux badges !",
+    "statPerfect_one": "{count} bloc · solution parfaite !",
+    "statPerfect_other": "{count} blocs · solution parfaite !",
+    "statOptimal_one": "{count} bloc · la solution idéale en utilise {optimal}",
+    "statOptimal_other": "{count} blocs · la solution idéale en utilise {optimal}",
+    "optimize": "Optimiser",
+    "blocks_one": "{count} bloc",
+    "blocks_other": "{count} blocs",
+    "fact": {
+      "objectives": "Objectifs",
+      "actions": "Actions de Bip",
+      "scenarios": "Tirages réussis",
+      "best": "Ton record"
+    },
+    "xpGained": "+{n} XP",
+    "xpNone": "Récompense déjà reçue",
+    "levelUp": "Niveau {n} atteint !",
+    "streak_one": "{count} jour de pratique",
+    "streak_other": "Série de {count} jours de pratique",
+    "expeditionDone": "Expédition de la semaine terminée !",
+    "share": "Partager mon résultat",
+    "shareText": "Bip·Code · {name} {stars} en {blocks}"
   },
   "program": {
     "aria": "Programme",
@@ -142,7 +168,9 @@
     "viewLabel": "Affichage du programme",
     "viewBlocks": "Blocs",
     "pyNote": "Ton programme écrit en vrai Python. Les blocs et le code font exactement la même chose : modifie les blocs, le code suit.",
-    "pyEmpty": "Ajoute un bloc : sa ligne de Python apparaîtra ici"
+    "pyEmpty": "Ajoute un bloc : sa ligne de Python apparaîtra ici",
+    "undo": "Annuler",
+    "redo": "Rétablir"
   },
   "mission": {
     "aria": "Carnet de mission",
@@ -317,41 +345,14 @@
     "emptyText": "Touche un bloc coloré en bas pour l'ajouter. Le programme se lit de haut en bas, comme une recette.",
     "toCode": "À toi de coder !",
     "stop": "Stop",
-    "toEnd": "Fin du programme ↓"
+    "toEnd": "Fin du programme ↓",
+    "draw": "Tirage {n}/{total}",
+    "resize": "Changer la taille du plateau"
   },
   "picker": {
     "title": "Carte des missions",
     "open": "Missions",
     "locked": "Verrouillé"
-  },
-  "tracks": {
-    "tutorial": {
-      "name": "Tutoriel",
-      "tag": "4 missions pour apprendre les bases",
-      "brand": "Tutoriel · apprends les bases",
-      "locked": "",
-      "start": "Commencer",
-      "doneTitle": "Tutoriel terminé !",
-      "doneText": "La station Orbite t'attend : 10 nouvelles missions !"
-    },
-    "world1": {
-      "name": "Station Orbite",
-      "tag": "10 missions · algorithmes et labyrinthes",
-      "brand": "Station Orbite · 10 missions",
-      "locked": "Termine le tutoriel pour débloquer la station.",
-      "start": "Aller à la station Orbite",
-      "doneTitle": "Station sauvée !",
-      "doneText": "La Fonderie Orbitale t'attend : 8 missions avec des machines, des tourelles et des drones !"
-    },
-    "world2": {
-      "name": "Fonderie Orbitale",
-      "tag": "8 missions · machines, tourelles et drones",
-      "brand": "Fonderie Orbitale · 8 missions",
-      "locked": "Termine la station Orbite pour débloquer la Fonderie.",
-      "start": "Aller à la Fonderie",
-      "doneTitle": "Fonderie sauvée !",
-      "doneText": "Tu as dompté les machines, les tourelles et les drones. D'autres mondes arrivent bientôt !"
-    }
   },
   "hub": {
     "back": "Retour au menu",
@@ -359,8 +360,8 @@
     "play": "JOUER",
     "missions": "Missions {done}/{total}",
     "level": "Niv. {n}",
-    "xp": "{n}/3 ★ vers le niveau suivant",
-    "xpHint": "Chaque tranche de 3 étoiles te fait monter d'un niveau",
+    "xp": "{n} / {needed} XP",
+    "xpHint": "Chaque mission, défi et expédition te rapporte de l'XP",
     "profile": "Profil",
     "certificates": "Certificats",
     "community": "Communauté",
@@ -396,7 +397,10 @@
     "yourRank": "Ta place",
     "unrankedHint": "Gagne une étoile pour entrer au classement",
     "refresh": "Actualiser",
-    "skins": "Costumes de Bip"
+    "skins": "Costumes de Bip",
+    "continue": "CONTINUER",
+    "allDone": "Toutes les missions réussies : vise les 3 étoiles",
+    "nextReward": "Prochaine récompense"
   },
   "colors": {
     "lime": "Citron vert",
@@ -762,6 +766,115 @@
       "levels": "Niveaux",
       "visits": "Visites",
       "lastSeen": "Dernière visite"
+    }
+  },
+  "xp": {
+    "adventure": "Mission",
+    "record": "Record",
+    "daily": "Défi du jour",
+    "infinite": "Infinite",
+    "streak": "Régularité",
+    "expedition": "Expédition",
+    "duel": "Duel"
+  },
+  "infinite": {
+    "title": "Bip Infinite",
+    "intro": "Des missions toujours nouvelles, adaptées à ton niveau. Chacune a été vérifiée : elle a toujours une solution.",
+    "homeTitle": "Missions sans fin",
+    "homeText": "Une nouvelle mission à ton niveau, quand tu veux",
+    "resume": "Reprendre ma mission",
+    "resumeHint": "Tu as une mission en cours",
+    "next": "Mission suivante",
+    "again": "Nouvelle série",
+    "modes": {
+      "classic": {
+        "name": "Classique",
+        "text": "Une mission surprise, à ta difficulté"
+      },
+      "optimize": {
+        "name": "Optimisation",
+        "text": "Aucune limite de blocs : trouve le programme le plus court"
+      },
+      "debug": {
+        "name": "Débogage",
+        "text": "Un programme presque juste : trouve ce qui cloche"
+      },
+      "autonomy": {
+        "name": "Autonomie",
+        "text": "Un seul programme pour plusieurs cartes"
+      },
+      "survival": {
+        "name": "Survie",
+        "text": "Trois vies, des missions de plus en plus dures"
+      },
+      "training": {
+        "name": "Entraînement",
+        "text": "Choisis une notion et répète-la autant que tu veux."
+      }
+    },
+    "modeLocked": "Continue l'aventure pour ouvrir ce mode",
+    "survivalResume": "Série en cours : {n}",
+    "runOver": "Série terminée",
+    "runScore_one": "{count} mission réussie",
+    "runScore_other": "{count} missions réussies",
+    "runBest": "Record : {n}",
+    "hearts_one": "{count} vie restante",
+    "hearts_other": "{count} vies restantes",
+    "familyLevel_one": "Niveau {n} · {count} réussie",
+    "familyLevel_other": "Niveau {n} · {count} réussies",
+    "familyLocked": "À découvrir dans l'aventure",
+    "difficulty": "Difficulté",
+    "auto": "Auto",
+    "train": "S'entraîner"
+  },
+  "daily": {
+    "title": "Défi du jour",
+    "intro": "le même pour tout le monde",
+    "tiers": {
+      "beginner": "Débutant",
+      "intermediate": "Intermédiaire",
+      "advanced": "Avancé"
+    },
+    "left_one": "Encore {count} défi à relever",
+    "left_other": "{count} défis à relever",
+    "allDone": "Tout est réussi, à demain !",
+    "backToList": "Retour aux défis",
+    "players_one": "{count} joueur a réussi",
+    "players_other": "{count} joueurs ont réussi",
+    "ranking": "Classement du jour",
+    "rankingRule": "Le moins de blocs d'abord, puis le moins d'actions de Bip. Le temps ne compte pas.",
+    "rankingEmpty": "Personne n'a encore réussi ce défi : à toi !",
+    "actions_one": "{count} action",
+    "actions_other": "{count} actions",
+    "archive": "Défis passés",
+    "archiveHint": "Toujours jouables, mais hors classement.",
+    "archiveOpen": "Voir les 30 derniers jours",
+    "archiveEmpty": "Pas encore d'archives : reviens demain.",
+    "toPlay": "À jouer"
+  },
+  "week": {
+    "title": "Ta semaine",
+    "start": "Réussis une mission pour lancer ta série",
+    "streak_one": "{count} jour de pratique",
+    "streak_other": "Série de {count} jours de pratique",
+    "played": "joué",
+    "notPlayed": "pas joué",
+    "goal": "{n}/{goal} jours cette semaine · repos restants : {rest}",
+    "expedition": "Expédition",
+    "expeditionDone": "Expédition terminée !",
+    "tags": {
+      "any": "Missions réussies",
+      "loop": "Avec une boucle",
+      "cond": "Avec un « si »",
+      "var": "Avec une variable",
+      "multi": "À plusieurs tirages",
+      "perfect": "À 3 étoiles",
+      "limited": "À blocs limités",
+      "debug": "Programmes réparés",
+      "daily": "Défis du jour",
+      "infinite": "Missions Infinite",
+      "adventure": "Missions de l'aventure",
+      "record": "Records battus"
     }
   }
 }

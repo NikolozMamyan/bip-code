@@ -63,8 +63,17 @@ final class DailyService
     {
         [$families, $min, $max] = self::TIERS[$tier];
         $n = intdiv((int) (new \DateTimeImmutable($day->format('Y-m-d').' UTC'))->format('U'), 86400);
+        $family = $families[$n % \count($families)];
+        // Deux paliers n'ont jamais la même notion le même jour
+        $middle = self::TIERS['intermediate'][0];
+        if ($tier === 'advanced' && $family === $middle[$n % \count($middle)]) {
+            $family = $families[($n + 1) % \count($families)];
+        }
+        if ($tier === 'beginner' && $family === $middle[$n % \count($middle)]) {
+            $family = 'route';
+        }
         $seed = crc32('daily|'.$day->format('Y-m-d')."|$tier");
 
-        return $this->puzzles->fromGenerated($this->generator->generate($families[$n % \count($families)], $min + $seed % ($max - $min + 1), $seed), 'daily', null, null);
+        return $this->puzzles->fromGenerated($this->generator->generate($family, $min + $seed % ($max - $min + 1), $seed), 'daily', null, null);
     }
 }

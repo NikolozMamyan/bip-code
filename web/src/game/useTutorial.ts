@@ -1,25 +1,41 @@
-import { useMutation, useQueries, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api/client'
-import type { CompletionResult, Level, ProgressResponse } from '../api/types'
+import type { CompletionResult, Level, Puzzle, WorldInfo } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
+import { logEvent } from '../events'
 import { msg, type Msg } from '../i18n/i18n'
 import { useTrans } from '../i18n/useTrans'
 import { SPEEDS } from './blocks'
-import { checkRule, countBlocks, simulate, starsFor } from './engine'
-import { blockText, edit, findNode, lineMap, listFor, moveNode, newBlock, removeNode } from './program'
+import { readDrafts, writeDraft } from './drafts'
+import { checkRule, countBlocks, programCost, simulate, starsFor, worldDef } from './engine'
+import { blockText, edit, findNode, lineMap, listFor, moveNode, newBlock, removeNode, withIds } from './program'
 import type { ProgramActions } from './ProgramEditor'
 import type { BipMood } from '../hub/BipFigure'
 import { play } from './sfx'
 import type { SaveState, SayKind } from './StageOverlay'
-import { levelOpen, TRACKS, trackDone, trackOpen, type TrackId } from './tracks'
+import { levelOpen, resumePoint, type TrackId } from './tracks'
 import type { Block, BlockKind, Frame, Program, Target } from './types'
+import { useAdventure } from './useAdventure'
 
 /**
  * Toute la logique du jeu (parcours, niveaux, exécution, sauvegarde), sans rendu :
  * partagée par la mise en page ordinateur et la mise en page mobile.
  * La progression vit sur le serveur (compte ou invité) : il rejoue chaque programme gagnant avant de l'enregistrer.
  */
+
+/** Une mission hors parcours (Infinite, défi du jour…) jouée avec le même écran que l'aventure. */
+export interface PuzzleSession {
+  puzzle: Puzzle
+  title: string
+  /** texte du bouton principal après une victoire */
+  nextLabel: string
+  onNext: () => void
+  onBack: () => void
+  /** vies restantes (Survie) */
+  hearts?: number
+  onFail?: () => void
+}
 
 interface RunState {
   frames: Frame[] | null
@@ -41,19 +57,10 @@ interface Pending {
 const EMPTY: Program = []
 const NO_BADGES: string[] = []
 const NO_LEVELS: Level[] = []
+const NO_WORLDS: WorldInfo[] = []
+const NO_HISTORY: { past: Program[]; future: Program[] } = { past: [], future: [] }
+const UNDO_MAX = 50
 const IDLE: RunState = { frames: null, log: [], fi: 0, running: false, outcome: null, failTitle: null, msg: null, partialW: 0 }
-
-/** Regroupe les niveaux de chaque parcours (fonction stable : résultat mémorisé par TanStack Query). */
-function combineLevels(results: UseQueryResult<{ levels: Level[] }>[]) {
-  const allLevels: Partial<Record<TrackId, Level[]>> = {}
-  TRACKS.forEach((t, i) => { allLevels[t] = results[i]?.data?.levels ?? NO_LEVELS })
-  return {
-    allLevels,
-    loaded: results.every((r) => r.data),
-    isError: results.some((r) => r.isError),
-    refetch: () => results.forEach((r) => r.refetch()),
-  }
-}
 
 function finish(r: RunState, p: Pending | null): RunState {
   if (!p) return { ...r, running: false }
@@ -107,35 +114,29 @@ function frameSound(f: Frame, prev: Frame | undefined) {
   if (prev && (f.x !== prev.x || f.y !== prev.y)) play('step')
 }
 
-export function useTutorial() {
+/** Programme affiché à l'ouverture d'un puzzle : brouillon, sinon meilleure solution, sinon programme à corriger. */
+function openingProgram(puzzle: Puzzle, userId: string): Program {
+  return withIds(readDrafts(userId)[puzzle.slug] ?? puzzle.result?.program ?? puzzle.definition.starter ?? EMPTY)
+}
+
+/** @param session mission hors parcours ; l'écran est alors remonté (key) à chaque nouveau puzzle */
+export function useTutorial(session?: PuzzleSession) {
   const { user } = useAuth()
-  const { locale } = useTrans()
+  const { t } = useTrans()
   const queryClient = useQueryClient()
+  const userId = user?.id ?? ''
+  const puzzle = session?.puzzle
+  const mode = puzzle ? (puzzle.source === 'level' ? 'arena' : puzzle.source) : 'adventure'
 
-  const levelQueries = useQueries({
-    queries: TRACKS.map((t) => ({
-      queryKey: ['levels', t, locale],
-      queryFn: () => api<{ levels: Level[] }>(`/levels?track=${t}`),
-      staleTime: Infinity,
-      placeholderData: (prev: { levels: Level[] } | undefined) => prev,
-    })),
-    combine: combineLevels,
-  })
-  const progressQuery = useQuery({
-    queryKey: ['progress', user?.id],
-    queryFn: () => api<ProgressResponse>('/me/progress'),
-  })
-  const { allLevels, loaded: levelsLoaded, isError: levelsError, refetch: refetchLevels } = levelQueries
+  const adventure = useAdventure(!puzzle)
+  const { allLevels, loaded: levelsLoaded, tracks, config } = adventure
+  const [puzzleStars, setPuzzleStars] = useState(puzzle?.result?.stars ?? 0)
+  const stars = useMemo<Record<string, number>>(() => (puzzle ? { [puzzle.slug]: puzzleStars } : adventure.stars), [puzzle, puzzleStars, adventure.stars])
 
-  const stars = useMemo(() => {
-    const m: Record<string, number> = {}
-    progressQuery.data?.progress.forEach((p) => { m[p.level] = p.stars })
-    return m
-  }, [progressQuery.data])
-
-  const [track, setTrack] = useState<TrackId>('tutorial')
+  const [track, setTrack] = useState<TrackId>(puzzle?.track ?? 'tutorial')
   const [L, setL] = useState(0)
-  const [progs, setProgs] = useState<Record<string, Program>>({})
+  const [progs, setProgs] = useState<Record<string, Program>>(() => (puzzle ? { [puzzle.slug]: openingProgram(puzzle, userId) } : {}))
+  const [history, setHistory] = useState<Record<string, { past: Program[]; future: Program[] }>>({})
   const [targets, setTargets] = useState<Record<string, Target>>({})
   const [worlds, setWorlds] = useState<Record<string, number>>({})
   const [hints, setHints] = useState<Record<string, number>>({})
@@ -156,13 +157,13 @@ export function useTutorial() {
   const [coach, setCoach] = useState<Msg | null>(null)
   const failsRef = useRef<Record<string, number>>({})
 
-  const levels = allLevels[track] ?? NO_LEVELS
+  const levels: Level[] = useMemo(() => (puzzle ? [puzzle] : allLevels[track] ?? NO_LEVELS), [puzzle, allLevels, track])
 
   // À l'arrivée (et après connexion/fusion) : reprise au premier niveau non réussi du dernier parcours ouvert.
   useEffect(() => {
-    if (!levelsLoaded || !progressQuery.data) return
+    if (!levelsLoaded || !adventure.progress) return
     const best: Record<string, Program> = {}
-    progressQuery.data.progress.forEach((p) => { best[p.level] = p.bestProgram })
+    adventure.progress.progress.forEach((p) => { best[p.level] = p.bestProgram })
     const key = `${user?.id}`
     if (initRef.current === key) {
       setProgs((prev) => {
@@ -173,15 +174,11 @@ export function useTutorial() {
       return
     }
     initRef.current = key
-    setProgs(best)
-    const done: Record<string, number> = {}
-    progressQuery.data.progress.forEach((p) => { done[p.level] = p.stars })
-    const open = TRACKS.filter((t) => trackOpen(allLevels, done, t))
-    const t = open.find((tr) => !trackDone(allLevels[tr], done)) ?? open[open.length - 1] ?? 'tutorial'
-    const firstTodo = (allLevels[t] ?? []).findIndex((l) => !done[l.slug])
-    setTrack(t)
-    setL(firstTodo === -1 ? 0 : firstTodo)
-  }, [levelsLoaded, allLevels, progressQuery.data, user?.id])
+    setProgs({ ...best, ...readDrafts(key) })
+    const at = resumePoint(tracks, allLevels, adventure.stars)
+    setTrack(at.track)
+    setL(at.index)
+  }, [levelsLoaded, allLevels, tracks, adventure.progress, adventure.stars, user?.id])
 
   const level = levels[L] as Level | undefined
   const slug = level?.slug ?? ''
@@ -218,19 +215,23 @@ export function useTutorial() {
   useEffect(() => {
     if (run.outcome !== 'fail' && run.outcome !== 'partial') return
     const fails = (failsRef.current[slug] = (failsRef.current[slug] ?? 0) + 1)
+    logEvent('program_failed', { mode, ref: slug, detail: run.outcome === 'partial' ? 'partial' : (run.msg?.key.split('.').pop() ?? 'other').slice(0, 40), value: fails })
+    session?.onFail?.()
     setCoach(coachAfterFail(run, fails, hintsLeft))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- une réplique par échec
   }, [run.outcome])
 
   const { mutate: submitCompletion } = useMutation({
     mutationFn: (v: { slug: string; program: Program }) =>
-      api<CompletionResult>(`/levels/${v.slug}/completions`, { method: 'POST', body: { program: v.program } }),
+      api<CompletionResult>(`/${puzzle ? 'puzzles' : 'levels'}/${v.slug}/completions`, { method: 'POST', body: { program: v.program } }),
     onMutate: () => setSave({ state: 'saving', error: '', result: null }),
-    onSuccess: (result) => {
+    onSuccess: (result, v) => {
       setSave({ state: 'saved', error: '', result })
-      queryClient.invalidateQueries({ queryKey: ['progress'] })
-      queryClient.invalidateQueries({ queryKey: ['profile'] })
-      queryClient.invalidateQueries({ queryKey: ['leaderboard'] })
+      writeDraft(userId, v.slug, null)
+      if (puzzle) setPuzzleStars((n) => Math.max(n, result.stars))
+      for (const key of ['progress', 'profile', 'leaderboard', 'progression', 'daily', 'infinite', 'puzzle', 'ranking']) {
+        queryClient.invalidateQueries({ queryKey: [key] })
+      }
     },
     onError: (e) => setSave({ state: 'error', error: e instanceof Error ? e.message : '', result: null }),
   })
@@ -249,7 +250,17 @@ export function useTutorial() {
   }, [])
 
   const status: 'loading' | 'error' | 'ready' =
-    levelsError || progressQuery.isError ? 'error' : !level || !progressQuery.data ? 'loading' : 'ready'
+    puzzle ? 'ready' : adventure.isError ? 'error' : !level || !adventure.progress ? 'loading' : 'ready'
+
+  // Mesure : mission ouverte, et abandon si elle a été essayée sans être réussie
+  const triedRef = useRef(false)
+  useEffect(() => {
+    if (status !== 'ready' || !slug) return
+    triedRef.current = false
+    logEvent('level_started', { mode, ref: slug })
+    return () => { if (triedRef.current) logEvent('level_abandoned', { mode, ref: slug }) }
+  }, [status, slug, mode])
+  useEffect(() => { if (run.outcome === 'win') triedRef.current = false }, [run.outcome])
 
   // Joueur inactif : Bip relance la réflexion (15 s, puis toutes les 30 s), puis finit par s'endormir
   const progLen = countBlocks(progs[slug] ?? EMPTY)
@@ -278,10 +289,7 @@ export function useTutorial() {
       setSleepy(false)
     }
   }, [status, slug, progs, run.frames, run.outcome, progLen])
-  const retryLoad = () => {
-    refetchLevels()
-    progressQuery.refetch()
-  }
+  const retryLoad = adventure.refetch
 
   const def = level?.definition
   const frame = run.frames ? run.frames[Math.min(run.fi, run.frames.length - 1)] : null
@@ -290,6 +298,20 @@ export function useTutorial() {
   const over = maxBlocks !== null && count > maxBlocks
 
   /* ---------- Édition du programme ---------- */
+  const past = history[slug]?.past.length ?? 0
+  const future = history[slug]?.future.length ?? 0
+  function travel(way: 'undo' | 'redo') {
+    const { past, future } = history[slug] ?? NO_HISTORY
+    const to = way === 'undo' ? past.at(-1) : future[0]
+    if (run.running || !to) return
+    setHistory((h) => ({ ...h, [slug]: way === 'undo' ? { past: past.slice(0, -1), future: [prog, ...future] } : { past: [...past, prog], future: future.slice(1) } }))
+    setProgs((p) => ({ ...p, [slug]: to }))
+    setTargets((all) => ({ ...all, [slug]: null }))
+    writeDraft(userId, slug, to)
+    ranRef.current = false
+    setCoach(null)
+    resetRun()
+  }
   function editProg(fn: (draft: Program, t: Target) => Target | void) {
     if (run.running) return
     let nextTarget = target
@@ -298,8 +320,10 @@ export function useTutorial() {
       if (t !== undefined) nextTarget = t
     })
     if (nextTarget && !findNode(next, nextTarget.id)) nextTarget = null
+    setHistory((h) => ({ ...h, [slug]: { past: [...(h[slug]?.past ?? []), prog].slice(-UNDO_MAX), future: [] } }))
     setProgs((p) => ({ ...p, [slug]: next }))
     setTargets((t) => ({ ...t, [slug]: nextTarget }))
+    writeDraft(userId, slug, next)
     ranRef.current = false
     setCoach(null)
     resetRun()
@@ -364,6 +388,8 @@ export function useTutorial() {
     pendingRef.current = { ok: res.ok && !partial, partial, msg: res.msg, count }
     setCoach(null)
     ranRef.current = true
+    triedRef.current = true
+    logEvent('program_executed', { mode, ref: slug, value: count })
     setSave({ state: 'idle', error: '', result: null })
     setRun({ ...IDLE, frames: res.frames, log: res.log })
     return true
@@ -400,16 +426,17 @@ export function useTutorial() {
     setL(i)
     setLevelVersion((v) => v + 1)
   }
-  const isOpen = (t: TrackId, i: number) => !!user?.admin || levelOpen(allLevels, stars, t, i)
+  const isOpen = (t: TrackId, i: number) => !!puzzle || !!user?.admin || levelOpen(allLevels, stars, t, i)
   function goLevel(i: number, t: TrackId = track) {
     if (isOpen(t, i)) open(t, i)
   }
 
-  const trackIndex = TRACKS.indexOf(track)
-  const nextTrack = TRACKS[trackIndex + 1] as TrackId | undefined
+  const nextTrack = puzzle ? undefined : tracks[tracks.indexOf(track) + 1] as TrackId | undefined
+  const world = config?.worlds.find((w) => w.id === track)
   const isLast = L === levels.length - 1
   /** Après une victoire : niveau suivant, ou premier niveau du parcours suivant si celui-ci est fini. */
   function next() {
+    if (session) return session.onNext()
     if (!isLast) return open(track, L + 1)
     // Le niveau qui vient d'être gagné compte, même si la progression n'est pas encore relue
     const done = levels.every((l, i) => i === L || stars[l.slug])
@@ -418,7 +445,9 @@ export function useTutorial() {
   }
   function showHint() {
     if (!level) return
-    setHints((h) => ({ ...h, [slug]: Math.min(level.content.hints.length, (h[slug] ?? 0) + 1) }))
+    const n = Math.min(level.content.hints.length, (hints[slug] ?? 0) + 1)
+    logEvent('hint_used', { mode, ref: slug, value: n })
+    setHints((h) => ({ ...h, [slug]: n }))
   }
 
   function hoverTurn(k: BlockKind | null) {
@@ -450,11 +479,20 @@ export function useTutorial() {
       })
     : msg('program.targetEnd')
 
+  // Valeurs successives de chaque boîte depuis le début de l'exécution
+  const trace = useMemo(() => {
+    const m: Record<string, string[]> = {}
+    run.frames?.slice(0, run.fi + 1).forEach((f) => {
+      Object.entries({ ...f.vars, ...f.loops }).forEach(([name, v]) => {
+        const list = (m[name] ??= [])
+        if (list.at(-1) !== String(v)) list.push(String(v))
+      })
+    })
+    return m
+  }, [run.frames, run.fi])
+  const box = (tag: string, kind: string) => ([name, val]: [string, string | number]) => ({ name, val: String(val), tag, kind, before: (trace[name] ?? []).slice(-6, -1) })
   const mem = frame
-    ? [
-        ...Object.entries(frame.vars).map(([name, val]) => ({ name, val: String(val), tag: '#FFD25E', kind: 'game.kindVariable' })),
-        ...Object.entries(frame.loops).map(([name, val]) => ({ name, val: String(val), tag: '#B9A6FF', kind: 'game.kindLoop' })),
-      ]
+    ? [...Object.entries(frame.vars).map(box('#FFD25E', 'game.kindVariable')), ...Object.entries(frame.loops).map(box('#B9A6FF', 'game.kindLoop'))]
     : []
   const logLines = frame ? run.log.slice(0, frame.logLen).slice(-60) : []
   const won = !!stars[slug]
@@ -475,12 +513,21 @@ export function useTutorial() {
   const turning = frame && prevFrame && frame.dir !== prevFrame.dir ? ((frame.dir - prevFrame.dir + 4) % 4 === 1 ? 1 : -1) : 0
   const totalStars = levels.reduce((n, l) => n + (stars[l.slug] ?? 0), 0)
 
+  const endOfTrack = !puzzle && isLast
+  const nextWorld = config?.worlds.find((w) => w.id === nextTrack)
+  const previousBest = puzzle ? puzzle.result?.blocks : adventure.progress?.progress.find((p) => p.level === slug)?.bestBlockCount
   const win = {
-    titleKey: isLast ? `tracks.${track}.doneTitle` : 'overlay.levelDone',
-    nextKey: !isLast ? 'overlay.next' : nextTrack ? `tracks.${nextTrack}.start` : 'overlay.review',
-    endKey: isLast ? `tracks.${track}.doneText` : undefined,
+    title: (endOfTrack && world?.doneTitle) || t('overlay.levelDone'),
+    nextLabel: session ? session.nextLabel : !isLast ? t('overlay.next') : nextWorld?.start ?? t('overlay.review'),
+    endText: endOfTrack ? world?.doneText : undefined,
     record: !!save.result?.newBest && !save.result.firstCompletion,
     newBadges: save.result?.newBadges ?? NO_BADGES,
+    rewards: save.result?.rewards ?? null,
+    objectives: `${checks.filter((c) => c.ok).length}/${checks.length}`,
+    scenarios: def?.worlds.length ?? 1,
+    actions: run.outcome === 'win' && def ? programCost(def, prog) : 0,
+    best: Math.min(previousBest ?? count, count),
+    shareName: puzzle?.source === 'daily' ? session?.title ?? '' : level?.content.name ?? '',
   }
 
   // Blocs déjà passés pendant l'exécution, et bloc fautif en cas d'échec
@@ -492,9 +539,13 @@ export function useTutorial() {
 
   return {
     status, retryLoad, win, trail, errId, mood,
-    track, allLevels, levels, L, level, def, slug, stars, totalStars, isOpen,
+    session, mode, track, tracks, worlds: config?.worlds ?? NO_WORLDS, scene: puzzle?.track ?? world?.scene ?? track, brand: world?.brand ?? '',
+    allLevels, levels, L, level, def, slug, stars, totalStars, isOpen,
+    undo: () => travel('undo'), redo: () => travel('redo'), canUndo: past > 0 && !run.running, canRedo: future > 0 && !run.running,
     prog, target, targetLabel, count, over, maxBlocks,
     world: def?.worlds[worldIndex] ?? {}, worldIndex,
+    /** définition telle que jouée dans ce tirage (carte et départ propres au tirage) */
+    boardDef: def && worldDef(def, def.worlds[worldIndex] ?? {}),
     frame, run, busy: run.running, say, sayKind, mem, logLines, checks,
     hintsShown: hints[slug] ?? 0, showHint,
     ghost, turning, hoverTurn,

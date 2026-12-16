@@ -13,6 +13,8 @@ import { LevelPicker } from './LevelPicker'
 import { BlockCount, ConceptCard, ConsoleCard, Hints, MemoryCard, ObjectivesCard } from './Panels'
 import { Palette, ProgramList } from './ProgramEditor'
 import { GuideHand } from './GuideHand'
+import { Hearts, SessionTitle, UndoRedo } from './GameTools'
+import { useShortcuts } from './useShortcuts'
 import { Bubble, FailOverlay, WinOverlay } from './StageOverlay'
 import type { Tutorial } from './useTutorial'
 import { StageBackdrop } from './StageBackdrop'
@@ -28,8 +30,14 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
   const c = level.content
   const { run } = g
   const [picker, setPicker] = useState(false)
+  // Mode concentration : seulement la scène et le programme
+  const [focus, setFocus] = useState(() => localStorage.getItem('bipcode.focus') === '1')
+  const toggleFocus = () => setFocus((on) => { localStorage.setItem('bipcode.focus', on ? '0' : '1'); return !on })
+  useShortcuts(g, toggleFocus)
+  const [zoom, setZoom] = useState(1)
+  const bd = g.boardDef!
   // Plateau agrandi jusqu'à 1,7× : sur grand écran, Bip et les cases ne doivent pas paraître perdus
-  const { ref: stageRef, scale } = useFitScale(def.map[0].length, def.map.length, 48, 150, 1.7)
+  const { ref: stageRef, scale } = useFitScale(bd.map[0].length, bd.map.length, 48, 150, 1.7)
   // La victoire se fête d'abord sur le plateau (confettis, danse), puis la carte s'affiche
   const showWin = useDelayed(run.outcome === 'win', 1600)
   const failed = run.outcome === 'fail' || run.outcome === 'partial'
@@ -37,25 +45,25 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
   const runLabel = g.busy ? t('game.running') : run.frames && !run.outcome && run.fi > 0 ? t('game.continue') : t('game.run')
 
   return (
-    <div className="app app-game">
+    <div className={`app app-game${focus ? ' focus' : ''}`}>
       <header className="topbar">
         <button className="hov brand brand-btn" onClick={() => goTo('home')} title={t('hub.menu')}>
           <div className="brand-logo"><BipLogo /></div>
           <div className="brand-text">
             <span className="brand-name">Bip·Code</span>
-            <span className="brand-tag">{t(`tracks.${g.track}.brand`)}</span>
+            <span className="brand-tag">{g.session?.title ?? g.brand}</span>
           </div>
         </button>
-        <LevelNav levels={g.levels} current={g.L} stars={g.stars} isOpen={(i) => g.isOpen(g.track, i)} onSelect={(i) => g.goLevel(i)} />
+        {g.session ? <SessionTitle g={g} /> : <LevelNav levels={g.levels} current={g.L} stars={g.stars} isOpen={(i) => g.isOpen(g.track, i)} onSelect={(i) => g.goLevel(i)} />}
         <div className="topbar-right">
-          <div className="score">
+          {!g.session && <div className="score">
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#FFD25E" /></svg>
             <span className="score-num">{g.totalStars}</span>
             <span className="score-max">{t('game.stars', { max: g.levels.length * 3 })}</span>
-          </div>
-          <button className="hov btn-map" onClick={() => setPicker(true)}>
+          </div>}
+          <button className="hov btn-map" onClick={() => (g.session ? g.session.onBack() : setPicker(true))}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" /></svg>
-            {t('picker.open')}
+            {g.session ? t('common.back') : t('picker.open')}
           </button>
           <MusicToggle />
           <SoundToggle />
@@ -79,10 +87,11 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
         <section className="scene" aria-label={t('game.scene')}>
           <div className="stage-wrap">
             <div className={`stage sky${failed ? ' stage-fail' : ''}`} ref={stageRef}>
-              <StageBackdrop key={g.slug} theme={g.track} color={c.color} seed={g.slug} />
+              <StageBackdrop key={g.slug} theme={g.scene} color={c.color} seed={g.slug} />
               <div className="stage-tags">
                 <span className={`pill obj-pill${nOk === g.checks.length ? ' done' : ''}`}>{t('mission.objectivesShort', { ok: nOk, total: g.checks.length })}</span>
                 <span className="pill pill-sector">{c.sector}</span>
+                {g.session?.hearts !== undefined && <Hearts n={g.session.hearts} />}
                 {def.worlds.length > 1 && (
                   <span className="pill pill-gold">{t('game.draw', { n: g.worldIndex + 1, total: def.worlds.length })}</span>
                 )}
@@ -91,13 +100,13 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
 
               <Board
                 key={`${g.slug}-${g.worldIndex}`}
-                def={def}
+                def={bd}
                 world={g.world}
                 frame={g.frame}
                 moveMs={Math.round(SPEEDS[g.speed] * 0.8)}
                 fx={run.outcome === 'win' ? 'win' : g.frame?.fx ?? ''}
                 fxKey={`${run.fi}|${run.outcome}`}
-                scale={scale}
+                scale={scale * zoom}
                 ghost={g.ghost}
                 turning={g.turning}
                 mood={g.mood}
@@ -140,6 +149,11 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
               {t('game.reset')}
             </button>
             <div className="spacer" />
+            <div className="zoom" role="group" aria-label={t('game.zoom')}>
+              <button className="tap tool-btn" onClick={() => setZoom((z) => Math.max(0.6, z - 0.2))} aria-label={t('game.zoomOut')}>−</button>
+              <button className="tap tool-btn" onClick={() => setZoom((z) => Math.min(2, z + 0.2))} aria-label={t('game.zoomIn')}>+</button>
+            </div>
+            <button className={`tap tool-btn wide${focus ? ' on' : ''}`} onClick={toggleFocus} aria-pressed={focus} title={t('game.focusHint')}>{t('game.focus')}</button>
             <div className="speed" role="group" aria-label={t('game.speed')}>
               <span className="speed-label">{t('game.speed')}</span>
               {SPEED_KEYS.map((k, i) => (
@@ -159,6 +173,7 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
         <aside className="program" aria-label={t('program.aria')}>
           <div className="program-head">
             <span className="program-title">{t('program.title')}</span>
+            <UndoRedo g={g} />
             <button className="btn-clear" onClick={g.actions.clear} disabled={g.busy || !g.prog.length}>{t('program.clear')}</button>
           </div>
           <div className="palette-wrap">

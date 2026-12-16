@@ -105,6 +105,7 @@ export function MemoryCard({ g }: { g: Tutorial }) {
               <span className="mem-name" style={{ background: m.tag }}>{m.name}</span>
               <span className="mem-val" style={{ borderColor: m.tag }}>{m.val}</span>
               <span className="mem-kind">{t(m.kind)}</span>
+              {m.before.length > 0 && <span className="mem-before" title={t('game.memoryBefore')}>{m.before.join(' → ')} →</span>}
             </div>
           ))}
         </div>

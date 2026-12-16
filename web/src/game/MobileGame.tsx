@@ -11,6 +11,7 @@ import { BlockCount, ConceptCard, ConsoleCard, Hints, MemoryCard, ObjectivesCard
 import { LevelPicker } from './LevelPicker'
 import { Palette, ProgramList } from './ProgramEditor'
 import { GuideHand } from './GuideHand'
+import { Hearts, SessionTitle, UndoRedo } from './GameTools'
 import { Bubble, FailOverlay, WinOverlay } from './StageOverlay'
 import type { Tutorial } from './useTutorial'
 import { StageBackdrop } from './StageBackdrop'
@@ -36,13 +37,17 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
   const { t, tm } = useTrans()
   const level = g.level!
   const def = g.def!
+  const bd = g.boardDef!
   const c = level.content
+  // Scène agrandie : plus de place au plateau, moins au programme
+  const [tall, setTall] = useState(() => localStorage.getItem('bipcode.tall') === '1')
+  const toggleTall = () => setTall((on) => { localStorage.setItem('bipcode.tall', on ? '0' : '1'); return !on })
   const { run } = g
   // Onglet choisi pour le niveau affiché ; chaque niveau s'ouvre sur le code (Bip résume la mission dans sa bulle).
   const [tabState, setTabState] = useState<{ tab: Tab; v: number }>(() => ({ tab: 'prog', v: g.levelVersion }))
   const tab: Tab = tabState.v === g.levelVersion ? tabState.tab : 'prog'
   const setTab = (next: Tab) => setTabState({ tab: next, v: g.levelVersion })
-  const { ref: stageRef, scale } = useFitScale(def.map[0].length, def.map.length, 16, 44, 1.3)
+  const { ref: stageRef, scale } = useFitScale(bd.map[0].length, bd.map.length, 16, 44, 1.6)
   const [picker, setPicker] = useState(false)
   // Bulle de Bip : dépliée à chaque nouveau message, repliée dès qu'on code (ou au toucher)
   const sayText = tm(g.say)
@@ -98,10 +103,10 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
   return (
     <div className="m-app">
       <header className="m-top">
-        <button className="tap m-logo" onClick={() => setPicker(true)} aria-label={t('picker.open')}>
+        <button className="tap m-logo" onClick={() => (g.session ? g.session.onBack() : setPicker(true))} aria-label={g.session ? t('common.back') : t('picker.open')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14240A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" /></svg>
         </button>
-        <nav className="m-levels" aria-label={t('game.levelsNav')} ref={stripRef}>
+        {g.session ? <SessionTitle g={g} /> : <nav className="m-levels" aria-label={t('game.levelsNav')} ref={stripRef}>
           {g.levels.map((l, i) => {
             const s = g.stars[l.slug] ?? 0
             const on = i === g.L
@@ -125,35 +130,37 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
               </span>
             )
           })}
-        </nav>
-        <div className="m-score" aria-label={`${g.totalStars} ${t('game.stars', { max: g.levels.length * 3 })}`}>
+        </nav>}
+        {!g.session && <div className="m-score" aria-label={`${g.totalStars} ${t('game.stars', { max: g.levels.length * 3 })}`}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#FFD25E" /></svg>
           <span className="m-score-num">{g.totalStars}</span>
-        </div>
+        </div>}
         <button className="tap m-home" onClick={() => goTo('home')} aria-label={t('hub.menu')}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10" /></svg>
         </button>
       </header>
 
       {/* Hauteur de la scène selon la forme de la carte : une carte plate laisse plus de place au code */}
-      <div className={`m-stage sky${failed ? ' stage-fail' : ''}`} ref={stageRef} style={{ aspectRatio: `${def.map[0].length} / ${def.map.length + 1.6}` }}>
-        <StageBackdrop key={g.slug} theme={g.track} color={c.color} seed={g.slug} />
+      <div className={`m-stage sky${failed ? ' stage-fail' : ''}${tall ? ' tall' : ''}`} ref={stageRef} style={{ aspectRatio: `${bd.map[0].length} / ${bd.map.length + 1.6}` }}>
+        <StageBackdrop key={g.slug} theme={g.scene} color={c.color} seed={g.slug} />
         <div className="m-stage-tags">
           <span className="m-tags-left">
             <button className={`tap pill obj-pill${nOk === g.checks.length ? ' done' : ''}`} onClick={() => setTab('mission')}>
               {t('mission.objectivesShort', { ok: nOk, total: g.checks.length })}
             </button>
-            {def.worlds.length > 1 && <span className="pill pill-gold">{t('game.draw', { n: g.worldIndex + 1, total: def.worlds.length })}</span>}
+            {def.worlds.length > 1 && <span className="pill pill-gold">{t('mobile.draw', { n: g.worldIndex + 1, total: def.worlds.length })}</span>}
           </span>
           <span className="m-tags-right">
+            {g.session?.hearts !== undefined && <Hearts n={g.session.hearts} />}
             {paused && <button className="tap pill m-restart" onClick={g.reset}>↺ {t('mobile.reset')}</button>}
             <BlockCount g={g} className="pill" />
+            <button className="tap pill m-help" onClick={toggleTall} aria-pressed={tall} aria-label={t('mobile.resize')} title={t('mobile.resize')}>{tall ? '▴' : '▾'}</button>
             <button className="tap pill m-help" onClick={onHelp} aria-label={t('intro.help')} title={t('intro.help')}>?</button>
           </span>
         </div>
         <Board
           key={`${g.slug}-${g.worldIndex}`}
-          def={def}
+          def={bd}
           world={g.world}
           frame={g.frame}
           moveMs={Math.round(SPEEDS[g.speed] * 0.8)}
@@ -185,8 +192,11 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
         {tab === 'prog' && (
           <div className="m-col">
             <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('mobile.emptyText')} trail={g.trail} errId={g.errId} />
-            {g.prog.length > 0 && (
-              <button className="tap m-clear" onClick={g.actions.clear} disabled={g.busy}>{t('program.clear')}</button>
+            {(g.prog.length > 0 || g.canUndo) && (
+              <div className="m-edit">
+                <UndoRedo g={g} />
+                <button className="tap m-clear" onClick={g.actions.clear} disabled={g.busy || !g.prog.length}>{t('program.clear')}</button>
+              </div>
             )}
           </div>
         )}

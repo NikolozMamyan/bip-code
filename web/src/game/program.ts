@@ -75,10 +75,19 @@ export function listFor(prog: Program, target: Target): Program {
   return findNode(prog, target.id)?.[target.br] ?? prog
 }
 
+/** Un programme venu du serveur peut ne pas avoir d'identifiants de blocs : on en ajoute. */
+export function withIds(prog: Program): Program {
+  return prog.map((b) => {
+    const c: Block = { ...b, id: b.id ?? newId() }
+    BRANCHES.forEach((br) => { if (c[br]) c[br] = withIds(c[br]) })
+    return c
+  })
+}
+
 let uid = 0
+const newId = () => `b${++uid}_${Math.floor(Math.random() * 1e6)}`
 export function newBlock(k: BlockKind, firstCond: CondKey | undefined): Block {
-  uid += 1
-  const b: Block = { id: `b${uid}_${Math.floor(Math.random() * 1e6)}`, k }
+  const b: Block = { id: newId(), k }
   if (k === 'move' || k === 'wait') b.n = 1
   if (k === 'repeat') { b.n = 4; b.body = [] }
   if (k === 'setvar') b.v = 0
@@ -110,5 +119,3 @@ export function lineMap(prog: Program, map = new Map<string, number>()): Map<str
   }
   return map
 }
-
-/** Un niveau se débloque quand le précédent est réussi. */

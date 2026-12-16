@@ -15,6 +15,7 @@ final class PuzzleTest extends ApiTestCase
         self::assertSame(['beginner', 'intermediate', 'advanced'], array_column($today['challenges'], 'tier'));
         self::assertSame(array_column($today['challenges'], 'code'), array_column($this->api('GET', '/daily', token: $b)[1]['challenges'], 'code'));
 
+        self::assertCount(3, array_unique($this->db->fetchFirstColumn('SELECT p.family FROM daily_challenge d JOIN puzzle p ON p.id = d.puzzle_id')), 'trois notions différentes');
         $c = $today['challenges'][0];
         $ref = $this->reference($c['code']);
         [$status, $r] = $this->api('POST', "/puzzles/{$c['code']}/completions", ['program' => $ref], $a);

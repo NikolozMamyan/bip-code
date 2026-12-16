@@ -55,14 +55,123 @@ export interface ProgressResponse {
   tutorialCompletedAt: string | null
 }
 
+/** Un monde de l'aventure, décrit par l'API : en ajouter un ne demande aucun changement ici. */
+export interface WorldInfo {
+  id: string
+  requires: string | null
+  color: string
+  scene: string
+  difficulty: number
+  skills: string[]
+  missions: number
+  name: string
+  tag: string
+  brand: string
+  locked: string
+  start: string
+  doneTitle: string
+  doneText: string
+}
+
+export type Feature = 'daily' | 'expeditions' | 'infinite' | 'arena' | 'lab' | 'creator' | 'home' | 'founder_interest' | 'payments' | 'education'
+
+export interface GameConfig {
+  features: Record<Feature, boolean>
+  worlds: WorldInfo[]
+}
+
+/** Mission hors parcours : même forme qu'un niveau, `slug` est son code. */
+export interface Puzzle extends Level {
+  source: 'infinite' | 'daily' | 'level' | 'creator'
+  mode: string | null
+  family: string | null
+  difficulty: number
+  result: { stars: number; blocks: number; cost: number; program: Program; completions: number } | null
+}
+
+export interface XpLevel {
+  total: number
+  level: number
+  into: number
+  needed: number
+}
+
+export interface Streak {
+  current: number
+  best: number
+  today: boolean
+  restLeft: number
+  week: number
+  goal: number
+}
+
+export interface Expedition {
+  id: string
+  week: string
+  endsAt: string
+  objectives: { tag: string; current: number; target: number }[]
+  completed: boolean
+  justCompleted?: boolean
+  reward: number
+  name?: string
+}
+
+export interface Rewards {
+  xp: XpLevel & { gained: number; levelUp: boolean }
+  items: { kind: string; amount: number }[]
+  streak: Streak
+  expedition: Expedition | null
+}
+
+export interface Progression {
+  xp: XpLevel
+  streak: Streak & { days: string[] }
+  expedition: Expedition | null
+  expeditionHistory: { week: string; amount: number; at: string }[]
+}
+
+export interface DailyChallenge {
+  day: string
+  tier: 'beginner' | 'intermediate' | 'advanced'
+  code: string
+  name: string
+  concept: string
+  color: string
+  difficulty: number
+  done: { stars: number; blocks: number } | null
+  reward?: number
+  players?: number
+}
+
+export interface InfiniteOverview {
+  families: { id: string; color: string; concept: string; learned: boolean; difficulty: number; solved: number }[]
+  solved: number
+  unfinished: string | null
+  survival: { best: number; active: { score: number } | null }
+}
+
+export interface SurvivalState {
+  score: number
+  best: number
+  active: boolean
+  puzzle: Puzzle | null
+}
+
+export interface PuzzleRanking {
+  entries: { rank: number; displayName: string; avatar: string; guest: boolean; blocks: number; cost: number; me: boolean }[]
+  total: number
+  me: { rank: number; blocks: number; cost: number } | null
+}
+
 export interface CompletionResult {
+  rewards?: Rewards
   newBadges: string[]
   stars: number
   blockCount: number
   firstCompletion: boolean
   newBest: boolean
-  trackCompleted: boolean
-  totalStars: number
+  trackCompleted?: boolean
+  totalStars?: number
 }
 
 export interface Violation {
@@ -88,6 +197,8 @@ export interface Profile {
     levelsTotal: number
     perfectLevels: number
     playerLevel: number
+    xp: XpLevel
+    streak: Streak
     badges: number
     rank: number | null
     players: number

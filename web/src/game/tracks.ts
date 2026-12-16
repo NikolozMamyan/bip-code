@@ -1,10 +1,8 @@
 import type { Level } from '../api/types'
 
-/** Parcours du jeu, dans l'ordre. Le premier niveau d'un parcours peut exiger d'avoir fini le précédent (definition.requires). */
-export const TRACKS = ['tutorial', 'world1', 'world2'] as const
-export type TrackId = (typeof TRACKS)[number]
-
-export const isTrack = (v: unknown): v is TrackId => TRACKS.includes(v as TrackId)
+/** Identifiant d'un monde. La liste et l'ordre viennent de l'API (/config). */
+export type TrackId = string
+export type TrackLevels = Partial<Record<TrackId, Level[]>>
 
 /** Tous les niveaux du parcours ont au moins une étoile. */
 export function trackDone(levels: Level[] | undefined, stars: Record<string, number>): boolean {
@@ -13,13 +11,21 @@ export function trackDone(levels: Level[] | undefined, stars: Record<string, num
 }
 
 /** Le parcours est-il ouvert ? (son premier niveau exige peut-être un autre parcours terminé) */
-export function trackOpen(all: Partial<Record<TrackId, Level[]>>, stars: Record<string, number>, track: TrackId): boolean {
+export function trackOpen(all: TrackLevels, stars: Record<string, number>, track: TrackId): boolean {
   const required = all[track]?.[0]?.definition.requires
-  return !isTrack(required) || trackDone(all[required], stars)
+  return !required || !all[required] || trackDone(all[required], stars)
 }
 
-export function levelOpen(all: Partial<Record<TrackId, Level[]>>, stars: Record<string, number>, track: TrackId, i: number): boolean {
+export function levelOpen(all: TrackLevels, stars: Record<string, number>, track: TrackId, i: number): boolean {
   const levels = all[track] ?? []
   if (i === 0) return trackOpen(all, stars, track)
   return !!levels[i - 1] && levels.slice(i - 1).some((l) => stars[l.slug])
+}
+
+/** Où reprendre : premier niveau non réussi du premier parcours ouvert et pas fini. `done` : tout est réussi. */
+export function resumePoint(tracks: TrackId[], all: TrackLevels, stars: Record<string, number>): { track: TrackId; index: number; done: boolean } {
+  const open = tracks.filter((t) => trackOpen(all, stars, t))
+  const track = open.find((t) => !trackDone(all[t], stars)) ?? open[open.length - 1] ?? 'tutorial'
+  const index = (all[track] ?? []).findIndex((l) => !stars[l.slug])
+  return { track, index: Math.max(0, index), done: index === -1 }
 }
