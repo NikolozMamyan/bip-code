@@ -24,6 +24,7 @@ final class BadgeService implements ResetInterface
      * skill     : compétence apprise, avec certificat. Gagné quand les niveaux `levels` sont réussis ;
      *             le certificat récapitule les étoiles des niveaux `related`.
      * milestone : étape (premier niveau, parcours fini, étoiles…).
+     * final     : toute l'aventure, avec un certificat qui récapitule les étoiles de chaque monde.
      */
     public const BADGES = [
         'first_win' => ['kind' => 'milestone', 'rule' => 'levels_done', 'count' => 1],
@@ -51,6 +52,7 @@ final class BadgeService implements ResetInterface
         'best' => ['kind' => 'skill', 'levels' => ['a-grand'], 'related' => ['a-compter', 'a-grand', 'a-court', 'a-direction']],
         'choices' => ['kind' => 'skill', 'levels' => ['a-carrefour'], 'related' => ['a-moitie', 'a-carrefour', 'a-coeur']],
         'dedale' => ['kind' => 'milestone', 'rule' => 'track_done', 'track' => 'dedale'],
+        'graduate' => ['kind' => 'final', 'rule' => 'adventure_done'],
         'perfect_tutorial' => ['kind' => 'milestone', 'rule' => 'track_perfect', 'track' => 'tutorial'],
         'perfect_station' => ['kind' => 'milestone', 'rule' => 'track_perfect', 'track' => 'world1'],
         'stars_15' => ['kind' => 'milestone', 'rule' => 'stars', 'count' => 15],
@@ -154,6 +156,7 @@ final class BadgeService implements ResetInterface
                 'skill' => $this->levelsRule($b['levels'], $bySlug),
                 'levels_done' => [min(\count($mine), $b['count']), $b['count'], $mine ? min(array_map(static fn (LevelProgress $p) => $p->getFirstCompletedAt(), $mine)) : null],
                 'track_done' => $this->levelsRule(array_map(static fn (Level $l) => $l->getSlug(), $tracks[$b['track']] ?? []), $bySlug),
+                'adventure_done' => $this->levelsRule(array_merge(...array_map(static fn (array $ls) => array_map(static fn (Level $l) => $l->getSlug(), $ls), array_values($tracks))), $bySlug),
                 'track_perfect' => $this->perfectRule($tracks[$b['track']] ?? [], $bySlug),
                 'stars' => [min($stars, $b['count']), $b['count'], $latest($mine)],
                 'stars_all' => [$stars, $maxStars, $latest($mine)],
@@ -173,6 +176,8 @@ final class BadgeService implements ResetInterface
             ];
             if ($b['kind'] === 'skill') {
                 $badge['certificate'] = $this->certificate($b['related'], $bySlug);
+            } elseif ($b['kind'] === 'final') {
+                $badge['certificate'] = ['levels' => [], 'worlds' => self::worlds($tracks, $bySlug), 'stars' => $stars, 'maxStars' => $maxStars];
             }
             $out[] = $badge;
         }
@@ -226,6 +231,16 @@ final class BadgeService implements ResetInterface
         $at = $perfect ? max(array_map(static fn (LevelProgress $p) => $p->getUpdatedAt(), $perfect)) : null;
 
         return [\count($perfect), \count($levels), $at];
+    }
+
+    /** Étoiles par monde, pour le certificat final. @param array<string, Level[]> $tracks */
+    private static function worlds(array $tracks, array $bySlug): array
+    {
+        return array_map(static fn (string $id, array $levels) => [
+            'id' => $id,
+            'stars' => array_sum(array_map(static fn (Level $l) => isset($bySlug[$l->getSlug()]) ? $bySlug[$l->getSlug()]->getStars() : 0, $levels)),
+            'maxStars' => 3 * \count($levels),
+        ], array_keys($tracks), $tracks);
     }
 
     /** Récapitulatif d'une compétence : niveaux liés, étoiles obtenues. Les noms sont traduits côté web à partir du slug. */

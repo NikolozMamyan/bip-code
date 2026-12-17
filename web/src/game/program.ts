@@ -83,6 +83,88 @@ export function moveNode(draft: Program, id: string, dest: DropDest): boolean {
   return true
 }
 
+/**
+ * Déplacement au clavier : l'endroit juste avant (-1) ou juste après (1) ce bloc, dans l'ordre de lecture.
+ * On entre dans les boucles et les « si », puis on en ressort, sans jamais sauter d'emplacement.
+ */
+export function stepDest(prog: Program, id: string, way: -1 | 1): DropDest | null {
+  const dests: DropDest[] = []
+  let here = 0
+  const walk = (list: Program, target: Target) => {
+    for (const b of list) {
+      // L'emplacement qui suit le bloc est celui où il se trouve déjà
+      if (b.id === id) {
+        here = dests.length
+        continue
+      }
+      dests.push({ before: b.id })
+      for (const br of BRANCHES) {
+        const child = b[br]
+        if (child) walk(child, { id: b.id, br })
+      }
+    }
+    dests.push({ target })
+  }
+  walk(prog, null)
+  return dests[here + way] ?? null
+}
+
+/** Branche qui contient directement ce bloc (null : il est au premier niveau). */
+function containerOf(prog: Program, id: string): Target {
+  for (const b of prog) {
+    for (const br of BRANCHES) {
+      const child = b[br]
+      if (!child) continue
+      if (child.some((c) => c.id === id)) return { id: b.id, br }
+      const r = containerOf(child, id)
+      if (r) return r
+    }
+  }
+  return null
+}
+
+/** « , dans « répéter 4 fois » » ; rien au premier niveau. */
+export function placeText(prog: Program, target: Target): Msg {
+  const node = target && findNode(prog, target.id)
+  if (!node) return msg('literal', { text: '' })
+  const suffix = target.br === 'then' ? msg('program.targetThen') : target.br === 'other' ? msg('program.targetElse') : ''
+  return msg('program.placeIn', { code: blockText(node), suffix })
+}
+
+/** Un bloc lu à voix haute : son numéro de ligne, son code, et le bloc qui le contient. */
+export function lineText(prog: Program, id: string): Msg {
+  const b = findNode(prog, id)
+  return msg('program.line', { n: lineMap(prog).get(id) ?? 0, code: b ? blockText(b) : '', place: placeText(prog, containerOf(prog, id)) })
+}
+
+/**
+ * Ce qui a changé entre deux versions du programme, en une phrase.
+ * @param focused bloc où se trouve le clavier : entre deux voisins échangés, c'est lui qui a bougé
+ */
+export function describeChange(prev: Program, next: Program, focused?: string): Msg | null {
+  if (JSON.stringify(prev) === JSON.stringify(next)) return null
+  const before = [...lineMap(prev).keys()]
+  const after = [...lineMap(next).keys()]
+  const added = after.filter((id) => !before.includes(id))
+  const removed = before.filter((id) => !after.includes(id))
+  if (!after.length) return msg('voice.cleared')
+  if (added.length === 1 && !removed.length) return msg('voice.added', { line: lineText(next, added[0]) })
+  if (removed.length && !added.length) {
+    const top = findNode(prev, removed[0])!
+    if (lineMap([top]).size === removed.length) return msg('voice.removed', { code: blockText(top) })
+  }
+  if (!added.length && !removed.length) {
+    const text = (p: Program, id: string) => JSON.stringify(blockText(findNode(p, id)!))
+    const changed = after.filter((id) => text(prev, id) !== text(next, id))
+    if (changed.length === 1) return lineText(next, changed[0])
+    const without = (p: Program, id: string) => JSON.stringify(edit(p, (d) => { removeNode(d, id) }))
+    const moved = after.filter((id) => without(prev, id) === without(next, id))
+    const id = focused && moved.includes(focused) ? focused : moved[0]
+    if (id) return msg('voice.moved', { line: lineText(next, id) })
+  }
+  return msg('voice.changed', { count: after.length })
+}
+
 export function listFor(prog: Program, target: Target): Program {
   if (!target) return prog
   return findNode(prog, target.id)?.[target.br] ?? prog

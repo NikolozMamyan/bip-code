@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { api } from '../api/client'
 import type { Creation, Puzzle } from '../api/types'
 import { Board } from '../game/Board'
@@ -10,7 +10,8 @@ import { useAuth } from '../auth/AuthContext'
 import { useTrans } from '../i18n/useTrans'
 import { HubTop } from './HubTop'
 import { ShareButton } from './ShareButton'
-import { puzzleLink, useCreateDuel, useCreations } from './useArena'
+import { Contests } from './Contests'
+import { collectionLink, puzzleLink, useCollections, useContests, useCreateDuel, useCreations, useLibrary } from './useArena'
 import { goTo } from './useScreen'
 import { Empty, Icon, IconButton, Tabs } from './ui'
 import { useTab } from './useTab'
@@ -22,9 +23,11 @@ export function CreatorScreen({ param }: { param: string }) {
 
 function Lists() {
   const { t } = useTrans()
-  const [tab, setTab] = useTab<'mine' | 'library'>('creator', 'mine')
-  const mine = useCreations('mine')
-  const library = useCreations('library')
+  const [tab, setTab] = useTab<'mine' | 'library' | 'collections' | 'contest'>('creator', 'mine')
+  const mine = useCreations()
+  const library = useLibrary()
+  const contests = useContests().data ?? []
+  const open = contests.filter((c) => c.state === 'open' && !c.mine).length
   // Remix : le plateau d'une création devient le point de départ d'une nouvelle mission (à renommer et réussir soi-même)
   const remix = useMutation({
     mutationFn: (c: Creation) => api<Puzzle>(`/puzzles/${c.code}`),
@@ -38,21 +41,25 @@ function Lists() {
   })
   return (
     <div className="hub creator">
-      <HubTop title={t('creator.title')} info={t(tab === 'mine' ? 'creator.intro' : 'creator.libraryHint')} />
+      <HubTop title={t('creator.title')} info={t({ mine: 'creator.intro', library: 'creator.libraryHint', collections: 'collection.hint', contest: 'contest.hint' }[tab])} />
       <div className="hub-scroll">
-        <Tabs value={tab} onChange={setTab} tabs={[{ id: 'mine', icon: 'creator', label: t('creator.mine') }, { id: 'library', icon: 'book', label: t('creator.library') }]} />
+        <Tabs value={tab} onChange={setTab} tabs={[{ id: 'mine', icon: 'creator', label: t('creator.mine') }, { id: 'library', icon: 'book', label: t('creator.library') }, { id: 'collections', icon: 'box', label: t('collection.tab') },
+          // Sans concours, pas d'onglet vide
+          ...(contests.length ? [{ id: 'contest' as const, icon: 'trophy' as const, label: t('contest.tab'), count: open }] : [])]} />
+        {tab === 'collections' && <Collections />}
+        {tab === 'contest' && <Contests />}
         {tab === 'mine' && (
           <>
             <button className="hov btn-primary ui-wide" onClick={() => goTo('creator', 'edit')}><Icon name="plus" size={20} />{t('creator.new')}</button>
-            {mine.isError && <p className="form-error">{mine.error.message}</p>}
+            {mine.isError && <p className="form-error" role="alert">{mine.error.message}</p>}
             {mine.data?.length === 0 && <Empty icon="creator" text={t('creator.mineEmpty')} />}
             {mine.data?.map((c) => <Mine key={c.code} c={c} />)}
           </>
         )}
         {tab === 'library' && (
           <>
-            {remix.isError && <p className="form-error">{remix.error.message}</p>}
-            {library.isError && <p className="form-error">{library.error.message}</p>}
+            {remix.isError && <p className="form-error" role="alert">{remix.error.message}</p>}
+            {library.isError && <p className="form-error" role="alert">{library.error.message}</p>}
             {library.data?.length === 0 && <Empty icon="book" text={t('creator.libraryEmpty')} />}
             {library.data?.map((c) => (
               <div key={c.code} className="ui-item">
@@ -60,10 +67,29 @@ function Lists() {
                 <button className="tap adm-chip" disabled={remix.isPending} onClick={() => remix.mutate(c)}>{t('creator.remix')}</button>
               </div>
             ))}
+            {library.hasNextPage && <button className="hov btn-sec ui-wide" disabled={library.isFetchingNextPage} onClick={() => library.fetchNextPage()}>{t(library.isFetchingNextPage ? 'common.loading' : 'creator.more')}</button>}
           </>
         )}
       </div>
     </div>
+  )
+}
+
+function Collections() {
+  const { t } = useTrans()
+  const { data, isError, error } = useCollections()
+  return (
+    <>
+      <button className="hov btn-primary ui-wide" onClick={() => goTo('collection', 'new')}><Icon name="plus" size={20} />{t('collection.new')}</button>
+      {isError && <p className="form-error" role="alert">{error.message}</p>}
+      {data?.length === 0 && <Empty icon="box" text={t('collection.mineEmpty')} />}
+      {data?.map((c) => (
+        <div key={c.code} className="ui-item">
+          <button className="tap ui-item-main" onClick={() => goTo('collection', c.code)}><span className="ui-ico m-creator"><Icon name="box" /></span><span className="ui-row-text"><b>{c.name}</b><small>{t('collection.count', { count: c.missions })}</small></span></button>
+          <ShareButton icon text={t('collection.shareText', { name: c.name })} url={collectionLink(c.code)} label={t('creator.share')} />
+        </div>
+      ))}
+    </>
   )
 }
 
@@ -138,14 +164,30 @@ function Editor() {
   })
   const w = s.grid[0].length
   const h = s.grid.length
+  // Au clavier : une seule case dans l'ordre de Tab, les flèches passent de l'une à l'autre
+  const gridRef = useRef<HTMLDivElement>(null)
+  const [cursor, setCursor] = useState(s.start)
+  const [cx, cy] = [Math.min(cursor[0], w - 1), Math.min(cursor[1], h - 1)]
+  const onGridKey = (e: KeyboardEvent) => {
+    const to = { ArrowLeft: [cx - 1, cy], ArrowRight: [cx + 1, cy], ArrowUp: [cx, cy - 1], ArrowDown: [cx, cy + 1], Home: [0, cy], End: [w - 1, cy] }[e.key]
+    if (!to) return
+    e.preventDefault()
+    gridRef.current?.children[to[1]]?.querySelectorAll('button')[to[0]]?.focus()
+  }
+  // Dernier changement, pour les lecteurs d'écran
+  const [note, setNote] = useState('')
+  const cellText = (x: number, y: number, what: Tool, dir: number) =>
+    t('creator.cell', { x: x + 1, y: y + 1, what: what === 'B' ? t('board.bipHere', { dir: t(`board.dir.${dir}`) }) : t(`creator.tool.${TOOL_NAMES[what]}`) })
 
   const paint = (x: number, y: number) => {
+    const onBip = s.start[0] === x && s.start[1] === y
+    setNote(onBip && tool !== 'B' ? t('creator.bipThere') : cellText(x, y, tool, onBip ? (s.dir + 1) % 4 : s.dir))
     if (tool === 'B') {
-      if (s.start[0] === x && s.start[1] === y) set({ dir: (s.dir + 1) % 4 })
+      if (onBip) set({ dir: (s.dir + 1) % 4 })
       else set({ start: [x, y], grid: s.grid.map((r, j) => (j === y ? r.slice(0, x) + '.' + r.slice(x + 1) : r)) })
       return
     }
-    if (s.start[0] === x && s.start[1] === y) return
+    if (onBip) return
     set({
       // Une seule sortie et une seule porte : la nouvelle remplace l'ancienne
       grid: s.grid.map((r, j) => [...r].map((ch, i) => (i === x && j === y ? tool : (tool === 'E' || tool === 'D') && ch === tool ? '.' : ch)).join('')),
@@ -156,6 +198,7 @@ function Editor() {
     if (nw < LIMITS.w[0] || nw > LIMITS.w[1] || nh < LIMITS.h[0] || nh > LIMITS.h[1]) return
     const grid = Array.from({ length: nh }, (_, y) => (s.grid[y] ?? '.'.repeat(nw)).slice(0, nw).padEnd(nw, '.'))
     const start: [number, number] = [Math.min(s.start[0], nw - 1), Math.min(s.start[1], nh - 1)]
+    setNote(t('creator.size', { w: nw, h: nh }))
     set({ grid: grid.map((r, y) => (y === start[1] ? r.slice(0, start[0]) + '.' + r.slice(start[0] + 1) : r)), start })
   }
 
@@ -209,16 +252,21 @@ function Editor() {
         </div>
         <div className="creator-board" style={{ aspectRatio: `${w} / ${h}` }}>
           <div className="creator-preview" aria-hidden="true"><Fit w={w} h={h}>{(scale) => <Board def={def} world={def.worlds[0]} frame={null} moveMs={0} fx="" fxKey="" scale={scale} />}</Fit></div>
-          <div className="creator-grid" style={{ gridTemplateColumns: `repeat(${w}, 1fr)` }}>
-            {s.grid.flatMap((r, y) => [...r].map((ch, x) => {
-              const bip = s.start[0] === x && s.start[1] === y
-              return <button key={`${x},${y}`} onClick={() => paint(x, y)} aria-label={t('creator.cell', { x: x + 1, y: y + 1, what: t(`creator.tool.${TOOL_NAMES[bip ? 'B' : (ch as Tool)]}`) })} />
-            }))}
+          <div className="creator-grid" role="grid" aria-label={t('creator.board')} ref={gridRef} onKeyDown={onGridKey} style={{ gridTemplateColumns: `repeat(${w}, 1fr)` }}>
+            {s.grid.map((r, y) => (
+              <div key={y} role="row">
+                {[...r].map((ch, x) => {
+                  const bip = s.start[0] === x && s.start[1] === y
+                  return <button key={x} role="gridcell" tabIndex={x === cx && y === cy ? 0 : -1} onFocus={() => setCursor([x, y])} onClick={() => paint(x, y)} aria-label={cellText(x, y, bip ? 'B' : (ch as Tool), s.dir)} />
+                })}
+              </div>
+            ))}
           </div>
         </div>
+        <div className="sr-only" role="status">{note}</div>
         <div className="v2-row">
-          <span>{t('creator.width')}</span><button className="tap adm-chip" onClick={() => resize(w - 1, h)} aria-label={t('creator.narrower')}>−</button><b>{w}</b><button className="tap adm-chip" onClick={() => resize(w + 1, h)} aria-label={t('creator.wider')}>+</button>
-          <span>{t('creator.height')}</span><button className="tap adm-chip" onClick={() => resize(w, h - 1)} aria-label={t('creator.shorter')}>−</button><b>{h}</b><button className="tap adm-chip" onClick={() => resize(w, h + 1)} aria-label={t('creator.taller')}>+</button>
+          <span>{t('creator.width')}</span><button className="tap adm-chip" onClick={() => resize(w - 1, h)} aria-disabled={w <= LIMITS.w[0]} aria-label={t('creator.narrower')}>−</button><b>{w}</b><button className="tap adm-chip" onClick={() => resize(w + 1, h)} aria-disabled={w >= LIMITS.w[1]} aria-label={t('creator.wider')}>+</button>
+          <span>{t('creator.height')}</span><button className="tap adm-chip" onClick={() => resize(w, h - 1)} aria-disabled={h <= LIMITS.h[0]} aria-label={t('creator.shorter')}>−</button><b>{h}</b><button className="tap adm-chip" onClick={() => resize(w, h + 1)} aria-disabled={h >= LIMITS.h[1]} aria-label={t('creator.taller')}>+</button>
           {def.doorCode !== undefined && (
             <label className="v2-row">{t('creator.doorCode')}
               <input className="v2-input mono" type="number" min={0} max={999} value={s.doorCode} onChange={(e) => set({ doorCode: Math.max(0, Math.min(999, Math.round(Number(e.target.value) || 0))) })} />
@@ -235,9 +283,9 @@ function Editor() {
             })}
           </div>
         </details>
-        {(!hasExit || !nameOk) && <p className="adm-hint">{t(!nameOk ? 'creator.needName' : 'creator.needExit')}</p>}
+        {(!hasExit || !nameOk) && <p className="adm-hint" id="creator-hint">{t(!nameOk ? 'creator.needName' : 'creator.needExit')}</p>}
         <div className="v2-row">
-          <button className="hov btn-primary with-ico" disabled={!hasExit || !nameOk} onClick={() => setTesting(true)}><Icon name="play" size={20} />{t('creator.tryIt')}</button>
+          <button className="hov btn-primary with-ico" aria-disabled={!hasExit || !nameOk} aria-describedby={hasExit && nameOk ? undefined : 'creator-hint'} onClick={() => { if (hasExit && nameOk) setTesting(true) }}><Icon name="play" size={20} />{t('creator.tryIt')}</button>
           <button className="link-btn" onClick={() => set(BLANK)}>{t('creator.reset')}</button>
         </div>
       </div>

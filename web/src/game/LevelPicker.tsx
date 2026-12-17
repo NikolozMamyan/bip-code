@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { LockIcon } from '../components/Icons'
+import { useReturnFocus } from '../components/focus'
 import { WorldArt } from '../components/WorldArt'
 import { IconButton } from '../hub/ui'
 import { goTo } from '../hub/useScreen'
@@ -13,6 +14,7 @@ import { WorldHero } from './WorldHero'
 export function LevelPicker({ g, onClose }: { g: Tutorial; onClose: () => void }) {
   const { t } = useTrans()
   const ref = useRef<HTMLDialogElement>(null)
+  useReturnFocus()
   const [track, setTrack] = useState(g.track)
   const world = g.worlds.find((w) => w.id === track)
   const levels = g.allLevels[track] ?? []

@@ -8,6 +8,7 @@ import { useScreen } from './hub/useScreen'
 import { Welcome } from './pages/Welcome'
 
 const PublicCertificate = lazy(() => import('./pages/PublicCertificate').then((m) => ({ default: m.PublicCertificate })))
+const PublicPortfolio = lazy(() => import('./pages/PublicPortfolio').then((m) => ({ default: m.PublicPortfolio })))
 
 export default function App() {
   const { status, user } = useAuth()
@@ -18,6 +19,7 @@ export default function App() {
     if (status !== 'loading') trackVisit(userId)
   }, [status, userId])
   if (screen === 'certificate' && param) return <Suspense fallback={null}><PublicCertificate key={param} code={param} /></Suspense>
+  if (screen === 'portfolio' && param) return <Suspense fallback={null}><PublicPortfolio key={param} code={param} /></Suspense>
   if (status === 'loading') return <BipLoader />
   if (status === 'offline') {
     return (

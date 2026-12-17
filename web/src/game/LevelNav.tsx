@@ -29,7 +29,7 @@ export function LevelNav({ levels, current, stars, isOpen, onSelect }: Props) {
               onClick={() => onSelect(i)}
               disabled={!unlocked}
               aria-current={on ? 'step' : undefined}
-              aria-label={compact ? `${l.content.num} · ${l.content.name}` : undefined}
+              aria-label={compact ? t('mobile.levelAria', { num: Number(l.content.num), concept: l.content.name, count: s }) : undefined}
               title={unlocked ? (compact ? l.content.name : undefined) : t('game.lockedLevel')}
             >
               <span className="lvl-num" style={{ background: numBg, color: on ? '#14240A' : '#F3F1FF' }}>

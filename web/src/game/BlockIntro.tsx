@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Modal } from '../components/Modal'
 import { useTrans } from '../i18n/useTrans'
 import { BipAvatar } from '../hub/BipAvatar'
 import { useAuth } from '../auth/AuthContext'
@@ -123,12 +124,12 @@ export function BlockIntro({ items, onClose }: { items: string[]; onClose: () =>
   }
 
   return (
-    <div className="intro-backdrop" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <Modal className="intro-backdrop" aria-labelledby="intro-title">
       <div className="intro-card pop" key={id}>
         <span className="intro-kicker">{t(isCond ? 'intro.newCond' : 'intro.newBlock')}</span>
         <h2 id="intro-title" className="intro-title">{isCond ? t(`code.cond.${id.slice(2)}`, { n: 3 }) : t(`blocks.${id}.label`)}</h2>
         <BlockDemo id={id} />
-        <p className="intro-text">{t(`intro.${id}.text`)}</p>
+        <p id="intro-text" className="intro-text">{t(`intro.${id}.text`)}</p>
         <pre className="intro-code"><code>{t(`intro.${id}.code`)}</code></pre>
         {items.length > 1 && (
           <div className="intro-dots" aria-hidden="true">
@@ -137,11 +138,11 @@ export function BlockIntro({ items, onClose }: { items: string[]; onClose: () =>
         )}
         <div className="intro-actions">
           {i > 0 ? <button className="hov tap btn-replay" onClick={() => go(i - 1)}>{t('intro.prev')}</button> : <button className="hov tap btn-replay" onClick={onClose}>{t('intro.skip')}</button>}
-          <button className="hov tap btn-next" onClick={() => (last ? onClose() : go(i + 1))} autoFocus>
+          <button className="hov tap btn-next" onClick={() => (last ? onClose() : go(i + 1))} autoFocus aria-describedby="intro-title intro-text">
             {last ? t('intro.go') : t('intro.next')}
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }

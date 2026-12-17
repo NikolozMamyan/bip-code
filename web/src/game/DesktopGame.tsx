@@ -7,6 +7,8 @@ import { MusicToggle } from '../components/MusicToggle'
 import { useTrans } from '../i18n/useTrans'
 import { SPEED_KEYS, SPEEDS } from './blocks'
 import { Board } from './Board'
+import { BoardText } from './BoardText'
+import { SkipToBlocks } from './GameVoice'
 import { LevelNav } from './LevelNav'
 import { LevelPicker } from './LevelPicker'
 import { BlockCount, ConceptCard, ConsoleCard, Hints, MemoryCard, ObjectivesCard } from './Panels'
@@ -46,6 +48,7 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
 
   return (
     <div className={`app app-game${focus ? ' focus' : ''}`}>
+      <SkipToBlocks />
       <header className="topbar">
         <button className="hov brand brand-btn" onClick={() => goTo('home')} title={t('hub.menu')}>
           <div className="brand-logo"><BipLogo /></div>
@@ -75,7 +78,7 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
         <aside className="mission" aria-label={t('mission.aria')}>
           <section className="card card-intro">
             {c.concept && <span className="lv-badge" style={{ background: c.color }}>{t('mission.badge', { num: c.num, concept: c.concept })}</span>}
-            <h1>{c.name}</h1>
+            <h1 tabIndex={-1} data-start>{c.name}</h1>
             <p className="lv-mission">{c.mission}</p>
           </section>
           <ObjectivesCard g={g} />
@@ -97,6 +100,7 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
               </div>
               <BlockCount g={g} />
 
+              <BoardText def={bd} world={g.world} frame={g.frame} />
               <Board
                 key={`${g.slug}-${g.worldIndex}`}
                 def={bd}
@@ -135,11 +139,11 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
           </div>
 
           <div className="controls">
-            <button className="hov btn-run" data-guide="run" onClick={g.start} disabled={g.busy}>
+            <button className="hov btn-run" data-guide="run" onClick={g.start} aria-disabled={g.busy}>
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#14240A" /></svg>
               {runLabel}
             </button>
-            <button className="hov btn-sec" onClick={g.step} disabled={g.busy} aria-label={t('game.step')} title={t('game.step')}>
+            <button className="hov btn-sec" onClick={g.step} aria-disabled={g.busy} aria-label={t('game.step')} title={t('game.step')}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5FD3FF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5l8 7-8 7z" /><path d="M17 5v14" /></svg>
               {t('mobile.step')}
             </button>
@@ -155,7 +159,7 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
             <ShortcutHelp />
             <div className="speed" role="group" aria-label={t('game.speed')}>
               {SPEED_KEYS.map((k, i) => (
-                <button key={k} className={`speed-btn${g.speed === i ? ' on' : ''}`} onClick={() => g.setSpeed(i)} aria-pressed={g.speed === i} aria-label={t(`game.speeds.${k}`)} title={t(`game.speeds.${k}`)}>
+                <button key={k} className={`speed-btn${g.speed === i ? ' on' : ''}`} onClick={() => g.setSpeed(i)} aria-pressed={g.speed === i} aria-label={`${i + 1}× ${t(`game.speeds.${k}`)}`} title={t(`game.speeds.${k}`)}>
                   {i + 1}×
                 </button>
               ))}

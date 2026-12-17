@@ -76,14 +76,56 @@ final class InsightService
             SQL, [$this->since($days)]));
     }
 
-    /** Joueurs distincts par mode. */
+    /**
+     * Entonnoir par source : ce que deviennent les visiteurs arrivés pendant la période, jusqu'à aujourd'hui.
+     * Une ligne par navigateur, comme dans l'onglet Audience. `eligible7` : joueurs arrivés depuis plus de 7 jours, seuls comptés pour le retour.
+     */
+    public function sources(int $days): array
+    {
+        $badge = static fn (string $id) => "SUM(EXISTS (SELECT 1 FROM user_badge b WHERE b.user_id = u.id AND b.badge = '$id'))";
+
+        return array_map(self::ints(...), $this->db->fetchAllAssociative(<<<SQL
+            SELECT v.source, COUNT(*) AS visitors, COUNT(u.id) AS players,
+                   SUM(EXISTS (SELECT 1 FROM level_progress p WHERE p.user_id = u.id)) AS won,
+                   SUM(u.tutorial_completed_at IS NOT NULL) AS tutorial,
+                   COALESCE(SUM(u.guest = 0), 0) AS registered,
+                   SUM(EXISTS (SELECT 1 FROM player_activity a WHERE a.user_id = u.id AND a.kind = 'daily')) AS daily,
+                   {$badge('station')} AS world1, {$badge('graduate')} AS adventure,
+                   COALESCE(SUM(u.created_at < :week), 0) AS eligible7,
+                   COALESCE(SUM(u.created_at < :week AND EXISTS (SELECT 1 FROM player_activity a WHERE a.user_id = u.id AND a.day >= DATE(u.created_at) + INTERVAL 7 DAY)), 0) AS back7
+            FROM visit v LEFT JOIN `user` u ON u.id = v.user_id
+            WHERE v.first_seen_at >= :since AND COALESCE(u.admin, 0) = 0
+            GROUP BY v.source ORDER BY visitors DESC, v.source
+            SQL, ['since' => $this->since($days), 'week' => $this->clock->today()->modify('-7 days')->format('Y-m-d 00:00:00')]));
+    }
+
+    /**
+     * Entonnoir par mode : joueurs qui ont ouvert une mission, réussi, réussi un autre jour aussi, et ceux qui ont un compte.
+     * Les duels sont notés « arena » à l'ouverture et « level » à la réussite.
+     */
     public function modes(int $days): array
     {
-        return array_map(self::ints(...), $this->db->fetchAllAssociative(<<<'SQL'
-            SELECT a.kind AS mode, COUNT(DISTINCT a.user_id) AS players, COUNT(*) AS wins
-            FROM player_activity a JOIN `user` u ON u.id = a.user_id
-            WHERE a.created_at >= ? AND u.admin = 0 GROUP BY a.kind ORDER BY players DESC
-            SQL, [$this->since($days)]));
+        $since = [$this->since($days)];
+        $rows = [];
+        foreach ($this->db->fetchAllAssociative(<<<'SQL'
+            SELECT kind AS mode, 0 AS opened, COUNT(*) AS players, SUM(wins) AS wins, SUM(days > 1) AS again, SUM(guest = 0) AS registered
+            FROM (SELECT a.kind, a.user_id, u.guest, COUNT(*) AS wins, COUNT(DISTINCT a.day) AS days
+                  FROM player_activity a JOIN `user` u ON u.id = a.user_id
+                  WHERE a.created_at >= ? AND u.admin = 0 GROUP BY a.kind, a.user_id, u.guest) x
+            GROUP BY kind
+            SQL, $since) as $r) {
+            $rows[$r['mode']] = self::ints($r);
+        }
+        foreach ($this->db->fetchAllKeyValue(<<<'SQL'
+            SELECT IF(e.mode = 'arena', 'level', e.mode), COUNT(DISTINCT e.user_id) FROM game_event e JOIN `user` u ON u.id = e.user_id
+            WHERE e.name = 'level_started' AND e.created_at >= ? AND u.admin = 0 AND e.mode IN ('adventure', 'daily', 'infinite', 'arena', 'creator', 'lab')
+            GROUP BY e.mode
+            SQL, $since) as $mode => $opened) {
+            $rows[$mode] = ['mode' => $mode, 'opened' => (int) $opened] + ($rows[$mode] ?? ['players' => 0, 'wins' => 0, 'again' => 0, 'registered' => 0]);
+        }
+        usort($rows, static fn (array $a, array $b) => [$b['players'], $b['opened']] <=> [$a['players'], $a['opened']]);
+
+        return $rows;
     }
 
     /** Raisons d'échec les plus fréquentes. */

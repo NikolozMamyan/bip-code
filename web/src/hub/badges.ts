@@ -25,6 +25,7 @@ export const BADGE_LOOK: Record<string, { glyph: string; color: string }> = {
   choices: { glyph: '⌥', color: '#B9A6FF' },
   dedale: { glyph: '✺', color: '#B9A6FF' },
   foundry: { glyph: '⚙', color: '#FFB547' },
+  graduate: { glyph: '★★★', color: '#B6F36B' },
   perfect_tutorial: { glyph: '✦', color: '#FFD25E' },
   perfect_station: { glyph: '✦✦', color: '#FF8FD0' },
   stars_15: { glyph: '15', color: '#FFD25E' },

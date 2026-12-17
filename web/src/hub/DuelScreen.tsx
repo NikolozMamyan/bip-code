@@ -8,8 +8,10 @@ import { toPython } from '../game/python'
 import { useTrans } from '../i18n/useTrans'
 import { BipAvatar } from './BipAvatar'
 import { HubTop } from './HubTop'
+import { Replay } from './Replay'
 import { ShareButton } from './ShareButton'
 import { duelLink, useDuel } from './useArena'
+import { usePuzzle } from './usePuzzles'
 import { goTo } from './useScreen'
 import { Icon } from './ui'
 
@@ -79,6 +81,8 @@ export function DuelScreen({ code }: { code: string }) {
 function Solutions({ duel, puzzle }: { duel: string; puzzle: string }) {
   const { t } = useTrans()
   const [asked, setAsked] = useState(false)
+  const [watched, setWatched] = useState<Solution | null>(null)
+  const mission = usePuzzle(puzzle).data
   const load = useMutation({ mutationFn: () => api<{ solutions: Solution[] }>(`/duels/${duel}/solutions/${puzzle}`, { method: 'POST' }) })
   if (load.data) {
     return (
@@ -86,9 +90,11 @@ function Solutions({ duel, puzzle }: { duel: string; puzzle: string }) {
         {load.data.solutions.map((s, i) => (
           <details key={i} open={i === 0}>
             <summary>{s.me ? t('hub.you', { name: s.displayName }) : s.displayName} · {t('overlay.blocks', { count: s.blocks })}</summary>
+            {mission && <button className="link-btn with-ico" onClick={() => setWatched(s)}><Icon name="play" size={16} />{t('replay.watch')}</button>}
             <pre className="mono">{toPython(s.program).map((l) => '    '.repeat(l.depth) + l.text).join('\n')}</pre>
           </details>
         ))}
+        {mission && watched && <Replay puzzle={mission} solution={watched} onClose={() => setWatched(null)} />}
       </div>
     )
   }

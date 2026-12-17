@@ -1,5 +1,6 @@
 import { toPython } from '../game/python'
 import type { LevelDefinition, Program } from '../game/types'
+import { downloadBlob } from './download'
 
 /** Terrains du Labo (mêmes noms que LabController::TERRAINS côté serveur). Toutes les règles de l'aventure, sans objectif imposé. */
 export type Terrain = 'room' | 'maze' | 'vault'
@@ -119,11 +120,4 @@ export function standalonePython(name: string, terrain: Terrain, program: Progra
   ].join('\n')
 }
 
-export function downloadText(file: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/x-python;charset=utf-8' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = file
-  a.click()
-  URL.revokeObjectURL(url)
-}
+export const downloadText = (file: string, text: string) => downloadBlob(file, new Blob([text], { type: 'text/x-python;charset=utf-8' }))

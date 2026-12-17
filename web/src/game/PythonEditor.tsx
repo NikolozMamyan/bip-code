@@ -47,6 +47,11 @@ export function PythonEditor({ prog, palette, conds, busy, activeId, trail, errI
       if (!document.execCommand('insertText', false, s)) write(value.slice(0, a) + s + value.slice(b))
     }
     if (e.key === 'Escape') el.blur()
+    else if (e.key === 'F9') {
+      const id = idOf.get(value.slice(0, a).split('\n').length - 1)
+      if (id) onBreakpoint(id)
+      e.preventDefault()
+    }
     else if (e.key === 'Tab' && !e.shiftKey) insert('    ')
     else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
       const line = value.slice(value.lastIndexOf('\n', a - 1) + 1, a)

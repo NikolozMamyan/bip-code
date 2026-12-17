@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { goTo } from '../hub/useScreen'
 import type { AuthMode } from '../components/AuthDialog'
 import { LockIcon } from '../components/Icons'
@@ -7,6 +7,8 @@ import { MusicToggle } from '../components/MusicToggle'
 import { useTrans } from '../i18n/useTrans'
 import { SPEED_KEYS, SPEEDS } from './blocks'
 import { Board } from './Board'
+import { BoardText } from './BoardText'
+import { SkipToBlocks } from './GameVoice'
 import { BlockCount, ConceptCard, ConsoleCard, Hints, MemoryCard, ObjectivesCard } from './Panels'
 import { LevelPicker } from './LevelPicker'
 import { Palette, ProgramList } from './ProgramEditor'
@@ -101,8 +103,19 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
   ]
   const tabLabel: Record<Tab, string> = { prog: t('mobile.tabCode'), mission: t('mobile.tabMission'), mem: t('mobile.tabMemory') }
 
+  // Onglets : flèches, Début et Fin
+  const onTabKey = (e: KeyboardEvent) => {
+    const at = tabs.findIndex((tb) => tb.id === tab)
+    const to = { ArrowRight: (at + 1) % tabs.length, ArrowLeft: (at + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key]
+    if (to === undefined) return
+    e.preventDefault()
+    setTab(tabs[to].id)
+    document.getElementById(`m-tab-${tabs[to].id}`)?.focus()
+  }
+
   return (
-    <div className="m-app">
+    <main className="m-app">
+      <SkipToBlocks />
       <header className="m-top">
         <button className="tap m-logo" onClick={() => (g.session ? g.session.onBack() : setPicker(true))} aria-label={g.session ? t('common.back') : t('picker.open')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14240A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" /></svg>
@@ -121,7 +134,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
                   data-current={on || undefined}
                   disabled={!unlocked}
                   aria-current={on ? 'step' : undefined}
-                  aria-label={unlocked ? t('mobile.levelAria', { num: l.content.num, concept: l.content.concept, count: s }) : t('game.lockedLevel')}
+                  aria-label={unlocked ? t('mobile.levelAria', { num: Number(l.content.num), concept: l.content.concept, count: s }) : t('game.lockedLevel')}
                 >
                   {unlocked ? <span className="m-lvl-num">{Number(l.content.num)}</span> : <LockIcon />}
                   <span className="m-lvl-stars" aria-hidden="true">
@@ -159,6 +172,9 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
             <button className="tap pill m-help" onClick={onHelp} aria-label={t('intro.help')} title={t('intro.help')}><Icon name="info" size={17} /></button>
           </span>
         </div>
+        <h1 className="sr-only" tabIndex={-1} data-start>{c.name}</h1>
+        <p className="sr-only">{c.mission}</p>
+        <BoardText def={bd} world={g.world} frame={g.frame} />
         <Board
           key={`${g.slug}-${g.worldIndex}`}
           def={bd}
@@ -175,13 +191,14 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
       </div>
 
       {/* Bulle repliée sur 2 lignes : on la touche pour tout lire */}
-      <div className={`m-bubble${bubbleOpen ? ' open' : ''}`} onClick={() => setClosedFor(bubbleOpen ? sayText : null)}>
+      <div className={`m-bubble${bubbleOpen ? ' open' : ''}`}>
         <Bubble text={sayText} kind={g.sayKind} />
+        <button className="m-bubble-btn" onClick={() => setClosedFor(bubbleOpen ? sayText : null)} aria-expanded={bubbleOpen} aria-label={t('mobile.bubble')} />
       </div>
 
-      <div className="m-tabs" role="tablist" aria-label={t('mobile.tabs')}>
+      <div className="m-tabs" role="tablist" aria-label={t('mobile.tabs')} onKeyDown={onTabKey}>
         {tabs.map((tb) => (
-          <button key={tb.id} role="tab" aria-selected={tab === tb.id} className={`m-tab${tab === tb.id ? ' on' : ''}`} onClick={() => setTab(tb.id)}>
+          <button key={tb.id} id={`m-tab-${tb.id}`} role="tab" aria-controls="m-panel" tabIndex={tab === tb.id ? 0 : -1} aria-selected={tab === tb.id} className={`m-tab${tab === tb.id ? ' on' : ''}`} onClick={() => setTab(tb.id)}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={TAB_ICONS[tb.id]} /></svg>
             {tabLabel[tb.id]}
             {tb.badge && <span className="m-tab-badge">{tb.badge}</span>}
@@ -189,7 +206,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
         ))}
       </div>
 
-      <div className="m-scroll" role="tabpanel" ref={scrollRef}>
+      <div className="m-scroll" id="m-panel" role="tabpanel" aria-labelledby={`m-tab-${tab}`} ref={scrollRef}>
         {tab === 'prog' && (
           <div className="m-col">
             <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('mobile.emptyText')} trail={g.trail} errId={g.errId} palette={def.palette} conds={def.conds} breakpoints={g.breakpoints} />
@@ -205,7 +222,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
           <div className="m-col">
             <div className="m-title">
               {c.concept && <span className="m-badge" style={{ background: c.color }}>{c.num} · {c.concept}</span>}
-              <h1>{c.name}</h1>
+              <h2>{c.name}</h2>
               <MusicToggle className="m-sound" />
               <SoundToggle className="m-sound" />
             </div>
@@ -247,14 +264,14 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
             : <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#14240A" /></svg>}
           {runLabel}
         </button>
-        <button className="tap m-act" onClick={g.step} disabled={g.busy} aria-label={t('game.step')}>
+        <button className="tap m-act" onClick={g.step} aria-disabled={g.busy} aria-label={t('game.step')}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5FD3FF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5l8 7-8 7z" /><path d="M17 5v14" /></svg>
           {t('mobile.step')}
         </button>
         <button
           className="tap m-act"
           onClick={() => g.setSpeed((g.speed + 1) % SPEEDS.length)}
-          aria-label={t('mobile.speedAria', { speed: t(`game.speeds.${SPEED_KEYS[g.speed]}`) })}
+          aria-label={t('mobile.speedAria', { n: g.speed + 1, speed: t(`game.speeds.${SPEED_KEYS[g.speed]}`) })}
         >
           <span className="m-speed">{g.speed + 1}×</span>
           {t(`game.speeds.${SPEED_KEYS[g.speed]}`)}
@@ -282,6 +299,6 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
       )}
       {picker && <LevelPicker g={g} onClose={() => setPicker(false)} />}
       <GuideHand g={g} />
-    </div>
+    </main>
   )
 }

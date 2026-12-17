@@ -69,6 +69,38 @@ final class SchoolTest extends ApiTestCase
         self::assertSame([], $this->api('GET', '/classes', token: $ana)[1]['teaching']);
     }
 
+    public function testAClassCanHaveSeveralTeachers(): void
+    {
+        [$ana, $school] = $this->school('Collège A', 10);
+        [$bob] = $this->school('Collège B', 10);
+        $friend = fn (string $t) => $this->api('GET', '/friends', token: $t)[1]['code'];
+        $path = "/classes/{$this->api('POST', '/classes', ['school' => $school, 'name' => '6e B'], $ana)[1]['code']}";
+        self::assertSame(404, $this->api('POST', "$path/teachers", ['code' => $friend($bob)], $ana)[0], 'autre établissement');
+
+        $cleo = $this->guest();
+        $code = $friend($cleo);
+        $this->api('POST', "$path/join", ['alias' => 'Cléo'], $cleo);
+        $this->db->executeStatement('UPDATE `user` SET guest = 0 WHERE invite_code = ?', [$code]);
+        $this->db->executeStatement('INSERT INTO school_teacher (school_id, user_id) SELECT ?, id FROM `user` WHERE invite_code = ?', [$school, $code]);
+        [$status, $r] = $this->api('POST', "$path/teachers", ['code' => $code], $ana);
+        self::assertSame(200, $status, json_encode($r));
+        self::assertSame([1, [], true], [\count($r['colleagues']), $r['students'], $r['mine']], 'plus élève de sa propre classe');
+        $this->api('POST', "$path/teachers", ['code' => $code], $ana);
+
+        [, $seen] = $this->api('PATCH', $path, ['assignments' => ['tuto-pas']], $cleo);
+        self::assertSame([false, ['tuto-pas'], 1], [$seen['mine'], $seen['assignments'], \count($seen['colleagues'])]);
+        self::assertCount(1, $this->api('GET', '/classes', token: $cleo)[1]['teaching']);
+        self::assertSame(404, $this->api('POST', "$path/teachers", ['code' => $friend($ana)], $cleo)[0], 'seule la créatrice compose l\'équipe');
+        self::assertSame(404, $this->api('POST', "$path/join", ['alias' => 'Cléo'], $cleo)[0]);
+        self::assertSame(404, $this->api('DELETE', "$path/teachers/{$r['colleagues'][0]['id']}", token: $bob)[0]);
+
+        // La créatrice supprime son compte : la classe reste à sa collègue
+        $this->db->executeStatement('UPDATE `user` SET guest = 1 WHERE invite_code = ?', [$friend($ana)]);
+        self::assertSame(204, $this->api('DELETE', '/me', token: $ana)[0]);
+        [, $left] = $this->api('GET', $path, token: $cleo);
+        self::assertSame([true, []], [$left['mine'], $left['colleagues']]);
+    }
+
     public function testSeatsAndLicenceEnd(): void
     {
         [$teacher, $school] = $this->school('École', 1);

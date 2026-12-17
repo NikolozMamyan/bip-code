@@ -13,8 +13,8 @@ export function UndoRedo({ g }: { g: Tutorial }) {
   const { t } = useTrans()
   return (
     <span className="undo-redo">
-      <button className="tap tool-btn" onClick={g.undo} disabled={!g.canUndo} aria-label={t('program.undo')} title={`${t('program.undo')} (Ctrl+Z)`}><Icon d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" /></button>
-      <button className="tap tool-btn" onClick={g.redo} disabled={!g.canRedo} aria-label={t('program.redo')} title={`${t('program.redo')} (Ctrl+Y)`}><Icon d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" /></button>
+      <button className="tap tool-btn" onClick={g.undo} aria-disabled={!g.canUndo} aria-label={t('program.undo')} title={`${t('program.undo')} (Ctrl+Z)`}><Icon d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" /></button>
+      <button className="tap tool-btn" onClick={g.redo} aria-disabled={!g.canRedo} aria-label={t('program.redo')} title={`${t('program.redo')} (Ctrl+Y)`}><Icon d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" /></button>
     </span>
   )
 }
@@ -22,7 +22,7 @@ export function UndoRedo({ g }: { g: Tutorial }) {
 /** Vider le programme (annulable). */
 export function ClearButton({ g }: { g: Tutorial }) {
   const { t } = useTrans()
-  return <button className="tap tool-btn btn-clear" onClick={g.actions.clear} disabled={g.busy || !g.prog.length} aria-label={t('program.clear')} title={t('program.clear')}><UiIcon name="trash" size={18} /></button>
+  return <button className="tap tool-btn btn-clear" onClick={g.actions.clear} aria-disabled={g.busy || !g.prog.length} aria-label={t('program.clear')} title={t('program.clear')}><UiIcon name="trash" size={18} /></button>
 }
 
 /** Objectifs atteints, en une icône et deux nombres. */
@@ -73,7 +73,7 @@ function Bench({ g, sandbox }: { g: Tutorial; sandbox: NonNullable<NonNullable<T
   )
 }
 
-const KEYS = [['Ctrl + Enter', 'run'], ['N', 'step'], ['R', 'reset'], ['Ctrl + Z', 'undo'], ['Ctrl + Y', 'redo'], ['F', 'focus']]
+const KEYS = [['Ctrl + Enter', 'run'], ['N', 'step'], ['R', 'reset'], ['Ctrl + Z', 'undo'], ['Ctrl + Y', 'redo'], ['F', 'focus'], ['↑ ↓', 'browse'], ['Alt + ↑ ↓', 'move'], ['+ −', 'number'], ['', 'remove'], ['F9', 'breakpoint']]
 
 /** Rappel des raccourcis clavier. */
 export function ShortcutHelp() {
@@ -83,7 +83,7 @@ export function ShortcutHelp() {
       <summary className="tap tool-btn" aria-label={t('keys.title')} title={t('keys.title')}>⌨</summary>
       <div className="keys-pop">
         <b>{t('keys.title')}</b>
-        <dl>{KEYS.map(([k, what]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{t(`keys.${what}`)}</dd></div>)}</dl>
+        <dl>{KEYS.map(([k, what]) => <div key={what}><dt><kbd>{k || t('keys.delete')}</kbd></dt><dd>{t(`keys.${what}`)}</dd></div>)}</dl>
       </div>
     </details>
   )

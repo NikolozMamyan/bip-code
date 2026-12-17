@@ -14,22 +14,23 @@ function certNumber(userId: string, badgeId: string) {
 
 const str = (v: string) => JSON.stringify(v)
 
-/** Le certificat d'une compétence, écrit comme un vrai petit programme Python. */
+/** Le certificat, écrit comme un vrai petit programme Python : une ligne par mission, ou par monde pour le certificat final. */
 export function certificateCode(t: T, o: { badge: Badge; userId: string; player: string; date: string; names: Record<string, string> }) {
   const cert = o.badge.certificate
   if (!cert) return ''
   const k = (key: string) => t(`cert.py.${key}`)
-  const stars = STAR.repeat(cert.stars) + EMPTY.repeat(cert.maxStars - cert.stars)
-  const width = Math.max(...cert.levels.map((l) => str(o.names[l.slug] ?? l.slug).length))
-  const missions = cert.levels.map((l) => {
-    const name = str(o.names[l.slug] ?? l.slug)
-    return `    (${name},${' '.repeat(width - name.length)} ${l.stars}),  # ${STAR.repeat(l.stars) + EMPTY.repeat(3 - l.stars)}`
+  const row = (stars: number, max: number) => STAR.repeat(stars) + EMPTY.repeat(max - stars)
+  const rows = cert.worlds?.map((w) => ({ id: w.id, stars: w.stars, note: `${w.stars}/${w.maxStars}` })) ?? cert.levels.map((l) => ({ id: l.slug, stars: l.stars, note: row(l.stars, 3) }))
+  const width = Math.max(...rows.map((r) => str(o.names[r.id] ?? r.id).length))
+  const missions = rows.map((r) => {
+    const name = str(o.names[r.id] ?? r.id)
+    return `    (${name},${' '.repeat(width - name.length)} ${r.stars}),  # ${r.note}`
   })
   const line = '# ' + '='.repeat(46)
 
   return [
     line,
-    `#   Bip·Code · ${k('title')}`,
+    `#   Bip·Code · ${k(cert.worlds ? 'finalTitle' : 'title')}`,
     `#   ${k('number')} ${certNumber(o.userId, o.badge.id)}`,
     line,
     '',
@@ -37,10 +38,10 @@ export function certificateCode(t: T, o: { badge: Badge; userId: string; player:
     `    ${str(k('player'))}: ${str(o.player)},`,
     `    ${str(k('skill'))}: ${str(t(`badges.${o.badge.id}.name`))},`,
     `    ${str(k('date'))}: ${str(o.date)},`,
-    `    ${str(k('stars'))}: ${str(`${stars}  ${cert.stars}/${cert.maxStars}`)},`,
+    `    ${str(k('stars'))}: ${str(`${cert.worlds ? STAR : row(cert.stars, cert.maxStars)}  ${cert.stars}/${cert.maxStars}`)},`,
     '}',
     '',
-    `${k('missions')} = [`,
+    `${k(cert.worlds ? 'worlds' : 'missions')} = [`,
     ...missions,
     ']',
     '',

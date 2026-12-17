@@ -29,6 +29,7 @@ final class AdminGameController extends AbstractController
         return $this->json([
             'trackedSince' => $insights->trackedSince(),
             'retention' => $insights->retention($days),
+            'sources' => $insights->sources($days),
             'modes' => $insights->modes($days),
             'missions' => $insights->missions($days),
             'failures' => $insights->failures($days),

@@ -146,7 +146,7 @@ export function ProfileScreen() {
               <span className="bd-stars"><Star on size={14} /> {open.certificate.stars} / {open.certificate.maxStars}</span>
             )}
             <div className="bd-actions">
-              {open.earned && open.kind === 'skill' && (
+              {open.earned && open.certificate && (
                 <button className="hov tap btn-next" onClick={() => { dialogRef.current?.close(); goTo('certificates') }}>{t('hub.seeCertificate')}</button>
               )}
               <button className="hov tap btn-replay" onClick={() => dialogRef.current?.close()}>{t('common.close')}</button>

@@ -26,6 +26,9 @@ const SITES: [RegExp, string][] = [
   [/(^|\.)duckduckgo\.com$/, 'duckduckgo'],
 ]
 
+/** Liens partagés par les joueurs : #duel/CODE, #certificate/CODE… */
+const SHARED = /^#(duel|puzzle|collection|certificate|portfolio)\/\w/
+
 interface Attribution {
   source: string
   medium?: string
@@ -51,9 +54,10 @@ export function captureAttribution() {
   }
   if (host === url.hostname.replace(/^www\./, '')) host = ''
   const site = SITES.find(([re]) => re.test(host))?.[1]
+  const shared = SHARED.exec(url.hash)?.[1]
   const tagged = p.get('utm_source') ?? p.get('src') ?? p.get('ref')
   attribution = {
-    source: clip(tagged, 40) ?? (p.has('invite') ? 'invitation' : site ?? (host ? host.slice(0, 40) : p.has('fbclid') ? 'facebook' : p.has('ttclid') ? 'tiktok' : 'direct')),
+    source: clip(tagged, 40) ?? (p.has('invite') ? 'invitation' : site ?? (host ? host.slice(0, 40) : p.has('fbclid') ? 'facebook' : p.has('ttclid') ? 'tiktok' : shared ? `lien-${shared}` : 'direct')),
     medium: clip(p.get('utm_medium'), 40),
     campaign: clip(p.get('utm_campaign'), 80),
     referrer: host ? host.slice(0, 120) : undefined,

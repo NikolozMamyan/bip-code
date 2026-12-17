@@ -57,5 +57,16 @@
   "error.class_gone": "This class cannot be found.",
   "error.class_full": "There are no seats left in this school.",
   "error.license_ended": "The school licence has ended.",
-  "error.teacher_not_found": "No registered account with this code."
+  "error.teacher_not_found": "No registered account with this code.",
+  "error.portfolio_gone": "This portfolio does not exist or is no longer public.",
+  "error.collection_gone": "This collection cannot be found.",
+  "error.collections_full": "You have reached the limit of 30 collections.",
+  "error.collection_invalid": "Choose 2 to 20 missions, your own or from the library.",
+  "error.contest_gone": "This contest cannot be found.",
+  "error.contest_closed": "This contest no longer accepts entries.",
+  "error.contest_needs": "Your mission does not include every required element.",
+  "error.contest_winner": "The winner is chosen once, after the end, among approved missions.",
+  "error.contest_used": "This contest already has entries: it stays in the history.",
+  "error.colleague_not_found": "No teacher from this school with this code.",
+  "error.class_teachers_full": "A class can have at most 6 teachers."
 }

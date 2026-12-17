@@ -4,14 +4,20 @@ import { api } from '../api/client'
 import type { SurvivalState } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { logEvent } from '../events'
+import { Modal } from '../components/Modal'
 import { TutorialGame } from '../game/TutorialGame'
 import type { PuzzleSession } from '../game/useTutorial'
 import { useTrans } from '../i18n/useTrans'
 import { MAX_HEARTS, readHearts, useOpenPuzzle, usePuzzle, writeHearts } from './usePuzzles'
 import { goTo } from './useScreen'
 
-/** Une mission hors parcours : Infinite, défi du jour, duel ou création, jouée avec l'écran de l'aventure. */
-export function PuzzleScreen({ code, duel }: { code: string; duel: string }) {
+/**
+ * Une mission hors parcours : Infinite, défi du jour, duel ou création, jouée avec l'écran de l'aventure.
+ * @param from d'où l'on vient : le code d'un duel, ou « c- » suivi du code d'une collection
+ */
+export function PuzzleScreen({ code, from }: { code: string; from: string }) {
+  const collection = from.startsWith('c-') ? from.slice(2) : ''
+  const duel = collection ? '' : from
   const { t } = useTrans()
   const client = useQueryClient()
   const { user } = useAuth()
@@ -39,15 +45,19 @@ export function PuzzleScreen({ code, duel }: { code: string; duel: string }) {
   const session = useMemo<PuzzleSession | undefined>(() => puzzle && {
     puzzle,
     title: daily ? t('daily.title') : infinite ? t(`infinite.modes.${puzzle.mode}.name`) : duel ? t('arena.duel') : t('creator.by', { name: puzzle.author ?? t('arena.unknown') }),
-    nextLabel: duel ? t('arena.backToDuel') : daily ? t('daily.backToList') : !infinite ? t('creator.backToList') : isPending ? t('common.loading') : t('infinite.next'),
+    nextLabel: duel ? t('arena.backToDuel') : collection ? t('collection.back') : daily ? t('daily.backToList') : !infinite ? t('creator.backToList') : isPending ? t('common.loading') : t('infinite.next'),
     onNext: () => {
       if (duel) goTo('duel', duel, true)
+      else if (collection) {
+        client.invalidateQueries({ queryKey: ['collection', collection] })
+        goTo('collection', collection, true)
+      }
       else if (daily) goTo('daily', '', true)
       else if (!infinite) goTo('creator', '', true)
       else if (survival) openNext('survival-next')
       else openNext({ mode: puzzle.mode ?? 'classic', family: puzzle.mode === 'training' ? puzzle.family : null })
     },
-    onBack: () => (duel ? goTo('duel', duel) : goTo(daily ? 'daily' : infinite ? 'infinite' : 'creator')),
+    onBack: () => (duel ? goTo('duel', duel) : collection ? goTo('collection', collection) : goTo(daily ? 'daily' : infinite ? 'infinite' : 'creator')),
     ...(puzzle.source === 'creator' && puzzle.author !== user?.displayName && {
       onReport: () => api(`/puzzles/${code}/report`, { method: 'POST', body: { reason: 'other' } }),
     }),
@@ -60,7 +70,7 @@ export function PuzzleScreen({ code, duel }: { code: string; duel: string }) {
         if (!left) endRun()
       },
     }),
-  }, [puzzle, user?.displayName, code, daily, infinite, duel, survival, hearts, isPending, openNext, endRun, t])
+  }, [puzzle, user?.displayName, code, daily, infinite, duel, collection, client, survival, hearts, isPending, openNext, endRun, t])
 
   if (isError || !code) {
     return (
@@ -71,14 +81,14 @@ export function PuzzleScreen({ code, duel }: { code: string; duel: string }) {
       </div>
     )
   }
-  if (!session) return <div className="screen-center"><span className="loader" aria-label={t('common.loading')} /></div>
+  if (!session) return <div className="screen-center"><span className="loader" role="img" aria-label={t('common.loading')} /></div>
 
   return (
     <>
       <TutorialGame session={session} />
       {survival && hearts === 0 && (
-        <div className="intro-backdrop">
-          <div className="intro-card pop" role="alertdialog" aria-labelledby="run-over">
+        <Modal className="intro-backdrop" role="alertdialog" aria-labelledby="run-over">
+          <div className="intro-card pop">
             <h2 className="intro-title" id="run-over">{t('infinite.runOver')}</h2>
             {end.data && <p className="intro-text">{t('infinite.runScore', { count: end.data.score })}<br />{t('infinite.runBest', { n: end.data.best })}</p>}
             {end.isError && <p className="form-error">{end.error.message} <button className="link-btn" onClick={() => end.mutate()}>{t('common.retry')}</button></p>}
@@ -87,7 +97,7 @@ export function PuzzleScreen({ code, duel }: { code: string; duel: string }) {
               <button className="hov btn-primary" disabled={!end.isSuccess || next.isPending} onClick={() => next.mutate('survival')}>{t('infinite.again')}</button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
       {next.isError && <div className="toast pop" role="alert">{next.error.message}</div>}
     </>

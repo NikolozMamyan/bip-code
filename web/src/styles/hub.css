@@ -175,7 +175,7 @@
 .cert-tab i:nth-child(3) { background: #57E389; margin-right: 6px; }
 .cert-code { margin: 0; padding: 12px 0; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.6; color: #E6E3FF; }
 .py-line { display: block; min-height: 1.6em; padding-right: 14px; white-space: pre; }
-.py-ln { display: inline-block; width: 34px; padding-right: 10px; text-align: right; color: #4D4789; user-select: none; }
+.py-ln { display: inline-block; width: 34px; padding-right: 10px; text-align: right; color: #8780C6; user-select: none; }
 .py-com { color: #7E77B8; font-style: italic; }
 .py-str { color: #B6F36B; }
 .py-num { color: #FFD25E; }

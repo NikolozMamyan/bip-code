@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { BipFigure, type BipMood } from '../hub/BipFigure'
-import { useTrans } from '../i18n/useTrans'
 import { beamCells, cellType, dronePos, DIRS, turretState } from './engine'
 import type { CellType, Frame, Fx, LevelDefinition, World } from './types'
 
@@ -21,14 +20,15 @@ interface Props {
   turning?: number
   /** humeur de Bip (victoire, échec, inactivité) */
   mood?: BipMood
+  /** apparence d'un autre joueur (son programme rejoué) ; sinon la sienne */
+  avatar?: string
 }
 
 const CONFETTI = ['#B6F36B', '#FFD25E', '#5FD3FF', '#FF7E67', '#B9A6FF', '#FF8FD0']
 
 const BASE: CellType[] = ['floor', 'exit', 'door', 'crystal', 'signal', 'trap', 'rocket', 'pad']
 
-export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turning = 0, mood = '' }: Props) {
-  const { t } = useTrans()
+export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turning = 0, mood = '', avatar }: Props) {
   const cols = def.map[0].length
   const rows = def.map.length
   const px = frame ? frame.x : def.start[0]
@@ -37,6 +37,7 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
   const rot = frame ? frame.rot : dir * 90
   const fxRef = useRef<HTMLDivElement>(null)
   const { user } = useAuth()
+  const look = avatar ?? user?.avatar
   /** Bip lit le terminal sur cette image */
   const reading = frame?.say?.key === 'sim.say.read' || frame?.say?.key === 'sim.say.readList'
   const message = world.list ?? def.list
@@ -188,7 +189,7 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
   const zapLen = fx === 'zap' && frame?.boom ? Math.max(Math.abs(frame.boom[0] - px), Math.abs(frame.boom[1] - py)) * 60 : 0
 
   return (
-    <div className="board" style={{ width: cols * 60, height: rows * 60, ...(scale !== undefined && { transform: `translate(-50%, -50%) scale(${scale})` }) }}>
+    <div className="board" aria-hidden="true" style={{ width: cols * 60, height: rows * 60, ...(scale !== undefined && { transform: `translate(-50%, -50%) scale(${scale})` }) }}>
       <div className="grid" style={{ gridTemplateColumns: `repeat(${cols}, 60px)` }}>
         {cells}
       </div>
@@ -232,7 +233,7 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
       )}
       {ghost && (
         <div className="ghost" key={`${ghost.x},${ghost.y},${ghost.from},${ghost.to}`} style={{ transform: `translate(${ghost.x * 60}px, ${ghost.y * 60}px)` }} aria-hidden="true">
-          <svg className="ghost-bip" width="60" height="60" viewBox="0 0 60 60"><BipFigure avatar={user?.avatar} /></svg>
+          <svg className="ghost-bip" width="60" height="60" viewBox="0 0 60 60"><BipFigure avatar={look} /></svg>
           <svg className="ghost-arc" width="60" height="60" viewBox="0 0 60 60">
             <path d={ghost.to > ghost.from ? 'M54 30A24 24 0 0 1 30 54' : 'M54 30A24 24 0 0 0 30 6'} fill="none" stroke="#FFD25E" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="5 5" style={{ transformOrigin: '30px 30px', transform: `rotate(${ghost.from}deg)` }} />
           </svg>
@@ -266,8 +267,8 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
           {/* Un pas animé (rebond + poussière) à chaque nouvelle case */}
           <div key={`${px},${py}`} className={`bot-walk${frame && fx !== 'land' ? ' step' : ''}`} style={{ '--ms': `${moveMs}ms` } as CSSProperties}>
             {frame && <span className="bot-dust" aria-hidden="true"><i /><i /></span>}
-            <svg className={user?.avatar === 'rainbow' ? 'bip-avatar rainbow' : 'bip-avatar'} width="60" height="60" viewBox="0 0 60 60" role="img" aria-label={t('game.robot')}>
-              <BipFigure avatar={user?.avatar} dx={DIRS[dir][0] * 3} dy={DIRS[dir][1] * 2.5} shadow mood={face} />
+            <svg className={look === 'rainbow' ? 'bip-avatar rainbow' : 'bip-avatar'} width="60" height="60" viewBox="0 0 60 60">
+              <BipFigure avatar={look} dx={DIRS[dir][0] * 3} dy={DIRS[dir][1] * 2.5} shadow mood={face} />
             </svg>
           </div>
         </div>

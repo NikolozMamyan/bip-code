@@ -45,6 +45,7 @@ abstract class ApiTestCase extends WebTestCase
         $this->db->executeStatement('DELETE FROM feature_flag');
         $this->db->executeStatement('DELETE FROM monthly_event');
         $this->db->executeStatement('DELETE FROM school');
+        $this->db->executeStatement('DELETE FROM contest');
         static::getContainer()->get('cache.rate_limiter')->clear();
     }
 

@@ -70,6 +70,10 @@ export async function launchBrowser() {
       await page.cdp('Emulation.setFocusEmulationEnabled', { enabled: true })
       await page.cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
       await page.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+      page.close = async () => {
+        listeners.delete(sessionId)
+        await send('Target.disposeBrowserContext', { browserContextId })
+      }
       return page
     },
     async close() {
@@ -145,6 +149,29 @@ class Page {
     await this.click(sel)
     await this.eval((s) => document.querySelector(s).select(), sel)
     await this.cdp('Input.insertText', { text: String(value) })
+  }
+
+  /** Touche du clavier, sur l'élément qui a le focus : « Tab », « Enter », « Alt+ArrowUp »… */
+  async press(combo, times = 1) {
+    const names = combo.split(/\+(?=.)/)
+    const key = names.pop()
+    const modifiers = names.reduce((n, m) => n | { Alt: 1, Control: 2, Shift: 8 }[m], 0)
+    const [code, text] = { Enter: [13, '\r'], ' ': [32, ' '], Tab: [9], Escape: [27], End: [35], Home: [36], ArrowLeft: [37], ArrowUp: [38], ArrowRight: [39], ArrowDown: [40], Delete: [46] }[key] ?? [key.toUpperCase().charCodeAt(0), key]
+    for (let i = 0; i < times; i++) {
+      const e = { key, code: key, windowsVirtualKeyCode: code, modifiers }
+      await this.cdp('Input.dispatchKeyEvent', { type: text && !modifiers ? 'keyDown' : 'rawKeyDown', ...e, ...(text && !modifiers && { text }) })
+      await this.cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...e })
+    }
+  }
+  /** Élément qui a le focus : son nom lu à voix haute. */
+  focused() { return this.eval(() => document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent) }
+  /** Avance avec Tab jusqu'à l'élément voulu, comme un joueur sans souris. */
+  async tabTo(sel, key = 'Tab') {
+    for (let i = 0; i < 120; i++) {
+      if (await this.eval((s) => document.activeElement.matches(s), sel)) return
+      await this.press(key)
+    }
+    throw new Error(`« ${sel} » est inaccessible avec ${key}`)
   }
 
   /** Coupe ou rétablit l'accès à l'API. */

@@ -5,6 +5,7 @@ import type { ClassOverview, ClassReport } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { useAdventure } from '../game/useAdventure'
 import { useTrans } from '../i18n/useTrans'
+import { downloadCsv } from './download'
 import { HubTop } from './HubTop'
 import { useLevelNames } from './useProfile'
 import { goTo } from './useScreen'
@@ -98,10 +99,27 @@ function Report({ code }: { code: string }) {
   const key = ['class', code]
   const { data, isError, error } = useQuery({ queryKey: key, queryFn: () => api<ClassReport>(`/classes/${encodeURIComponent(code)}`) })
   const save = useMutation({
-    mutationFn: (v: { assignments: string[] } | { remove: number }) =>
-      'remove' in v ? api<ClassReport>(`/classes/${code}/students/${v.remove}`, { method: 'DELETE' }) : api<ClassReport>(`/classes/${code}`, { method: 'PATCH', body: v }),
-    onSuccess: (d) => client.setQueryData(key, d),
+    mutationFn: (v: { assignments: string[] } | { remove: number } | { colleague: string }) =>
+      'colleague' in v ? api<ClassReport>(`/classes/${code}/teachers`, { method: 'POST', body: { code: v.colleague } }) : 'remove' in v ? api<ClassReport>(`/classes/${code}/students/${v.remove}`, { method: 'DELETE' }) : api<ClassReport>(`/classes/${code}`, { method: 'PATCH', body: v }),
+    onSuccess: (d, v) => {
+      client.setQueryData(key, d)
+      if ('colleague' in v) setColleague('')
+    },
   })
+  const unshare = useMutation({
+    mutationFn: (who: ClassReport['colleagues'][number]) => api(`/classes/${code}/teachers/${who.id}`, { method: 'DELETE' }),
+    onSuccess: (_, who) => {
+      client.invalidateQueries({ queryKey: ['classes'] })
+      if (who.me) goTo('class', '', true)
+      else client.invalidateQueries({ queryKey: key })
+    },
+  })
+  const [colleague, setColleague] = useState('')
+  /** Les mêmes colonnes qu'à l'écran : surnoms de classe, jamais le compte des élèves. */
+  const download = (d: ClassReport) => downloadCsv(`classe-${d.code}`, [
+    [t('class.alias'), t('class.missions'), t('class.starsCol'), t('class.lastDay'), ...d.assignments.map((s) => names[s] ?? s)],
+    ...d.students.map((s) => [s.alias, s.levels, s.stars, s.lastDay, ...s.assigned]),
+  ])
   const [leaving, setLeaving] = useState<number | null>(null)
   const slugs = Object.values(allLevels).flatMap((l) => l?.map((x) => x.slug) ?? [])
   return (
@@ -115,6 +133,21 @@ function Report({ code }: { code: string }) {
               <p>{data.school}{!data.open && ` · ${t('class.ended')}`}</p>
               <p>{t('class.giveCode')} <b className="arena-code">{data.code}</b></p>
             </section>
+            <details className="ui-fold">
+              <summary><b>{t('class.team')}</b><i className="mode-dot">{data.colleagues.length + 1}</i></summary>
+              <ul className="class-tasks">
+                <li>{data.teacher}</li>
+                {data.colleagues.map((c) => <li key={c.id}>{c.name} {(data.mine || c.me) && <button className="link-btn" disabled={unshare.isPending} onClick={() => unshare.mutate(c)}>{t(c.me ? 'class.leaveTeam' : 'class.remove')}</button>}</li>)}
+              </ul>
+              {data.mine && data.open && (
+                <form className="v2-row" onSubmit={(e) => { e.preventDefault(); save.mutate({ colleague }) }}>
+                  <input className="v2-input mono" value={colleague} required maxLength={6} onChange={(e) => setColleague(e.target.value.toUpperCase())} placeholder={t('class.colleagueCode')} aria-label={t('class.colleagueCode')} autoComplete="off" />
+                  <button className="hov btn-sec" disabled={save.isPending}>{t('class.addColleague')}</button>
+                  <small>{t('class.teamHint')}</small>
+                </form>
+              )}
+              {unshare.isError && <p className="form-error" role="alert">{unshare.error.message}</p>}
+            </details>
             <details className="ui-fold" open={!data.assignments.length}>
               <summary><b>{t('class.assigned')}</b><i className="mode-dot">{data.assignments.length}</i></summary>
               <div className="adm-chips">
@@ -125,11 +158,11 @@ function Report({ code }: { code: string }) {
               </div>
             </details>
             <section className="v2-panel">
-              <h2>{t('class.students', { count: data.students.length })}</h2>
+              <h2>{t('class.students', { count: data.students.length })} {data.students.length > 0 && <button className="link-btn" onClick={() => download(data)}>{t('class.export')}</button>}</h2>
               {data.students.length === 0 ? <Empty icon="friends" text={t('class.empty')} /> : (
                 <div className="adm-table-wrap">
                   <table className="adm-table">
-                    <thead><tr><th>{t('class.alias')}</th><th>{t('class.missions')}</th><th>★</th><th>{t('class.lastDay')}</th>{data.assignments.map((s) => <th key={s}>{names[s] ?? s}</th>)}<th /></tr></thead>
+                    <thead><tr><th>{t('class.alias')}</th><th>{t('class.missions')}</th><th>★</th><th>{t('class.lastDay')}</th>{data.assignments.map((s) => <th key={s}>{names[s] ?? s}</th>)}<th><span className="sr-only">{t('class.remove')}</span></th></tr></thead>
                     <tbody>
                       {data.students.map((s) => (
                         <tr key={s.id}>

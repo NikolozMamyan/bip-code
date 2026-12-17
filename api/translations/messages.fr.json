@@ -57,5 +57,16 @@
   "error.class_gone": "Cette classe est introuvable.",
   "error.class_full": "Il n'y a plus de place dans cet établissement.",
   "error.license_ended": "La licence de l'établissement est terminée.",
-  "error.teacher_not_found": "Aucun compte inscrit avec ce code."
+  "error.teacher_not_found": "Aucun compte inscrit avec ce code.",
+  "error.portfolio_gone": "Ce portfolio n'existe pas ou n'est plus public.",
+  "error.collection_gone": "Cette collection est introuvable.",
+  "error.collections_full": "Tu as atteint la limite de 30 collections.",
+  "error.collection_invalid": "Choisis de 2 à 20 missions, les tiennes ou celles de la bibliothèque.",
+  "error.contest_gone": "Ce concours est introuvable.",
+  "error.contest_closed": "Ce concours n'accepte plus de participation.",
+  "error.contest_needs": "Ta mission ne contient pas tous les éléments demandés.",
+  "error.contest_winner": "Le gagnant se choisit une seule fois, après la fin, parmi les missions validées.",
+  "error.contest_used": "Ce concours a déjà des participations : il reste dans l'historique.",
+  "error.colleague_not_found": "Aucun·e enseignant·e de cet établissement avec ce code.",
+  "error.class_teachers_full": "Une classe compte au plus 6 enseignant·es."
 }

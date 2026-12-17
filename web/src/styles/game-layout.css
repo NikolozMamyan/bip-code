@@ -67,7 +67,8 @@
 .m-stage-tags .obj-pill { font-size: 11px; padding: 4px 9px; pointer-events: auto; }
 
 /* Glisser-déposer des blocs du programme */
-.blk-handle { display: inline-flex; align-items: center; gap: 2px; margin-left: -6px; padding: 2px 2px 2px 0; cursor: grab; touch-action: none; user-select: none; }
+.row { position: relative; }
+.blk-handle { border: 0; background: none; color: inherit; border-radius: 8px; display: inline-flex; align-items: center; gap: 2px; margin-left: -6px; padding: 2px 2px 2px 0; cursor: grab; touch-action: none; user-select: none; }
 .blk-grip { font-size: 14px; line-height: 1; opacity: .55; }
 .blk-handle:hover .blk-grip { opacity: 1; }
 .prog.is-dragging, .prog.is-dragging * { cursor: grabbing !important; user-select: none; }
@@ -80,7 +81,7 @@
 .rails { flex: none; align-self: stretch; display: flex; margin: -3px 0; }
 .rails i { width: 24px; position: relative; }
 .rails b { position: absolute; left: 8px; top: 0; bottom: 0; width: 5px; border-radius: 3px; opacity: .85; }
-.row-block.done .blk-box { opacity: .55; filter: saturate(.7); }
+.row-block.done .blk-box { opacity: .75; filter: saturate(.7); }
 .row-block.done .ln::after { content: '✓'; margin-left: 2px; color: #B6F36B; }
 .row-block.err .blk-box { box-shadow: 0 0 0 3px #FF5A5A, 0 0 18px rgba(255,90,90,.55); animation: blk-shake .4s ease 2; }
 .row-block.err .ln { color: #FF7A6B; font-weight: 700; }

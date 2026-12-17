@@ -167,7 +167,7 @@
     "remove": "Remove this block",
     "valueLabel": "Value of the code variable",
     "changeCond": "Change the condition",
-    "drag": "Drag to move the block",
+    "drag": "Drag to move the block (or Alt + arrows)",
     "viewLabel": "Program view",
     "viewBlocks": "Blocks",
     "pyNote": "Your program in real Python. Edit the code or the blocks: both stay identical.",
@@ -179,7 +179,13 @@
     "listItem": "Slot {i} of the list",
     "listLess": "Remove the last slot",
     "listMore": "Add a slot",
-    "changeOp": "Change the operation (now: {op})"
+    "changeOp": "Change the operation (now: {op})",
+    "placeIn": ", inside “{code}”{suffix}",
+    "line": "Line {n}: {code}{place}",
+    "handle": "Move this block",
+    "moveUp": "Move this block up",
+    "moveDown": "Move this block down",
+    "breakpointLine": "Line {n}, breakpoint"
   },
   "mission": {
     "aria": "Mission log",
@@ -474,7 +480,7 @@
     "tabMemory": "Memory",
     "step": "Step",
     "reset": "Reset",
-    "speedAria": "Speed: {speed}, tap to change",
+    "speedAria": "{n}× {speed}, speed: tap to change",
     "levelAria_one": "Level {num}: {concept}, {count} star",
     "levelAria_other": "Level {num}: {concept}, {count} stars",
     "targetPrefix": "Blocks go",
@@ -483,7 +489,8 @@
     "stop": "Stop",
     "toEnd": "End of program ↓",
     "draw": "Draw {n}/{total}",
-    "resize": "Change the board size"
+    "resize": "Change the board size",
+    "bubble": "Bip's full message"
   },
   "picker": {
     "title": "Mission map",
@@ -712,6 +719,11 @@
     "dedale": {
       "name": "Labyrinth master",
       "desc": "Finish the 7 missions of the Labyrinth Nebula."
+    },
+    "graduate": {
+      "name": "The whole adventure",
+      "desc": "Finish every world of the adventure.",
+      "py": "def mission():\n    while not arrived():\n        if ahead() == \"wall\":\n            turn_right()\n        else:\n            forward(1)\n\nmission()"
     }
   },
   "cert": {
@@ -725,7 +737,9 @@
       "stars": "stars",
       "missions": "missions",
       "learned": "What you can do now:",
-      "print": "has mastered:"
+      "print": "has mastered:",
+      "finalTitle": "Adventure completion certificate",
+      "worlds": "worlds"
     },
     "verified": "Verified certificate no. {code}",
     "print": "Print or save as PDF",
@@ -735,7 +749,11 @@
     "shareText": "I earned the “{name}” certificate on Bip·Code",
     "withdraw": "Make private",
     "publish": "Create a public link",
-    "publishHint": "The link will show your player name: {name}."
+    "publishHint": "The link will show your player name: {name}.",
+    "finalKicker": "Adventure completion certificate",
+    "image": "PNG image",
+    "qr": "QR code to this page",
+    "note": "Bip·Code certificate of achievement, not an official diploma."
   },
   "intro": {
     "newBlock": "New block!",
@@ -1137,7 +1155,39 @@
     "founderCount_one": "{count} interested account",
     "founderCount_other": "{count} interested accounts",
     "tabAudience": "Audience",
-    "tabGame": "Game"
+    "tabGame": "Game",
+    "funnel": "Journey by source",
+    "funnelHint": "What became, up to today, of visitors who arrived during the period. Steps have no set order. Return only counts players who arrived more than 7 days ago. “lien-…”: arrived through a link shared by a player.",
+    "funnelStep": {
+      "players": "Players",
+      "won": "One win",
+      "tutorial": "Tutorial done",
+      "registered": "Registered",
+      "daily": "Daily challenge",
+      "world1": "1st world done",
+      "adventure": "Adventure done",
+      "back7": "Back after 7 days"
+    },
+    "modesHint": "Distinct players during the period. “–”: openings not measured yet.",
+    "modeStep": {
+      "opened": "Opened",
+      "players": "Won",
+      "again": "Several days",
+      "registered": "Registered"
+    },
+    "contest": {
+      "title": "Contests",
+      "hint": "Entries show up in “Creations to check”. After the end, pick the winner among published missions: this choice is final.",
+      "soon": "upcoming",
+      "open": "open",
+      "closed": "ended",
+      "entries_one": "{count} entry",
+      "entries_other": "{count} entries",
+      "choose": "Choose",
+      "sure": "Confirm the winner",
+      "startsOn": "Start",
+      "endsOn": "Last day"
+    }
   },
   "xp": {
     "adventure": "Mission",
@@ -1149,7 +1199,9 @@
     "duel": "Duel",
     "creator": "Creation",
     "level": "Duel",
-    "monthly": "Monthly event"
+    "monthly": "Monthly event",
+    "contest": "Contest",
+    "lab": "Lab"
   },
   "infinite": {
     "short": "Infinite",
@@ -1417,7 +1469,11 @@
     "seeMine": "See my missions",
     "report": "Report",
     "reported": "Thank you, an adult will check it.",
-    "remix": "Remix"
+    "remix": "Remix",
+    "board": "Board: arrows to change cell, Enter to place",
+    "size": "Board is {w} by {h}",
+    "bipThere": "Bip is on this cell: move Bip first.",
+    "more": "Show more"
   },
   "lab": {
     "short": "Lab",
@@ -1504,7 +1560,14 @@
     "lastDay": "Last day",
     "remove": "Remove",
     "removeSure": "Remove from class",
-    "all": "All classes"
+    "all": "All classes",
+    "export": "Export to CSV",
+    "starsCol": "Stars",
+    "team": "Teachers",
+    "teamHint": "Your colleague must already belong to the school.",
+    "colleagueCode": "Colleague's friend code",
+    "addColleague": "Add",
+    "leaveTeam": "Leave the team"
   },
   "keys": {
     "title": "Keyboard shortcuts",
@@ -1513,11 +1576,18 @@
     "reset": "Reset",
     "undo": "Undo",
     "redo": "Redo",
-    "focus": "Focus"
+    "focus": "Focus",
+    "browse": "Go from block to block",
+    "move": "Move the block",
+    "number": "Change its number",
+    "remove": "Delete the block",
+    "delete": "Del",
+    "breakpoint": "Breakpoint (in Python)"
   },
   "ui": {
     "tabs": "Sections",
-    "help": "Help"
+    "help": "Help",
+    "skipToBlocks": "Go to the blocks"
   },
   "map": {
     "short": "Map",
@@ -1562,5 +1632,114 @@
       "old_other": "Not played for {count} days.",
       "prepare": "Good training before trying “{name}” again."
     }
+  },
+  "voice": {
+    "added": "Added. {line}",
+    "removed": "Deleted: {code}",
+    "moved": "Moved. {line}",
+    "cleared": "Empty program",
+    "changed_one": "Program changed: {count} block",
+    "changed_other": "Program changed: {count} blocks"
+  },
+  "board": {
+    "size": "Board with {cols} columns and {rows} rows.",
+    "col": "Column {x}",
+    "row": "Row {y}",
+    "bipAt": "Bip: column {x}, row {y}, facing {dir}.",
+    "exitAt": "Exit: column {x}, row {y}.",
+    "bipHere": "Bip, facing {dir}",
+    "dir": {
+      "0": "right",
+      "1": "down",
+      "2": "left",
+      "3": "up"
+    },
+    "void": "void",
+    "wall": "wall",
+    "term": "terminal showing {v}",
+    "exit": "exit",
+    "door": "closed door",
+    "doorOpen": "open door",
+    "crystal": "crystal",
+    "signalRed": "red signal",
+    "signalGreen": "green signal",
+    "pit": "pit",
+    "trap": "trap",
+    "floor": "floor",
+    "gear": "gear, stopped",
+    "gearOn": "gear, turning",
+    "motor": "engine, stopped",
+    "motorOn": "engine, running",
+    "turret": "turret facing {dir}, {state}",
+    "state": {
+      "off": "off",
+      "charge": "charging",
+      "fire": "firing"
+    },
+    "rocket": "rocket",
+    "pad": "landing pad",
+    "padRocket": "landing pad with the rocket",
+    "drone": "drone",
+    "beam": "laser beam",
+    "beamSoon": "laser beam about to fire"
+  },
+  "portfolio": {
+    "title": "My portfolio",
+    "publish": "Create my public page",
+    "hint": "One page with your skills, approved creations and records, under your player name: {name}.",
+    "shareText": "Here is what I can do on Bip·Code",
+    "skills": "Skills",
+    "creations": "Missions created",
+    "records": "Records",
+    "record": {
+      "streak_one": "Best streak: {count} day",
+      "streak_other": "Best streak: {count} days",
+      "infinite_one": "{count} Infinite mission cleared",
+      "infinite_other": "{count} Infinite missions cleared",
+      "survival_one": "Survival: {count} mission in a row",
+      "survival_other": "Survival: {count} missions in a row"
+    }
+  },
+  "replay": {
+    "watch": "Watch on the board",
+    "play": "Play",
+    "pause": "Pause",
+    "again": "Replay",
+    "step": "One step",
+    "draws": "Draws"
+  },
+  "collection": {
+    "tab": "Collections",
+    "title": "Collection",
+    "hint": "Gather missions, yours or from the library, and send the link: they are played in order.",
+    "new": "New collection",
+    "mineEmpty": "Your first collection will appear here.",
+    "empty": "These missions are no longer available.",
+    "count_one": "{count} mission",
+    "count_other": "{count} missions",
+    "name": "Collection name",
+    "placeholder": "My little world",
+    "pick": "Tap {min} to {max} missions, in the order they will be played.",
+    "edit": "Edit",
+    "delete": "Delete the collection",
+    "back": "Back to the collection",
+    "shareText": "Play my Bip·Code collection: {name}",
+    "welcome": "A player sent you their mission collection! Play right away, no account needed."
+  },
+  "contest": {
+    "tab": "Contest",
+    "hint": "Enter with one of your missions. An adult checks the missions and picks the winner.",
+    "until": "Until {date}",
+    "over": "Ended on {date}",
+    "needs": "Your mission must include:",
+    "mine": "You entered with “{name}”",
+    "leave": "Withdraw",
+    "guest": "Create an account to enter.",
+    "createFirst": "First create a mission in “My missions”.",
+    "choose": "Choose your mission",
+    "enter": "Enter",
+    "change": "Change",
+    "checked": "Everyone will see your mission once it has been checked.",
+    "winner": "Winner"
   }
 }

@@ -119,7 +119,7 @@ final class AccountService
         ['xp_event', 'user_id'], ['user_badge', 'user_id'], ['player_activity', 'user_id'], ['puzzle_result', 'user_id'],
         ['survival_run', 'user_id'], ['game_event', 'user_id'], ['visit', 'user_id'], ['puzzle', 'owner_id'],
         ['duel', 'owner_id'], ['duel_player', 'user_id'], ['friendship', 'requester_id'], ['friendship', 'addressee_id'], ['puzzle_report', 'user_id'],
-        ['ship_layout', 'user_id'], ['project', 'user_id'], ['certificate_share', 'user_id'], ['premium_interest', 'user_id'], ['entitlement', 'user_id'], ['class_student', 'user_id'],
+        ['ship_layout', 'user_id'], ['project', 'user_id'], ['certificate_share', 'user_id'], ['portfolio', 'user_id'], ['puzzle_collection', 'owner_id'], ['contest_entry', 'user_id'], ['premium_interest', 'user_id'], ['entitlement', 'user_id'], ['class_student', 'user_id'],
     ];
 
     private function merge(User $guest, User $account): int
@@ -179,6 +179,15 @@ final class AccountService
 
     public function delete(User $user): void
     {
+        // Une classe suivie à plusieurs reste à ses autres enseignants ; sinon elle part avec le compte
+        $db = $this->em->getConnection();
+        $db->executeStatement(<<<'SQL'
+            UPDATE classroom c JOIN (
+                SELECT t.classroom_id, MIN(t.user_id) AS user_id FROM class_teacher t JOIN classroom k ON k.id = t.classroom_id
+                JOIN school_teacher s ON s.user_id = t.user_id AND s.school_id = k.school_id GROUP BY t.classroom_id
+            ) n ON n.classroom_id = c.id SET c.teacher_id = n.user_id WHERE c.teacher_id = ?
+            SQL, [$user->getId()]);
+        $db->executeStatement('DELETE t FROM class_teacher t JOIN classroom c ON c.id = t.classroom_id AND c.teacher_id = t.user_id');
         $this->em->remove($user);
         $this->em->flush();
     }

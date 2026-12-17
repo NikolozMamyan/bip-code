@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { BlockIcon } from '../components/Icons'
 import { logEvent } from '../events'
 import { useTrans } from '../i18n/useTrans'
 import { BLOCKS, CAT_COLOR } from './blocks'
-import { blockText, lineMap, WITH_NUMBER, type DropDest } from './program'
+import { blockText, lineMap, lineText, placeText, stepDest, WITH_NUMBER, type DropDest } from './program'
 import { revealInScroller } from './scroll'
 import { PythonEditor } from './PythonEditor'
 import type { Block, BlockKind, Branch, CondKey, Program, Target } from './types'
@@ -40,7 +40,7 @@ export function Palette({ palette, busy, onAdd, onHelp, onHover, className = 'pa
       {palette.map((k) => {
         const d = BLOCKS[k]
         return (
-          <button key={k} data-block={k} className="hov tap pal-btn" onClick={() => onAdd(k)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') onHover?.(k) }} onPointerLeave={() => onHover?.(null)} disabled={busy} title={t(`blocks.${k}.desc`)} style={{ background: CAT_COLOR[d.cat] }}>
+          <button key={k} data-block={k} className="hov tap pal-btn" onClick={() => onAdd(k)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') onHover?.(k) }} onPointerLeave={() => onHover?.(null)} aria-disabled={busy} title={t(`blocks.${k}.desc`)} style={{ background: CAT_COLOR[d.cat] }}>
             <span className="pal-icon"><BlockIcon def={d} size={26} strokeWidth={2.3} /></span>
             <span className="pal-text">
               <span className="pal-desc">{t(`blocks.${k}.desc`)}</span>
@@ -73,6 +73,9 @@ interface ListProps {
   conds: CondKey[]
   breakpoints: Set<string>
 }
+
+/** Blocs dont le nombre se règle avec − et +. */
+const hasNumber = (b: Block) => ['move', 'wait', 'repeat', 'append', 'item', 'calc', 'setr'].includes(b.k) || WITH_NUMBER.includes(b.c)
 
 /** Rails de couleur à gauche : on voit d'un coup d'œil ce qui est dans une boucle ou un si (comme les blocs en C de Scratch). */
 function Rails({ colors }: { colors: string[] }) {
@@ -135,6 +138,39 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
     window.addEventListener('pointercancel', onEnd)
   }
 
+  // Au clavier : le clavier suit le bloc déplacé, et passe au voisin d'un bloc supprimé
+  const focusRow = (id: string | undefined) => {
+    const el = id ? rowRefs.current.get(id)?.querySelector<HTMLElement>('.blk-handle') : listRef.current?.querySelector<HTMLElement>('.slot')
+    el?.focus({ preventScroll: true })
+    el?.scrollIntoView({ block: 'nearest' })
+  }
+  const moveBy = (b: Block, way: -1 | 1) => {
+    const dest = busy ? null : stepDest(prog, b.id, way)
+    if (dest) actions.move(b.id, dest)
+  }
+  const removeRow = (b: Block) => {
+    if (busy) return
+    const ids = [...lines.keys()]
+    const at = ids.indexOf(b.id)
+    focusRow(ids[at + lineMap([b]).size] ?? ids[at - 1])
+    actions.remove(b.id)
+  }
+  const onHandleKey = (e: ReactKeyboardEvent, b: Block) => {
+    if (e.ctrlKey || e.metaKey) return
+    const way = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
+    if (way && e.altKey) {
+      moveBy(b, way)
+      requestAnimationFrame(() => focusRow(b.id))
+    } else if (way) {
+      const ids = [...lines.keys()]
+      const to = ids[ids.indexOf(b.id) + way]
+      if (to) focusRow(to)
+    } else if (e.key === 'Delete' || e.key === 'Backspace') removeRow(b)
+    else if (hasNumber(b) && ['+', '=', '-'].includes(e.key)) actions.bump(b.id, e.key === '-' ? -1 : 1)
+    else return
+    e.preventDefault()
+  }
+
   // Garde la ligne en cours d'exécution (ou fautive) visible, utile sur petit écran
   useEffect(() => {
     if (activeId) revealInScroller(rowRefs.current.get(activeId))
@@ -150,8 +186,8 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
         <span className="ln" />
         <div className="row-body">
           <Rails colors={rails} />
-          <button className={`slot${on ? ' on' : ''}`} onClick={() => actions.setTarget(tg)} disabled={busy} aria-pressed={on}>
-            {on ? t('program.slotHere') : label}
+          <button className={`slot${on ? ' on' : ''}`} onClick={() => actions.setTarget(tg)} aria-disabled={busy} aria-pressed={on}>
+            {on ? t('program.slotHere') : label}<span className="sr-only">{tm(placeText(prog, tg))}</span>
           </button>
         </div>
       </div>
@@ -160,9 +196,9 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
 
   const stepper = (b: Block) => (
     <span className="stepper">
-      <button className="stepper-btn" onClick={() => actions.bump(b.id, -1)} aria-label={t('program.decrease')} disabled={busy}>−</button>
+      <button className="stepper-btn" onClick={() => actions.bump(b.id, -1)} aria-label={t('program.decrease')} aria-disabled={busy}>−</button>
       <span className="stepper-val">{b.k === 'item' || b.k === 'setr' ? b.v : b.n}</span>
-      <button className="stepper-btn" onClick={() => actions.bump(b.id, 1)} aria-label={t('program.increase')} disabled={busy}>+</button>
+      <button className="stepper-btn" onClick={() => actions.bump(b.id, 1)} aria-label={t('program.increase')} aria-disabled={busy}>+</button>
     </span>
   )
   // Liste : une case par nombre, modifiable ; + et − ajoutent ou retirent la dernière
@@ -171,7 +207,7 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
     return (
       <span className="list-box">
         {l.map((v, i) => (
-          <input key={i} className="num list-num" type="number" inputMode="numeric" min={1} max={9} value={v} disabled={busy} aria-label={t('program.listItem', { i })}
+          <input key={i} className="num list-num" type="number" inputMode="numeric" min={1} max={9} value={v} readOnly={busy} aria-label={t('program.listItem', { i })}
             onFocus={(e) => e.target.select()}
             onChange={(e) => {
               // Le dernier chiffre tapé remplace l'ancien : une case contient un nombre de 1 à 9
@@ -179,14 +215,14 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
               if (n) actions.setList(b.id, l.map((x, j) => (j === i ? n : x)))
             }} />
         ))}
-        <button className="stepper-btn" onClick={() => actions.setList(b.id, l.slice(0, -1))} aria-label={t('program.listLess')} disabled={busy || !l.length}>−</button>
-        <button className="stepper-btn" onClick={() => actions.setList(b.id, [...l, 1])} aria-label={t('program.listMore')} disabled={busy || l.length >= 8}>+</button>
+        <button className="stepper-btn" onClick={() => { if (l.length) actions.setList(b.id, l.slice(0, -1)) }} aria-label={t('program.listLess')} aria-disabled={busy || !l.length}>−</button>
+        <button className="stepper-btn" onClick={() => { if (l.length < 8) actions.setList(b.id, [...l, 1]) }} aria-label={t('program.listMore')} aria-disabled={busy || l.length >= 8}>+</button>
       </span>
     )
   }
   const condBtn = (b: Block) => (
     <>
-    <button className="cond-btn" onClick={() => actions.cycle(b.id)} aria-label={t('program.changeCond')} title={t('program.changeCond')} disabled={busy}>
+    <button className="cond-btn" onClick={() => actions.cycle(b.id)} aria-label={`${t('program.changeCond')} : ${t(`code.cond.${b.c}`, { n: b.n ?? 0 })}`} title={t('program.changeCond')} aria-disabled={busy}>
       {WITH_NUMBER.includes(b.c) ? t(`code.condPre.${b.c}`) : t(`code.cond.${b.c}`)}
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFD9CC" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" />
@@ -198,7 +234,7 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
   // Calcul : toucher le signe pour en changer
   const calcBox = (b: Block) => (
     <>
-      <button className="cond-btn op-btn" onClick={() => actions.cycle(b.id)} aria-label={t('program.changeOp', { op: b.op ?? '+' })} title={t('program.changeOp', { op: b.op ?? '+' })} disabled={busy}>{b.op}</button>
+      <button className="cond-btn op-btn" onClick={() => actions.cycle(b.id)} aria-label={t('program.changeOp', { op: b.op ?? '+' })} title={t('program.changeOp', { op: b.op ?? '+' })} aria-disabled={busy}>{b.op}</button>
       {stepper(b)}
     </>
   )
@@ -220,7 +256,7 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
       else if (b.k === 'setvar') {
         pre = t('code.setvarPre')
         mid = (
-          <input className="num" type="number" inputMode="numeric" min={0} max={999} value={b.v} disabled={busy}
+          <input className="num" type="number" inputMode="numeric" min={0} max={999} value={b.v} readOnly={busy}
             onChange={(e) => actions.setVal(b.id, e.target.value)} aria-label={t('program.valueLabel')} />
         )
       }
@@ -232,24 +268,30 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
           key={b.id}
           className={`row row-block${over === dropKey({ before: b.id }) ? ' drop-before' : ''}${drag?.id === b.id ? ' dragging' : ''}${trail?.has(b.id) && activeId !== b.id ? ' done' : ''}${errId === b.id ? ' err' : ''}`}
           data-drop={dropKey({ before: b.id })}
+          data-id={b.id}
+          role="group"
+          aria-label={tm(lineText(prog, b.id))}
           ref={(el) => { if (el) rowRefs.current.set(b.id, el); else rowRefs.current.delete(b.id) }}
         >
-          <button className={`ln${breakpoints.has(b.id) ? ' bp' : ''}`} onClick={() => actions.toggleBreakpoint(b.id)} aria-pressed={breakpoints.has(b.id)} title={t('program.breakpoint')}>{lines.get(b.id)}</button>
+          <button className={`ln${breakpoints.has(b.id) ? ' bp' : ''}`} onClick={() => actions.toggleBreakpoint(b.id)} aria-pressed={breakpoints.has(b.id)} aria-label={t('program.breakpointLine', { n: lines.get(b.id) ?? 0 })} title={t('program.breakpoint')}>{lines.get(b.id)}</button>
           <div className="row-body">
             <Rails colors={rails} />
             <div className={`blk blk-box${activeId === b.id ? ' act' : ''}`} style={{ background: CAT_COLOR[def.cat] }}>
-              <span className="blk-handle" onPointerDown={(e) => startDrag(e, b)} title={t('program.drag')} aria-hidden="true">
+              <button className="blk-handle" onPointerDown={(e) => startDrag(e, b)} onKeyDown={(e) => onHandleKey(e, b)} title={t('program.drag')} aria-label={t('program.handle')} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Delete" aria-disabled={busy}>
                 <span className="blk-grip">⠿</span>
                 <span className="blk-icon"><BlockIcon def={def} size={22} strokeWidth={2.4} /></span>
-              </span>
+              </button>
               <span className="blk-txt">{pre}</span>
               {mid}
               {post && <span className="blk-txt">{post}</span>}
-              <button className="del-btn" onClick={() => actions.remove(b.id)} aria-label={t('program.remove')} disabled={busy}>
+              <button className="del-btn" onClick={() => removeRow(b)} aria-label={t('program.remove')} aria-disabled={busy}>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16123A" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
               </button>
+              {/* Lecteurs d'écran, téléphone compris : déplacer sans glisser */}
+              <button className="sr-only" tabIndex={-1} onClick={(e) => { e.currentTarget.focus(); moveBy(b, -1) }}>{t('program.moveUp')}</button>
+              <button className="sr-only" tabIndex={-1} onClick={(e) => { e.currentTarget.focus(); moveBy(b, 1) }}>{t('program.moveDown')}</button>
             </div>
           </div>
         </div>,

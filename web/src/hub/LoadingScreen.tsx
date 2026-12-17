@@ -29,6 +29,17 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
       clearTimeout(done)
     }
   }, [])
+  // Au clavier aussi, on peut passer ; la touche ne doit pas atteindre le jeu caché derrière
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!['Enter', ' ', 'Escape'].includes(e.key)) return
+      e.preventDefault()
+      e.stopPropagation()
+      setReady(true)
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [])
   useEffect(() => {
     if (!ready) return
     const id = setTimeout(onDone, 450)

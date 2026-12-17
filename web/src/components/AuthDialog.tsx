@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { useTrans } from '../i18n/useTrans'
+import { useReturnFocus } from './focus'
 import { BipAvatar } from '../hub/BipAvatar'
 import { Icon, IconButton, Info, Tabs } from '../hub/ui'
 
@@ -25,6 +26,7 @@ export function AuthDialog({ mode: initialMode, onClose, onMerged }: Props) {
   const [pending, setPending] = useState(false)
   const [clear, setClear] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
+  useReturnFocus()
   const isGuest = !!user?.guest
 
   useEffect(() => {

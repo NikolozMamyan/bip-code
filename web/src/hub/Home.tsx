@@ -1,6 +1,7 @@
 import { AccountMenu } from '../components/AccountMenu'
 import type { AuthMode } from '../components/AuthDialog'
 import { Star } from '../components/Icons'
+import { focusBack } from '../components/focus'
 import { BipLoader } from '../components/BipLoader'
 import { LanguageSwitch } from '../components/LanguageSwitch'
 import { SoundToggle } from '../components/SoundToggle'
@@ -32,7 +33,7 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
   const { data } = useProfile()
   const avatar = user?.avatar ?? 'lime'
   const s = data?.stats
-  const skills = data?.badges.filter((b) => b.kind === 'skill') ?? []
+  const skills = data?.badges.filter((b) => b.certificate) ?? []
   const certs = skills.filter((b) => b.earned).length
   const xp = s?.xp
   const { data: progression } = useProgression()
@@ -53,10 +54,12 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
     const id = setTimeout(() => setShown(true), MAX_WAIT)
     return () => clearTimeout(id)
   }, [])
+  useEffect(() => { if (shown) focusBack(null) }, [shown])
   if (!shown) return <BipLoader avatar={avatar} />
 
   return (
     <div className="hub home" style={{ '--av': avatarColor(avatar) } as CSSProperties}>
+      <h1 className="sr-only" tabIndex={-1} data-start>{t('hub.menu')}</h1>
       <header className="home-top">
         <button className="tap home-player" aria-label={user?.displayName} onClick={() => goTo('profile')}>
           <span className="home-player-av"><BipAvatar avatar={avatar} size={38} /></span>
@@ -75,7 +78,7 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
         </div>
       </header>
 
-      <main className="home-main">
+      <div className="home-main">
         <div className="home-hero">
           <span className="home-ring" aria-hidden="true" />
           <HomeBip avatar={avatar} />
@@ -128,7 +131,7 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
             {features.founder_interest && <button className="link-btn" onClick={() => goTo('offers')}>{t('offers.title')}</button>}
           </div>
         )}
-      </main>
+      </div>
       {inviting && data && <InviteDialog profile={data} onClose={() => setInviting(false)} />}
     </div>
   )

@@ -167,7 +167,7 @@
     "remove": "Supprimer ce bloc",
     "valueLabel": "Valeur de la variable code",
     "changeCond": "Changer la condition",
-    "drag": "Glisse pour déplacer le bloc",
+    "drag": "Glisse pour déplacer le bloc (ou Alt + flèches)",
     "viewLabel": "Affichage du programme",
     "viewBlocks": "Blocs",
     "pyNote": "Ton programme en vrai Python. Modifie le code ou les blocs : les deux restent identiques.",
@@ -179,7 +179,13 @@
     "listItem": "Case {i} de la liste",
     "listLess": "Retirer la dernière case",
     "listMore": "Ajouter une case",
-    "changeOp": "Changer l'opération (maintenant : {op})"
+    "changeOp": "Changer l'opération (maintenant : {op})",
+    "placeIn": ", dans « {code} »{suffix}",
+    "line": "Ligne {n} : {code}{place}",
+    "handle": "Déplacer ce bloc",
+    "moveUp": "Monter ce bloc",
+    "moveDown": "Descendre ce bloc",
+    "breakpointLine": "Ligne {n}, point d'arrêt"
   },
   "mission": {
     "aria": "Carnet de mission",
@@ -474,7 +480,7 @@
     "tabMemory": "Mémoire",
     "step": "Pas",
     "reset": "Reset",
-    "speedAria": "Vitesse : {speed}, toucher pour changer",
+    "speedAria": "{n}× {speed}, vitesse : toucher pour changer",
     "levelAria_one": "Niveau {num} : {concept}, {count} étoile",
     "levelAria_other": "Niveau {num} : {concept}, {count} étoiles",
     "targetPrefix": "Les blocs vont",
@@ -483,7 +489,8 @@
     "stop": "Stop",
     "toEnd": "Fin du programme ↓",
     "draw": "Tirage {n}/{total}",
-    "resize": "Changer la taille du plateau"
+    "resize": "Changer la taille du plateau",
+    "bubble": "Message de Bip en entier"
   },
   "picker": {
     "title": "Carte des missions",
@@ -712,6 +719,11 @@
     "dedale": {
       "name": "Maître du dédale",
       "desc": "Termine les 7 missions de la Nébuleuse Dédale."
+    },
+    "graduate": {
+      "name": "Toute l'aventure",
+      "desc": "Termine tous les mondes de l'aventure.",
+      "py": "def mission():\n    while not arrive():\n        if devant() == \"mur\":\n            droite()\n        else:\n            avancer(1)\n\nmission()"
     }
   },
   "cert": {
@@ -725,7 +737,9 @@
       "stars": "etoiles",
       "missions": "missions",
       "learned": "Ce que tu sais faire maintenant :",
-      "print": "maîtrise :"
+      "print": "maîtrise :",
+      "finalTitle": "Certificat de fin d'aventure",
+      "worlds": "mondes"
     },
     "verified": "Certificat vérifié n° {code}",
     "print": "Imprimer ou enregistrer en PDF",
@@ -735,7 +749,11 @@
     "shareText": "J'ai obtenu le certificat « {name} » sur Bip·Code",
     "withdraw": "Rendre privé",
     "publish": "Créer un lien public",
-    "publishHint": "Le lien montrera ton nom de joueur : {name}."
+    "publishHint": "Le lien montrera ton nom de joueur : {name}.",
+    "finalKicker": "Certificat de fin d'aventure",
+    "image": "Image PNG",
+    "qr": "QR code vers cette page",
+    "note": "Attestation de réussite Bip·Code, pas un diplôme officiel."
   },
   "intro": {
     "newBlock": "Nouveau bloc !",
@@ -1137,7 +1155,39 @@
     "founderCount_one": "{count} compte intéressé",
     "founderCount_other": "{count} comptes intéressés",
     "tabAudience": "Audience",
-    "tabGame": "Jeu"
+    "tabGame": "Jeu",
+    "funnel": "Parcours par source",
+    "funnelHint": "Ce que sont devenus, jusqu'à aujourd'hui, les visiteurs arrivés pendant la période. Les étapes ne suivent pas un ordre imposé. Le retour ne compte que les joueurs arrivés depuis plus de 7 jours. « lien-… » : arrivée par le lien partagé d'un joueur.",
+    "funnelStep": {
+      "players": "Joueurs",
+      "won": "Une réussite",
+      "tutorial": "Tutoriel fini",
+      "registered": "Inscrits",
+      "daily": "Défi du jour",
+      "world1": "1er monde fini",
+      "adventure": "Aventure finie",
+      "back7": "Revenus après 7 jours"
+    },
+    "modesHint": "Joueurs distincts pendant la période. « – » : ouvertures pas encore mesurées.",
+    "modeStep": {
+      "opened": "Ont ouvert",
+      "players": "Ont réussi",
+      "again": "Plusieurs jours",
+      "registered": "Inscrits"
+    },
+    "contest": {
+      "title": "Concours",
+      "hint": "Les participations arrivent dans « Créations à vérifier ». Après la fin, choisis le gagnant parmi les missions publiées : ce choix est définitif.",
+      "soon": "à venir",
+      "open": "en cours",
+      "closed": "terminé",
+      "entries_one": "{count} participation",
+      "entries_other": "{count} participations",
+      "choose": "Choisir",
+      "sure": "Confirmer le gagnant",
+      "startsOn": "Début",
+      "endsOn": "Dernier jour"
+    }
   },
   "xp": {
     "adventure": "Mission",
@@ -1149,7 +1199,9 @@
     "duel": "Duel",
     "creator": "Création",
     "level": "Duel",
-    "monthly": "Événement du mois"
+    "monthly": "Événement du mois",
+    "contest": "Concours",
+    "lab": "Labo"
   },
   "infinite": {
     "short": "Infinite",
@@ -1417,7 +1469,11 @@
     "seeMine": "Voir mes missions",
     "report": "Signaler",
     "reported": "Merci, un adulte va vérifier.",
-    "remix": "Remixer"
+    "remix": "Remixer",
+    "board": "Plateau : flèches pour changer de case, Entrée pour poser",
+    "size": "Plateau de {w} sur {h}",
+    "bipThere": "Bip est sur cette case : déplace-le d'abord.",
+    "more": "Voir la suite"
   },
   "lab": {
     "short": "Labo",
@@ -1504,7 +1560,14 @@
     "lastDay": "Dernier jour",
     "remove": "Retirer",
     "removeSure": "Retirer de la classe",
-    "all": "Toutes les classes"
+    "all": "Toutes les classes",
+    "export": "Exporter en CSV",
+    "starsCol": "Étoiles",
+    "team": "Enseignant·es",
+    "teamHint": "Ton ou ta collègue doit déjà faire partie de l'établissement.",
+    "colleagueCode": "Code ami du ou de la collègue",
+    "addColleague": "Ajouter",
+    "leaveTeam": "Quitter l'équipe"
   },
   "keys": {
     "title": "Raccourcis clavier",
@@ -1513,11 +1576,18 @@
     "reset": "Réinitialiser",
     "undo": "Annuler",
     "redo": "Rétablir",
-    "focus": "Concentration"
+    "focus": "Concentration",
+    "browse": "Passer d'un bloc à l'autre",
+    "move": "Déplacer le bloc",
+    "number": "Changer son nombre",
+    "remove": "Supprimer le bloc",
+    "delete": "Suppr",
+    "breakpoint": "Point d'arrêt (en Python)"
   },
   "ui": {
     "tabs": "Rubriques",
-    "help": "Aide"
+    "help": "Aide",
+    "skipToBlocks": "Aller aux blocs"
   },
   "map": {
     "short": "Carte",
@@ -1562,5 +1632,114 @@
       "old_other": "Pas jouée depuis {count} jours.",
       "prepare": "Un bon entraînement avant de retenter « {name} »."
     }
+  },
+  "voice": {
+    "added": "Ajouté. {line}",
+    "removed": "Supprimé : {code}",
+    "moved": "Déplacé. {line}",
+    "cleared": "Programme vide",
+    "changed_one": "Programme changé : {count} bloc",
+    "changed_other": "Programme changé : {count} blocs"
+  },
+  "board": {
+    "size": "Plateau de {cols} colonnes et {rows} lignes.",
+    "col": "Colonne {x}",
+    "row": "Ligne {y}",
+    "bipAt": "Bip : colonne {x}, ligne {y}, tourné vers {dir}.",
+    "exitAt": "Sortie : colonne {x}, ligne {y}.",
+    "bipHere": "Bip, tourné vers {dir}",
+    "dir": {
+      "0": "la droite",
+      "1": "le bas",
+      "2": "la gauche",
+      "3": "le haut"
+    },
+    "void": "vide",
+    "wall": "mur",
+    "term": "terminal qui affiche {v}",
+    "exit": "sortie",
+    "door": "porte fermée",
+    "doorOpen": "porte ouverte",
+    "crystal": "cristal",
+    "signalRed": "signal rouge",
+    "signalGreen": "signal vert",
+    "pit": "trou",
+    "trap": "piège",
+    "floor": "sol",
+    "gear": "roue dentée arrêtée",
+    "gearOn": "roue dentée en marche",
+    "motor": "moteur arrêté",
+    "motorOn": "moteur en marche",
+    "turret": "tourelle vers {dir}, {state}",
+    "state": {
+      "off": "éteinte",
+      "charge": "en charge",
+      "fire": "qui tire"
+    },
+    "rocket": "fusée",
+    "pad": "aire d'atterrissage",
+    "padRocket": "aire d'atterrissage avec la fusée",
+    "drone": "drone",
+    "beam": "rayon",
+    "beamSoon": "rayon en préparation"
+  },
+  "portfolio": {
+    "title": "Mon portfolio",
+    "publish": "Créer ma page publique",
+    "hint": "Une page avec tes compétences, tes créations validées et tes records, sous ton nom de joueur : {name}.",
+    "shareText": "Voici ce que je sais faire sur Bip·Code",
+    "skills": "Compétences",
+    "creations": "Missions créées",
+    "records": "Records",
+    "record": {
+      "streak_one": "Meilleure série : {count} jour",
+      "streak_other": "Meilleure série : {count} jours",
+      "infinite_one": "{count} mission Infinite réussie",
+      "infinite_other": "{count} missions Infinite réussies",
+      "survival_one": "Survie : {count} mission d'affilée",
+      "survival_other": "Survie : {count} missions d'affilée"
+    }
+  },
+  "replay": {
+    "watch": "Revoir sur le plateau",
+    "play": "Lire",
+    "pause": "Pause",
+    "again": "Revoir",
+    "step": "Un pas",
+    "draws": "Tirages"
+  },
+  "collection": {
+    "tab": "Collections",
+    "title": "Collection",
+    "hint": "Réunis des missions, les tiennes ou celles de la bibliothèque, et envoie le lien : elles se jouent dans l'ordre.",
+    "new": "Nouvelle collection",
+    "mineEmpty": "Ta première collection apparaîtra ici.",
+    "empty": "Ces missions ne sont plus disponibles.",
+    "count_one": "{count} mission",
+    "count_other": "{count} missions",
+    "name": "Nom de la collection",
+    "placeholder": "Mon petit monde",
+    "pick": "Touche de {min} à {max} missions, dans l'ordre où on les jouera.",
+    "edit": "Modifier",
+    "delete": "Supprimer la collection",
+    "back": "Voir la collection",
+    "shareText": "Joue ma collection Bip·Code : {name}",
+    "welcome": "Un joueur t'a envoyé sa collection de missions ! Joue tout de suite, sans compte."
+  },
+  "contest": {
+    "tab": "Concours",
+    "hint": "Participe avec une de tes missions. Un adulte vérifie les missions et choisit le gagnant.",
+    "until": "Jusqu'au {date}",
+    "over": "Terminé le {date}",
+    "needs": "À mettre dans ta mission :",
+    "mine": "Tu participes avec « {name} »",
+    "leave": "Retirer",
+    "guest": "Crée un compte pour participer.",
+    "createFirst": "Crée d'abord une mission dans « Mes missions ».",
+    "choose": "Choisis ta mission",
+    "enter": "Participer",
+    "change": "Changer",
+    "checked": "Ta mission sera visible de tous une fois vérifiée.",
+    "winner": "Gagnant"
   }
 }

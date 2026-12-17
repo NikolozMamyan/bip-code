@@ -4,6 +4,7 @@ namespace App\Tests\Api;
 
 use App\Service\InsightService;
 use App\Tests\ApiTestCase;
+use Symfony\Component\Uid\Uuid;
 
 final class AdminTest extends ApiTestCase
 {
@@ -39,9 +40,32 @@ final class AdminTest extends ApiTestCase
         [$status, $data] = $this->api('GET', '/admin/insights', token: $admin);
         self::assertSame(200, $status, json_encode($data));
         self::assertSame(1, $data['missions'][0]['completed']);
-        self::assertSame(['mode' => 'adventure', 'players' => 1, 'wins' => 1], $data['modes'][0]);
+        self::assertSame(['mode' => 'adventure', 'opened' => 0, 'players' => 1, 'wins' => 1, 'again' => 0, 'registered' => 0], $data['modes'][0]);
         self::assertSame(1, $data['retention'][0]['size']);
         self::assertSame(['eligible' => 0, 'returned' => 0], $data['retention'][0]['days'][1], 'arrivé aujourd\'hui : trop tôt');
+    }
+
+    public function testFunnelsBySourceAndMode(): void
+    {
+        $visit = fn (string $source, ?string $token = null) => $this->api('POST', '/track', ['visitorId' => Uuid::v4()->toRfc4122(), 'source' => $source], $token);
+        $visit('tiktok');
+        $player = $this->guest();
+        $visit('tiktok', $player);
+        $this->api('POST', '/events', ['sessionId' => Uuid::v4()->toRfc4122(), 'events' => array_map(static fn (string $m) => ['id' => Uuid::v4()->toRfc4122(), 'name' => 'level_started', 'mode' => $m, 'ref' => 'x'], ['adventure', 'lab', 'arena'])], $player);
+        $this->win($player, 'tuto-pas', 'move:4');
+        // Arrivé il y a dix jours, déjà revenu au huitième
+        $this->db->executeStatement('UPDATE `user` SET created_at = DATE_SUB(NOW(), INTERVAL 10 DAY)');
+        $admin = $this->guest();
+        $visit('tiktok', $admin);
+        $this->db->executeStatement('UPDATE `user` SET admin = 1 ORDER BY id DESC LIMIT 1');
+
+        [$status, $data] = $this->api('GET', '/admin/insights', token: $admin);
+        self::assertSame(200, $status, json_encode($data));
+        self::assertSame([['source' => 'tiktok', 'visitors' => 2, 'players' => 1, 'won' => 1, 'tutorial' => 0, 'registered' => 0, 'daily' => 0, 'world1' => 0, 'adventure' => 0, 'eligible7' => 1, 'back7' => 1]], $data['sources']);
+        $modes = array_column($data['modes'], null, 'mode');
+        self::assertSame([1, 1], [$modes['adventure']['opened'], $modes['adventure']['players']]);
+        self::assertSame([1, 0], [$modes['lab']['opened'], $modes['lab']['players']]);
+        self::assertSame(1, $modes['level']['opened'], 'un duel');
     }
 
     public function testCohortsSeparateTooEarlyFromZero(): void

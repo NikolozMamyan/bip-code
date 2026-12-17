@@ -9,8 +9,8 @@ body {
 a { color: #B6F36B; }
 a:hover { color: #D4FF9E; }
 button { font-family: inherit; cursor: pointer; }
-button:disabled { cursor: not-allowed; opacity: .45; }
-button:focus-visible, input:focus-visible { outline: 3px solid #B6F36B; outline-offset: 2px; }
+button:is(:disabled, [aria-disabled='true']) { cursor: not-allowed; opacity: .45; }
+:is(button, input, textarea, summary, a, [tabindex]):focus-visible { outline: 3px solid #B6F36B; outline-offset: 2px; }
 [hidden] { display: none !important; }
 
 .mono { font-family: 'JetBrains Mono', monospace; }
@@ -18,7 +18,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #B6F36B; outline-
 
 /* ---------- Animations ---------- */
 .hov { transition: transform .15s ease, filter .15s ease; }
-.hov:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+.hov:hover:not(:disabled, [aria-disabled='true']) { transform: translateY(-2px); filter: brightness(1.08); }
 .blk { transition: transform .2s ease, box-shadow .2s ease; }
 .blk.act { transform: translateX(6px) scale(1.04); box-shadow: 0 0 0 3px #FFFFFF, 0 0 26px rgba(255,255,255,.5); }
 
@@ -181,7 +181,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #B6F36B; outline-
 .win { position: absolute; inset: 0; z-index: 9; background: rgba(11,10,36,.72); display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .win-card { width: 420px; max-width: calc(100% - 40px); background: #1A1744; border: 2px solid #B6F36B; border-radius: 26px; padding: 26px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .win-stars { display: flex; align-items: flex-end; gap: 6px; }
-.win-title { font-size: 28px; font-weight: 700; }
+.win-title { margin: 0; font-size: 28px; font-weight: 700; }
 .win-text { font-size: 15px; line-height: 1.5; color: #D9D5F5; }
 .win-stat { font-size: 13px; font-weight: 600; color: #FFD25E; background: #2A2563; border-radius: 999px; padding: 5px 12px; }
 .win-actions { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }

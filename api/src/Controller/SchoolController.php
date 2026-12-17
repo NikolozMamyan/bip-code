@@ -12,6 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -43,7 +44,7 @@ final class SchoolController extends AbstractController
         $school = $body['school'] ?? null;
         $class = $this->schools->createClass($me, \is_int($school) ? $school : 0, NameRule::clean($body['name'] ?? null));
 
-        return $this->json($this->schools->report($class), 201);
+        return $this->json($this->schools->report($class, $me), 201);
     }
 
     #[Route('/classes/{code}', methods: ['GET'])]
@@ -51,7 +52,7 @@ final class SchoolController extends AbstractController
     {
         $this->flags->require('education');
 
-        return $this->json($this->schools->report($this->schools->owned($me, $code)));
+        return $this->json($this->schools->report($this->schools->owned($me, $code), $me));
     }
 
     #[Route('/classes/{code}', methods: ['PATCH'])]
@@ -61,7 +62,7 @@ final class SchoolController extends AbstractController
         $class = $this->schools->owned($me, $code);
         $this->schools->assign($class, $request->toArray()['assignments'] ?? null);
 
-        return $this->json($this->schools->report($class));
+        return $this->json($this->schools->report($class, $me));
     }
 
     #[Route('/classes/{code}/students/{id}', methods: ['DELETE'], requirements: ['id' => '\d+'])]
@@ -71,7 +72,31 @@ final class SchoolController extends AbstractController
         $class = $this->schools->owned($me, $code);
         $this->schools->removeStudent($class, $id);
 
-        return $this->json($this->schools->report($class));
+        return $this->json($this->schools->report($class, $me));
+    }
+
+    #[Route('/classes/{code}/teachers', methods: ['POST'])]
+    public function shareClass(string $code, Request $request, #[CurrentUser] User $me): JsonResponse
+    {
+        $this->flags->require('education');
+        // Les codes amis sont courts : pas d'essais en série
+        if (!$this->socialLimiter->create((string) $me->getId())->consume()->isAccepted()) {
+            throw new ApiException(429, 'too_many_requests', 'error.too_many_requests');
+        }
+        $class = $this->schools->owned($me, $code);
+        $friend = $request->toArray()['code'] ?? null;
+        $this->schools->shareClass($me, $class, \is_string($friend) ? $friend : '');
+
+        return $this->json($this->schools->report($class, $me));
+    }
+
+    #[Route('/classes/{code}/teachers/{id}', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    public function unshareClass(string $code, int $id, #[CurrentUser] User $me): Response
+    {
+        $this->flags->require('education');
+        $this->schools->unshareClass($me, $this->schools->owned($me, $code), $id);
+
+        return new Response(null, 204);
     }
 
     #[Route('/classes/{code}/join', methods: ['POST', 'DELETE'])]

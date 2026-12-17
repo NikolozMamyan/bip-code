@@ -55,7 +55,7 @@
 
 .m-title { flex: none; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .m-badge { flex: none; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #14240A; border-radius: 999px; padding: 4px 9px; }
-.m-title h1 { margin: 0; min-width: 0; font-size: 19px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-title h2 { margin: 0; min-width: 0; font-size: 19px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .m-stage { flex: none; position: relative; width: 100%; min-height: 130px; max-height: clamp(150px, 25dvh, 280px); border-radius: 22px; border: 1px solid #2C2866; overflow: hidden; }
 .m-stage-tags { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 6; display: flex; justify-content: space-between; gap: 6px; }
@@ -107,7 +107,8 @@
 .m-clear { align-self: center; border: none; background: none; color: #8C86C2; font-size: 13px; font-weight: 600; padding: 8px 14px; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Bulle de Bip repliée sur deux lignes, dépliée au toucher */
-.m-bubble { flex: none; cursor: pointer; }
+.m-bubble { position: relative; flex: none; }
+.m-bubble-btn { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 12px; background: none; }
 .m-bubble:not(.open) .bubble-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .m-tags-right { display: flex; gap: 6px; }
 .m-restart { pointer-events: auto; border: none; color: #FFD9CC; font-weight: 700; }
@@ -188,7 +189,7 @@
 /* Petits téléphones (iPhone SE, Android compacts) : on garde de la place pour le programme */
 @media (max-height: 740px) {
   .m-app { gap: 8px; }
-  .m-title h1 { font-size: 17px; }
+  .m-title h2 { font-size: 17px; }
   .m-stage { max-height: clamp(130px, 23dvh, 200px); }
   .m-app .bubble { min-height: 0; }
   .m-app .bubble-text { font-size: 12px; }

@@ -81,7 +81,15 @@
 }
 
 /* ---------- Bulle de Bip : texte tapé, réflexion du « coach » ---------- */
+/* top : posé en bas de page, il ajouterait une barre de défilement */
+body .sr-only[role='status'] { top: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Titre visé à l'arrivée sur un écran, et fenêtres : pas de cadre autour de tout l'écran */
+[data-start]:focus, [role='dialog']:focus, [role='alertdialog']:focus { outline: none; }
+/* Zone principale du menu : sans effet sur la mise en page */
+.hub-main { display: contents; }
+.skip-link { position: fixed; z-index: 60; top: 8px; left: 8px; border: 0; border-radius: 12px; padding: 12px 18px; background: #B6F36B; color: #14240A; font-size: 15px; font-weight: 700; }
+.skip-link:not(:focus) { clip-path: inset(50%); pointer-events: none; }
 .bubble-dots { display: inline-flex; gap: 4px; padding: 4px 0; }
 .bubble-dots i { width: 7px; height: 7px; border-radius: 50%; background: #6C5CE7; animation: dots 1s infinite; }
 .bubble-dots i:nth-child(2) { animation-delay: .15s; }

@@ -377,6 +377,7 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
 
   const actions: ProgramActions = {
     add: (k: BlockKind) => {
+      if (run.running) return
       play('add')
       if (k === 'left' || k === 'right') {
         clearTimeout(previewTimer.current)
@@ -415,7 +416,7 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
         setCond(b, opts[(opts.indexOf(b.c as never) + 1) % opts.length])
       }),
     setTarget: (t) => { if (!run.running) setTargets((all) => ({ ...all, [slug]: t })) },
-    clear: () => editProg((d) => { d.splice(0, d.length); return null }),
+    clear: () => { if (prog.length) editProg((d) => { d.splice(0, d.length); return null }) },
     replace: (next) => {
       editProg((d) => { d.splice(0, d.length, ...next); return null })
       pythonRef.current = true

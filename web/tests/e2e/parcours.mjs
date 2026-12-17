@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { after, afterEach, before, test } from 'node:test'
 import fr from '../../src/i18n/locales/fr.json' with { type: 'json' }
-import { launchBrowser } from './browser.mjs'
+import { launchBrowser, until } from './browser.mjs'
 import { console_, sql, startStack } from './stack.mjs'
 
 const t = (key, params = {}) => key.split('.').reduce((o, k) => o[k], fr).replace(/\{(\w+)\}/g, (_, k) => params[k])
@@ -18,8 +18,11 @@ after(async () => {
   await browser?.close()
   await stack?.stop()
 })
-afterEach(() => {
-  for (const p of pages.splice(0)) assert.deepEqual(p.errors, [], 'aucune erreur dans la page ni sur le serveur')
+afterEach(async () => {
+  const done = pages.splice(0)
+  // Sans cette fermeture, toutes les pages de la suite restent en mémoire (plus de 3 Go)
+  for (const p of done) await p.close()
+  for (const p of done) assert.deepEqual(p.errors, [], 'aucune erreur dans la page ni sur le serveur')
 })
 
 async function visitor(path = '/', size) {
@@ -165,6 +168,17 @@ test('duel par lien : l\'ami joue sans compte et le classement se met à jour', 
   await b.see('.lb-row.me .lb-stars', t('overlay.blocks_other', { count: 2 }))
   assert.equal(await b.text('.lb-row.me .lb-rank'), '2')
 
+  // Après sa réussite, il regarde la solution de l'autre se jouer sur le plateau
+  await b.click('.link-btn', t('arena.solutions'))
+  await b.click('.btn-sec', t('arena.solutionsShow'))
+  await b.click('.arena-solutions details[open] .link-btn', t('replay.watch'))
+  await b.see('.replay .board')
+  // Animations réduites dans ce navigateur : la lecture attend qu'on la lance
+  await b.click('.replay-tools button', t('replay.play'))
+  await b.see('.replay-tools button', t('replay.again'))
+  await b.press('Escape')
+  await b.gone('.replay')
+
   await a.open(`/${link}`)
   await a.see('.lb-row.me .lb-stars', t('overlay.blocks_one', { count: 1 }))
   assert.equal(await a.eval(() => document.querySelectorAll('.lb-row').length), 2)
@@ -207,6 +221,84 @@ test('création → vérification → bibliothèque → partie d\'un autre joueu
   await win(player, 'move:5')
   await player.click('.win-actions .btn-next')
   await player.see('.ui-tabs')
+})
+
+test('au clavier seul : jouer une mission, corriger un échec, déplacer un bloc', async () => {
+  const p = await guest()
+  const says = (text) => until(`entendre « ${text} »`, async () => (await p.eval(() => [...document.querySelectorAll('.sr-only[role="status"]')].map((e) => e.textContent).join(' '))).includes(text))
+  await p.hash('play')
+  await p.see('[data-guide="run"]')
+  // Passe le chargement, puis les présentations de blocs, dont Tab ne sort pas
+  await p.press('Enter')
+  await p.gone('.loading-screen')
+  await p.see('.intro-card')
+  await p.press('Tab', 5)
+  assert.equal(await p.eval(() => !!document.activeElement.closest('.intro-card')), true, 'Tab reste dans la fenêtre')
+  // L'histoire du monde, puis le nouveau bloc
+  await until('la fermeture des fenêtres', async () => { await p.press('Escape'); return !(await p.has('.intro-card')) })
+  await p.see('.intro-card', null, 500).then(() => p.press('Escape'), () => {})
+  assert.equal(await p.eval(() => document.activeElement.matches('h1')), true, 'le clavier repart du titre de la mission')
+  assert.match(await p.text('.scene caption'), /Bip : colonne 1/)
+
+  // Un bloc, trop court : échec, et le clavier est sur « Corriger »
+  await p.tabTo('.skip-link', 'Shift+Tab')
+  await p.press('Enter')
+  assert.equal(await p.eval(() => document.activeElement.dataset.block), 'move')
+  await p.press('Enter')
+  await says('Ajouté. Ligne 1 : avancer(1)')
+  await p.press('Control+Enter')
+  await p.see('.btn-fix')
+  await until('le clavier sur « Corriger »', async () => (await p.focused()) === t('overlay.fix'))
+  await says('Bip : colonne 2')
+  await p.press('Enter')
+  await p.gone('.btn-fix')
+  assert.equal(await p.eval(() => document.activeElement.dataset.block), 'move', 'le clavier revient où il était')
+
+  // Trois avancer(1) de plus, l'un déplacé puis supprimé, et le bon nombre
+  await p.press('Enter')
+  await p.tabTo('.row-block .blk-handle')
+  await p.press('+', 2)
+  await says('Ligne 1 : avancer(3)')
+  await p.press('Alt+ArrowDown')
+  await says('Déplacé. Ligne 2 : avancer(3)')
+  assert.equal(await p.focused(), t('program.handle'), 'le clavier suit le bloc')
+  await p.press('Alt+ArrowUp')
+  await says('Déplacé. Ligne 1 : avancer(3)')
+  await p.press('ArrowDown')
+  await p.press('Delete')
+  await says('Supprimé : avancer(1)')
+  await p.press('+')
+  await says('Ligne 1 : avancer(4)')
+  await p.press('n', 2)
+  await says('Bip : colonne')
+  await p.press('r')
+  await p.press('Control+Enter')
+  await p.see('.win-actions')
+  await until('le clavier dans la victoire', () => p.eval(() => !!document.activeElement.closest('.win')))
+  await p.gone('.save-note')
+  await p.tabTo('.btn-next')
+  await p.press('Enter')
+  await p.gone('.win')
+  await until('la mission suivante', () => p.eval(() => !!document.activeElement.closest('h1, [aria-modal="true"]')))
+})
+
+test('au clavier seul : dessiner une mission dans le Créateur', async () => {
+  const p = await guest('/#creator/edit')
+  await p.see('.creator-grid')
+  await p.tabTo('.creator-tool')
+  await until('l\'outil Mur', async () => { await p.press('Tab'); return (await p.focused()).includes(t('creator.tool.wall')) })
+  await p.press('Enter')
+  await p.tabTo('[role="gridcell"]')
+  assert.match(await p.focused(), /Colonne 1, ligne 1 : Bip, tourné vers la droite/)
+  await p.press('ArrowRight', 2)
+  await p.press('ArrowDown')
+  await p.press('Enter')
+  assert.equal(await p.focused(), t('creator.cell', { x: 3, y: 2, what: t('creator.tool.wall') }))
+  // Un seul arrêt de Tab pour tout le plateau
+  await p.press('Tab')
+  assert.equal(await p.eval(() => !!document.activeElement.closest('.creator-grid')), false)
+  await p.press('Shift+Tab')
+  assert.match(await p.focused(), /Colonne 3, ligne 2/)
 })
 
 /** Finit tous les mondes d'avant, sans les jouer. */
@@ -358,4 +450,106 @@ test('Comète Cargo : les 7 missions, en blocs puis en Python, le badge et le ce
   await p.see('.win-badge', t('badges.cargo.name'))
   await p.open('/#certificates')
   await p.see('.cert-title', t('badges.lists.name'))
+})
+
+test('certificat final : page publique, image avec QR code et portfolio', async () => {
+  const p = await guest()
+  await p.see('.home-play')
+  finish('tutorial', 'world1', 'world2', 'echo', 'cargo', 'zenith', 'dedale')
+  await p.open('/#certificates')
+  await p.click('.cert:first-of-type .cert-head', t('badges.graduate.name'))
+  await p.see('.cert[open] .cert-code', t('cert.py.finalTitle'))
+  // Le fichier fabriqué dans la page est gardé au lieu d'être enregistré
+  await p.eval(() => { URL.createObjectURL = (b) => { window.lastFile = b; return '#' } })
+  await p.click('.cert[open] .link-btn', t('cert.publish'))
+  await p.see('.cert[open] a.link-btn', t('cert.see'))
+  await p.click('.cert[open] .btn-replay', t('cert.image'))
+  const png = await until('recevoir l\'image', () => p.eval(() => window.lastFile && createImageBitmap(window.lastFile).then((i) => [window.lastFile.type, i.width, i.height])))
+  assert.deepEqual(png, ['image/png', 1200, 630])
+  const certificate = await p.eval(() => document.querySelector('.cert[open] a.link-btn').hash)
+  await p.click('.folio-link .link-btn', t('portfolio.publish'))
+  await p.see('.folio-link a.link-btn')
+  const portfolio = await p.eval(() => document.querySelector('.folio-link a.link-btn').hash)
+
+  const visit = await visitor(`/${portfolio}`)
+  await visit.see('.folio-skills a', t('badges.graduate.name'))
+  await visit.see('.qr')
+  assert.equal(await visit.eval(() => document.querySelectorAll('.folio-skills a').length), 1, 'les autres certificats restent privés')
+  await visit.open(`/${certificate}`)
+  await visit.see('.pubcert-card h1', t('badges.graduate.name'))
+  await p.click('.folio-link .link-btn', t('cert.withdraw'))
+  await p.see('.folio-link .link-btn', t('portfolio.publish'))
+  await visit.open(`/${portfolio}`)
+  await visit.see('[role="alert"]', 'n\'est plus public')
+})
+
+test('collection partagée, puis concours jusqu\'au gagnant', async () => {
+  const author = await guest()
+  await account(author, 'register', 'zoe@example.test', 'Zoé')
+  await author.see('.home-player-text', 'Zoé')
+  for (const name of ['Petit saut', 'Grand saut']) {
+    await author.hash('creator/edit')
+    await author.fill('.v2-field .v2-input', name)
+    await author.click('.creator-tool', t('creator.tool.exit'))
+    await author.click('.creator-grid button:nth-child(6)')
+    await author.click('.btn-primary', t('creator.tryIt'))
+    await win(author, 'move:5')
+    await author.click('.win-actions .btn-next')
+    await author.see('.ui-item', name)
+  }
+  await author.click('.ui-tab', t('collection.tab'))
+  await author.click('.btn-primary', t('collection.new'))
+  await author.fill('.v2-field .v2-input', 'Le monde de Zoé')
+  await author.click('.adm-chip', 'Grand saut')
+  await author.click('.adm-chip', 'Petit saut')
+  await author.click('.ui-wide', t('admin.event.save'))
+  await author.see('.review-list li:first-child', 'Grand saut')
+  const link = await author.eval(() => window.location.hash)
+
+  const player = await visitor(`/${link}`)
+  await player.see('.welcome-invite', t('collection.welcome'))
+  await player.click('.welcome-play')
+  await player.click('.btn-primary', t('arena.play'))
+  await win(player, 'move:5')
+  await player.click('.win-actions .btn-next', t('collection.back'))
+  await player.see('.ui-empty', '1/2')
+
+  const admin = await guest()
+  await account(admin, 'register', 'jury@example.test', 'Jury')
+  console_('app:user:admin', 'jury@example.test')
+  await admin.open('/#admin')
+  await admin.click('button', t('admin.tabGame'))
+  const fill = (n, v) => admin.eval((i, text) => {
+    const e = document.querySelectorAll('[data-contest] .adm-form input')[i]
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, text)
+    e.dispatchEvent(new Event('input', { bubbles: true }))
+  }, n, v)
+  await admin.see('[data-contest] .adm-form')
+  for (const [i, v] of ['Sauts', 'La plus belle mission à sauts.', 'Jumps', 'The best jumping mission.'].entries()) await fill(i + 3, v)
+  await admin.click('[data-contest] .btn-sec', t('admin.school.create'))
+  await admin.see('[data-contest] .creation', t('admin.contest.open'))
+
+  await author.open('/#creator')
+  await author.click('.ui-tab', t('contest.tab'))
+  await author.see('.contest', 'Sauts')
+  await author.eval(() => {
+    const s = document.querySelector('.contest select')
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, s.options[1].value)
+    s.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  await author.click('.contest .btn-primary', t('contest.enter'))
+  await author.see('.contest', t('creator.status.pending'))
+  await admin.open('/#admin')
+  await admin.click('button', t('admin.tabGame'))
+  await admin.click('.creation .adm-chip', t('admin.decide.public'))
+  await admin.see('.adm-empty', t('admin.moderationEmpty'))
+  sql("UPDATE contest SET starts_on = '2026-01-01', ends_on = '2026-01-31'")
+  await admin.open('/#admin')
+  await admin.click('button', t('admin.tabGame'))
+  await admin.click('[data-contest] .adm-chip', t('admin.contest.choose'))
+  await admin.click('[data-contest] .adm-chip', t('admin.contest.sure'))
+  await admin.see('[data-contest] .creation', '★')
+  await author.open('/#creator')
+  await author.click('.ui-tab', t('contest.tab'))
+  await author.see('.contest .v2-list', t('contest.winner'))
 })

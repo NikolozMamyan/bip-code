@@ -19,6 +19,8 @@ const ICONS = {
   history: <path d="M4 5v5h5M4.5 10a8 8 0 1 1-.5 4M12 8v4.5l3 2" />,
   book: <path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14" />,
   play: <path d="M7 4.5l12 7.5-12 7.5z" />,
+  pause: <path d="M8 5v14M16 5v14" />,
+  image: <><rect x="3" y="4.5" width="18" height="15" rx="3" /><circle cx="8.5" cy="10" r="1.8" /><path d="M4 18l5.5-5 3.5 3 3-2.5 4.5 4" /></>,
   repeat: <path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5" />,
   spark: <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z" />,
   short: <><circle cx="6" cy="6" r="2.8" /><circle cx="6" cy="18" r="2.8" /><path d="M8.3 7.7L20 17M8.3 16.3L20 7" /></>,

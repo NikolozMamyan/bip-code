@@ -2,25 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api/client'
 import type { AdminFlags, AdminInsights, Creation } from '../api/types'
 import { AdminEvents, AdminSchools } from './AdminExtras'
+import { AdminContests } from './Contests'
+import { downloadCsv } from './download'
 import { useLevelNames } from './useProfile'
 import { useTrans } from '../i18n/useTrans'
 
 const DAYS = [1, 3, 7, 14, 30]
 
-/** Télécharge un tableau en CSV (séparateur « ; » et BOM : s'ouvre directement dans Excel). */
-function downloadCsv(name: string, rows: (string | number | null)[][]) {
-  const cell = (v: string | number | null) => {
-    // Un texte qui commence par = + - @ serait exécuté comme une formule par le tableur
-    const s = String(v ?? '').replace(/^[=+\-@]/, "'$&")
-    return /[";\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s
-  }
-  const url = URL.createObjectURL(new Blob([`\uFEFF${rows.map((r) => r.map(cell).join(';')).join('\r\n')}`], { type: 'text/csv' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `bipcode-${name}.csv`
-  a.click()
-  URL.revokeObjectURL(url)
-}
+const SOURCE_STEPS = ['players', 'won', 'tutorial', 'registered', 'daily', 'world1', 'adventure'] as const
 
 /** Retour des joueurs, missions, modes et interrupteurs. */
 export function AdminGame({ days }: { days: number }) {
@@ -40,9 +29,11 @@ export function AdminGame({ days }: { days: number }) {
   const describe = (a: AdminFlags['log'][number]) => {
     if (a.action === 'creation') return `${t('admin.creation')} ${a.target} → ${t(`creator.status.${a.detail}`)}`
     if (a.action === 'school' || a.action === 'teacher') return `${t(`admin.log.${a.action}`)} n° ${a.target}${a.detail ? ` · ${a.detail}` : ''}`
+    if (a.action === 'contest') return `${t('admin.contest.title')} n° ${a.target} · ${a.detail === 'on' || a.detail === 'off' ? t(a.detail === 'on' ? 'admin.event.save' : 'admin.event.remove') : `${t('contest.winner')} ${a.detail}`}`
     const name = a.action === 'monthly_event' ? `${t('admin.event.title')} ${a.target}` : t(`admin.flag.${a.target}`)
     return `${name} → ${t(a.detail === 'on' ? 'admin.on' : 'admin.off')}`
   }
+  const share = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)} %` : '')
   const rate = (c: { eligible: number; returned: number }) => (c.eligible ? `${Math.round((c.returned / c.eligible) * 100)} %` : null)
 
   return (
@@ -53,7 +44,7 @@ export function AdminGame({ days }: { days: number }) {
             <h2>{t('admin.retention')} <button className="link-btn" onClick={() => downloadCsv('retention', [['semaine', 'arrivees', ...DAYS.flatMap((n) => [`j${n}_eligibles`, `j${n}_revenus`])], ...data.retention.map((c) => [c.week, c.size, ...DAYS.flatMap((n) => [c.days[n].eligible, c.days[n].returned])])])}>CSV</button></h2>
             <p className="adm-hint">{t('admin.retentionHint')}</p>
             {data.retention.length === 0 ? <p className="adm-empty">{t('admin.empty')}</p> : (
-              <div className="adm-table-wrap">
+              <div className="adm-table-wrap" role="region" tabIndex={0} aria-label={t('admin.retention')}>
                 <table className="adm-table">
                   <thead><tr><th>{t('admin.col.week')}</th><th>{t('admin.step.players')}</th>{DAYS.map((n) => <th key={n}>{t('admin.dayN', { n })}</th>)}</tr></thead>
                   <tbody>
@@ -73,12 +64,34 @@ export function AdminGame({ days }: { days: number }) {
           </section>
 
           <section className="adm-card">
-            <h2>{t('admin.modes')}</h2>
-            {data.modes.length === 0 ? <p className="adm-empty">{t('admin.empty')}</p> : (
-              <div className="adm-table-wrap">
+            <h2>{t('admin.funnel')} <button className="link-btn" onClick={() => downloadCsv('sources', [['source', 'visiteurs', 'joueurs', 'une_reussite', 'tutoriel_fini', 'inscrits', 'defi_du_jour', 'premier_monde_fini', 'aventure_finie', 'arrives_depuis_7j', 'revenus_apres_7j'], ...data.sources.map((s) => [s.source, s.visitors, ...SOURCE_STEPS.map((k) => s[k]), s.eligible7, s.back7])])}>CSV</button></h2>
+            <p className="adm-hint">{t('admin.funnelHint')}</p>
+            {data.sources.length === 0 ? <p className="adm-empty">{t('admin.empty')}</p> : (
+              <div className="adm-table-wrap" role="region" tabIndex={0} aria-label={t('admin.funnel')}>
                 <table className="adm-table">
-                  <thead><tr><th>{t('admin.col.mode')}</th><th>{t('admin.step.players')}</th><th>{t('admin.col.wins')}</th></tr></thead>
-                  <tbody>{data.modes.map((m) => <tr key={m.mode}><td>{t(`xp.${m.mode}`)}</td><td>{m.players}</td><td>{m.wins}</td></tr>)}</tbody>
+                  <thead><tr><th>{t('admin.col.source')}</th><th>{t('admin.step.visitors')}</th>{SOURCE_STEPS.map((k) => <th key={k}>{t(`admin.funnelStep.${k}`)}</th>)}<th>{t('admin.funnelStep.back7')}</th></tr></thead>
+                  <tbody>
+                    {data.sources.map((s) => (
+                      <tr key={s.source}>
+                        <td><span className="adm-src">{s.source}</span></td><td>{s.visitors}</td>
+                        {SOURCE_STEPS.map((k) => <td key={k}>{s[k]} <small>{share(s[k], s.visitors)}</small></td>)}
+                        <td>{s.eligible7 ? <>{s.back7} <small>{share(s.back7, s.eligible7)}</small></> : <small>{t('admin.tooEarly')}</small>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section className="adm-card">
+            <h2>{t('admin.modes')} <button className="link-btn" onClick={() => downloadCsv('modes', [['mode', 'ont_ouvert', 'ont_reussi', 'reussites', 'reussi_plusieurs_jours', 'inscrits'], ...data.modes.map((m) => [m.mode, m.opened, m.players, m.wins, m.again, m.registered])])}>CSV</button></h2>
+            <p className="adm-hint">{t('admin.modesHint')}</p>
+            {data.modes.length === 0 ? <p className="adm-empty">{t('admin.empty')}</p> : (
+              <div className="adm-table-wrap" role="region" tabIndex={0} aria-label={t('admin.modes')}>
+                <table className="adm-table">
+                  <thead><tr><th>{t('admin.col.mode')}</th><th>{t('admin.modeStep.opened')}</th><th>{t('admin.modeStep.players')}</th><th>{t('admin.modeStep.again')}</th><th>{t('admin.modeStep.registered')}</th><th>{t('admin.col.wins')}</th></tr></thead>
+                  <tbody>{data.modes.map((m) => <tr key={m.mode}><td>{t(`xp.${m.mode}`)}</td><td>{m.opened || '–'}</td><td>{m.players} <small>{m.opened >= m.players && share(m.players, m.opened)}</small></td><td>{m.again} <small>{share(m.again, m.players)}</small></td><td>{m.registered} <small>{share(m.registered, m.players)}</small></td><td>{m.wins}</td></tr>)}</tbody>
                 </table>
               </div>
             )}
@@ -88,7 +101,7 @@ export function AdminGame({ days }: { days: number }) {
             <h2>{t('admin.missions')} <button className="link-btn" onClick={() => downloadCsv('missions', [['mode', 'mission', 'ouvertures', 'reussites', 'echecs', 'indices', 'abandons'], ...data.missions.map((m) => [m.mode, m.ref, m.started, m.completed, m.fails, m.hints, m.abandoned])])}>CSV</button></h2>
             <p className="adm-hint">{data.trackedSince ? t('admin.trackedSince', { date: day(data.trackedSince) }) : t('admin.notTracked')}</p>
             {data.missions.length > 0 && (
-              <div className="adm-table-wrap">
+              <div className="adm-table-wrap" role="region" tabIndex={0} aria-label={t('admin.missions')}>
                 <table className="adm-table">
                   <thead><tr><th>{t('admin.col.mission')}</th><th>{t('admin.col.started')}</th><th>{t('admin.col.completed')}</th><th>{t('admin.col.fails')}</th><th>{t('admin.col.hints')}</th><th>{t('admin.col.abandoned')}</th></tr></thead>
                   <tbody>
@@ -105,6 +118,7 @@ export function AdminGame({ days }: { days: number }) {
       )}
 
       <Moderation />
+      <AdminContests />
       <AdminEvents />
       <AdminSchools />
       {data && <section className="adm-card"><h2>{t('admin.flag.founder_interest')}</h2><p>{t('admin.founderCount', { count: data.founderInterest })}</p></section>}

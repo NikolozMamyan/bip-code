@@ -57,7 +57,10 @@ final class CreatorController extends AbstractController
     {
         $this->flags->require('creator');
 
-        return $this->json(['creations' => $this->rows("p.status = 'public'", [], self::PAGE, (max(1, min($page, 1000)) - 1) * self::PAGE)]);
+        // Une ligne de plus que la page : dit s'il y a une suite
+        $rows = $this->rows("p.status = 'public'", [], self::PAGE + 1, (max(1, min($page, 1000)) - 1) * self::PAGE);
+
+        return $this->json(['creations' => \array_slice($rows, 0, self::PAGE), 'more' => \count($rows) > self::PAGE]);
     }
 
     #[Route('/creations', methods: ['POST'])]

@@ -1,9 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { AuthDialog, type AuthMode } from '../components/AuthDialog'
+import { focusStart } from '../components/focus'
 import { useTrans } from '../i18n/useTrans'
 import { DesktopGame } from './DesktopGame'
 import { MobileGame } from './MobileGame'
+import { GameVoice } from './GameVoice'
 import { useTutorial, type PuzzleSession, type StartAt } from './useTutorial'
 import { BlockIntro } from './BlockIntro'
 import { useBlockIntro } from './useBlockIntro'
@@ -36,6 +38,11 @@ export function TutorialGame({ session, startAt }: { session?: PuzzleSession; st
     setHelp(false)
   }
 
+  // Nouvelle mission : le clavier et le lecteur d'écran repartent de son titre (sauf si une fenêtre les a déjà pris)
+  useEffect(() => {
+    if (g.status === 'ready' && !document.activeElement?.closest('dialog, [aria-modal="true"]')) focusStart()
+  }, [g.status, g.slug, g.levelVersion])
+
   useEffect(() => {
     if (!toast) return
     const id = setTimeout(() => setToast(''), 5000)
@@ -51,13 +58,14 @@ export function TutorialGame({ session, startAt }: { session?: PuzzleSession; st
     )
   }
   if (g.status === 'loading') {
-    return <div className="screen-center"><span className="loader" aria-label={t('common.loading')} /></div>
+    return <div className="screen-center"><span className="loader" role="img" aria-label={t('common.loading')} /></div>
   }
 
   const Layout = isMobile ? MobileGame : DesktopGame
   return (
     <>
       <Layout g={g} guest={!!user?.guest} onAuth={setAuthMode} onHelp={() => setHelp(true)} />
+      <GameVoice g={g} />
       {story && <WorldStory world={story} onClose={closeStory} />}
       {showIntro && <BlockIntro key={g.slug} items={introItems} onClose={closeIntro} />}
       {authMode && (

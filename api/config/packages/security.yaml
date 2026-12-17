@@ -29,6 +29,7 @@ security:
         - { path: ^/api/events$, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/config$, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/certificates/, roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: ^/api/portfolios/, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/admin, roles: ROLE_ADMIN }
         - { path: ^/api, roles: ROLE_USER }
 

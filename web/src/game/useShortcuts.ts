@@ -11,7 +11,7 @@ export function useShortcuts(g: Tutorial, toggleFocus: () => void) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const { g, toggleFocus } = ref.current
-      if (document.querySelector('dialog[open], .intro-backdrop')) return
+      if (document.querySelector('dialog[open], [aria-modal="true"]')) return
       const typing = e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]')
       const key = e.key.toLowerCase()
       if (e.ctrlKey || e.metaKey) {

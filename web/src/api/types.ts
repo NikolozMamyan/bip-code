@@ -204,11 +204,12 @@ export interface Violation {
 
 export interface Badge {
   id: string
-  kind: 'skill' | 'milestone'
+  kind: 'skill' | 'milestone' | 'final'
   earned: boolean
   earnedAt: string | null
   progress: { current: number; target: number }
-  certificate?: { levels: { slug: string; stars: number }[]; stars: number; maxStars: number }
+  /** `worlds` : seulement dans le certificat final, à la place des missions */
+  certificate?: { levels: { slug: string; stars: number }[]; worlds?: { id: string; stars: number; maxStars: number }[]; stars: number; maxStars: number }
 }
 
 export interface Profile {
@@ -283,7 +284,8 @@ export interface AdminStats {
 export interface AdminInsights {
   trackedSince: string | null
   retention: { week: string; size: number; days: Record<number, { eligible: number; returned: number }> }[]
-  modes: { mode: string; players: number; wins: number }[]
+  sources: { source: string; visitors: number; players: number; won: number; tutorial: number; registered: number; daily: number; world1: number; adventure: number; eligible7: number; back7: number }[]
+  modes: { mode: string; opened: number; players: number; wins: number; again: number; registered: number }[]
   missions: { mode: string; ref: string; started: number; completed: number; fails: number; hints: number; abandoned: number }[]
   failures: { reason: string; total: number }[]
   founderInterest: number
@@ -335,6 +337,31 @@ export interface Creation {
   reports: number
 }
 
+export interface CollectionSummary { code: string; name: string; missions: number }
+export interface Collection {
+  code: string
+  name: string
+  author: string
+  mine: boolean
+  missions: { code: string; name: string; author: string | null; stars: number | null }[]
+}
+
+interface ContestEntry { code: string; name: string; author: string; status: Creation['status'] }
+export interface Contest {
+  id: number
+  name: string
+  story: string
+  state: 'soon' | 'open' | 'closed'
+  needs: string[]
+  startsOn: string
+  endsOn: string
+  reward: number
+  winner: string | null
+  entries: ContestEntry[]
+  mine: ContestEntry | null
+}
+export interface AdminContest extends Contest { texts: Record<'fr' | 'en', { name: string; story: string }> }
+
 /* ---------- Labo, vaisseau, certificats, offres, classes ---------- */
 
 export interface Project { code: string; name: string; terrain: 'room' | 'maze' | 'vault'; program: Program; updatedAt: string }
@@ -343,6 +370,19 @@ export interface ShipItem { id: string; slot: string; icon: string; name: string
 export interface Ship { slots: string[]; items: ShipItem[]; layout: Record<string, string> }
 
 export interface PublicCertificate { code: string; badge: string; player: string; earnedAt: string | null; stars: number; maxStars: number }
+
+export interface PublicPortfolio {
+  player: string
+  avatar: string
+  level: number
+  stars: number
+  maxStars: number
+  missions: number
+  missionsTotal: number
+  certificates: { badge: string; earnedAt: string | null; stars: number; maxStars: number; code: string | null }[]
+  creations: { code: string; name: string; players: number }[]
+  records: { streak: number; infinite: number; survival: number }
+}
 
 export interface Offers {
   onSale: boolean
@@ -362,6 +402,10 @@ export interface ClassReport {
   name: string
   school: string
   open: boolean
+  /** classe créée par ce joueur : lui seul compose l'équipe */
+  mine: boolean
+  teacher: string
+  colleagues: { id: number; name: string; me: boolean }[]
   assignments: string[]
   students: { id: number; alias: string; levels: number; stars: number; lastDay: string | null; assigned: (number | null)[] }[]
 }

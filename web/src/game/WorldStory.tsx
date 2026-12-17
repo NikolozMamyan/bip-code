@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { WorldInfo } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
+import { Modal } from '../components/Modal'
 import { WorldArt } from '../components/WorldArt'
 import { BipAvatar } from '../hub/BipAvatar'
 import { useTrans } from '../i18n/useTrans'
@@ -31,7 +32,7 @@ export function WorldStory({ world, onClose }: { world: WorldInfo; onClose: () =
   }
 
   return (
-    <div className="intro-backdrop" role="dialog" aria-modal="true" aria-labelledby="story-title" aria-describedby="story-text">
+    <Modal className="intro-backdrop" aria-labelledby="story-title" aria-describedby="story-text">
       <div className="intro-card story pop" style={{ '--c': world.color } as CSSProperties}>
         <h2 id="story-title" className="intro-kicker">{world.name}</h2>
         <span className="story-scene">
@@ -47,6 +48,6 @@ export function WorldStory({ world, onClose }: { world: WorldInfo; onClose: () =
           <button className="hov tap btn-next" onClick={() => (last ? onClose() : go(i + 1))} autoFocus>{t(last ? 'story.go' : 'intro.next')}</button>
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }

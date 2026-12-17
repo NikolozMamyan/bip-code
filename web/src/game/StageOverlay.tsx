@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { BipLogo, Star } from '../components/Icons'
+import { useReturnFocus } from '../components/focus'
+import { Modal } from '../components/Modal'
 import type { Msg } from '../i18n/i18n'
 import { useTrans } from '../i18n/useTrans'
 import { BadgeMedal } from '../hub/BadgeMedal'
@@ -66,7 +68,7 @@ export function WinOverlay(p: WinProps) {
   )
 
   return (
-    <div className="win">
+    <Modal className="win" aria-labelledby="win-title" aria-describedby="win-stat win-text">
       <div className="win-rays" aria-hidden="true" />
       {confetti.map((c, q) => (
         <span
@@ -89,15 +91,15 @@ export function WinOverlay(p: WinProps) {
             )
           })}
         </div>
-        <span className="win-title">{p.title}</span>
+        <h2 id="win-title" className="win-title">{p.title}</h2>
         {p.record && <span className="win-record pop">{t('overlay.record')}</span>}
-        <span className="win-text">{p.learned}</span>
-        <span className="win-stat">{stat}</span>
+        <span id="win-text" className="win-text">{p.learned}</span>
+        <span id="win-stat" className="win-stat">{stat}</span>
         <WinDetails info={p} />
 
         {p.save === 'saving' && <span className="save-note">{t('overlay.saving')}</span>}
         {p.save === 'error' && (
-          <span className="save-note save-error">
+          <span className="save-note save-error" role="alert">
             {p.saveError}{' '}
             <button className="link-btn" onClick={p.onRetrySave}>{t('common.retry')}</button>
           </span>
@@ -136,7 +138,7 @@ export function WinOverlay(p: WinProps) {
         </div>
       </div>
       </div>
-    </div>
+    </Modal>
   )
 }
 
@@ -150,6 +152,12 @@ interface FailProps {
 
 export function FailOverlay({ title, msg, partial, onSeeCase, onFix }: FailProps) {
   const { t, tm } = useTrans()
+  const fixRef = useRef<HTMLButtonElement>(null)
+  useReturnFocus()
+  // Le clavier va au bouton « Corriger », sauf si le joueur est en train d'écrire son programme
+  useEffect(() => {
+    if (!document.activeElement?.matches('input, textarea')) fixRef.current?.focus({ preventScroll: true })
+  }, [])
   return (
     <div className="fail pop" role="alert">
       <span className="fail-icon">
@@ -165,7 +173,7 @@ export function FailOverlay({ title, msg, partial, onSeeCase, onFix }: FailProps
       </div>
       <div className="fail-actions">
         {partial && <button className="hov btn-case" onClick={onSeeCase}>{t('overlay.seeCase')}</button>}
-        <button className="hov btn-fix" onClick={onFix}>{t('overlay.fix')}</button>
+        <button ref={fixRef} className="hov btn-fix" onClick={onFix}>{t('overlay.fix')}</button>
       </div>
     </div>
   )
@@ -215,9 +223,10 @@ function Typed({ text, think }: { text: string; think: boolean }) {
   )
 }
 
+/** Pendant l'exécution, la bulle change trop vite pour être lue à voix haute : GameVoice s'en charge au pas à pas. */
 export function Bubble({ text, kind = 'run' }: { text: string; kind?: SayKind }) {
   return (
-    <div className={`bubble${kind === 'coach' ? ' coach' : ''}`} aria-live="polite">
+    <div className={`bubble${kind === 'coach' ? ' coach' : ''}`} aria-live={kind === 'run' ? 'off' : 'polite'}>
       <span className="bubble-avatar">
         <svg width="30" height="30" viewBox="0 0 60 60" aria-hidden="true">
           <rect x="8" y="14" width="44" height="32" rx="12" fill="#1B1840" />
