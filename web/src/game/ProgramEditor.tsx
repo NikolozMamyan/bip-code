@@ -186,7 +186,7 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
         <span className="ln" />
         <div className="row-body">
           <Rails colors={rails} />
-          <button className={`slot${on ? ' on' : ''}`} onClick={() => actions.setTarget(tg)} aria-disabled={busy} aria-pressed={on}>
+          <button className={`slot${on ? ' on' : ''}`} data-slot={tg?.br ?? 'end'} onClick={() => actions.setTarget(tg)} aria-disabled={busy} aria-pressed={on}>
             {on ? t('program.slotHere') : label}<span className="sr-only">{tm(placeText(prog, tg))}</span>
           </button>
         </div>

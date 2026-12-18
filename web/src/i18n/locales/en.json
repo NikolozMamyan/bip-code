@@ -116,6 +116,7 @@
     "next": "Next level",
     "review": "Review the missions",
     "seeCase": "Show this case",
+    "hint": "Hint",
     "fix": "Fix it",
     "record": "New record!",
     "starsAria_one": "{count} star out of 3",
@@ -199,7 +200,7 @@
   "blocks": {
     "move": {
       "label": "forward(n)",
-      "desc": "Take steps"
+      "desc": "Move forward"
     },
     "left": {
       "label": "left()",
@@ -219,19 +220,19 @@
     },
     "setvar": {
       "label": "code = …",
-      "desc": "Store in a box"
+      "desc": "Store the code"
     },
     "repeat": {
       "label": "repeat n times",
-      "desc": "Do it n times"
+      "desc": "Repeat n times"
     },
     "loopwhile": {
       "label": "while …",
-      "desc": "Repeat until…"
+      "desc": "Repeat while…"
     },
     "cond": {
       "label": "if … else",
-      "desc": "Choose a path"
+      "desc": "Choose: if … else"
     },
     "read": {
       "label": "code = read_terminal()",
@@ -768,7 +769,7 @@
       "code": "forward(2)"
     },
     "left": {
-      "text": "Bip spins a quarter turn on the spot to ITS left (as you would in its place). Hover or add the block: a ghost Bip shows where it will face.",
+      "text": "Bip spins a quarter turn on the spot to ITS left (as you would in its place). Add the block: a ghost Bip shows where it will face.",
       "code": "left()"
     },
     "right": {
@@ -1033,6 +1034,15 @@
     "plus": "Press + up to {n}: Bip has to move {n} squares",
     "run": "Great! Now run your program",
     "drag": "Tip: hold the ⠿ handle and slide the block to change the order",
+    "setvar": "Start by storing the code in the variable",
+    "setval": "Tap this number and type the code shown above the door",
+    "cond": "Bip reaches the light: add this block so he can choose",
+    "condThen": "If it's true: add here what Bip has to do",
+    "condElse": "Tap here to fill in the “else” too",
+    "condAfter": "Tap here to add what comes next, after the choice",
+    "loop": "Start with a loop: it repeats what you put inside",
+    "loopBody": "Put the blocks for just one step of the staircase here",
+    "loopAfter": "Tap here to add a block after the loop",
     "ok": "Got it"
   },
   "admin": {

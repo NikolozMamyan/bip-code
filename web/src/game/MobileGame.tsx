@@ -216,6 +216,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
                 <ClearButton g={g} />
               </div>
             )}
+            {g.hintsShown > 0 && <Hints g={g} />}
           </div>
         )}
         {tab === 'mission' && (
@@ -279,7 +280,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
       </div>
 
       {failed && (
-        <FailOverlay title={run.failTitle} msg={run.msg} partial={run.outcome === 'partial'} onSeeCase={g.seeCase} onFix={fix} />
+        <FailOverlay title={run.failTitle} msg={run.msg} partial={run.outcome === 'partial'} onSeeCase={g.seeCase} onHint={g.hintsLeft ? () => { fix(); g.sayHint() } : undefined} onFix={fix} />
       )}
       {showWin && (
         <WinOverlay

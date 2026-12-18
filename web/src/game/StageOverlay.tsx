@@ -147,10 +147,12 @@ interface FailProps {
   msg: Msg | null
   partial: boolean
   onSeeCase: () => void
+  /** téléphone : les indices sont dans un autre onglet, on les propose ici */
+  onHint?: () => void
   onFix: () => void
 }
 
-export function FailOverlay({ title, msg, partial, onSeeCase, onFix }: FailProps) {
+export function FailOverlay({ title, msg, partial, onSeeCase, onHint, onFix }: FailProps) {
   const { t, tm } = useTrans()
   const fixRef = useRef<HTMLButtonElement>(null)
   useReturnFocus()
@@ -173,6 +175,7 @@ export function FailOverlay({ title, msg, partial, onSeeCase, onFix }: FailProps
       </div>
       <div className="fail-actions">
         {partial && <button className="hov btn-case" onClick={onSeeCase}>{t('overlay.seeCase')}</button>}
+        {onHint && <button className="hov btn-case btn-ask" onClick={onHint}>{t('overlay.hint')}</button>}
         <button ref={fixRef} className="hov btn-fix" onClick={onFix}>{t('overlay.fix')}</button>
       </div>
     </div>

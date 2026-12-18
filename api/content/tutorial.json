@@ -45,7 +45,7 @@
             "intro": "Salut, moi c'est Bip ! Ajoute le bloc avancer, règle le nombre de cases, puis lance le programme.",
             "mission": "Amène Bip jusqu'à la plateforme de sortie en ramassant le cristal. Un seul bloc suffit !",
             "conceptTitle": "Un programme, c'est une liste d'ordres",
-            "conceptText": "Tu choisis les blocs, Bip les exécute quand tu appuies sur Lancer. Le nombre dans avancer(n) dit combien de cases parcourir.",
+            "conceptText": "Tu choisis les blocs, Bip les exécute quand tu appuies sur Exécuter. Le nombre dans avancer(n) dit combien de cases parcourir.",
             "example": [
               {
                 "t": "avancer(4)",

@@ -514,6 +514,12 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
     const n = Math.min(level.content.hints.length, (hints[slug] ?? 0) + 1)
     logEvent('hint_used', { mode, ref: slug, value: n })
     setHints((h) => ({ ...h, [slug]: n }))
+    return level.content.hints[n - 1]
+  }
+  /** Indice demandé depuis l'échec : Bip le dit, sans changer d'onglet. */
+  function sayHint() {
+    const text = showHint()
+    if (text) setCoach(msg('literal', { text }))
   }
 
   function hoverTurn(k: BlockKind | null) {
@@ -618,7 +624,7 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
     /** définition telle que jouée dans ce tirage (carte et départ propres au tirage) */
     boardDef: def && worldDef(def, def.worlds[worldIndex] ?? {}),
     frame, run, busy: run.running, say, sayKind, mem, logLines, checks,
-    hintsShown: hints[slug] ?? 0, showHint,
+    hintsShown: hints[slug] ?? 0, hintsLeft, showHint, sayHint,
     ghost, turning, hoverTurn,
     speed, setSpeed, start, step, reset, seeCase, goLevel, next, levelVersion,
     actions,

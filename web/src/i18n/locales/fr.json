@@ -116,6 +116,7 @@
     "next": "Niveau suivant",
     "review": "Revoir les missions",
     "seeCase": "Voir ce cas",
+    "hint": "Indice",
     "fix": "Corriger",
     "record": "Nouveau record !",
     "starsAria_one": "{count} étoile sur 3",
@@ -199,7 +200,7 @@
   "blocks": {
     "move": {
       "label": "avancer(n)",
-      "desc": "Faire des pas"
+      "desc": "Avancer"
     },
     "left": {
       "label": "gauche()",
@@ -219,19 +220,19 @@
     },
     "setvar": {
       "label": "code = …",
-      "desc": "Ranger dans une boîte"
+      "desc": "Ranger le code"
     },
     "repeat": {
       "label": "répéter n fois",
-      "desc": "Refaire n fois"
+      "desc": "Répéter n fois"
     },
     "loopwhile": {
       "label": "tant que …",
-      "desc": "Refaire jusqu'à…"
+      "desc": "Répéter tant que…"
     },
     "cond": {
       "label": "si … sinon",
-      "desc": "Choisir un chemin"
+      "desc": "Choisir : si … sinon"
     },
     "read": {
       "label": "code = lire_terminal()",
@@ -768,7 +769,7 @@
       "code": "avancer(2)"
     },
     "left": {
-      "text": "Bip pivote sur place d'un quart de tour vers SA gauche (comme toi si tu étais à sa place). Survole ou ajoute le bloc : un Bip fantôme montre où il regardera.",
+      "text": "Bip pivote sur place d'un quart de tour vers SA gauche (comme toi si tu étais à sa place). Ajoute le bloc : un Bip fantôme montre où il regardera.",
       "code": "gauche()"
     },
     "right": {
@@ -1033,6 +1034,15 @@
     "plus": "Appuie sur + jusqu'à {n} : Bip doit avancer de {n} cases",
     "run": "Bravo ! Maintenant, lance ton programme",
     "drag": "Astuce : maintiens la poignée ⠿ et glisse le bloc pour changer l'ordre",
+    "setvar": "Commence par ranger le code dans la variable",
+    "setval": "Touche ce nombre et écris le code affiché au-dessus de la porte",
+    "cond": "Bip arrive au feu : ajoute ce bloc pour qu'il choisisse",
+    "condThen": "Si c'est vrai : ajoute ici ce que Bip doit faire",
+    "condElse": "Touche ici pour remplir aussi le « sinon »",
+    "condAfter": "Touche ici pour ajouter la suite, après le choix",
+    "loop": "Commence par une boucle : elle répète ce que tu mets dedans",
+    "loopBody": "Mets ici les blocs d'une seule marche de l'escalier",
+    "loopAfter": "Touche ici pour ajouter un bloc après la boucle",
     "ok": "Compris"
   },
   "admin": {

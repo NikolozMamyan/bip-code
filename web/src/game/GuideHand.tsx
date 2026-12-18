@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTrans } from '../i18n/useTrans'
 import { nodes } from './engine'
+import { revealInScroller } from './scroll'
 import type { Tutorial } from './useTutorial'
 
 /**
- * Main qui montre le geste à faire dans les tout premiers niveaux (comme les premiers puzzles de code.org
+ * Main qui montre le geste à faire dans le tutoriel, jamais la réponse (comme les premiers puzzles de code.org
  * ou de Swift Playgrounds) : une seule action à la fois, sur l'élément réel de l'interface.
  */
-interface Step { sel: string; text: string; ok?: boolean }
+/** `up` : bulle au-dessus, pour laisser voir les blocs à toucher */
+interface Step { sel: string; text: string; ok?: boolean; up?: boolean }
 
 const DRAG_SEEN = 'bipcode.guide.drag'
 
@@ -24,6 +26,29 @@ function useGuideStep(g: Tutorial, dragSeen: boolean): Step | null {
   if (g.slug === 'tuto-virage' && g.count >= 2 && !dragSeen && !g.run.frames) {
     return { sel: '.prog .row-block:last-of-type .blk-handle', text: t('guide.drag'), ok: true }
   }
+  if (g.run.frames) return null
+  const slot = (br: string, key: string): Step => ({ sel: `.prog .slot[data-slot="${br}"]`, text: t(`guide.${key}`), up: true })
+  const at = (k: string) => g.prog.findIndex((b) => b.k === k)
+  if (g.slug === 'tuto-variables') {
+    const box = nodes(g.prog).find((b) => b.k === 'setvar')
+    if (!box) return { sel: '[data-block="setvar"]', text: t('guide.setvar') }
+    if (box.v !== g.def?.doorCode) return { sel: '.prog input.num', text: t('guide.setval') }
+  }
+  if (g.slug === 'tuto-conditions') {
+    const i = at('cond')
+    const b = g.prog[i]
+    if (!b) return g.prog.reduce((n, m) => n + (m.k === 'move' ? m.n ?? 1 : 0), 0) >= 2 ? { sel: '[data-block="cond"]', text: t('guide.cond') } : null
+    if (!b.then?.length) return g.target?.br === 'then' ? slot('then', 'condThen') : null
+    if (!b.other?.length) return g.target?.br === 'other' ? null : slot('other', 'condElse')
+    if (g.target && i === g.prog.length - 1) return slot('end', 'condAfter')
+  }
+  if (g.slug === 'tuto-boucles') {
+    const i = at('repeat')
+    const b = g.prog[i]
+    if (!b) return g.prog.length ? null : { sel: '[data-block="repeat"]', text: t('guide.loop') }
+    if (!b.body?.length) return slot('body', 'loopBody')
+    if (b.body.length >= 4 && g.target && i === g.prog.length - 1) return slot('end', 'loopAfter')
+  }
   return null
 }
 
@@ -35,22 +60,29 @@ export function GuideHand({ g }: { g: Tutorial }) {
   const [rect, setRect] = useState<DOMRect | null>(null)
 
   // Suit l'élément visé (défilement, clavier mobile, animations) ; caché derrière une fenêtre ou un chargement
+  const sel = step?.sel
   useEffect(() => {
-    if (!step) return
+    if (!sel) return
+    let tries = 8
     const find = () => {
       const blocked = document.querySelector('[aria-modal="true"], .loading-screen')
-      const el = blocked ? null : document.querySelector<HTMLElement>(step.sel)
+      const el = blocked ? null : document.querySelector<HTMLElement>(sel)
       const r = el?.getBoundingClientRect()
-      setRect(r && r.width > 0 && r.bottom > 0 && r.top < innerHeight ? r : null)
+      const shown = !!el && !!r && r.width > 0 && el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+      // Hors de la liste visible (le « sinon », sur téléphone) : on l'y amène, puis le joueur défile comme il veut
+      if (shown) tries = 0
+      else if (el && tries-- > 0) revealInScroller(el)
+      setRect(shown ? r : null)
     }
     find()
     const id = setInterval(find, 250)
     return () => clearInterval(id)
-  }, [step])
+  }, [sel])
 
   if (!step || !rect) return null
-  const below = rect.bottom < innerHeight - 150
-  const cx = Math.min(Math.max(rect.left + rect.width / 2, 24), innerWidth - 24)
+  const below = !step.up && rect.bottom < innerHeight - 150
+  // Bulle au-dessus d'un emplacement : la main reste à droite, sans cacher la condition écrite juste avant
+  const cx = Math.min(Math.max(step.up ? rect.right - 24 : rect.left + rect.width / 2, 24), innerWidth - 24)
   const tipLeft = Math.min(Math.max(cx - 130, 10), innerWidth - 270)
   const seen = () => {
     localStorage.setItem(DRAG_SEEN, '1')
