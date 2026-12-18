@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { createElement, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState, type ComponentProps, type ComponentType } from 'react'
 import { AuthDialog, type AuthMode } from '../components/AuthDialog'
 import { Sky } from '../components/Sky'
 import { TutorialGame } from '../game/TutorialGame'
@@ -12,20 +12,36 @@ import { useScreen, type Screen } from './useScreen'
 import { LoadingScreen } from './LoadingScreen'
 import { setMusicTrack } from '../game/music'
 
+/** Écrans à un doigt de l'accueil : téléchargés en avance, une fois le menu affiché. */
+const ahead: (() => Promise<unknown>)[] = []
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- même signature que React.lazy
+function soon<C extends ComponentType<any>>(load: () => Promise<{ default: C }>) {
+  let ready: C | undefined
+  const later = lazy(load)
+  ahead.push(() => load().then((m) => { ready = m.default }))
+  // Déjà là : affiché tout de suite. « lazy » montrerait son chargeur un instant, même pour un écran téléchargé.
+  return function Soon(props: ComponentProps<C>) {
+    const [type] = useState(() => (ready ?? later) as ComponentType<ComponentProps<C>>)
+    return createElement(type, props)
+  }
+}
+/** Laisse l'accueil s'afficher avant de télécharger la suite (ms). */
+const AHEAD_AFTER = 300
+
 // Écrans ouverts moins souvent : chargés à la demande
 const AdminScreen = lazy(() => import('./AdminScreen').then((m) => ({ default: m.AdminScreen })))
-const CertificatesScreen = lazy(() => import('./CertificatesScreen').then((m) => ({ default: m.CertificatesScreen })))
-const DailyScreen = lazy(() => import('./DailyScreen').then((m) => ({ default: m.DailyScreen })))
-const InfiniteScreen = lazy(() => import('./InfiniteScreen').then((m) => ({ default: m.InfiniteScreen })))
-const ArenaScreen = lazy(() => import('./ArenaScreen').then((m) => ({ default: m.ArenaScreen })))
+const CertificatesScreen = soon(() => import('./CertificatesScreen').then((m) => ({ default: m.CertificatesScreen })))
+const DailyScreen = soon(() => import('./DailyScreen').then((m) => ({ default: m.DailyScreen })))
+const InfiniteScreen = soon(() => import('./InfiniteScreen').then((m) => ({ default: m.InfiniteScreen })))
+const ArenaScreen = soon(() => import('./ArenaScreen').then((m) => ({ default: m.ArenaScreen })))
 const DuelScreen = lazy(() => import('./DuelScreen').then((m) => ({ default: m.DuelScreen })))
-const CreatorScreen = lazy(() => import('./CreatorScreen').then((m) => ({ default: m.CreatorScreen })))
+const CreatorScreen = soon(() => import('./CreatorScreen').then((m) => ({ default: m.CreatorScreen })))
 const CollectionScreen = lazy(() => import('./CollectionScreen').then((m) => ({ default: m.CollectionScreen })))
-const LabScreen = lazy(() => import('./LabScreen').then((m) => ({ default: m.LabScreen })))
+const LabScreen = soon(() => import('./LabScreen').then((m) => ({ default: m.LabScreen })))
 const ShipScreen = lazy(() => import('./ShipScreen').then((m) => ({ default: m.ShipScreen })))
 const OffersScreen = lazy(() => import('./OffersScreen').then((m) => ({ default: m.OffersScreen })))
-const MapScreen = lazy(() => import('./MapScreen').then((m) => ({ default: m.MapScreen })))
-const ReviewScreen = lazy(() => import('./ReviewScreen').then((m) => ({ default: m.ReviewScreen })))
+const MapScreen = soon(() => import('./MapScreen').then((m) => ({ default: m.MapScreen })))
+const ReviewScreen = soon(() => import('./ReviewScreen').then((m) => ({ default: m.ReviewScreen })))
 const ClassScreen = lazy(() => import('./ClassScreen').then((m) => ({ default: m.ClassScreen })))
 
 /** Teinte du ciel, celle de l'icône de l'écran à l'accueil. */
@@ -49,6 +65,13 @@ export function Hub() {
     setPrevScreen(screen)
     setLoading(screen === 'play')
   }
+  // Chaque écran s'ouvre en haut, sans garder le défilement du précédent
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [screen, param])
+  useEffect(() => {
+    window.history.scrollRestoration = 'manual'
+    const id = setTimeout(() => ahead.forEach((load) => load().catch(() => {})), AHEAD_AFTER)
+    return () => clearTimeout(id)
+  }, [])
   const endLoading = useCallback(() => setLoading(false), [])
   useEffect(() => setMusicTrack(screen === 'play' || screen === 'puzzle' || (screen === 'lab' && param) ? 'game' : 'menu'), [screen, param])
 

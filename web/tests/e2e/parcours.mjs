@@ -264,6 +264,8 @@ test('au clavier seul : jouer une mission, corriger un échec, déplacer un bloc
   assert.equal(await p.focused(), t('program.handle'), 'le clavier suit le bloc')
   await p.press('Alt+ArrowUp')
   await says('Déplacé. Ligne 1 : avancer(3)')
+  // Le jeu rend le clavier au bloc déplacé à l'image suivante : une touche plus rapide viserait le mauvais bloc
+  await p.eval(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(true)))))
   await p.press('ArrowDown')
   await p.press('Delete')
   await says('Supprimé : avancer(1)')
@@ -365,6 +367,29 @@ test('Nébuleuse Dédale : compter, chercher le meilleur, choisir', async () => 
   await p.see('.win-part', 'Boussole stellaire')
   await p.open('/#certificates')
   await p.see('.cert-title', t('badges.choices.name'))
+})
+
+test('changer d\'écran sur téléphone : ni chargeur entre deux, ni défilement gardé, ciel visible', async () => {
+  const p = await guest('/', { width: 375, height: 740 })
+  await p.see('.home-play')
+  finish('tutorial')
+  await p.open('/')
+  await p.see('.home-modes')
+  await until('les écrans téléchargés en avance', () => p.eval(() => ['MapScreen', 'ArenaScreen'].every((n) => performance.getEntriesByType('resource').some((r) => r.name.includes(n)))))
+  await p.eval(() => new Promise((ok) => requestIdleCallback(() => ok(true))))
+  for (const screen of ['map', 'profile', 'arena']) {
+    await p.hash('home')
+    await p.see('.home-modes')
+    await p.eval(() => {
+      window.scrollTo(0, 200)
+      window.sawLoader = false
+      new MutationObserver(() => { if (document.querySelector('.screen-center, .bip-loader')) window.sawLoader = true }).observe(document.body, { childList: true, subtree: true })
+    })
+    assert.equal(await p.eval(() => window.scrollY), 200)
+    await p.hash(screen)
+    await p.see(`.hub.${screen}`)
+    assert.deepEqual(await p.eval(() => [window.scrollY, window.sawLoader, getComputedStyle(document.querySelector('.hub')).backgroundImage]), [0, false, 'none'], screen)
+  }
 })
 
 test('carte de la galaxie, histoire d\'un monde, puis révision expliquée', async () => {

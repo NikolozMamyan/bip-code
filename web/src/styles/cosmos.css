@@ -3,11 +3,17 @@
 
 /* Ciel : seules des transformations et des opacités s'animent en continu */
 .cosmos {
-  --mx: 0; --my: 0; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  --mx: 0; --my: 0; --rise: 15vh; position: fixed; inset: 0 0 auto; z-index: -1; overflow: hidden; pointer-events: none;
+  /* Taille fixe : la barre d'adresse d'un téléphone va et vient sans redessiner le ciel */
+  height: 100vh; height: 100lvh;
   background: radial-gradient(120% 75% at 50% 0%, color-mix(in srgb, var(--tint) 16%, #2B2580), #17134A 48%, #0C0926 100%);
-  transition: --tint .9s ease;
 }
-.cosmos ~ .hub { background: none; }
+/* Sur ordinateur seulement : changer la teinte en douceur redessine tout le ciel à chaque image, et la planète traînerait derrière l'écran suivant */
+@media (min-width: 821px) {
+  .cosmos { transition: --tint .9s ease; }
+  .cosmos .co-ground { transition: opacity .6s, transform .9s cubic-bezier(.2, .8, .3, 1); }
+}
+.cosmos ~ .hub-main > .hub { background: none; }
 .cosmos i, .world-hero > i { position: absolute; display: block; pointer-events: none; }
 .co-neb { width: 95vmax; height: 70vmax; left: -30vmax; top: -18vmax; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 34%, transparent), transparent); animation: co-drift 26s ease-in-out infinite alternate; }
 .co-neb.two { left: auto; top: auto; right: -34vmax; bottom: -22vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 14%, rgba(255, 94, 158, .2)), transparent); animation-duration: 34s; animation-direction: alternate-reverse; }
@@ -28,17 +34,19 @@
 @keyframes co-fall { to { transform: translateY(640px); } }
 .co-glint { width: 13px; height: 13px; background: #fff; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); animation: co-glint 6.3s ease-in-out infinite; }
 /* Seulement là où aucun texte ne passe devant : accueil et carte */
-.cosmos:not(.horizon):not(:has(~ .map)) .co-glint { display: none; }
+.cosmos:not(.horizon):not(:has(~ .hub-main > .map)) .co-glint { display: none; }
 @keyframes co-glint { 0%, 70%, 100% { opacity: .25; transform: scale(.5); } 85% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
 .co-shoot { left: 0; top: 12%; width: 130px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff); opacity: 0; animation: co-shoot 13s ease-in 3s infinite; }
 @keyframes co-shoot { 0% { transform: rotate(17deg) translateX(-20vw); opacity: 0; } 2% { opacity: 1; } 9%, 100% { transform: rotate(17deg) translateX(115vw); opacity: 0; } }
-.co-ground {
-  left: 50%; top: 100%; width: 240vmax; height: 240vmax; margin-left: -120vmax; border-radius: 50%; opacity: 0; transition: opacity .6s, transform .9s cubic-bezier(.2, .8, .3, 1);
+/* Seul le bord visible de la planète est une couche graphique, pas le disque entier (des dizaines de mégaoctets) */
+.cosmos .co-ground { left: 0; right: 0; bottom: 0; top: calc(100vh - var(--rise) - 90px); top: calc(100svh - var(--rise) - 90px); overflow: hidden; opacity: 0; transform: translateY(var(--rise)); }
+.co-ground::before {
+  content: ''; position: absolute; left: 50%; top: 90px; width: 240vmax; height: 240vmax; margin-left: -120vmax; border-radius: 50%;
   background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--tint) 46%, #14102E), #17134A 12%, #0C0926 26%);
   box-shadow: 0 -3px 0 color-mix(in srgb, var(--tint) 75%, #fff), 0 -14px 70px color-mix(in srgb, var(--tint) 55%, transparent);
 }
-.horizon .co-ground { opacity: 1; transform: translateY(-15vh); }
-@media (max-width: 820px) { .horizon .co-ground { transform: translateY(-9vh); } }
+.cosmos.horizon .co-ground { opacity: 1; transform: none; }
+@media (max-width: 820px) { .cosmos { --rise: 9vh; } }
 
 /* Mondes : une teinte (--c), déclinée en clair, foncé et très foncé */
 .world-art { --wl: color-mix(in srgb, var(--c) 62%, #fff); --wd: color-mix(in srgb, var(--c) 66%, #1B1456); --wx: color-mix(in srgb, var(--c) 24%, #1B1456); display: block; overflow: visible; }

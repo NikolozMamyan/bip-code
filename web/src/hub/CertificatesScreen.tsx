@@ -171,11 +171,12 @@ function PublicLink({ badge }: { badge: string }) {
       if (on) logEvent('certificate_generated', { mode: 'hub', ref: badge })
     },
   })
-  if (!shared.data) return null
-  const code = shared.data[badge]
+  // Pendant l'attente, le bouton garde sa place : rien ne se décale à l'arrivée de la réponse
+  if (shared.isError) return null
+  const code = shared.data?.[badge]
   return (
     <Sharing
-      link={code ? certificateLink(code) : null} change={change} onShare={() => logEvent('certificate_shared', { mode: 'hub', ref: badge })}
+      link={code ? certificateLink(code) : null} change={{ ...change, isPending: change.isPending || !shared.data }} onShare={() => logEvent('certificate_shared', { mode: 'hub', ref: badge })}
       shareText={t('cert.shareText', { name: t(`badges.${badge}.name`) })} labels={{ publish: t('cert.publish'), hint: t('cert.publishHint', { name: user?.displayName ?? '' }) }}
     />
   )
@@ -191,12 +192,12 @@ function PortfolioLink() {
     mutationFn: (on: boolean) => api('/me/portfolio', { method: on ? 'PUT' : 'DELETE' }),
     onSuccess: () => client.invalidateQueries({ queryKey: ['my-portfolio'] }),
   })
-  if (!mine.data) return null
+  if (mine.isError) return null
   return (
     <section className="v2-panel folio-link">
       <h2>{t('portfolio.title')}</h2>
       <Sharing
-        link={mine.data.code ? `${window.location.origin}/#portfolio/${mine.data.code}` : null} change={change}
+        link={mine.data?.code ? `${window.location.origin}/#portfolio/${mine.data.code}` : null} change={{ ...change, isPending: change.isPending || !mine.data }}
         shareText={t('portfolio.shareText')} labels={{ publish: t('portfolio.publish'), hint: t('portfolio.hint', { name: user?.displayName ?? '' }) }}
       />
     </section>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import type { WorldInfo } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { LockIcon, Star } from '../components/Icons'
@@ -59,7 +59,8 @@ export function MapScreen({ param }: { param: string }) {
   const shown = places.find((p) => p.id === param)
   const close = useCallback(() => goTo('map', '', true), [])
 
-  useEffect(() => { if (ready) here.current?.scrollIntoView({ block: 'center', inline: 'center' }) }, [ready])
+  // Avant l'affichage : la carte apparaît déjà centrée
+  useLayoutEffect(() => { if (ready) here.current?.scrollIntoView({ block: 'center', inline: 'center' }) }, [ready])
 
   return (
     <div className="hub map">

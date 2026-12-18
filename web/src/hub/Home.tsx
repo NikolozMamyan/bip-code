@@ -49,6 +49,7 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
   const daily = useDaily(features?.daily !== false)
   const complete = !!data && !!progression && adv.loaded && !!adv.progress && (!more || !features?.daily || !!daily.data || daily.isError)
   const [shown, setShown] = useState(complete)
+  const [waited] = useState(!complete)
   if (complete && !shown) setShown(true)
   useEffect(() => {
     const id = setTimeout(() => setShown(true), MAX_WAIT)
@@ -58,7 +59,7 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
   if (!shown) return <BipLoader avatar={avatar} />
 
   return (
-    <div className="hub home" style={{ '--av': avatarColor(avatar) } as CSSProperties}>
+    <div className={`hub home${waited ? ' arrive' : ''}`} style={{ '--av': avatarColor(avatar) } as CSSProperties}>
       <h1 className="sr-only" tabIndex={-1} data-start>{t('hub.menu')}</h1>
       <header className="home-top">
         <button className="tap home-player" aria-label={user?.displayName} onClick={() => goTo('profile')}>
