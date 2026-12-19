@@ -258,6 +258,22 @@
       "label": "aide()",
       "desc": "Appeler la fonction"
     },
+    "funcx": {
+      "label": "fonction aide(x)",
+      "desc": "Fonction à trou"
+    },
+    "callx": {
+      "label": "aide(n)",
+      "desc": "Appeler avec n"
+    },
+    "ret": {
+      "label": "renvoyer x",
+      "desc": "Donner la réponse"
+    },
+    "getr": {
+      "label": "resultat = aide(x)",
+      "desc": "Garder la réponse"
+    },
     "list": {
       "label": "nombres = [ ]",
       "desc": "Ranger plusieurs nombres"
@@ -359,6 +375,11 @@
     "zap": "zapper()",
     "func": "fonction aide :",
     "call": "aide()",
+    "funcx": "fonction aide(x) :",
+    "callx": "aide({n})",
+    "callxPre": "aide(",
+    "ret": "renvoyer x",
+    "getr": "resultat = aide(x)",
     "listName": "nombres",
     "list": "nombres = [{l}]",
     "listPre": "nombres = [",
@@ -423,6 +444,10 @@
       "define": "Recette notée, je la ferai quand tu m'appelles",
       "call": "Je suis la recette aide()",
       "whichFunc": "aide() ? Quelle recette ?",
+      "callx": "Je suis la recette aide() avec x = {v}",
+      "return": "Ma réponse : {v}",
+      "noReturn": "Et la réponse ?",
+      "strayReturn": "Renvoyer… à qui ?",
       "storeList": "Je range [{l}] dans la liste",
       "readList": "Message reçu : [{l}]",
       "append": "J'ajoute {v} à la fin",
@@ -456,8 +481,12 @@
       "noGear": "Il n'y a pas de roue dentée juste devant Bip.",
       "noDrone": "Zap dans le vide : aucun drone en vue devant Bip.",
       "noFunc": "Bip ne connaît pas encore aide(). Place la fonction avant le premier appel.",
+      "needArg": "Ta fonction attend un nombre : appelle-la avec aide(3), par exemple.",
+      "extraArg": "Ta fonction n'attend pas de nombre. Crée plutôt la fonction aide(x).",
+      "noReturn": "La fonction s'est terminée sans donner de réponse. Ajoute renvoyer x à la fin.",
+      "strayReturn": "renvoyer x se place dans la fonction, pas dans le programme.",
       "noList": "Erreur : la liste nombres n'existe pas encore. Crée-la ou lis-la avant de t'en servir.",
-      "noX": "Erreur : x n'existe pas encore. C'est la boucle « pour x dans nombres » ou x = nombres[…] qui lui donne une valeur.",
+      "noX": "Erreur : x n'existe pas ici. Il reçoit sa valeur avec x = …, dans une boucle « pour x dans nombres » ou dans la fonction aide(x).",
       "badIndex": "La case {i} n'existe pas : la liste a {count} nombre(s), numérotés de 0 à {last}.",
       "wrongKey": "La clé {value} n'ouvre pas cette porte. Teste chaque clé avec un si avant d'ouvrir.",
       "noResult": "Erreur : resultat n'existe pas encore. Donne-lui une valeur de départ (resultat = 0) avant de t'en servir.",
@@ -682,7 +711,7 @@
     },
     "echo": {
       "name": "Voix d'Écho",
-      "desc": "Termine les 6 missions de la Lune Écho."
+      "desc": "Termine les 8 missions de la Lune Écho."
     },
     "lists": {
       "name": "Listes",
@@ -705,7 +734,7 @@
     },
     "zenith": {
       "name": "Astronome",
-      "desc": "Termine les 8 missions de l'Observatoire Zénith."
+      "desc": "Termine les 9 missions de l'Observatoire Zénith."
     },
     "best": {
       "name": "Chercher le meilleur",
@@ -719,7 +748,7 @@
     },
     "dedale": {
       "name": "Maître du dédale",
-      "desc": "Termine les 7 missions de la Nébuleuse Dédale."
+      "desc": "Termine les 8 missions de la Nébuleuse Dédale."
     },
     "graduate": {
       "name": "Toute l'aventure",
@@ -843,6 +872,22 @@
     "call": {
       "text": "Le nom de la recette suffit : Bip refait tout ce qu'elle contient. Définis-la avant de l'appeler.",
       "code": "aide()\naide()"
+    },
+    "funcx": {
+      "text": "Une recette avec un trou : x. Le nombre donné à l'appel vient s'y ranger. Après l'appel, ce x disparaît.",
+      "code": "fonction aide(x) :\n    avancer(x)\n    gauche()"
+    },
+    "callx": {
+      "text": "Appelle la recette en lui donnant un nombre. Une seule fonction, autant de longueurs que tu veux !",
+      "code": "aide(3)\naide(1)"
+    },
+    "ret": {
+      "text": "Donne la réponse de la fonction et la termine : les blocs écrits après ne sont pas exécutés.",
+      "code": "fonction aide(x) :\n    x = x // 2\n    renvoyer x"
+    },
+    "getr": {
+      "text": "Donne x à la fonction et range sa réponse dans resultat. Ton x à toi ne change pas.",
+      "code": "resultat = aide(x)\navancer(resultat)"
     },
     "list": {
       "text": "Une liste, c'est une rangée de boîtes sous un seul nom. Tu y ranges plusieurs nombres, dans l'ordre.",
@@ -980,6 +1025,32 @@
       "2": "Bip.exe réfléchit…",
       "3": "Diagnostic en cours… OK."
     },
+    "world": {
+      "world1": {
+        "0": "La Station garde la trace de chaque pas. Je relis le journal de bord…",
+        "1": "Pas de panique, capitaine : la Station en a vu d'autres."
+      },
+      "world2": {
+        "0": "Ça chauffe, dans la Fonderie ! Je laisse refroidir mes circuits…",
+        "1": "Une pièce à reforger, et ça repart."
+      },
+      "echo": {
+        "0": "Écoute… l'écho me répète exactement ce que j'ai fait.",
+        "1": "La Lune Écho a entendu la même erreur que moi."
+      },
+      "cargo": {
+        "0": "Inventaire de la soute : il manque une bonne idée, on la cherche.",
+        "1": "Je recompte les caisses, une par une…"
+      },
+      "zenith": {
+        "0": "Je pointe le télescope sur ton programme…",
+        "1": "Mesure refaite : quelque chose ne tombe pas juste."
+      },
+      "dedale": {
+        "0": "Dans la nébuleuse, se perdre fait partie du voyage.",
+        "1": "Je note ce chemin sur ma carte : pas par là."
+      }
+    },
     "fail": {
       "wall": "Juste avant le mur, dans quelle direction je regardais ? Et combien de cases il y avait vraiment ?",
       "doorClosed": "Cette porte avait l'air très fermée… À quel moment de ton programme je m'en occupe ?",
@@ -1002,6 +1073,10 @@
       "noGear": "J'ai tendu la main… mais rien devant moi. Où se trouve la roue exactement ?",
       "noDrone": "Mon éclair ne va pas très loin. Le drone était-il vraiment à portée ?",
       "noFunc": "Tu m'appelles aide()… mais à quel moment m'as-tu appris cette recette ?",
+      "needArg": "Ma recette a un trou : x. Quel nombre dois-je y mettre ?",
+      "extraArg": "Tu me donnes un nombre… mais où ma recette s'en sert-elle ?",
+      "noReturn": "J'ai tout calculé dans ma tête… Quel bloc te donne ma réponse ?",
+      "strayReturn": "Je veux bien répondre… mais qui m'a posé une question ?",
       "noList": "On me parle d'une liste, mais personne ne me l'a donnée. À quel moment je la reçois ?",
       "noX": "x est vide dans ma mémoire… Quel bloc devait le remplir ?",
       "badIndex": "J'ai cherché cette case partout. La première porte quel numéro, déjà ?",
@@ -1338,13 +1413,15 @@
     "unknown": "Je ne comprends pas « {code} ».",
     "indent": "Cette ligne n'est pas bien alignée : 4 espaces par niveau.",
     "tooLong": "Ce programme est trop long.",
-    "defShape": "Ici, la fonction s'écrit : def helper():",
+    "defShape": "Ici, la fonction s'écrit : {code}",
     "forEachShape": "Pour parcourir la liste : for x in numbers:",
     "listShape": "Une liste s'écrit entre crochets : numbers = [2, 3, 1]",
     "listLong": "La liste contient au maximum {max} nombres.",
     "itemShape": "x prend une case de la liste : x = numbers[0]",
     "calcShape": "Ici, x se mesure ou se calcule : x = distance() ou x = x - 1",
-    "resultShape": "result s'écrit : result = 0, result = x, result = result + x ou result = result + 1"
+    "resultShape": "result s'écrit : result = 0, result = x, result = result + x, result = result + 1 ou result = helper(x)",
+    "returnShape": "Ici, la fonction renvoie toujours x : return x",
+    "argMissing": "Cette fonction attend un nombre entre les parenthèses : helper(3)"
   },
   "arena": {
     "short": "Arène",

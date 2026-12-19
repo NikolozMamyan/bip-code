@@ -133,7 +133,7 @@
           "locked": "Termine la station Orbite pour débloquer la Fonderie.",
           "start": "Aller à la Fonderie",
           "doneTitle": "Fonderie sauvée !",
-          "doneText": "Tu as dompté les machines, les tourelles et les drones. La Lune Écho répond au loin : 6 missions sur les fonctions !",
+          "doneText": "Tu as dompté les machines, les tourelles et les drones. La Lune Écho répond au loin : 8 missions sur les fonctions !",
           "partName": "Réacteur",
           "story": [
             "Tu sens cette chaleur ? La Fonderie fabrique des réacteurs, mais ses tourelles ne laissent passer personne.",
@@ -152,7 +152,7 @@
           "locked": "Finish Orbit Station to unlock the Foundry.",
           "start": "Go to the Foundry",
           "doneTitle": "Foundry saved!",
-          "doneText": "You tamed the machines, the turrets and the drones. The Echo Moon answers from afar: 6 missions about functions!",
+          "doneText": "You tamed the machines, the turrets and the drones. The Echo Moon answers from afar: 8 missions about functions!",
           "partName": "Reactor",
           "story": [
             "Feel that heat? The Foundry builds reactors, but its turrets won't let anyone through.",
@@ -182,8 +182,8 @@
       "i18n": {
         "fr": {
           "name": "Lune Écho",
-          "tag": "6 missions · les fonctions",
-          "brand": "Lune Écho · 6 missions",
+          "tag": "8 missions · les fonctions",
+          "brand": "Lune Écho · 8 missions",
           "locked": "Termine la Fonderie Orbitale pour rejoindre la Lune Écho.",
           "start": "Aller sur la Lune Écho",
           "doneTitle": "Écho retrouvé !",
@@ -201,8 +201,8 @@
         },
         "en": {
           "name": "Echo Moon",
-          "tag": "6 missions · functions",
-          "brand": "Echo Moon · 6 missions",
+          "tag": "8 missions · functions",
+          "brand": "Echo Moon · 8 missions",
           "locked": "Finish the Orbital Foundry to reach the Echo Moon.",
           "start": "Go to the Echo Moon",
           "doneTitle": "Echo found!",
@@ -241,7 +241,7 @@
           "locked": "Termine la Lune Écho pour embarquer sur la Comète Cargo.",
           "start": "Embarquer sur la Comète Cargo",
           "doneTitle": "Cargo livré !",
-          "doneText": "Tu sais ranger, parcourir, fouiller et transformer une liste. L'Observatoire Zénith t'appelle : 8 missions pour mesurer et calculer !",
+          "doneText": "Tu sais ranger, parcourir, fouiller et transformer une liste. L'Observatoire Zénith t'appelle : 9 missions pour mesurer et calculer !",
           "partName": "Soute",
           "story": [
             "La Comète Cargo transporte des milliers de caisses, toutes bien rangées dans des listes.",
@@ -260,7 +260,7 @@
           "locked": "Finish the Echo Moon to board the Cargo Comet.",
           "start": "Board the Cargo Comet",
           "doneTitle": "Cargo delivered!",
-          "doneText": "You can store, go through, search and transform a list. The Zenith Observatory is calling: 8 missions to measure and calculate!",
+          "doneText": "You can store, go through, search and transform a list. The Zenith Observatory is calling: 9 missions to measure and calculate!",
           "partName": "Cargo hold",
           "story": [
             "The Cargo Comet carries thousands of crates, all neatly stored in lists.",
@@ -290,12 +290,12 @@
       "i18n": {
         "fr": {
           "name": "Observatoire Zénith",
-          "tag": "8 missions · calculs et comparaisons",
-          "brand": "Observatoire Zénith · 8 missions",
+          "tag": "9 missions · calculs et comparaisons",
+          "brand": "Observatoire Zénith · 9 missions",
           "locked": "Termine la Comète Cargo pour monter à l'Observatoire Zénith.",
           "start": "Monter à l'Observatoire Zénith",
           "doneTitle": "Observatoire rallumé !",
-          "doneText": "Tu sais mesurer, calculer et comparer. La Nébuleuse Dédale s'ouvre : 7 missions pour inventer de vrais algorithmes !",
+          "doneText": "Tu sais mesurer, calculer et comparer. La Nébuleuse Dédale s'ouvre : 8 missions pour inventer de vrais algorithmes !",
           "partName": "Télescope",
           "story": [
             "D'ici, on voit toute la galaxie ! Enfin… on la verrait, si l'Observatoire n'était pas éteint.",
@@ -309,12 +309,12 @@
         },
         "en": {
           "name": "Zenith Observatory",
-          "tag": "8 missions · maths and comparisons",
-          "brand": "Zenith Observatory · 8 missions",
+          "tag": "9 missions · maths and comparisons",
+          "brand": "Zenith Observatory · 9 missions",
           "locked": "Finish the Cargo Comet to climb to the Zenith Observatory.",
           "start": "Climb to the Zenith Observatory",
           "doneTitle": "Observatory back on!",
-          "doneText": "You can measure, calculate and compare. The Labyrinth Nebula opens: 7 missions to invent real algorithms!",
+          "doneText": "You can measure, calculate and compare. The Labyrinth Nebula opens: 8 missions to invent real algorithms!",
           "partName": "Telescope",
           "story": [
             "You can see the whole galaxy from here! Well… you could, if the Observatory wasn't switched off.",
@@ -344,8 +344,8 @@
       "i18n": {
         "fr": {
           "name": "Nébuleuse Dédale",
-          "tag": "7 missions · les algorithmes",
-          "brand": "Nébuleuse Dédale · 7 missions",
+          "tag": "8 missions · les algorithmes",
+          "brand": "Nébuleuse Dédale · 8 missions",
           "locked": "Termine l'Observatoire Zénith pour entrer dans la Nébuleuse Dédale.",
           "start": "Entrer dans la Nébuleuse Dédale",
           "doneTitle": "Dédale résolu !",
@@ -363,8 +363,8 @@
         },
         "en": {
           "name": "Labyrinth Nebula",
-          "tag": "7 missions · algorithms",
-          "brand": "Labyrinth Nebula · 7 missions",
+          "tag": "8 missions · algorithms",
+          "brand": "Labyrinth Nebula · 8 missions",
           "locked": "Finish the Zenith Observatory to enter the Labyrinth Nebula.",
           "start": "Enter the Labyrinth Nebula",
           "doneTitle": "Labyrinth solved!",

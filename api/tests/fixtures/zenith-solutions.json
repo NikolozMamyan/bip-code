@@ -1,1 +1,11 @@
-{"z-mesure": [{"k": "scan"}, {"k": "movex"}, {"k": "left"}, {"k": "scan"}, {"k": "movex"}], "z-moins": [{"k": "scan"}, {"k": "calc", "op": "-", "n": 1}, {"k": "movex"}, {"k": "left"}, {"k": "scan"}, {"k": "movex"}], "z-double": [{"k": "scan"}, {"k": "repeat", "n": 3, "body": [{"k": "movex"}, {"k": "left"}, {"k": "calc", "op": "*", "n": 2}]}], "z-moitie": [{"k": "scan"}, {"k": "calc", "op": "//", "n": 2}, {"k": "movex"}, {"k": "left"}, {"k": "scan"}, {"k": "movex"}], "z-compare": [{"k": "scan"}, {"k": "cond", "c": "ltN", "then": [{"k": "left"}, {"k": "scan"}], "other": [], "n": 3}, {"k": "movex"}], "z-tour": [{"k": "scan"}, {"k": "right"}, {"k": "loopwhile", "c": "gtN", "body": [{"k": "move", "n": 1}, {"k": "left"}, {"k": "move", "n": 1}, {"k": "right"}, {"k": "calc", "op": "-", "n": 1}], "n": 0}, {"k": "move", "n": 2}], "z-somme": [{"k": "setr", "v": 0}, {"k": "repeat", "n": 3, "body": [{"k": "scan"}, {"k": "movex"}, {"k": "addr"}, {"k": "left"}]}, {"k": "mover"}, {"k": "left"}, {"k": "move", "n": 1}], "z-miroir": [{"k": "loopwhile", "c": "notArr", "body": [{"k": "scan"}, {"k": "cond", "c": "gtN", "then": [{"k": "calc", "op": "-", "n": 1}, {"k": "movex"}, {"k": "left"}], "other": [{"k": "right"}], "n": 1}]}]}
+{
+  "z-mesure": [{"k":"scan"},{"k":"movex"},{"k":"left"},{"k":"scan"},{"k":"movex"}],
+  "z-moins": [{"k":"scan"},{"k":"calc","op":"-","n":1},{"k":"movex"},{"k":"left"},{"k":"scan"},{"k":"movex"}],
+  "z-double": [{"k":"scan"},{"k":"repeat","n":3,"body":[{"k":"movex"},{"k":"left"},{"k":"calc","op":"*","n":2}]}],
+  "z-moitie": [{"k":"scan"},{"k":"calc","op":"//","n":2},{"k":"movex"},{"k":"left"},{"k":"scan"},{"k":"movex"}],
+  "z-compare": [{"k":"scan"},{"k":"cond","c":"ltN","then":[{"k":"left"},{"k":"scan"}],"other":[],"n":3},{"k":"movex"}],
+  "z-tour": [{"k":"scan"},{"k":"right"},{"k":"loopwhile","c":"gtN","body":[{"k":"move","n":1},{"k":"left"},{"k":"move","n":1},{"k":"right"},{"k":"calc","op":"-","n":1}],"n":0},{"k":"move","n":2}],
+  "z-somme": [{"k":"setr","v":0},{"k":"repeat","n":3,"body":[{"k":"scan"},{"k":"movex"},{"k":"addr"},{"k":"left"}]},{"k":"mover"},{"k":"left"},{"k":"move","n":1}],
+  "z-miroir": [{"k":"loopwhile","c":"notArr","body":[{"k":"scan"},{"k":"cond","c":"gtN","then":[{"k":"calc","op":"-","n":1},{"k":"movex"},{"k":"left"}],"other":[{"k":"right"}],"n":1}]}],
+  "z-fonction": [{"k":"funcx","body":[{"k":"calc","op":"//","n":2},{"k":"ret"}]},{"k":"scan"},{"k":"getr"},{"k":"mover"},{"k":"left"},{"k":"movex"},{"k":"right"},{"k":"mover"}]
+}

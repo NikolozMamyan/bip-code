@@ -71,6 +71,7 @@ final class ProgramValidator
             case 'move':
             case 'wait':
             case 'append':
+            case 'callx':
                 $clean['n'] = $this->int($node, 'n', 1, 9);
                 break;
             case 'setvar':
@@ -97,6 +98,7 @@ final class ProgramValidator
                 $clean['l'] = $this->numbers($node['l'] ?? null);
                 break;
             case 'func':
+            case 'funcx':
             case 'foreach':
                 $clean['body'] = $this->list($node['body'] ?? null, $palette, $conds, $depth + 1, $count);
                 break;

@@ -183,13 +183,13 @@ let uid = 0
 const newId = () => `b${++uid}_${Math.floor(Math.random() * 1e6)}`
 export function newBlock(k: BlockKind, firstCond: CondKey | undefined): Block {
   const b: Block = { id: newId(), k }
-  if (k === 'move' || k === 'wait' || k === 'append') b.n = 1
+  if (k === 'move' || k === 'wait' || k === 'append' || k === 'callx') b.n = 1
   if (k === 'list') b.l = [1, 1]
   if (k === 'item' || k === 'setr') b.v = 0
   if (k === 'calc') { b.op = '+'; b.n = 1 }
   if (k === 'repeat') { b.n = 4; b.body = [] }
   if (k === 'setvar') b.v = 0
-  if (k === 'func' || k === 'foreach') b.body = []
+  if (k === 'func' || k === 'funcx' || k === 'foreach') b.body = []
   if (k === 'cond') { setCond(b, firstCond ?? 'sigG'); b.then = []; b.other = [] }
   if (k === 'loopwhile') { b.c = 'notArr'; b.body = [] }
   return b
@@ -201,6 +201,7 @@ export function blockText(b: Block): Msg {
     case 'move': return msg('code.move', { n: b.n ?? 1 })
     case 'wait': return msg('code.wait', { n: b.n ?? 1 })
     case 'list': return msg('code.list', { l: (b.l ?? []).join(', ') })
+    case 'callx': return msg('code.callx', { n: b.n ?? 1 })
     case 'append': return msg('code.append', { n: b.n ?? 1 })
     case 'item': return msg('code.item', { v: b.v ?? 0 })
     case 'setvar': return msg('code.setvar', { v: b.v ?? 0 })

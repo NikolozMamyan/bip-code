@@ -1184,6 +1184,195 @@
       }
     },
     {
+      "slug": "z-fonction",
+      "optimalBlocks": 10,
+      "maxBlocks": 12,
+      "definition": {
+        "map": [
+          "  .   ",
+          "  c.E ",
+          "  .   ",
+          "  .   ",
+          "  .   ",
+          "  .   ",
+          "......"
+        ],
+        "start": [
+          0,
+          6
+        ],
+        "palette": [
+          "left",
+          "right",
+          "scan",
+          "calc",
+          "movex",
+          "funcx",
+          "ret",
+          "getr",
+          "mover"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "map": [
+              "  .   ",
+              "  c.E ",
+              "  .   ",
+              "  .   ",
+              "  .   ",
+              "  .   ",
+              "......"
+            ],
+            "start": [
+              0,
+              6
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              "  .  ",
+              "  .  ",
+              "  c.E",
+              "  .  ",
+              "  .  ",
+              "  .  ",
+              "....."
+            ],
+            "start": [
+              0,
+              6
+            ],
+            "dir": 0
+          },
+          {
+            "map": [
+              " .  ",
+              " cE ",
+              " .  ",
+              " .  ",
+              "...."
+            ],
+            "start": [
+              0,
+              4
+            ],
+            "dir": 0
+          }
+        ]
+      },
+      "content": {
+        "num": "08",
+        "color": "#FF9A7E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "funcx"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "ret"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "getr"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "La valeur de retour",
+            "name": "La machine à moitiés",
+            "intro": "La tour part du milieu du couloir, et il faut y monter d'autant de cases que le couloir. Il me faut x et sa moitié, en même temps !",
+            "mission": "Va au milieu du couloir, monte d'autant de cases que le couloir entier, puis va à droite d'une moitié de couloir.",
+            "conceptTitle": "Une fonction qui répond",
+            "conceptText": "resultat = aide(x) donne x à la fonction et garde sa réponse. La fonction travaille sur une copie : ton x à toi ne change pas. renvoyer x donne la réponse et termine la fonction.",
+            "example": [
+              {
+                "t": "fonction aide(x) :",
+                "d": 0
+              },
+              {
+                "t": "x = x // 2",
+                "d": 1
+              },
+              {
+                "t": "renvoyer x",
+                "d": 1
+              },
+              {
+                "t": "resultat = aide(x)",
+                "d": 0
+              }
+            ],
+            "learned": "Ta fonction calcule et renvoie une réponse. Les programmeurs en écrivent des milliers comme celle-là.",
+            "hints": [
+              "Commence par la fonction : elle coupe x en deux, puis renvoie x.",
+              "Mesure le couloir, puis resultat = aide(x). Tu as alors la longueur entière dans x et la moitié dans resultat.",
+              "Après la mesure : resultat = aide(x), avancer(resultat), gauche(), avancer(x), droite(), avancer(resultat)."
+            ],
+            "checks": [
+              "Crée la fonction aide(x)",
+              "Fais-lui renvoyer sa réponse",
+              "Garde la réponse dans resultat",
+              "Rejoins la sortie"
+            ],
+            "sector": "Observatoire Zénith · La machine à moitiés"
+          },
+          "en": {
+            "concept": "The return value",
+            "name": "The halving machine",
+            "intro": "The tower starts in the middle of the corridor, and I must climb as many squares as the corridor has. I need x and its half at the same time!",
+            "mission": "Go to the middle of the corridor, climb as many squares as the whole corridor, then go right by half a corridor.",
+            "conceptTitle": "A function that answers",
+            "conceptText": "result = helper(x) gives x to the function and keeps its answer. The function works on a copy: your own x doesn't change. return x gives the answer and ends the function.",
+            "example": [
+              {
+                "t": "function helper(x):",
+                "d": 0
+              },
+              {
+                "t": "x = x // 2",
+                "d": 1
+              },
+              {
+                "t": "return x",
+                "d": 1
+              },
+              {
+                "t": "result = helper(x)",
+                "d": 0
+              }
+            ],
+            "learned": "Your function calculates and returns an answer. Programmers write thousands like this one.",
+            "hints": [
+              "Start with the function: it halves x, then returns x.",
+              "Measure the corridor, then result = helper(x). You now have the full length in x and the half in result.",
+              "After the measurement: result = helper(x), forward(result), left(), forward(x), right(), forward(result)."
+            ],
+            "checks": [
+              "Create the helper(x) function",
+              "Make it return its answer",
+              "Keep the answer in result",
+              "Reach the exit"
+            ],
+            "sector": "Zenith Observatory · The halving machine"
+          }
+        }
+      }
+    },
+    {
       "slug": "z-miroir",
       "optimalBlocks": 7,
       "maxBlocks": 9,
@@ -1276,7 +1465,7 @@
         ]
       },
       "content": {
-        "num": "08",
+        "num": "09",
         "color": "#B6F36B",
         "checks": [
           {

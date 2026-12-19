@@ -342,9 +342,32 @@ test('Observatoire Zénith : calculs et comparaisons, en blocs puis en Python', 
     ['Assez long ?', 'x = distance()\nif x < 3:\n    turn_left()\n    x = distance()\nforward(x)'],
     ["L'escalier de la tour", 'x = distance()\nturn_right()\nwhile x > 0:\n    forward(1)\n    turn_left()\n    forward(1)\n    turn_right()\n    x = x - 1\nforward(2)'],
     ['Le total', 'result = 0\nfor i in range(3):\n    x = distance()\n    forward(x)\n    result = result + x\n    turn_left()\nforward(result)\nturn_left()\nforward(1)'],
+    ['La machine à moitiés', 'def helper(x):\n    x = x // 2\n    return x\nx = distance()\nresult = helper(x)\nforward(result)\nturn_left()\nforward(x)\nturn_right()\nforward(result)'],
     ['Le grand miroir', 'while not arrived():\n    x = distance()\n    if x > 1:\n        x = x - 1\n        forward(x)\n        turn_left()\n    else:\n        turn_right()'],
   ])
   await p.see('.win-badge', t('badges.zenith.name'))
+})
+
+test('Lune Écho : une fonction avec un paramètre, en blocs puis en Python', async () => {
+  const p = await guest()
+  await p.see('.home-play')
+  finish('tutorial', 'world1', 'world2')
+  sql("INSERT INTO level_progress (user_id, level_id, stars, best_block_count, best_program, completions, first_completed_at, updated_at) SELECT (SELECT MAX(id) FROM user), id, 1, 9, '[]', 1, NOW(), NOW() FROM level WHERE track = 'echo' AND position < 6")
+  await p.open('/#play/e-marches')
+  await ready(p)
+  const block = (k) => p.click(`.palette [data-block="${k}"], .m-palette [data-block="${k}"]`)
+  for (const k of ['funcx', 'movex', 'left', 'move', 'right']) await block(k)
+  // Les appels vont après la fonction, au premier niveau
+  await p.click('.slot[data-slot="end"]')
+  for (const n of [3, 1, 2]) {
+    await block('callx')
+    for (let i = 1; i < n; i++) await p.click('.prog .row-block:nth-last-child(2) .stepper-btn:last-child')
+  }
+  await run(p)
+  await p.click('.win-actions .btn-next')
+  await winInPython(p, [['Les puits profonds', 'def helper(x):\n    turn_left()\n    forward(x)\n    turn_left()\n    turn_left()\n    forward(x)\n    turn_left()\n    forward(2)\nhelper(1)\nhelper(3)\nhelper(2)']])
+  await p.click('.win-actions .btn-next')
+  await p.see('.card-intro h1', "Le cœur d'Écho")
 })
 
 test('Nébuleuse Dédale : compter, chercher le meilleur, choisir', async () => {
@@ -361,6 +384,7 @@ test('Nébuleuse Dédale : compter, chercher le meilleur, choisir', async () => 
     ['La spirale', 'x = distance()\nwhile x > 0:\n    forward(x)\n    turn_left()\n    x = x // 2'],
     ['Quatre directions', 'result = 0\nfor i in range(4):\n    turn_left()\n    x = distance()\n    if x > result:\n        result = x\nwhile x < result:\n    turn_left()\n    x = distance()\nforward(x)\njump()'],
     ['Les carrefours', `while not arrived():\n${choose}    jump()`],
+    ['Le message codé', 'def helper(x):\n    x = x // 2\n    return x\nnumbers = read_list()\nfor x in numbers:\n    result = helper(x)\n    turn_left()\n    forward(result)\n    turn_right()\n    forward(x)'],
     ['Le cœur du dédale', `while not arrived():\n${choose}    if ahead() == "trap":\n        jump()`],
   ])
   await p.see('.win-badge', t('badges.dedale.name'))

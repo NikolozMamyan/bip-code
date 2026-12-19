@@ -75,7 +75,7 @@ interface ListProps {
 }
 
 /** Blocs dont le nombre se règle avec − et +. */
-const hasNumber = (b: Block) => ['move', 'wait', 'repeat', 'append', 'item', 'calc', 'setr'].includes(b.k) || WITH_NUMBER.includes(b.c)
+const hasNumber = (b: Block) => ['move', 'wait', 'repeat', 'append', 'item', 'calc', 'setr', 'callx'].includes(b.k) || WITH_NUMBER.includes(b.c)
 
 /** Rails de couleur à gauche : on voit d'un coup d'œil ce qui est dans une boucle ou un si (comme les blocs en C de Scratch). */
 function Rails({ colors }: { colors: string[] }) {
@@ -250,6 +250,7 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
       else if (b.k === 'repeat') { pre = t('code.repeatPre'); mid = stepper(b); post = t('code.repeatPost') }
       else if (b.k === 'list') { pre = t('code.listPre'); mid = listBox(b); post = ']' }
       else if (b.k === 'append') { pre = t('code.appendPre'); mid = stepper(b); post = ')' }
+      else if (b.k === 'callx') { pre = t('code.callxPre'); mid = stepper(b); post = ')' }
       else if (b.k === 'item') { pre = t('code.itemPre'); mid = stepper(b); post = ']' }
       else if (b.k === 'calc') { pre = t('code.calcPre'); mid = calcBox(b) }
       else if (b.k === 'setr') { pre = t('code.setrPre'); mid = stepper(b) }
@@ -302,7 +303,7 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
         out.push(slot(inner, { id: b.id, br }, label))
       }
       if (b.k === 'repeat' || b.k === 'loopwhile' || b.k === 'foreach') branch('body', t('program.slotLoop'))
-      if (b.k === 'func') branch('body', t('program.slotFunc'))
+      if (b.k === 'func' || b.k === 'funcx') branch('body', t('program.slotFunc'))
       if (b.k === 'cond') {
         branch('then', t('program.slotThen'))
         out.push(

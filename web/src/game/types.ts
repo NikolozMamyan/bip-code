@@ -1,6 +1,7 @@
 import type { Msg } from '../i18n/i18n'
 
 export type BlockKind = 'move' | 'left' | 'right' | 'jump' | 'open' | 'setvar' | 'repeat' | 'loopwhile' | 'cond' | 'read' | 'activate' | 'wait' | 'zap' | 'func' | 'call'
+  | 'funcx' | 'callx' | 'ret' | 'getr'
   | 'list' | 'readlist' | 'append' | 'reverse' | 'item' | 'foreach' | 'movex' | 'openx'
   | 'scan' | 'calc' | 'setr' | 'addr' | 'inc' | 'keep' | 'mover'
 export type CondKey = 'sigG' | 'sigR' | 'trapA' | 'clearA' | 'notArr' | 'wallA' | 'laserA' | 'droneA' | 'fitX' | 'gtN' | 'ltN' | 'eqN' | 'gtR' | 'ltR'

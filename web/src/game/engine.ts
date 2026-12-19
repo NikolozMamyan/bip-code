@@ -99,6 +99,14 @@ class SimEnd {
   }
 }
 
+/** « return » : quitte la fonction en cours, d'où qu'il soit écrit dedans. */
+class Returned {
+  value: number
+  constructor(value: number) {
+    this.value = value
+  }
+}
+
 const condMsg = (b: Block) => msg(`code.cond.${b.c ?? 'notArr'}`, { n: b.n ?? 0 })
 const boolMsg = (b: boolean) => msg(b ? 'common.true' : 'common.false')
 
@@ -247,7 +255,37 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
   }
   const run = (list: Program) => list.forEach(exec)
 
-  let helper: Program | null = null
+  let helper: { body: Program; param: boolean } | null = null
+  /** Nombre d'appels de fonction en cours : « return » n'a de sens que dans une fonction. */
+  let calls = 0
+
+  /**
+   * Appelle aide(), avec ou sans valeur pour x. Comme en Python, le x de aide(x) n'existe que pendant l'appel :
+   * celui du programme est rendu intact. Donne la valeur renvoyée, ou null.
+   */
+  function invoke(b: Block, arg: number | null): number | null {
+    if (!helper) { snap(b.id, 'bump', say('whichFunc')); return fail('noFunc') }
+    if (helper.param !== (arg !== null)) { snap(b.id, 'bump', say('whichFunc')); fail(arg === null ? 'needArg' : 'extraArg') }
+    const x: number | undefined = s.vars.x
+    const loops = { ...s.loops }
+    if (arg !== null) s.vars.x = arg
+    snap(b.id, '', arg === null ? say('call') : say('callx', { v: arg }))
+    let value: number | null = null
+    calls++
+    try {
+      run(helper.body)
+    } catch (e) {
+      if (!(e instanceof Returned)) throw e
+      value = e.value
+      s.loops = loops
+    }
+    calls--
+    if (arg !== null) {
+      if (x === undefined) delete s.vars.x
+      else s.vars.x = x
+    }
+    return value
+  }
 
   /** Le bloc a besoin de la liste : elle doit avoir été créée avant, comme en Python. */
   function numbers(id: string): number[] {
@@ -431,15 +469,32 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
       }
       // Comme en Python : définir ne fait rien bouger, et il faut définir avant d'appeler
       case 'func':
-        helper = b.body ?? []
+      case 'funcx':
+        helper = { body: b.body ?? [], param: b.k === 'funcx' }
         snap(b.id, '', say('define'))
         break
       case 'call':
         log.push(msg('code.call'))
-        if (!helper) { snap(b.id, 'bump', say('whichFunc')); fail('noFunc') }
-        snap(b.id, '', say('call'))
-        run(helper!)
+        invoke(b, null)
         break
+      case 'callx':
+        log.push(msg('code.callx', { n: b.n ?? 1 }))
+        invoke(b, b.n ?? 1)
+        break
+      case 'getr': {
+        log.push(msg('code.getr'))
+        const v = invoke(b, needX(b.id))
+        if (v === null) { snap(b.id, 'bump', say('noReturn')); return fail('noReturn') }
+        store(b.id, 'result', v, 'result')
+        break
+      }
+      case 'ret': {
+        log.push(msg('code.ret'))
+        if (!calls) { snap(b.id, 'bump', say('strayReturn')); fail('strayReturn') }
+        const v = needX(b.id)
+        snap(b.id, '', say('return', { v }))
+        throw new Returned(v)
+      }
       case 'cond': {
         const ok = cond(b)
         log.push(msg('sim.log.cond', { code: msg('code.if', { cond: condMsg(b) }), result: boolMsg(ok) }))

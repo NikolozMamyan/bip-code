@@ -102,14 +102,18 @@ function advance(r: RunState, p: Pending | null, stops?: Set<string>): RunState 
 }
 
 /** Échecs pour lesquels Bip a une question dédiée (sinon : question générale). */
-const COACH_FAILS = ['wall', 'doorClosed', 'void', 'pit', 'trap', 'infinite', 'jumpWall', 'noDoor', 'noVar', 'wrongCode', 'missingCrystals', 'notOnExit', 'emptyMsg', 'tooManyMsg', 'laser', 'drone', 'noGear', 'noDrone', 'noFunc', 'noList', 'noX', 'badIndex', 'wrongKey', 'noResult', 'tooBig']
+const COACH_FAILS = ['wall', 'doorClosed', 'void', 'pit', 'trap', 'infinite', 'jumpWall', 'noDoor', 'noVar', 'wrongCode', 'missingCrystals', 'notOnExit', 'emptyMsg', 'tooManyMsg', 'laser', 'drone', 'noGear', 'noDrone', 'noFunc', 'noList', 'noX', 'badIndex', 'wrongKey', 'noResult', 'tooBig', 'needArg', 'extraArg', 'noReturn', 'strayReturn']
+/** Mondes où Bip a ses propres réactions (le tutoriel garde les phrases générales). */
+const WORLD_OPENERS: TrackId[] = ['world1', 'world2', 'echo', 'cargo', 'zenith', 'dedale']
 const pick = (n: number) => Math.floor(Math.random() * n)
 
 /** Ce que Bip dit après un échec : il pose une question pour faire réfléchir, sans donner la solution. */
-function coachAfterFail(r: RunState, fails: number, hintsLeft: boolean): Msg {
+function coachAfterFail(r: RunState, fails: number, hintsLeft: boolean, world: TrackId | null): Msg {
   const reason = r.outcome === 'partial' ? 'partial' : r.msg?.key.split('.').pop() ?? ''
   const q = msg(`coach.fail.${COACH_FAILS.includes(reason) || reason === 'partial' ? reason : 'other'}`)
-  const text = msg('coach.pair', { a: msg(`coach.opener.${pick(4)}`), b: q })
+  // Une fois sur trois environ, Bip commente avec les mots du monde où il se trouve
+  const i = pick(world && WORLD_OPENERS.includes(world) ? 6 : 4)
+  const text = msg('coach.pair', { a: msg(i < 4 ? `coach.opener.${i}` : `coach.world.${world}.${i - 4}`), b: q })
   return fails >= 3 && hintsLeft ? msg('coach.pair', { a: text, b: msg('coach.offerHint', { n: fails }) }) : text
 }
 
@@ -260,7 +264,7 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
     const fails = (failsRef.current[slug] = (failsRef.current[slug] ?? 0) + 1)
     logEvent('program_failed', { mode, ref: slug, detail: run.outcome === 'partial' ? 'partial' : (run.msg?.key.split('.').pop() ?? 'other').slice(0, 40), value: fails })
     session?.onFail?.()
-    setCoach(coachAfterFail(run, fails, hintsLeft))
+    setCoach(coachAfterFail(run, fails, hintsLeft, puzzle ? null : track))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- une réplique par échec
   }, [run.outcome])
 
@@ -395,7 +399,7 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
       editProg((d, t) => {
         const b = newBlock(k, def?.conds[0])
         listFor(d, t).push(b)
-        if (k === 'repeat' || k === 'loopwhile' || k === 'func' || k === 'foreach') return { id: b.id, br: 'body' }
+        if (k === 'repeat' || k === 'loopwhile' || k === 'func' || k === 'funcx' || k === 'foreach') return { id: b.id, br: 'body' }
         if (k === 'cond') return { id: b.id, br: 'then' }
       })
     },

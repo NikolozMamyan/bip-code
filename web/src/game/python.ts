@@ -42,6 +42,10 @@ function line(b: Block): string {
     case 'zap': return 'zap()'
     case 'func': return 'def helper():'
     case 'call': return 'helper()'
+    case 'funcx': return 'def helper(x):'
+    case 'callx': return `helper(${b.n ?? 1})`
+    case 'ret': return 'return x'
+    case 'getr': return 'result = helper(x)'
     case 'list': return `numbers = [${(b.l ?? []).join(', ')}]`
     case 'readlist': return 'numbers = read_list()'
     case 'append': return `numbers.append(${b.n ?? 1})`
@@ -72,7 +76,7 @@ export function toPython(prog: Program): PyLine[] {
         if (l?.length) walk(l, depth + 1)
         else out.push({ text: 'pass', id: null, depth: depth + 1 })
       }
-      if (b.k === 'repeat' || b.k === 'loopwhile' || b.k === 'func' || b.k === 'foreach') body(b.body)
+      if (b.k === 'repeat' || b.k === 'loopwhile' || b.k === 'func' || b.k === 'funcx' || b.k === 'foreach') body(b.body)
       if (b.k === 'cond') {
         body(b.then)
         out.push({ text: 'else:', id: null, depth })
@@ -86,7 +90,7 @@ export function toPython(prog: Program): PyLine[] {
 
 /** Coloration simple : mots-clés, fonctions, nombres, textes. */
 export function tokens(text: string): { t: string; c: string }[] {
-  const re = /("[^"]*")|(\b\d+\b)|\b(def|for|in|range|if|else|while|not|pass)\b|([a-z_]+)(?=\()|([^"\d]+?(?=\b(?:def|for|in|range|if|else|while|not|pass)\b|"|\b\d|[a-z_]+\()|[^"\d]+$)/g
+  const re = /("[^"]*")|(\b\d+\b)|\b(def|for|in|range|if|else|while|not|pass|return)\b|([a-z_]+)(?=\()|([^"\d]+?(?=\b(?:def|for|in|range|if|else|while|not|pass|return)\b|"|\b\d|[a-z_]+\()|[^"\d]+$)/g
   const out: { t: string; c: string }[] = []
   // Rien ne doit se perdre (guillemet pas encore fermé…) : l'éditeur superpose ce texte à la zone de saisie
   let at = 0

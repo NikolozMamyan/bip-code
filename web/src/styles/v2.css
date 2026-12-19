@@ -436,9 +436,10 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .scene .stage-tags { max-width: calc(100% - 170px); }
 .scene .stage-tags .pill { flex-shrink: 0; }
 .scene .stage-tags .pill-sector { display: block; flex: 0 1 auto; min-width: 0; }
-:is(.demo-calc, .demo-setr, .demo-addr, .demo-inc, .demo-keep) .d-box-val { padding: 0 6px; animation: d-val 3.6s ease-in-out infinite; }
-.demo-mover .d-bip { animation: d-move 3.6s ease-in-out infinite; }
-:is(.demo-scan, .demo-c-gtN, .demo-c-ltN, .demo-c-eqN, .demo-c-gtR, .demo-c-ltR) .d-bubble { animation: d-bubble 3.6s ease-in-out infinite; }
+:is(.demo-getr, .demo-calc, .demo-setr, .demo-addr, .demo-inc, .demo-keep) .d-box-val { padding: 0 6px; animation: d-val 3.6s ease-in-out infinite; }
+.demo-callx .d-box-val { opacity: 1; }
+:is(.demo-callx, .demo-mover) .d-bip { animation: d-move 3.6s ease-in-out infinite; }
+:is(.demo-funcx, .demo-ret, .demo-scan, .demo-c-gtN, .demo-c-ltN, .demo-c-eqN, .demo-c-gtR, .demo-c-ltR) .d-bubble { animation: d-bubble 3.6s ease-in-out infinite; }
 
 .m-map { --c: #B9A6FF; }
 .m-review { --c: #3FD9C0; }

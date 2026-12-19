@@ -6,7 +6,7 @@ import { tokens, toPython } from '../src/game/python'
 import type { BlockKind, CondKey, Program } from '../src/game/types'
 
 const ALL = {
-  palette: ['move', 'left', 'right', 'jump', 'open', 'setvar', 'repeat', 'loopwhile', 'cond', 'read', 'activate', 'wait', 'zap', 'func', 'call', 'list', 'readlist', 'append', 'reverse', 'item', 'foreach', 'movex', 'openx', 'scan', 'calc', 'setr', 'addr', 'inc', 'keep', 'mover'] as BlockKind[],
+  palette: ['move', 'left', 'right', 'jump', 'open', 'setvar', 'repeat', 'loopwhile', 'cond', 'read', 'activate', 'wait', 'zap', 'func', 'call', 'list', 'readlist', 'append', 'reverse', 'item', 'foreach', 'movex', 'openx', 'scan', 'calc', 'setr', 'addr', 'inc', 'keep', 'mover', 'funcx', 'callx', 'ret', 'getr'] as BlockKind[],
   conds: ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA', 'fitX', 'gtN', 'ltN', 'eqN', 'gtR', 'ltR'] as CondKey[],
 }
 const text = (p: Program) => toPython(p).map((l) => '    '.repeat(l.depth) + l.text).join('\n')
@@ -41,6 +41,7 @@ test('écritures tolérées', () => {
   same('numbers=[]\nnumbers . append( 4 )\nx = numbers [0]', 'numbers = []\nnumbers.append(4)\nx = numbers[0]')
   same('x=distance( )\nx -= 1\nx//=2\nresult += x\nresult = x+result\nresult+=1', 'x = distance()\nx = x - 1\nx = x // 2\nresult = result + x\nresult = result + x\nresult = result + 1')
   same('while (x>0):\n  if x==result :\n    jump()'.replace('x==result', 'x<result'), 'while x > 0:\n    if x < result:\n        jump()\n    else:\n        pass')
+  same('def helper( x ) :\n  x//=2\n  return   x\nhelper( 3 )\nresult=helper( x )', 'def helper(x):\n    x = x // 2\n    return x\nhelper(3)\nresult = helper(x)')
   same('for pas in range(2):\n\tforward()', 'for i in range(2):\n    forward(1)')
 })
 
@@ -71,6 +72,12 @@ test('erreurs expliquées à la bonne ligne', () => {
   fails('if x > 12:\n    jump()', 'range', 1)
   fails('while ahead() == "empty":\n    jump()', 'condition', 1)
   fails('result = result * 2', 'resultShape', 1)
+  fails('def helper(y):\n    jump()', 'defShape', 1)
+  fails('return', 'returnShape', 1)
+  fails('return x + 1', 'returnShape', 1)
+  fails('helper(x)', 'number', 1)
+  fails('helper(12)', 'range', 1)
+  fails('result = helper(3)', 'resultShape', 1)
   fails('numbers.reverse(1)', 'noArg', 1)
   fails('numbers.push(3)', 'unknown', 1)
 })
@@ -84,6 +91,14 @@ test('aucun autre Python ne passe', () => {
   // Hors des missions sur les listes, x n'existe pas
   const x = parsePython('forward(x)', { palette: ['move'], conds: [] })
   assert.ok(!x.ok && x.error.msg.key === 'py.number')
+  // aide() et aide(x) : seule la forme proposée par la mission est acceptée
+  const param = { palette: ['funcx', 'callx', 'movex'] as BlockKind[], conds: [] }
+  for (const [s, key] of [['def helper():\n    forward(x)', 'defShape'], ['helper()', 'argMissing']]) {
+    const r3 = parsePython(s, param)
+    assert.ok(!r3.ok && r3.error.msg.key === `py.${key}`, s)
+  }
+  const plain = parsePython('helper(3)', { palette: ['func', 'call'], conds: [] })
+  assert.ok(!plain.ok && plain.error.msg.key === 'py.noArg')
   // Une comparaison n'est acceptée que si la mission la propose
   for (const s of ['if x > 3:\n    jump()', 'while x > 3:\n    jump()']) {
     const r2 = parsePython(s, { palette: ['cond', 'loopwhile', 'jump'], conds: ['trapA'] })
@@ -92,5 +107,5 @@ test('aucun autre Python ne passe', () => {
 })
 
 test('la coloration ne perd aucun caractère', () => {
-  for (const s of ['if signal == "gre', 'forward(3', '  Avancer!! é 12a', 'code = 42  # ok', '"', '']) assert.equal(tokens(s).map((t) => t.t).join(''), s)
+  for (const s of ['if signal == "gre', 'forward(3', '  Avancer!! é 12a', 'return x', 'result = helper(x)', 'code = 42  # ok', '"', '']) assert.equal(tokens(s).map((t) => t.t).join(''), s)
 })

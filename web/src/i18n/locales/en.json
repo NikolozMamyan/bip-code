@@ -258,6 +258,22 @@
       "label": "helper()",
       "desc": "Call the function"
     },
+    "funcx": {
+      "label": "function helper(x)",
+      "desc": "Function with x"
+    },
+    "callx": {
+      "label": "helper(n)",
+      "desc": "Call with n"
+    },
+    "ret": {
+      "label": "return x",
+      "desc": "Give the answer"
+    },
+    "getr": {
+      "label": "result = helper(x)",
+      "desc": "Keep the answer"
+    },
     "list": {
       "label": "numbers = [ ]",
       "desc": "Store several numbers"
@@ -359,6 +375,11 @@
     "zap": "zap()",
     "func": "function helper:",
     "call": "helper()",
+    "funcx": "function helper(x):",
+    "callx": "helper({n})",
+    "callxPre": "helper(",
+    "ret": "return x",
+    "getr": "result = helper(x)",
     "listName": "numbers",
     "list": "numbers = [{l}]",
     "listPre": "numbers = [",
@@ -423,6 +444,10 @@
       "define": "Recipe noted, I will do it when you call",
       "call": "Following the helper() recipe",
       "whichFunc": "helper()? Which recipe?",
+      "callx": "Following the helper() recipe with x = {v}",
+      "return": "My answer: {v}",
+      "noReturn": "And the answer?",
+      "strayReturn": "Return… to whom?",
       "storeList": "I store [{l}] in the list",
       "readList": "Message received: [{l}]",
       "append": "I add {v} at the end",
@@ -456,8 +481,12 @@
       "noGear": "There's no gear right in front of Bip.",
       "noDrone": "Zap into thin air: no drone in sight in front of Bip.",
       "noFunc": "Bip does not know helper() yet. Put the function before the first call.",
+      "needArg": "Your function expects a number: call it with helper(3), for example.",
+      "extraArg": "Your function doesn't expect a number. Create the helper(x) function instead.",
+      "noReturn": "The function ended without giving an answer. Add return x at the end.",
+      "strayReturn": "return x goes inside the function, not in the program.",
       "noList": "Error: the numbers list doesn't exist yet. Create it or read it before using it.",
-      "noX": "Error: x doesn't exist yet. The “for x in numbers” loop or x = numbers[…] gives it a value.",
+      "noX": "Error: x doesn't exist here. It gets its value with x = …, in a “for x in numbers” loop or in the helper(x) function.",
       "badIndex": "Slot {i} doesn't exist: the list has {count} number(s), counted from 0 to {last}.",
       "wrongKey": "Key {value} doesn't open this door. Test each key with an if before opening.",
       "noResult": "Error: result doesn't exist yet. Give it a start value (result = 0) before using it.",
@@ -682,7 +711,7 @@
     },
     "echo": {
       "name": "Echo voice",
-      "desc": "Finish the 6 Echo Moon missions."
+      "desc": "Finish the 8 Echo Moon missions."
     },
     "lists": {
       "name": "Lists",
@@ -705,7 +734,7 @@
     },
     "zenith": {
       "name": "Astronomer",
-      "desc": "Finish the 8 missions of the Zenith Observatory."
+      "desc": "Finish the 9 missions of the Zenith Observatory."
     },
     "best": {
       "name": "Finding the best",
@@ -719,7 +748,7 @@
     },
     "dedale": {
       "name": "Labyrinth master",
-      "desc": "Finish the 7 missions of the Labyrinth Nebula."
+      "desc": "Finish the 8 missions of the Labyrinth Nebula."
     },
     "graduate": {
       "name": "The whole adventure",
@@ -843,6 +872,22 @@
     "call": {
       "text": "The name of the recipe is enough: Bip does everything it contains. Define it before you call it.",
       "code": "helper()\nhelper()"
+    },
+    "funcx": {
+      "text": "A recipe with a gap: x. The number given in the call goes into it. After the call, that x disappears.",
+      "code": "function helper(x):\n    forward(x)\n    left()"
+    },
+    "callx": {
+      "text": "Calls the recipe and gives it a number. A single function, as many lengths as you like!",
+      "code": "helper(3)\nhelper(1)"
+    },
+    "ret": {
+      "text": "Gives the function's answer and ends it: blocks written after it don't run.",
+      "code": "function helper(x):\n    x = x // 2\n    return x"
+    },
+    "getr": {
+      "text": "Gives x to the function and stores its answer in result. Your own x doesn't change.",
+      "code": "result = helper(x)\nforward(result)"
     },
     "list": {
       "text": "A list is a row of boxes under a single name. You store several numbers in it, in order.",
@@ -980,6 +1025,32 @@
       "2": "Bip.exe is thinking…",
       "3": "Running diagnostics… OK."
     },
+    "world": {
+      "world1": {
+        "0": "The Station keeps track of every step. Reading the logbook again…",
+        "1": "Don't panic, captain: the Station has seen worse."
+      },
+      "world2": {
+        "0": "It's hot in the Foundry! Letting my circuits cool down…",
+        "1": "One part to forge again, and off we go."
+      },
+      "echo": {
+        "0": "Listen… the echo repeats exactly what I did.",
+        "1": "The Echo Moon heard the same mistake I did."
+      },
+      "cargo": {
+        "0": "Checking the hold: one good idea is missing, let's find it.",
+        "1": "Counting the crates again, one by one…"
+      },
+      "zenith": {
+        "0": "Pointing the telescope at your program…",
+        "1": "Measured again: something doesn't add up."
+      },
+      "dedale": {
+        "0": "In the nebula, getting lost is part of the journey.",
+        "1": "Noting this path on my map: not that way."
+      }
+    },
     "fail": {
       "wall": "Right before the wall, which way was I facing? And how many squares were there really?",
       "doorClosed": "That door looked very closed… At what point in your program do I deal with it?",
@@ -1002,6 +1073,10 @@
       "noGear": "I reached out… but nothing was there. Where exactly is the gear?",
       "noDrone": "My bolt doesn't go very far. Was the drone really in range?",
       "noFunc": "You call helper()… but when did you teach me that recipe?",
+      "needArg": "My recipe has a gap: x. Which number should I put in it?",
+      "extraArg": "You give me a number… but where does my recipe use it?",
+      "noReturn": "I worked it all out in my head… Which block gives you my answer?",
+      "strayReturn": "I'd love to answer… but who asked me a question?",
       "noList": "You're talking about a list, but nobody gave it to me. When do I receive it?",
       "noX": "x is empty in my memory… Which block was supposed to fill it?",
       "badIndex": "I looked everywhere for that slot. What number is the first one again?",
@@ -1338,13 +1413,15 @@
     "unknown": "I do not understand “{code}”.",
     "indent": "This line is not lined up properly: 4 spaces per level.",
     "tooLong": "This program is too long.",
-    "defShape": "Here the function is written: def helper():",
+    "defShape": "Here the function is written: {code}",
     "forEachShape": "To go through the list: for x in numbers:",
     "listShape": "A list is written between brackets: numbers = [2, 3, 1]",
     "listLong": "The list holds at most {max} numbers.",
     "itemShape": "x takes a slot of the list: x = numbers[0]",
     "calcShape": "Here, x is measured or calculated: x = distance() or x = x - 1",
-    "resultShape": "result is written: result = 0, result = x, result = result + x or result = result + 1"
+    "resultShape": "result is written: result = 0, result = x, result = result + x, result = result + 1 or result = helper(x)",
+    "returnShape": "Here the function always returns x: return x",
+    "argMissing": "This function expects a number in the parentheses: helper(3)"
   },
   "arena": {
     "short": "Arena",

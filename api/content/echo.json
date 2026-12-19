@@ -753,6 +753,274 @@
       }
     },
     {
+      "slug": "e-marches",
+      "optimalBlocks": 8,
+      "maxBlocks": 9,
+      "definition": {
+        "map": [
+          "      E",
+          "    ...",
+          "   ..  ",
+          "....   "
+        ],
+        "start": [
+          0,
+          3
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "funcx",
+          "callx",
+          "movex"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ]
+      },
+      "content": {
+        "num": "06",
+        "color": "#5FD3FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "funcx"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "callx"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "movex"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Le paramètre",
+            "name": "Les marches inégales",
+            "intro": "Encore un escalier ! Mais cette fois, les marches n'ont pas la même longueur. Une seule recette peut-elle suffire ?",
+            "mission": "Monte l'escalier avec une seule fonction. La longueur de la marche change : c'est toi qui la donnes à chaque appel.",
+            "conceptTitle": "Une recette qui attend un nombre",
+            "conceptText": "aide(x) est une fonction à trou. Quand tu écris aide(3), Bip range 3 dans x, puis suit la recette. x s'appelle un paramètre.",
+            "example": [
+              {
+                "t": "fonction aide(x) :",
+                "d": 0
+              },
+              {
+                "t": "avancer(x)",
+                "d": 1
+              },
+              {
+                "t": "aide(3)",
+                "d": 0
+              },
+              {
+                "t": "aide(1)",
+                "d": 0
+              }
+            ],
+            "learned": "Une seule fonction, des marches de toutes les tailles : c'est le paramètre qui change.",
+            "hints": [
+              "Toutes les marches se ressemblent : avancer, monter d'une case, regarder à droite. Seule la longueur change.",
+              "Dans aide(x) : avancer(x), gauche(), avancer(1), droite().",
+              "Les marches mesurent 3, 1 puis 2 cases : aide(3), aide(1), aide(2)."
+            ],
+            "checks": [
+              "Crée la fonction aide(x)",
+              "Appelle-la avec un nombre",
+              "Sers-toi de x dans la fonction",
+              "Rejoins la sortie"
+            ],
+            "sector": "Lune Écho · Les marches inégales"
+          },
+          "en": {
+            "concept": "The parameter",
+            "name": "The uneven steps",
+            "intro": "Another staircase! But this time the steps don't have the same length. Can a single recipe be enough?",
+            "mission": "Climb the stairs with a single function. The length of the step changes: you give it in each call.",
+            "conceptTitle": "A recipe that waits for a number",
+            "conceptText": "helper(x) is a function with a gap. When you write helper(3), Bip puts 3 in x, then follows the recipe. x is called a parameter.",
+            "example": [
+              {
+                "t": "function helper(x):",
+                "d": 0
+              },
+              {
+                "t": "forward(x)",
+                "d": 1
+              },
+              {
+                "t": "helper(3)",
+                "d": 0
+              },
+              {
+                "t": "helper(1)",
+                "d": 0
+              }
+            ],
+            "learned": "One function, steps of every size: the parameter is what changes.",
+            "hints": [
+              "All the steps look alike: go forward, climb one square, face right. Only the length changes.",
+              "In helper(x): forward(x), left(), forward(1), right().",
+              "The steps are 3, 1 and 2 squares long: helper(3), helper(1), helper(2)."
+            ],
+            "checks": [
+              "Create the helper(x) function",
+              "Call it with a number",
+              "Use x in the function",
+              "Reach the exit"
+            ],
+            "sector": "Echo Moon · The uneven steps"
+          }
+        }
+      }
+    },
+    {
+      "slug": "e-profondeurs",
+      "optimalBlocks": 11,
+      "maxBlocks": 13,
+      "definition": {
+        "map": [
+          "  c    ",
+          "  . c  ",
+          "c . .  ",
+          "......E"
+        ],
+        "start": [
+          0,
+          3
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "funcx",
+          "callx",
+          "movex"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ]
+      },
+      "content": {
+        "num": "07",
+        "color": "#FFD25E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "funcx"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "callx"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Réutiliser x",
+            "name": "Les puits profonds",
+            "intro": "Les trois puits sont de retour, mais ils ont bougé : aucun n'a la même profondeur !",
+            "mission": "Va chercher les trois cristaux avec une seule fonction. Donne-lui la profondeur du puits.",
+            "conceptTitle": "x sert autant de fois que tu veux",
+            "conceptText": "Dans la fonction, x garde sa valeur pendant tout l'appel : avancer(x) pour y aller, avancer(x) pour revenir. À l'appel suivant, x reçoit un autre nombre.",
+            "example": [
+              {
+                "t": "fonction aide(x) :",
+                "d": 0
+              },
+              {
+                "t": "avancer(x)",
+                "d": 1
+              },
+              {
+                "t": "# demi-tour",
+                "d": 1
+              },
+              {
+                "t": "avancer(x)",
+                "d": 1
+              }
+            ],
+            "learned": "Tu donnes le nombre une fois, et la fonction s'en sert à l'aller comme au retour.",
+            "hints": [
+              "Un puits : tourner, descendre de x, demi-tour, revenir de x, regarder à droite.",
+              "Les puits sont tous à 2 cases l'un de l'autre : avancer(2) peut aussi entrer dans la fonction.",
+              "Dans aide(x) : gauche(), avancer(x), gauche(), gauche(), avancer(x), gauche(), avancer(2). Puis aide(1), aide(3), aide(2)."
+            ],
+            "checks": [
+              "Crée la fonction aide(x)",
+              "Appelle-la avec un nombre",
+              "Ramasse les cristaux et sors"
+            ],
+            "sector": "Lune Écho · Les puits profonds"
+          },
+          "en": {
+            "concept": "Reusing x",
+            "name": "The deep wells",
+            "intro": "The three wells are back, but they have moved: no two have the same depth!",
+            "mission": "Fetch the three crystals with a single function. Give it the depth of the well.",
+            "conceptTitle": "Use x as often as you like",
+            "conceptText": "In the function, x keeps its value for the whole call: forward(x) to get there, forward(x) to come back. On the next call, x gets another number.",
+            "example": [
+              {
+                "t": "function helper(x):",
+                "d": 0
+              },
+              {
+                "t": "forward(x)",
+                "d": 1
+              },
+              {
+                "t": "# turn around",
+                "d": 1
+              },
+              {
+                "t": "forward(x)",
+                "d": 1
+              }
+            ],
+            "learned": "You give the number once, and the function uses it on the way there and on the way back.",
+            "hints": [
+              "A well: turn, go x forward, turn around, come back x, face right.",
+              "The wells are all 2 squares apart: forward(2) can go in the function too.",
+              "In helper(x): left(), forward(x), left(), left(), forward(x), left(), forward(2). Then helper(1), helper(3), helper(2)."
+            ],
+            "checks": [
+              "Create the helper(x) function",
+              "Call it with a number",
+              "Grab the crystals and get out"
+            ],
+            "sector": "Echo Moon · The deep wells"
+          }
+        }
+      }
+    },
+    {
       "slug": "e-coeur",
       "optimalBlocks": 12,
       "maxBlocks": 13,
@@ -845,7 +1113,7 @@
         ]
       },
       "content": {
-        "num": "06",
+        "num": "08",
         "color": "#B6F36B",
         "checks": [
           {

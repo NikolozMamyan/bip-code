@@ -17,9 +17,9 @@ interface Rules { palette: BlockKind[]; conds: CondKey[] }
 const CALLS: Record<string, BlockKind> = {
   turn_left: 'left', turn_right: 'right', jump: 'jump', open_door: 'open', activate: 'activate', zap: 'zap', helper: 'call', forward: 'move', wait: 'wait',
 }
-const WORDS = [...Object.keys(CALLS), 'read_terminal', 'code', 'numbers', 'read_list', 'fits_door', 'distance', 'result', 'def', 'for', 'while', 'if', 'else', 'elif', 'pass']
+const WORDS = [...Object.keys(CALLS), 'read_terminal', 'code', 'numbers', 'read_list', 'fits_door', 'distance', 'result', 'def', 'for', 'while', 'if', 'else', 'elif', 'pass', 'return']
 const X_BLOCKS: BlockKind[] = ['scan', 'calc']
-const R_BLOCKS: BlockKind[] = ['setr', 'keep', 'addr', 'inc']
+const R_BLOCKS: BlockKind[] = ['setr', 'keep', 'addr', 'inc', 'getr']
 const MAX_LINES = 200
 const MAX_LIST = 8
 
@@ -126,8 +126,10 @@ export function parsePython(source: string, rules: Rules): PyResult {
     if (head && !s.endsWith(':')) throw new Stop(line.n, 'colon')
     if (/^(else|elif)\b/.test(s)) throw new Stop(line.n, 'lonelyElse')
     if (head === 'def') {
-      if (!/^def\s+helper\s*\(\s*\)\s*:$/.test(s)) throw new Stop(line.n, 'defShape')
-      const node = make(line, 'func')
+      const param = /^def\s+helper\s*\(\s*(x?)\s*\)\s*:$/.exec(s)?.[1]
+      const k = param ? 'funcx' : 'func'
+      if (param === undefined || !rules.palette.includes(k)) throw new Stop(line.n, 'defShape', { code: rules.palette.includes('funcx') ? 'def helper(x):' : 'def helper():' })
+      const node = make(line, k)
       node.body = body(line)
       return node
     }
@@ -155,6 +157,10 @@ export function parsePython(source: string, rules: Rules): PyResult {
       node.other = elseBranch(line)
       return node
     }
+    if (/^return\b/.test(s)) {
+      if (!/^return\s+x$/.test(s)) throw new Stop(line.n, 'returnShape')
+      return make(line, 'ret')
+    }
     const set = /^([A-Za-z_]\w*)\s*=(?!=)\s*(.*)$/.exec(s)
     if (set?.[1] === 'numbers') {
       if (/^read_list\s*\(\s*\)$/.test(set[2])) return make(line, 'readlist')
@@ -176,6 +182,7 @@ export function parsePython(source: string, rules: Rules): PyResult {
     }
     if (name === 'result' && R_BLOCKS.some((k) => rules.palette.includes(k))) {
       if (value === 'x') return make(line, 'keep')
+      if (value === 'helper(x)') return make(line, 'getr')
       if (value === 'result+x' || value === 'x+result') return make(line, 'addr')
       if (value === 'result+1') return make(line, 'inc')
       if (!/^\d+$/.test(value)) throw new Stop(line.n, 'resultShape')
@@ -205,6 +212,10 @@ export function parsePython(source: string, rules: Rules): PyResult {
       if (arg.trim() === 'x' && k === 'move' && rules.palette.includes('movex')) return make(line, 'movex')
       if (arg.trim() === 'x' && k === 'open' && rules.palette.includes('openx')) return make(line, 'openx')
       if (arg.trim() === 'result' && k === 'move' && rules.palette.includes('mover')) return make(line, 'mover')
+      if (k === 'call' && (arg.trim() || !rules.palette.includes('call')) && rules.palette.includes('callx')) {
+        if (!arg.trim()) throw new Stop(line.n, 'argMissing')
+        return make(line, 'callx', { n: int(line, arg, 1, 9) })
+      }
       if (k === 'move' || k === 'wait') return make(line, k, { n: arg.trim() ? int(line, arg, 1, 9) : 1 })
       if (k) {
         if (arg.trim() && !(k === 'open' && arg.trim() === 'code')) throw new Stop(line.n, 'noArg', { name })

@@ -39,8 +39,11 @@ final class Simulator
     private array $zapped;
     private array $turrets;
     private array $drones;
-    /** Contenu de la fonction aide(), une fois définie. */
+    /** Contenu de la fonction aide(), une fois définie, et si elle attend une valeur : aide(x). */
     private ?array $helper;
+    private bool $param;
+    /** Nombre d'appels de fonction en cours : « return » n'a de sens que dans une fonction. */
+    private int $calls;
     /** La liste « numbers ». Un objet, pas un tableau : une boucle en cours voit les ajouts, comme en Python. */
     private ?\ArrayObject $list;
     private array $message;
@@ -82,6 +85,8 @@ final class Simulator
         $this->turrets = $definition['turrets'] ?? [];
         $this->drones = $definition['drones'] ?? [];
         $this->helper = null;
+        $this->param = false;
+        $this->calls = 0;
         $this->list = null;
         $this->message = $world['list'] ?? $definition['list'] ?? [];
 
@@ -392,6 +397,40 @@ final class Simulator
         }
     }
 
+    /**
+     * Appelle aide(), avec ou sans valeur pour x. Comme en Python, le x de aide(x) n'existe que pendant l'appel :
+     * celui du programme est rendu intact. Donne la valeur renvoyée, ou null.
+     */
+    private function invoke(?int $arg): ?int
+    {
+        if ($this->helper === null) {
+            $this->stop(false, 'noFunc');
+        }
+        if ($this->param !== ($arg !== null)) {
+            $this->stop(false, $arg === null ? 'needArg' : 'extraArg');
+        }
+        $outer = $this->vars['x'] ?? null;
+        if ($arg !== null) {
+            $this->vars['x'] = $arg;
+        }
+        $value = null;
+        ++$this->calls;
+        try {
+            $this->runList($this->helper);
+        } catch (FunctionReturn $return) {
+            $value = $return->value;
+        }
+        --$this->calls;
+        if ($arg !== null) {
+            $this->vars['x'] = $outer;
+            if ($outer === null) {
+                unset($this->vars['x']);
+            }
+        }
+
+        return $value;
+    }
+
     private function forward(int $steps): void
     {
         for ($i = 0; $i < $steps; ++$i) {
@@ -544,14 +583,24 @@ final class Simulator
                 break;
             // Comme en Python : définir ne fait rien bouger, et il faut définir avant d'appeler
             case 'func':
+            case 'funcx':
                 $this->helper = $b['body'];
+                $this->param = $b['k'] === 'funcx';
                 break;
             case 'call':
-                if ($this->helper === null) {
-                    $this->stop(false, 'noFunc');
-                }
-                $this->runList($this->helper);
+                $this->invoke(null);
                 break;
+            case 'callx':
+                $this->invoke($b['n']);
+                break;
+            case 'getr':
+                $this->store('result', $this->invoke($this->value()) ?? $this->stop(false, 'noReturn'));
+                break;
+            case 'ret':
+                if ($this->calls === 0) {
+                    $this->stop(false, 'strayReturn');
+                }
+                throw new FunctionReturn($this->value());
             case 'cond':
                 $this->runList($this->cond($b) ? $b['then'] : $b['other']);
                 break;

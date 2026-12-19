@@ -1157,6 +1157,192 @@
       }
     },
     {
+      "slug": "a-traduire",
+      "optimalBlocks": 10,
+      "maxBlocks": 12,
+      "definition": {
+        "map": [
+          "      ...E",
+          " ......   ",
+          " .        ",
+          "T.        "
+        ],
+        "start": [
+          1,
+          3
+        ],
+        "palette": [
+          "left",
+          "right",
+          "readlist",
+          "foreach",
+          "calc",
+          "movex",
+          "funcx",
+          "ret",
+          "getr",
+          "mover"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "map": [
+              "      ...E",
+              " ......   ",
+              " .        ",
+              "T.        "
+            ],
+            "start": [
+              1,
+              3
+            ],
+            "dir": 0,
+            "list": [
+              4,
+              1,
+              3
+            ]
+          },
+          {
+            "map": [
+              "   .....E",
+              "   .     ",
+              " ...     ",
+              "T.       "
+            ],
+            "start": [
+              1,
+              3
+            ],
+            "dir": 0,
+            "list": [
+              2,
+              5
+            ]
+          },
+          {
+            "map": [
+              "       ..E",
+              "    ....  ",
+              " ....     ",
+              "T.        "
+            ],
+            "start": [
+              1,
+              3
+            ],
+            "dir": 0,
+            "list": [
+              3,
+              3,
+              2
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "07",
+        "color": "#FFD25E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "funcx"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "ret"
+            }
+          },
+          {
+            "rule": {
+              "type": "has",
+              "block": "foreach"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Traduire une liste",
+            "name": "Le message codé",
+            "intro": "Le message ne donne que les longueurs des couloirs. La hauteur de chaque marche ? Toujours la moitié de la longueur !",
+            "mission": "Pour chaque nombre du message, monte de la moitié, puis avance du nombre entier.",
+            "conceptTitle": "Une fonction pour chaque nombre",
+            "conceptText": "Dans la boucle, resultat = aide(x) traduit chaque nombre à son tour. Le x de la boucle reste entier : tu peux te servir des deux.",
+            "example": [
+              {
+                "t": "pour x dans nombres :",
+                "d": 0
+              },
+              {
+                "t": "resultat = aide(x)",
+                "d": 1
+              },
+              {
+                "t": "# monte, puis avance",
+                "d": 1
+              }
+            ],
+            "learned": "Appliquer une fonction à chaque nombre d'une liste : les vrais programmes le font sans arrêt.",
+            "hints": [
+              "La fonction : couper x en deux, puis renvoyer x. Comme à l'Observatoire.",
+              "Lis le message, puis parcours-le. À chaque tour, demande d'abord la moitié à ta fonction.",
+              "Dans la boucle : resultat = aide(x), gauche(), avancer(resultat), droite(), avancer(x)."
+            ],
+            "checks": [
+              "Crée la fonction aide(x)",
+              "Fais-lui renvoyer sa réponse",
+              "Parcours le message",
+              "Rejoins la sortie à tous les coups"
+            ],
+            "sector": "Nébuleuse Dédale · Le message codé"
+          },
+          "en": {
+            "concept": "Translating a list",
+            "name": "The coded message",
+            "intro": "The message only gives the lengths of the corridors. The height of each step? Always half the length!",
+            "mission": "For each number in the message, climb by half of it, then go forward by the whole number.",
+            "conceptTitle": "One function for every number",
+            "conceptText": "In the loop, result = helper(x) translates each number in turn. The loop's own x stays whole: you can use both.",
+            "example": [
+              {
+                "t": "for x in numbers:",
+                "d": 0
+              },
+              {
+                "t": "result = helper(x)",
+                "d": 1
+              },
+              {
+                "t": "# climb, then go forward",
+                "d": 1
+              }
+            ],
+            "learned": "Applying a function to every number of a list: real programs do it all the time.",
+            "hints": [
+              "The function: halve x, then return x. Just like at the Observatory.",
+              "Read the message, then go through it. On each turn, first ask your function for the half.",
+              "In the loop: result = helper(x), left(), forward(result), right(), forward(x)."
+            ],
+            "checks": [
+              "Create the helper(x) function",
+              "Make it return its answer",
+              "Go through the message",
+              "Reach the exit every time"
+            ],
+            "sector": "Labyrinth Nebula · The coded message"
+          }
+        }
+      }
+    },
+    {
       "slug": "a-coeur",
       "optimalBlocks": 13,
       "maxBlocks": 15,
@@ -1313,7 +1499,7 @@
         ]
       },
       "content": {
-        "num": "07",
+        "num": "08",
         "color": "#B6F36B",
         "checks": [
           {
