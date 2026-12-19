@@ -77,6 +77,8 @@ export interface WorldInfo {
   partName: string
   /** ce que dit Bip en arrivant */
   story: string[]
+  /** trouvailles de Bip, débloquées au fil des missions */
+  finds: string[]
 }
 
 export interface ReviewReason {
@@ -87,7 +89,7 @@ export interface ReviewReason {
 }
 
 export interface Review {
-  items: { level: string; track: string; stars: number; skill: string | null; reasons: ReviewReason[] }[]
+  items: { level: string; track: string; stars: number; skill: string | null; reasons: ReviewReason[]; /** famille d'Infinite pour un exercice neuf */ exercise: string | null }[]
   /** prochain jour utile, s'il n'y a rien à revoir */
   next: string | null
   /** missions réussies : 0 = pas encore d'historique */
@@ -364,7 +366,7 @@ export interface AdminContest extends Contest { texts: Record<'fr' | 'en', { nam
 
 /* ---------- Labo, vaisseau, certificats, offres, classes ---------- */
 
-export interface Project { code: string; name: string; terrain: 'room' | 'maze' | 'vault'; program: Program; updatedAt: string }
+export interface Project { code: string; name: string; terrain: 'room' | 'maze' | 'vault' | 'depot'; program: Program; updatedAt: string }
 
 export interface ShipItem { id: string; slot: string; icon: string; name: string; unlocked: boolean; unlock: { badge?: string; level?: number } | null }
 export interface Ship { slots: string[]; items: ShipItem[]; layout: Record<string, string> }

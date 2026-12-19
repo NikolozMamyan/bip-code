@@ -14,3 +14,10 @@ export function useDelayed(on: boolean, ms: number): boolean {
   }, [on, ms])
   return on && ready
 }
+
+/** La victoire se fête un court instant sur le plateau, puis la carte arrive : complète si l'enregistrement est déjà revenu, sinon avec sa place réservée. */
+export function useWinShown(won: boolean, saved: boolean): boolean {
+  const party = useDelayed(won, 600)
+  const late = useDelayed(won, 900)
+  return (party && saved) || late
+}

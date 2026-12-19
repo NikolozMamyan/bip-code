@@ -33,6 +33,7 @@ const ICONS = {
   room: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 12h16M12 4v16" /></>,
   maze: <path d="M4 20V4h16v16H8V8h8v8h-4v-4" />,
   vault: <><circle cx="8" cy="12" r="4" /><path d="M12 12h9M18 12v3.5M15 12v2.5" /></>,
+  depot: <><rect x="3.5" y="12" width="8" height="8" rx="1" /><rect x="12.5" y="12" width="8" height="8" rx="1" /><rect x="8" y="3.5" width="8" height="8" rx="1" /></>,
   everyone: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
   share: <path d="M12 15V3.5M8 7l4-3.5L16 7M5 12v8h14v-8" />,

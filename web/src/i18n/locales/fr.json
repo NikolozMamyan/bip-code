@@ -1498,7 +1498,8 @@
     "terrains": {
       "room": "Grande salle",
       "maze": "Labyrinthe",
-      "vault": "Coffre à code"
+      "vault": "Coffre à code",
+      "depot": "Entrepôt à listes"
     },
     "create": "Créer",
     "delete": "Supprimer",
@@ -1509,7 +1510,8 @@
     "missions": {
       "room": "Fais danser Bip, dessine un carré, ramasse les cristaux : à toi de choisir.",
       "maze": "Écris un programme qui trouve son chemin tout seul.",
-      "vault": "Lis le terminal, ouvre la porte et va chercher le cristal."
+      "vault": "Lis le terminal, ouvre la porte et va chercher le cristal.",
+      "depot": "Range des nombres dans une liste, puis fais avancer Bip avec. Le terminal cache un message."
     }
   },
   "ship": {
@@ -1617,7 +1619,11 @@
     "skip": "Passer",
     "go": "C'est parti !",
     "replay": "Revoir l'histoire",
-    "repaired": "Pièce réparée"
+    "repaired": "Pièce réparée",
+    "found": "Trouvaille de Bip",
+    "finds": "Trouvailles de Bip",
+    "findLocked_one": "Encore {count} mission à réussir.",
+    "findLocked_other": "Encore {count} missions à réussir."
   },
   "review": {
     "short": "Révision",
@@ -1630,6 +1636,8 @@
     "fresh": "Rien à revoir aujourd'hui.",
     "next": "Rien à revoir aujourd'hui. Prochaine révision : {date}.",
     "back": "Retour à la révision",
+    "exercise": "Exercice neuf",
+    "exerciseAria": "Exercice neuf : {name}",
     "why": {
       "draws": "Ton programme marchait dans un tirage, mais pas dans tous.",
       "errors_one": "{count} essai raté avant d'y arriver.",

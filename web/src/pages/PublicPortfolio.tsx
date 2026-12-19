@@ -15,6 +15,7 @@ export function PublicPortfolio({ code }: { code: string }) {
   return (
     <main className="pubcert pubfolio">
       <div className="pubcert-tools"><LanguageSwitch /></div>
+      {!p && <h1 className="sr-only">Bip·Code</h1>}
       {isError && <p className="form-error" role="alert">{error.message}</p>}
       {!p && !isError && <span className="loader" role="img" aria-label={t('common.loading')} />}
       {p && (

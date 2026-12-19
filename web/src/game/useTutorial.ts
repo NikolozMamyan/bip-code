@@ -11,12 +11,13 @@ import { readDrafts, writeDraft } from './drafts'
 import { checkRule, countBlocks, programCost, simulate, starsFor, worldDef } from './engine'
 import { blockText, edit, findNode, lineMap, listFor, loopConds, moveNode, newBlock, removeNode, setCond, withIds } from './program'
 import type { ProgramActions } from './ProgramEditor'
+import { dailyQuery, reviewQuery } from '../hub/useProfile'
 import { goTo } from '../hub/useScreen'
 import type { BipMood } from '../hub/BipFigure'
 import { toPython } from './python'
 import { play } from './sfx'
 import type { SaveState, SayKind } from './StageOverlay'
-import { levelOpen, resumePoint, type TrackId } from './tracks'
+import { findsOpen, levelOpen, resumePoint, type TrackId } from './tracks'
 import type { Block, BlockKind, CalcOp, Frame, Program, Target } from './types'
 import { useAdventure } from './useAdventure'
 
@@ -95,7 +96,9 @@ function advance(r: RunState, p: Pending | null, stops?: Set<string>): RunState 
   const here = r.frames[r.fi].active
   const next = r.frames[r.fi + 1].active
   if (r.running && !r.held && next && next !== here && stops?.has(next)) return { ...r, running: false, held: true }
-  return { ...r, fi: r.fi + 1, held: false }
+  const to = { ...r, fi: r.fi + 1, held: false }
+  // Bip est sur la sortie : la victoire commence tout de suite, sans attendre un pas de plus
+  return p?.ok && to.fi === r.frames.length - 1 ? finish(to, p) : to
 }
 
 /** Échecs pour lesquels Bip a une question dédiée (sinon : question générale). */
@@ -145,7 +148,7 @@ export interface StartAt {
 /** @param session mission hors parcours ; l'écran est alors remonté (key) à chaque nouveau puzzle */
 export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
   const { user } = useAuth()
-  const { t } = useTrans()
+  const { t, locale } = useTrans()
   const queryClient = useQueryClient()
   const userId = user?.id ?? ''
   const puzzle = session?.puzzle
@@ -269,9 +272,13 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
       setSave({ state: 'saved', error: '', result })
       writeDraft(userId, v.slug, null)
       if (puzzle) setPuzzleStars((n) => Math.max(n, result.stars))
-      for (const key of ['progress', 'profile', 'leaderboard', 'progression', 'daily', 'review', 'infinite', 'puzzle', 'ranking', 'duel', 'duels', 'board']) {
+      for (const key of ['daily', 'review', 'leaderboard', 'infinite', 'puzzle', 'ranking', 'duel', 'duels', 'board']) {
         queryClient.invalidateQueries({ queryKey: [key] })
       }
+      // L'accueil est relu pendant la fête : sinon il montrerait d'abord l'ancien niveau et les modes encore fermés
+      for (const key of ['progress', 'profile', 'progression']) queryClient.invalidateQueries({ queryKey: [key], refetchType: 'all' })
+      if (config?.features.daily) queryClient.prefetchQuery(dailyQuery(user?.id, locale))
+      if (config?.features.review) queryClient.prefetchQuery(reviewQuery(user?.id))
     },
     onError: (e) => setSave({ state: 'error', error: e instanceof Error ? e.message : '', result: null }),
   })
@@ -311,7 +318,8 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
     let id: ReturnType<typeof setTimeout>
     const wait = () => {
       id = setTimeout(() => {
-        if (!document.hidden) {
+        // Ni onglet caché, ni présentation ou histoire ouverte par-dessus le jeu
+        if (!document.hidden && !document.querySelector('[aria-modal="true"], .loading-screen')) {
           if (n === 2) {
             setSleepy(true)
             setCoach(msg(`coach.idle.sleep.${pick(3)}`))
@@ -570,7 +578,8 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
     ? [...(frame.list ? [{ ...box('#FFD25E', 'game.kindList')([LIST, `[${frame.list.join(', ')}]`]), name: t('code.listName') }] : []), ...Object.entries(frame.vars).map(box('#FFD25E', 'game.kindVariable')), ...Object.entries(frame.loops).map(box('#B9A6FF', 'game.kindLoop'))]
     : []
   const logLines = frame ? run.log.slice(0, frame.logLen).slice(-60) : []
-  const won = !!stars[slug]
+  // La réussite compte tout de suite, sans attendre la progression relue du serveur
+  const won = !!stars[slug] || run.outcome === 'win'
   const checks = level ? level.content.checks.map((c) => ({ t: c.t, ok: checkRule(c.rule, prog, won) })) : []
   // Bip « fantôme » à la fin du programme actuel, avec la flèche du virage
   let ghost: { x: number; y: number; from: number; to: number } | null = null
@@ -591,11 +600,16 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
   const endOfTrack = !puzzle && !reviewing && isLast
   const nextWorld = config?.worlds.find((w) => w.id === nextTrack)
   const previousBest = puzzle ? puzzle.result?.blocks : adventure.progress?.progress.find((p) => p.level === slug)?.bestBlockCount
+  // Première réussite : connue tout de suite, pour que la carte de victoire ne grandisse pas à la réponse du serveur
+  const fresh = !puzzle && !reviewing && (save.result ? save.result.firstCompletion : !stars[slug])
+  const done = levels.filter((l) => stars[l.slug] || l.slug === slug).length
+  const found = fresh && findsOpen(done, levels.length) > findsOpen(done - 1, levels.length) ? world?.finds?.[findsOpen(done, levels.length) - 1] : undefined
   const win = {
     title: (endOfTrack && world?.doneTitle) || t('overlay.levelDone'),
     nextLabel: session ? session.nextLabel : reviewing ? t('review.back') : !isLast ? t('overlay.next') : nextWorld?.start ?? t('overlay.review'),
     endText: endOfTrack ? world?.doneText : undefined,
-    part: endOfTrack && world?.part && save.result?.firstCompletion ? { icon: world.part, name: world.partName } : undefined,
+    part: endOfTrack && world?.part && fresh ? { icon: world.part, name: world.partName } : undefined,
+    found,
     record: !!save.result?.newBest && !save.result.firstCompletion,
     newBadges: save.result?.newBadges ?? NO_BADGES,
     rewards: save.result?.rewards ?? null,

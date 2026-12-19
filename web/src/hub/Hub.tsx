@@ -101,7 +101,7 @@ export function Hub() {
       {screen === 'review' && <ReviewScreen />}
       {screen === 'infinite' && <InfiniteScreen />}
       {screen === 'daily' && <DailyScreen />}
-      {screen === 'home' && <Home onAuth={setAuthMode} />}
+      {(screen === 'home' || (screen === 'admin' && !user?.admin)) && <Home onAuth={setAuthMode} />}
       {screen === 'profile' && <ProfileScreen />}
       {screen === 'certificates' && <CertificatesScreen />}
       {screen === 'community' && <CommunityScreen />}

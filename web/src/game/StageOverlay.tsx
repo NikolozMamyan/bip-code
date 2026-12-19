@@ -11,7 +11,7 @@ import { Icon, type IconName } from '../hub/ui'
 import { WinDetails, WinLinks, type WinInfo } from './WinDetails'
 
 const CONFETTI_COLORS = ['#B6F36B', '#FFD25E', '#5FD3FF', '#FF7E67', '#B9A6FF', '#FFFFFF']
-const STAR_DELAY = 450
+const STAR_DELAY = 200
 
 export type SaveState = 'saving' | 'saved' | 'error' | 'idle'
 
@@ -26,6 +26,8 @@ interface WinProps extends WinInfo {
   endText?: string
   /** pièce du vaisseau réparée (fin d'un monde, la première fois) */
   part?: { icon: IconName; name: string }
+  /** trouvaille débloquée par cette mission */
+  found?: string
   record: boolean
   /** badges gagnés avec cette victoire (calculés par le serveur) */
   newBadges: string[]
@@ -44,14 +46,14 @@ export function WinOverlay(p: WinProps) {
   const stat = p.stars === 3 ? t('overlay.statPerfect', { count: p.blockCount }) : t('overlay.statOptimal', { count: p.blockCount, optimal: p.optimal })
 
   useEffect(() => {
-    const ids = [0, 1, 2].filter((i) => i < p.stars).map((i) => setTimeout(() => play('star', i), 350 + i * STAR_DELAY))
+    const ids = [0, 1, 2].filter((i) => i < p.stars).map((i) => setTimeout(() => play('star', i), 150 + i * STAR_DELAY))
     return () => ids.forEach(clearTimeout)
   }, [p.stars])
 
   const badgeCount = p.newBadges.length
   useEffect(() => {
     if (!badgeCount) return
-    const id = setTimeout(() => play('badge'), 500 + 3 * STAR_DELAY)
+    const id = setTimeout(() => play('badge'), 300 + 3 * STAR_DELAY)
     return () => clearTimeout(id)
   }, [badgeCount])
 
@@ -84,9 +86,9 @@ export function WinOverlay(p: WinProps) {
           {[0, 1, 2].map((i) => {
             const on = i < p.stars
             return (
-              <span key={i} className={`win-star${on ? ' on' : ''}${i === 1 ? ' mid' : ''}`} style={{ animationDelay: `${0.3 + i * STAR_DELAY / 1000}s` }}>
+              <span key={i} className={`win-star${on ? ' on' : ''}${i === 1 ? ' mid' : ''}`} style={{ animationDelay: `${0.1 + i * STAR_DELAY / 1000}s` }}>
                 <Star on={on} size={i === 1 ? 62 : 46} />
-                {on && <span className="star-burst" style={{ animationDelay: `${0.42 + i * STAR_DELAY / 1000}s` }} />}
+                {on && <span className="star-burst" style={{ animationDelay: `${0.22 + i * STAR_DELAY / 1000}s` }} />}
               </span>
             )
           })}
@@ -95,16 +97,15 @@ export function WinOverlay(p: WinProps) {
         {p.record && <span className="win-record pop">{t('overlay.record')}</span>}
         <span id="win-text" className="win-text">{p.learned}</span>
         <span id="win-stat" className="win-stat">{stat}</span>
-        <WinDetails info={p} />
+        <WinDetails info={p} saving={p.save === 'saving'} />
 
-        {p.save === 'saving' && <span className="save-note">{t('overlay.saving')}</span>}
         {p.save === 'error' && (
           <span className="save-note save-error" role="alert">
             {p.saveError}{' '}
             <button className="link-btn" onClick={p.onRetrySave}>{t('common.retry')}</button>
           </span>
         )}
-        {p.save === 'saved' && p.guest && (
+        {p.save !== 'error' && p.guest && (
           <button className="tap guest-nudge" onClick={p.onCreateAccount}>
             <Icon name="lock" size={20} />
             <span><b>{t('overlay.guestNudgeCta')}</b><small>{t('overlay.guestNudge')}</small></span>
@@ -115,7 +116,7 @@ export function WinOverlay(p: WinProps) {
             <span className="win-badges-title">{t('overlay.newBadges', { count: badgeCount })}</span>
             <div className="win-badges-list">
               {p.newBadges.map((id, i) => (
-                <button key={id} className="tap win-badge" style={{ animationDelay: `${1.7 + i * 0.25}s` }} onClick={() => goTo('profile')}>
+                <button key={id} className="tap win-badge" style={{ animationDelay: `${0.6 + i * 0.15}s` }} onClick={() => goTo('profile')}>
                   <BadgeMedal id={id} earned size={46} />
                   <span>{t(`badges.${id}.name`)}</span>
                 </button>
@@ -124,6 +125,7 @@ export function WinOverlay(p: WinProps) {
           </div>
         )}
         {p.part && <span className="win-part pop"><Icon name={p.part.icon} size={26} /><span><small>{t('story.repaired')}</small><b>{p.part.name}</b></span></span>}
+        {p.found && <span className="win-find"><Icon name="spark" size={22} /><span><small>{t('story.found')}</small>{p.found}</span></span>}
         {p.endText && <span className="win-text win-end">{p.endText}</span>}
 
         <div className="win-actions">

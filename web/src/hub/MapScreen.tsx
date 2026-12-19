@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import { LockIcon, Star } from '../components/Icons'
 import { WorldArt } from '../components/WorldArt'
 import { MissionRoute } from '../game/MissionRoute'
-import { levelOpen, resumePoint, trackDone, trackOpen } from '../game/tracks'
+import { findsOpen, levelOpen, resumePoint, trackDone, trackOpen } from '../game/tracks'
 import { useAdventure } from '../game/useAdventure'
 import { WorldHero } from '../game/WorldHero'
 import { WorldStory } from '../game/WorldStory'
@@ -68,7 +68,7 @@ export function MapScreen({ param }: { param: string }) {
       <HubTop title={t('map.title')} info={t('map.info')} />
       <div className="hub-scroll">
         {adv.isError && <p className="form-error">{t('game.loadError')} <button className="link-btn" onClick={adv.refetch}>{t('common.retry')}</button></p>}
-        {!ready && !adv.isError && <span className="loader" aria-label={t('common.loading')} />}
+        {!ready && !adv.isError && <span className="loader" role="img" aria-label={t('common.loading')} />}
         {ready && (
           <>
             <section className="map-ship" aria-label={t('map.ship')}>
@@ -93,7 +93,7 @@ export function MapScreen({ param }: { param: string }) {
               <ol>
                 {places.map((p, i) => (
                   <li key={p.id} ref={p.id === at ? here : undefined} className="map-stop" style={{ left: `${spot(i).x}%`, top: `${spot(i).y}%`, '--c': p.color, '--i': i } as CSSProperties}>
-                    <button className={`tap map-world${p.open ? '' : ' locked'}${p.id === at ? ' here' : ''}`} onClick={() => goTo('map', p.id)} aria-label={`${p.name}. ${p.open ? t('map.progress', { done: p.done, total: p.total }) : t('picker.locked')}`}>
+                    <button className={`tap map-world${p.open ? '' : ' locked'}${p.id === at ? ' here' : ''}`} onClick={() => goTo('map', p.id)}>
                       <span className="map-globe">
                         <WorldArt id={p.id} live={p.id === at} />
                         {!p.open && <span className="map-lock"><LockIcon size={22} color="#E6E2FF" /></span>}
@@ -101,7 +101,8 @@ export function MapScreen({ param }: { param: string }) {
                         {p.id === at && <BipAvatar avatar={user?.avatar ?? 'lime'} size={50} className="map-bip" />}
                       </span>
                       <b>{p.name}</b>
-                      {p.open && <small><i className="map-bar"><u style={{ width: `${(p.done / Math.max(1, p.total)) * 100}%` }} /></i><Star on size={14} />{p.got}/{p.total * 3}</small>}
+                      <span className="sr-only">. {p.open ? t('map.progress', { done: p.done, total: p.total }) : t('picker.locked')}</span>
+                      {p.open && <small aria-hidden="true"><i className="map-bar"><u style={{ width: `${(p.done / Math.max(1, p.total)) * 100}%` }} /></i><Star on size={14} />{p.got}/{p.total * 3}</small>}
                     </button>
                   </li>
                 ))}
@@ -170,6 +171,12 @@ function WorldSheet({ world: w, adv, onClose }: { world: Place; adv: ReturnType<
             </ul>
           )}
           {w.open && <button className="hov btn-primary ui-wide" onClick={() => start(todo)}><Icon name="play" size={20} />{t(!w.done ? 'hub.play' : w.complete ? 'overlay.replay' : 'hub.continue')}</button>}
+          {w.open && !!w.finds?.length && (
+            <details className="ui-fold map-finds">
+              <summary><b>{t('story.finds')}</b><i className="mode-dot">{findsOpen(w.done, w.total)}/{w.finds.length}</i></summary>
+              <ol>{w.finds.map((f, k) => <li key={f}>{k < findsOpen(w.done, w.total) ? f : <span>{t('story.findLocked', { count: Math.ceil((w.total * (k + 1)) / 3) - w.done })}</span>}</li>)}</ol>
+            </details>
+          )}
           <MissionRoute levels={levels} stars={adv.stars} isOpen={(i) => levelOpen(adv.allLevels, adv.stars, w.id, i)} current={w.open && !w.complete ? todo : -1} onPick={start} />
         </div>
       </div>

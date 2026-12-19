@@ -29,3 +29,6 @@ export function resumePoint(tracks: TrackId[], all: TrackLevels, stars: Record<s
   const index = (all[track] ?? []).findIndex((l) => !stars[l.slug])
   return { track, index: Math.max(0, index), done: index === -1 }
 }
+
+/** Trouvailles débloquées dans un monde : une à chaque tiers des missions réussies, la dernière à la fin. */
+export const findsOpen = (done: number, total: number): number => (total ? Math.floor((done * 3) / total) : 0)

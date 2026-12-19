@@ -27,7 +27,7 @@ export function DailyScreen() {
       <div className="hub-scroll">
         <Tabs value={tab} onChange={setTab} tabs={[{ id: 'today', icon: 'daily', label: t('daily.today') }, { id: 'rank', icon: 'trophy', label: t('daily.rank') }, { id: 'past', icon: 'history', label: t('daily.archive') }]} />
         {isError && <p className="form-error">{error.message} <button className="link-btn" onClick={() => refetch()}>{t('common.retry')}</button></p>}
-        {!data && !isError && <span className="loader" aria-label={t('common.loading')} />}
+        {!data && !isError && <span className="loader" role="img" aria-label={t('common.loading')} />}
         {data && (
           <>
             {tab === 'today' && (
@@ -77,7 +77,7 @@ function Ranking({ code }: { code: string }) {
   const { user } = useAuth()
   const { data, isError } = useQuery({ queryKey: ['ranking', code, user?.id], queryFn: () => api<PuzzleRanking>(`/puzzles/${code}/ranking`) })
   if (isError) return <p>{t('common.genericError')}</p>
-  if (!data) return <span className="loader" aria-label={t('common.loading')} />
+  if (!data) return <span className="loader" role="img" aria-label={t('common.loading')} />
   if (!data.entries.length) return <Empty icon="trophy" text={t('daily.rankingEmpty')} />
   const outside = data.me && !data.entries.some((e) => e.me)
   return (
@@ -99,7 +99,7 @@ function Archive({ date }: { date: (day: string) => string }) {
   const { t, locale } = useTrans()
   const { user } = useAuth()
   const { data } = useQuery({ queryKey: ['daily', 'archive', user?.id, locale], queryFn: () => api<{ challenges: DailyChallenge[] }>('/daily/archive') })
-  if (!data) return <span className="loader" aria-label={t('common.loading')} />
+  if (!data) return <span className="loader" role="img" aria-label={t('common.loading')} />
   if (!data.challenges.length) return <Empty icon="history" text={t('daily.archiveEmpty')} />
   return (
     <ul className="v2-list">

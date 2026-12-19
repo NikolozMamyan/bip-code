@@ -89,7 +89,7 @@
 }
 
 /* Victoire : bilan */
-.win-details { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: rise .45s ease-out 1.5s both; }
+.win-details { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: rise .3s ease-out .2s both; }
 .win-facts { margin: 0; align-self: stretch; display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 6px; }
 .win-facts div { background: #15123C; border-radius: 12px; padding: 7px 4px; }
 .win-facts dt { font-size: 11px; color: #A9A3D9; }
@@ -125,7 +125,7 @@
   .app-game.focus .layout { grid-template-columns: minmax(0, 1fr) 400px; }
 }
 .app-game.focus .mission, .app-game.focus .panels { display: none; }
-@media (prefers-reduced-motion: reduce) { .win-details { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .win-details, .win-find { animation: none; } }
 @media (max-width: 480px) { .home-streak { display: none; } }
 .m-stage-tags .pill { white-space: nowrap; }
 .adm-log li { font-size: 13px; color: #A9A3D9; }
@@ -287,6 +287,7 @@ button.ln { border: 0; background: none; padding: 0; font: inherit; color: inher
 .bento .i-classic b { align-self: end; font-size: 20px; }
 .bento .i-classic small { color: #D6D0FF; }
 .ui-tiles.three { grid-template-columns: repeat(3, 1fr); align-self: stretch; }
+.ui-tiles.four { align-self: stretch; }
 .ui-tile { --c: #B9A6FF; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; padding: 18px 8px 16px; min-width: 0; border: 0; border-radius: 22px; background: rgba(52, 46, 128, .5); color: #F3F1FF; text-align: center; }
 .ui-tile b { font-size: 16px; }
 .ui-tile small { font-size: 13px; color: #A9A3D9; line-height: 1.3; }
@@ -448,12 +449,18 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .story-text { position: relative; margin: 0; min-height: 84px; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; background: #F3F1FF; color: #1B1840; font-size: 16px; line-height: 1.45; }
 .story-text::before { content: ''; position: absolute; top: -7px; left: calc(50% - 8px); width: 16px; height: 16px; background: inherit; transform: rotate(45deg); border-radius: 3px; }
 .win-part { display: inline-flex; align-items: center; gap: 12px; align-self: center; padding: 10px 18px 10px 14px; border-radius: 18px; background: #B6F36B; color: #14240A; text-align: left; }
+.win-find { display: flex; align-items: flex-start; gap: 10px; align-self: stretch; padding: 12px 14px; border-radius: 16px; background: rgba(255, 210, 94, .12); color: #F3F1FF; font-size: 14px; line-height: 1.45; text-align: left; animation: rise .3s ease-out .2s both; }
+.win-find .ico { color: #FFD25E; }
+.win-find small { display: block; color: #FFD25E; font-size: 13px; font-weight: 700; }
+.map-finds ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 14px; line-height: 1.45; }
+.map-finds li span { color: #B7B0E4; }
 .win-part > span { display: flex; flex-direction: column; }
 .win-part small { font-size: 12px; }
 
 /* Révision */
 .review-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .review-list .ui-row { --c: #3FD9C0; width: 100%; }
+.review-new { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 4px 14px; }
 .review-list .ui-row-text { gap: 4px; }
 .review-list .ui-row-text small { color: #C9C4EE; font-size: 14px; line-height: 1.35; }
 @media (prefers-reduced-motion: reduce) {
@@ -501,3 +508,18 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .contest h2 { display: flex; align-items: center; gap: 8px; }
 .contest select { flex: 1 1 200px; min-width: 0; font-family: inherit; }
 .contest h2 .ico { color: #FFD25E; flex: none; }
+
+/* Rapport d'une classe : sur papier ou en PDF, seulement le tableau, en paysage */
+.print-only { display: none; }
+@page report { size: landscape; margin: 12mm; }
+@media print {
+  .classes { page: report; position: static; display: block; height: auto; overflow: visible; background: none; }
+  .classes .hub-scroll { display: block; max-width: none; overflow: visible; padding: 0; }
+  .classes :is(.no-print, .ui-fold, .link-btn, .hub-info, .hub-top button) { display: none; }
+  .classes .print-only { display: block; margin: 0 0 8px; }
+  .classes :is(h1, h2, p, .v2-panel, .adm-table th, .adm-table td) { color: #1B1840; background: none; border-color: #B9B5D6; }
+  .classes .v2-panel, .classes .hub-top { padding: 0; border: 0; }
+  .classes .adm-table-wrap { overflow: visible; }
+  .classes .adm-table { font-size: 11px; white-space: normal; }
+  .classes .adm-table tr { break-inside: avoid; }
+}

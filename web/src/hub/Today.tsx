@@ -63,7 +63,8 @@ export function WeekStrip({ p }: { p: Progression }) {
   const e = p.expedition
   return (
     <details className="home-week">
-      <summary aria-label={t('week.title')}>
+      <summary>
+        <span className="sr-only">{t('week.title')}</span>
         <span className="home-days">
           {days.map((d) => {
             const on = p.streak.days.includes(d.iso)

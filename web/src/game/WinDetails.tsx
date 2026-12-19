@@ -19,7 +19,7 @@ export interface WinInfo {
 }
 
 /** Bilan d'une victoire : ce qui a été vérifié, le coût, le record, puis l'XP gagnée. */
-export function WinDetails({ info }: { info: WinInfo }) {
+export function WinDetails({ info, saving }: { info: WinInfo; saving: boolean }) {
   const { t } = useTrans()
   const r = info.rewards
   const facts: { k: string; icon: IconName; v: string | number }[] = [
@@ -34,6 +34,8 @@ export function WinDetails({ info }: { info: WinInfo }) {
       <dl className="win-facts">
         {facts.map((f) => <div key={f.k} title={t(`overlay.fact.${f.k}`)}><dt><Icon name={f.icon} size={18} /><span className="sr-only">{t(`overlay.fact.${f.k}`)}</span></dt><dd>{f.v}</dd></div>)}
       </dl>
+      {/* Même place que l'XP à venir : la carte ne saute pas quand la réponse arrive */}
+      {saving && !r && <div className="win-xp"><div className="win-xp-head"><span className="save-note">{t('overlay.saving')}</span></div><span className="win-xp-bar" aria-hidden="true" /></div>}
       {r && (
         <div className="win-xp">
           <div className="win-xp-head">

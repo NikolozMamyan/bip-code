@@ -647,6 +647,100 @@
           ]
         }
       }
+    },
+    {
+      "id": "lists",
+      "color": "#FFB65E",
+      "scene": "cargo",
+      "skill": "lists",
+      "learnedWith": "l-message",
+      "rules": [
+        {
+          "type": "has",
+          "block": "foreach"
+        },
+        {
+          "type": "won"
+        }
+      ],
+      "i18n": {
+        "fr": {
+          "concept": "Listes",
+          "names": [
+            "Cargaison perdue",
+            "Message brouillé",
+            "Soute numéro 7",
+            "Bordereau secret"
+          ],
+          "sector": "Secteur inconnu · Soutes",
+          "intro": "Un message plein de nombres, et il change à chaque tirage ! Lisons-le dans l'ordre.",
+          "mission": "Lis la liste du terminal et sers-toi de chaque nombre pour rejoindre la sortie.",
+          "conceptTitle": "Un nombre après l'autre",
+          "conceptText": "« pour x dans nombres » prend chaque nombre de la liste, du premier au dernier, et le range dans x.",
+          "example": [
+            {
+              "t": "nombres = lire_liste()",
+              "d": 0
+            },
+            {
+              "t": "pour x dans nombres :",
+              "d": 0
+            },
+            {
+              "t": "avancer(x)",
+              "d": 1
+            }
+          ],
+          "learned": "Parcourir une liste, c'est traiter dix valeurs avec le même petit programme.",
+          "hints": [
+            "Compare la liste et le plateau : à quoi sert chaque nombre ?",
+            "Dans la boucle, écris ce que Bip fait pour UN nombre.",
+            "Le message est à l'envers ou il manque une étape ? Corrige la liste avant la boucle."
+          ],
+          "checks": [
+            "Parcours la liste avec « pour x dans nombres »",
+            "Atteins la sortie dans tous les tirages"
+          ]
+        },
+        "en": {
+          "concept": "Lists",
+          "names": [
+            "Lost cargo",
+            "Scrambled message",
+            "Hold number 7",
+            "Secret manifest"
+          ],
+          "sector": "Unknown sector · Holds",
+          "intro": "A message full of numbers, and it changes on every draw! Let's read it in order.",
+          "mission": "Read the list from the terminal and use each number to reach the exit.",
+          "conceptTitle": "One number after another",
+          "conceptText": "\"for x in numbers\" takes each number of the list, from first to last, and puts it in x.",
+          "example": [
+            {
+              "t": "numbers = read_list()",
+              "d": 0
+            },
+            {
+              "t": "for x in numbers:",
+              "d": 0
+            },
+            {
+              "t": "forward(x)",
+              "d": 1
+            }
+          ],
+          "learned": "Going through a list means handling ten values with the same short program.",
+          "hints": [
+            "Compare the list and the board: what is each number for?",
+            "Inside the loop, write what Bip does for ONE number.",
+            "Is the message backwards, or is a step missing? Fix the list before the loop."
+          ],
+          "checks": [
+            "Go through the list with \"for x in numbers\"",
+            "Reach the exit in every draw"
+          ]
+        }
+      }
     }
   ],
   "debug": {

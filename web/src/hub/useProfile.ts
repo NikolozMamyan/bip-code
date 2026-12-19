@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { api } from '../api/client'
 import type { DailyChallenge, Leaderboard, Profile, Progression, Review } from '../api/types'
@@ -23,22 +23,24 @@ export function useProgression() {
   return useQuery({ queryKey: ['progression', user?.id, locale], queryFn: () => api<Progression>('/me/progression') })
 }
 
+export const reviewQuery = (userId?: string) => queryOptions({ queryKey: ['review', userId], queryFn: () => api<Review>('/me/review'), staleTime: 60_000 })
+// Le défi change à minuit : on relit au retour sur l'écran
+export const dailyQuery = (userId: string | undefined, locale: string) => queryOptions({
+  queryKey: ['daily', userId, locale],
+  queryFn: () => api<{ day: string; endsAt: string; challenges: DailyChallenge[] }>('/daily'),
+  staleTime: 60_000,
+})
+
 /** Missions à revoir aujourd'hui. */
 export function useReview(enabled = true) {
   const { user } = useAuth()
-  return useQuery({ queryKey: ['review', user?.id], queryFn: () => api<Review>('/me/review'), enabled, staleTime: 60_000 })
+  return useQuery({ ...reviewQuery(user?.id), enabled })
 }
 
 export function useDaily(enabled = true) {
   const { user } = useAuth()
   const { locale } = useTrans()
-  return useQuery({
-    queryKey: ['daily', user?.id, locale],
-    queryFn: () => api<{ day: string; endsAt: string; challenges: DailyChallenge[] }>('/daily'),
-    enabled,
-    // Le défi change à minuit : on relit au retour sur l'écran
-    staleTime: 60_000,
-  })
+  return useQuery({ ...dailyQuery(user?.id, locale), enabled })
 }
 
 /** Noms des niveaux par slug (mêmes requêtes que le jeu : déjà en cache la plupart du temps). */

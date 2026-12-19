@@ -13,11 +13,12 @@ import { goTo } from './useScreen'
 
 /**
  * Une mission hors parcours : Infinite, défi du jour, duel ou création, jouée avec l'écran de l'aventure.
- * @param from d'où l'on vient : le code d'un duel, ou « c- » suivi du code d'une collection
+ * @param from d'où l'on vient : le code d'un duel, « c- » suivi du code d'une collection, ou « review »
  */
 export function PuzzleScreen({ code, from }: { code: string; from: string }) {
   const collection = from.startsWith('c-') ? from.slice(2) : ''
-  const duel = collection ? '' : from
+  const review = from === 'review'
+  const duel = collection || review ? '' : from
   const { t } = useTrans()
   const client = useQueryClient()
   const { user } = useAuth()
@@ -45,19 +46,23 @@ export function PuzzleScreen({ code, from }: { code: string; from: string }) {
   const session = useMemo<PuzzleSession | undefined>(() => puzzle && {
     puzzle,
     title: daily ? t('daily.title') : infinite ? t(`infinite.modes.${puzzle.mode}.name`) : duel ? t('arena.duel') : t('creator.by', { name: puzzle.author ?? t('arena.unknown') }),
-    nextLabel: duel ? t('arena.backToDuel') : collection ? t('collection.back') : daily ? t('daily.backToList') : !infinite ? t('creator.backToList') : isPending ? t('common.loading') : t('infinite.next'),
+    nextLabel: duel ? t('arena.backToDuel') : collection ? t('collection.back') : review ? t('review.back') : daily ? t('daily.backToList') : !infinite ? t('creator.backToList') : isPending ? t('common.loading') : t('infinite.next'),
     onNext: () => {
       if (duel) goTo('duel', duel, true)
       else if (collection) {
         client.invalidateQueries({ queryKey: ['collection', collection] })
         goTo('collection', collection, true)
       }
+      else if (review) {
+        client.invalidateQueries({ queryKey: ['review'] })
+        goTo('review', '', true)
+      }
       else if (daily) goTo('daily', '', true)
       else if (!infinite) goTo('creator', '', true)
       else if (survival) openNext('survival-next')
       else openNext({ mode: puzzle.mode ?? 'classic', family: puzzle.mode === 'training' ? puzzle.family : null })
     },
-    onBack: () => (duel ? goTo('duel', duel) : collection ? goTo('collection', collection) : goTo(daily ? 'daily' : infinite ? 'infinite' : 'creator')),
+    onBack: () => (duel ? goTo('duel', duel) : collection ? goTo('collection', collection) : goTo(review ? 'review' : daily ? 'daily' : infinite ? 'infinite' : 'creator')),
     ...(puzzle.source === 'creator' && puzzle.author !== user?.displayName && {
       onReport: () => api(`/puzzles/${code}/report`, { method: 'POST', body: { reason: 'other' } }),
     }),
@@ -70,7 +75,7 @@ export function PuzzleScreen({ code, from }: { code: string; from: string }) {
         if (!left) endRun()
       },
     }),
-  }, [puzzle, user?.displayName, code, daily, infinite, duel, collection, client, survival, hearts, isPending, openNext, endRun, t])
+  }, [puzzle, user?.displayName, code, daily, infinite, duel, collection, review, client, survival, hearts, isPending, openNext, endRun, t])
 
   if (isError || !code) {
     return (

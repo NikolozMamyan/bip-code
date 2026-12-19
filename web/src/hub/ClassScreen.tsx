@@ -121,6 +121,7 @@ function Report({ code }: { code: string }) {
     ...d.students.map((s) => [s.alias, s.levels, s.stars, s.lastDay, ...s.assigned]),
   ])
   const [leaving, setLeaving] = useState<number | null>(null)
+  const [today] = useState(() => new Date())
   const slugs = Object.values(allLevels).flatMap((l) => l?.map((x) => x.slug) ?? [])
   return (
     <div className="hub classes">
@@ -129,7 +130,8 @@ function Report({ code }: { code: string }) {
         {isError && <p className="form-error">{error.message}</p>}
         {data && (
           <>
-            <section className="v2-panel">
+            <p className="print-only">{data.school} · {today.toLocaleDateString(locale, { dateStyle: 'long' })}</p>
+            <section className="v2-panel no-print">
               <p>{data.school}{!data.open && ` · ${t('class.ended')}`}</p>
               <p>{t('class.giveCode')} <b className="arena-code">{data.code}</b></p>
             </section>
@@ -158,17 +160,17 @@ function Report({ code }: { code: string }) {
               </div>
             </details>
             <section className="v2-panel">
-              <h2>{t('class.students', { count: data.students.length })} {data.students.length > 0 && <button className="link-btn" onClick={() => download(data)}>{t('class.export')}</button>}</h2>
+              <h2>{t('class.students', { count: data.students.length })} {data.students.length > 0 && <button className="link-btn" onClick={() => download(data)}>{t('class.export')}</button>} {data.students.length > 0 && <button className="link-btn" onClick={() => window.print()}>{t('cert.print')}</button>}</h2>
               {data.students.length === 0 ? <Empty icon="friends" text={t('class.empty')} /> : (
                 <div className="adm-table-wrap">
                   <table className="adm-table">
-                    <thead><tr><th>{t('class.alias')}</th><th>{t('class.missions')}</th><th>★</th><th>{t('class.lastDay')}</th>{data.assignments.map((s) => <th key={s}>{names[s] ?? s}</th>)}<th><span className="sr-only">{t('class.remove')}</span></th></tr></thead>
+                    <thead><tr><th>{t('class.alias')}</th><th>{t('class.missions')}</th><th>★</th><th>{t('class.lastDay')}</th>{data.assignments.map((s) => <th key={s}>{names[s] ?? s}</th>)}<th className="no-print"><span className="sr-only">{t('class.remove')}</span></th></tr></thead>
                     <tbody>
                       {data.students.map((s) => (
                         <tr key={s.id}>
                           <td>{s.alias}</td><td>{s.levels}</td><td>{s.stars}</td><td>{s.lastDay ? new Date(`${s.lastDay}T12:00:00`).toLocaleDateString(locale) : '–'}</td>
                           {s.assigned.map((n, i) => <td key={data.assignments[i]}>{n === null ? '–' : `${n} ★`}</td>)}
-                          <td>{leaving === s.id
+                          <td className="no-print">{leaving === s.id
                             ? <button className="link-btn" disabled={save.isPending} onClick={() => save.mutate({ remove: s.id })}>{t('class.removeSure')}</button>
                             : <button className="link-btn" onClick={() => setLeaving(s.id)}>{t('class.remove')}</button>}</td>
                         </tr>

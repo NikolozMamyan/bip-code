@@ -10,7 +10,7 @@ import { useTab } from './useTab'
 const MODES = [{ id: 'classic', icon: 'spark' }, { id: 'optimize', icon: 'short' }, { id: 'debug', icon: 'bug' }, { id: 'autonomy', icon: 'maps' }] as const
 const LEVELS = [1, 2, 3, 4, 5]
 /** Familles nécessaires à un mode (les mêmes que côté serveur) : sans elles, le mode reste fermé. */
-const NEEDS: Partial<Record<(typeof MODES)[number]['id'], string[]>> = { autonomy: ['traps', 'maze', 'code', 'drones'] }
+const NEEDS: Partial<Record<(typeof MODES)[number]['id'], string[]>> = { autonomy: ['traps', 'maze', 'code', 'drones', 'lists'] }
 
 /** Bip Infinite : des missions fabriquées à la demande, à la difficulté du joueur. */
 export function InfiniteScreen() {
@@ -29,7 +29,7 @@ export function InfiniteScreen() {
       <div className="hub-scroll">
         <Tabs value={tab} onChange={setTab} tabs={[{ id: 'play', icon: 'play', label: t('infinite.tabPlay') }, { id: 'training', icon: 'repeat', label: t('infinite.modes.training.name') }]} />
         {isError && <p className="form-error">{error.message} <button className="link-btn" onClick={() => refetch()}>{t('common.retry')}</button></p>}
-        {!data && !isError && <span className="loader" aria-label={t('common.loading')} />}
+        {!data && !isError && <span className="loader" role="img" aria-label={t('common.loading')} />}
         {data && (
           <>
             {open.isError && <p className="form-error" role="alert">{open.error.message}</p>}

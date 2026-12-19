@@ -45,7 +45,7 @@ function NewDuel() {
 
   return (
     <>
-      {(!loaded || !progress) && <span className="loader" aria-label={t('common.loading')} />}
+      {(!loaded || !progress) && <span className="loader" role="img" aria-label={t('common.loading')} />}
       {loaded && progress && !done.length && <Empty icon="arena" text={t('arena.needWin')}><button className="hov btn-primary" onClick={() => goTo('play')}>{t('arena.play')}</button></Empty>}
       {done.length > 0 && <p className="ui-date">{t('arena.newHint', { max: MAX })}</p>}
       {done.map((w, i) => {
@@ -75,7 +75,7 @@ function History() {
   const { t, locale } = useTrans()
   const { data, isError, error } = useDuels()
   if (isError) return <p className="form-error">{error.message}</p>
-  if (!data) return <span className="loader" aria-label={t('common.loading')} />
+  if (!data) return <span className="loader" role="img" aria-label={t('common.loading')} />
   if (!data.duels.length) return <Empty icon="history" text={t('arena.historyEmpty')} />
   return (
       <ul className="v2-list">
@@ -108,7 +108,7 @@ function Rankings() {
         {[false, true].map((f) => <button key={String(f)} className={`tap adm-chip with-ico${friends === f ? ' on' : ''}`} aria-pressed={friends === f} onClick={() => setFriends(f)}><Icon name={f ? 'friends' : 'everyone'} size={16} />{t(f ? 'arena.friends' : 'arena.everyone')}</button>)}
       </div>
       {isError && <p className="form-error">{error.message}</p>}
-      {!data && !isError && <span className="loader" aria-label={t('common.loading')} />}
+      {!data && !isError && <span className="loader" role="img" aria-label={t('common.loading')} />}
       {data && !data.entries.length && <Empty icon="trophy" text={t('arena.boardEmpty')} />}
       {data && data.entries.length > 0 && (
         <ol className="lb">

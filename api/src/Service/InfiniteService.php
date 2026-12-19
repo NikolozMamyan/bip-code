@@ -16,7 +16,7 @@ final class InfiniteService
     /** Familles qui ont un sens pour chaque mode (les autres modes les prennent toutes). */
     private const MODE_FAMILIES = [
         'optimize' => ['route', 'stairs', 'laser'],
-        'autonomy' => ['traps', 'maze', 'code', 'drones'],
+        'autonomy' => ['traps', 'maze', 'code', 'drones', 'lists'],
     ];
 
     public function __construct(
@@ -26,6 +26,13 @@ final class InfiniteService
         private readonly GameCatalog $catalog,
         private readonly EventLog $events,
     ) {}
+
+    /** Famille qui travaille une compétence (badge), si le joueur la connaît déjà : de quoi s'exercer autrement que sur la même mission. */
+    public const SKILL_FAMILIES = [
+        'sequence' => 'route', 'loops' => 'stairs', 'nested_loops' => 'stairs', 'variables' => 'code', 'input' => 'code',
+        'conditions' => 'traps', 'nested_conditions' => 'traps', 'algorithms' => 'maze', 'mazes' => 'maze',
+        'timing' => 'laser', 'sensors' => 'drones', 'lists' => 'lists',
+    ];
 
     /** @return string[] familles dont la notion a déjà été découverte dans l'aventure */
     public function learned(User $user): array

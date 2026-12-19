@@ -22,7 +22,7 @@ import type { Tutorial } from './useTutorial'
 import { StageBackdrop } from './StageBackdrop'
 import { goTo } from '../hub/useScreen'
 import { useFitScale } from './useFitScale'
-import { useDelayed } from './useDelayed'
+import { useWinShown } from './useDelayed'
 
 /** Mise en page ordinateur / tablette large (maquette Main.dc.html). */
 export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: boolean; onAuth: (m: AuthMode) => void; onHelp: () => void }) {
@@ -41,7 +41,7 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
   // Plateau agrandi jusqu'à 1,7× : sur grand écran, Bip et les cases ne doivent pas paraître perdus
   const { ref: stageRef, scale } = useFitScale(bd.map[0].length, bd.map.length, 48, 150, 1.7)
   // La victoire se fête d'abord sur le plateau (confettis, danse), puis la carte s'affiche
-  const showWin = useDelayed(run.outcome === 'win', 1600)
+  const showWin = useWinShown(run.outcome === 'win', g.save.state === 'saved' || g.save.state === 'error')
   const failed = run.outcome === 'fail' || run.outcome === 'partial'
   const nOk = g.checks.filter((x) => x.ok).length
   const runLabel = g.busy ? t('game.running') : run.frames && !run.outcome && run.fi > 0 ? t('game.continue') : t('game.run')

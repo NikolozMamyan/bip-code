@@ -44,6 +44,14 @@ final class ReviewServiceTest extends TestCase
         return array_column($result['items'][$i]['reasons'] ?? [], 'n', 'id');
     }
 
+    public function testFreshExerciseOnlyForAFragileSkillAlreadyOpen(): void
+    {
+        $items = $this->suggest(['tuto-boucles' => [1, '2026-12-10'], 'tuto-conditions' => [3, '2026-11-01']], self::events('tuto-boucles', 'fail*6 win'))['items'];
+        $exercises = static fn (array $learned) => array_column(ReviewService::withExercises($items, $learned), 'exercise', 'level');
+        self::assertSame(['tuto-boucles' => 'stairs', 'tuto-conditions' => null], $exercises(['route', 'stairs', 'traps']));
+        self::assertSame(['tuto-boucles' => null, 'tuto-conditions' => null], $exercises(['route']));
+    }
+
     public function testNoHistory(): void
     {
         self::assertSame(['items' => [], 'next' => null, 'done' => 0], $this->suggest(['tuto-pas' => [0, null]]));

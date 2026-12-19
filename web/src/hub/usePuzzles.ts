@@ -29,15 +29,15 @@ export interface NewPuzzle {
   difficulty?: number
 }
 
-/** Fabrique une mission (ou avance dans la série Survie), puis l'ouvre. */
-export function useOpenPuzzle(replace = false) {
+/** Fabrique une mission (ou avance dans la série Survie), puis l'ouvre. `from` : écran où revenir (révision). */
+export function useOpenPuzzle(replace = false, from = '') {
   const { locale } = useTrans()
   const { user } = useAuth()
   const client = useQueryClient()
   const open = (puzzle: Puzzle) => {
     client.setQueryData(puzzleKey(puzzle.slug, locale, user?.id), puzzle)
     client.invalidateQueries({ queryKey: ['infinite'] })
-    goTo('puzzle', puzzle.slug, replace)
+    goTo('puzzle', puzzle.slug + (from && `/${from}`), replace)
   }
   return useMutation({
     mutationFn: async (v: NewPuzzle | 'survival' | 'survival-next') => {

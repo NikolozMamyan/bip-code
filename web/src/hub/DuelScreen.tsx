@@ -35,7 +35,7 @@ export function DuelScreen({ code }: { code: string }) {
       <HubTop title={t(many ? 'arena.tournament' : 'arena.duel')} info={t('arena.rule')} />
       <div className="hub-scroll">
         {isError && <p className="form-error">{error.message} <button className="link-btn" onClick={() => goTo('arena')}>{t('arena.title')}</button></p>}
-        {!d && !isError && <span className="loader" aria-label={t('common.loading')} />}
+        {!d && !isError && <span className="loader" role="img" aria-label={t('common.loading')} />}
         {d && (
           <>
             <section className="ui-empty">

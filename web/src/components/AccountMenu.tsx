@@ -68,14 +68,14 @@ export function AccountMenu({ onAuth, compact = false }: { onAuth: (mode: AuthMo
 
   return (
     <div className="account" ref={rootRef}>
-      <button className="hov account-chip" onClick={toggle} aria-expanded={open} aria-haspopup="true" aria-label={compact ? user.displayName : undefined}>
+      <button className="hov account-chip" onClick={toggle} aria-expanded={open} aria-label={compact ? user.displayName : undefined}>
         <span className="avatar" aria-hidden="true">{user.displayName.charAt(0).toUpperCase()}</span>
         {!compact && <span className="account-name">{user.displayName}</span>}
         {!compact && user.guest && <span className="guest-badge">{t('account.guest')}</span>}
       </button>
 
       {open && (
-        <div className="account-panel pop" role="menu">
+        <div className="account-panel pop">
           {panel === 'menu' && (
             <>
               <div className="account-id">
@@ -84,18 +84,18 @@ export function AccountMenu({ onAuth, compact = false }: { onAuth: (mode: AuthMo
               </div>
               {user.guest && (
                 <>
-                  <button className="hov btn-primary small" role="menuitem" onClick={() => { setOpen(false); onAuth('register') }}>
+                  <button className="hov btn-primary small" onClick={() => { setOpen(false); onAuth('register') }}>
                     {t('account.saveProgress')}
                   </button>
-                  <button className="menu-item" role="menuitem" onClick={() => { setOpen(false); onAuth('login') }}>{t('account.haveAccount')}</button>
+                  <button className="menu-item" onClick={() => { setOpen(false); onAuth('login') }}>{t('account.haveAccount')}</button>
                 </>
               )}
-              {user.admin && <button className="menu-item" role="menuitem" onClick={() => { setOpen(false); goTo('admin') }}>{t('admin.title')}</button>}
-              <button className="menu-item" role="menuitem" onClick={() => go('rename')}>{t('account.rename')}</button>
+              {user.admin && <button className="menu-item" onClick={() => { setOpen(false); goTo('admin') }}>{t('admin.title')}</button>}
+              <button className="menu-item" onClick={() => go('rename')}>{t('account.rename')}</button>
               {user.guest
-                ? <button className="menu-item" role="menuitem" onClick={() => go('logout')}>{t('account.quitGuest')}</button>
-                : <button className="menu-item" role="menuitem" onClick={() => logout()}>{t('account.logout')}</button>}
-              <button className="menu-item danger" role="menuitem" onClick={() => go('delete')}>{user.guest ? t('account.deleteGame') : t('account.deleteAccount')}</button>
+                ? <button className="menu-item" onClick={() => go('logout')}>{t('account.quitGuest')}</button>
+                : <button className="menu-item" onClick={() => logout()}>{t('account.logout')}</button>}
+              <button className="menu-item danger" onClick={() => go('delete')}>{user.guest ? t('account.deleteGame') : t('account.deleteAccount')}</button>
               {compact && <div className="menu-lang"><span>{t('common.language')}</span><LanguageSwitch /></div>}
             </>
           )}

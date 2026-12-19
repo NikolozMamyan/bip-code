@@ -24,6 +24,7 @@ export function PublicCertificate({ code }: { code: string }) {
   return (
     <main className="pubcert">
       <div className="pubcert-tools"><LanguageSwitch /></div>
+      {!data && <h1 className="sr-only">Bip·Code</h1>}
       {isError && <p className="form-error" role="alert">{error.message}</p>}
       {!data && !isError && <span className="loader" role="img" aria-label={t('common.loading')} />}
       {data && (

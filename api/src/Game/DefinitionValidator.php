@@ -10,7 +10,7 @@ final class DefinitionValidator
 {
     public const MAX_WIDTH = 12;
     public const MAX_HEIGHT = 8;
-    public const PALETTE = ['move', 'left', 'right', 'jump', 'open', 'setvar', 'repeat', 'loopwhile', 'cond'];
+    public const PALETTE = ['move', 'left', 'right', 'jump', 'open', 'setvar', 'repeat', 'loopwhile', 'cond', 'list', 'append', 'reverse', 'item', 'foreach', 'movex'];
     public const CONDS = ['trapA', 'clearA', 'wallA', 'notArr'];
     private const CELLS = '. #EcD';
 

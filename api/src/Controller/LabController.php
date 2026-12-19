@@ -22,8 +22,8 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 final class LabController extends AbstractController
 {
     /** Décrits dans web/src/hub/lab.ts */
-    private const TERRAINS = ['room', 'maze', 'vault'];
-    private const PALETTE = ['move', 'left', 'right', 'jump', 'repeat', 'loopwhile', 'cond', 'func', 'call', 'setvar', 'read', 'open'];
+    private const TERRAINS = ['room', 'maze', 'vault', 'depot'];
+    private const PALETTE = ['move', 'left', 'right', 'jump', 'repeat', 'loopwhile', 'cond', 'func', 'call', 'setvar', 'read', 'open', 'list', 'readlist', 'append', 'reverse', 'item', 'foreach', 'movex'];
     private const CONDS = ['trapA', 'clearA', 'wallA', 'notArr'];
     private const MAX = 50;
 

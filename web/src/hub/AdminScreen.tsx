@@ -59,7 +59,7 @@ export function AdminScreen() {
         </div>
 
         {isError && <div className="screen-center"><button className="hov btn-primary" onClick={() => refetch()}>{t('common.retry')}</button></div>}
-        {!data && !isError && <div className="screen-center"><span className="loader" aria-label={t('common.loading')} /></div>}
+        {!data && !isError && <div className="screen-center"><span className="loader" role="img" aria-label={t('common.loading')} /></div>}
 
         {tab === 'game' && <AdminGame days={days} />}
         {tab === 'audience' && data && (

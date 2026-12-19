@@ -45,6 +45,22 @@ final class PuzzleGeneratorTest extends TestCase
         self::assertGreaterThan(8, \count($seen), 'missions trop répétitives');
     }
 
+    /** Le message doit servir : le compléter ou le retourner quand la difficulté le demande. */
+    public function testListMissionsNeedTheirListBlocks(): void
+    {
+        $generator = new PuzzleGenerator(new Simulator(), new ProgramValidator());
+        foreach ([3 => ['reverse'], 4 => ['append'], 5 => ['append', 'reverse']] as $difficulty => $needed) {
+            for ($seed = 1; $seed <= 40; ++$seed) {
+                $p = $generator->generate('lists', $difficulty, $seed);
+                foreach ($needed as $k) {
+                    $without = array_values(array_filter($p->reference, static fn (array $b) => $b['k'] !== $k));
+                    self::assertCount(\count($p->reference) - 1, $without);
+                    self::assertFalse((new Simulator())->runAllWorlds($p->definition, $without)->success, "$k inutile ($difficulty, $seed)");
+                }
+            }
+        }
+    }
+
     public function testSameSeedGivesTheSameMission(): void
     {
         $a = new PuzzleGenerator(new Simulator(), new ProgramValidator());

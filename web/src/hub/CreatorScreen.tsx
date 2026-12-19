@@ -124,7 +124,7 @@ function Mine({ c }: { c: Creation }) {
 
 const TOOLS = ['.', ' ', '#', 'E', 'c', '^', 'D', 'B'] as const
 type Tool = (typeof TOOLS)[number]
-const PALETTE: BlockKind[] = ['move', 'left', 'right', 'jump', 'repeat', 'loopwhile', 'cond', 'setvar', 'open']
+const PALETTE: BlockKind[] = ['move', 'left', 'right', 'jump', 'repeat', 'loopwhile', 'cond', 'setvar', 'open', 'list', 'append', 'reverse', 'item', 'foreach', 'movex']
 const CONDS: CondKey[] = ['trapA', 'clearA', 'wallA', 'notArr']
 const LIMITS = { w: [2, 12], h: [1, 8] } as const
 

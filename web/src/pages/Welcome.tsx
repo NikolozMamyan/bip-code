@@ -30,7 +30,7 @@ export function Welcome() {
   // Arrivé par le lien d'un duel, d'une création ou d'une collection : on joue sans compte, l'adresse ouvre ensuite la bonne mission
   const shared = /^#(duel|puzzle|collection)\/\w+/.exec(window.location.hash)?.[1]
   return (
-    <div className="welcome">
+    <main className="welcome">
       <Sky horizon />
       <div className="welcome-lang"><LanguageSwitch large /></div>
       <div className="welcome-card pop">
@@ -62,6 +62,6 @@ export function Welcome() {
         <p className="welcome-note">{t('welcome.note')}</p>
       </div>
       {dialog && <AuthDialog mode="login" onClose={() => setDialog(false)} />}
-    </div>
+    </main>
   )
 }

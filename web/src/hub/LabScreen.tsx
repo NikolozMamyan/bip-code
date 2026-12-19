@@ -54,7 +54,7 @@ function NewProject() {
       <label className="v2-field">{t('lab.name')}
         <input className="v2-input" value={name} minLength={2} maxLength={40} required onChange={(e) => setName(e.target.value)} placeholder={t('lab.placeholder')} autoComplete="off" />
       </label>
-      <div className="ui-tiles small three" role="group" aria-label={t('lab.terrain')}>
+      <div className="ui-tiles small four" role="group" aria-label={t('lab.terrain')}>
         {TERRAINS.map((k) => (
           <button key={k} type="button" className={`tap ui-tile flat${terrain === k ? ' on' : ''}`} aria-pressed={terrain === k} onClick={() => setTerrain(k)}>
             <Icon name={k} size={30} /><b>{t(`lab.terrains.${k}`)}</b>

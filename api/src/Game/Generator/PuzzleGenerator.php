@@ -18,7 +18,7 @@ use Random\Randomizer;
 final class PuzzleGenerator
 {
     public const VERSION = 1;
-    public const FAMILIES = ['route', 'stairs', 'code', 'traps', 'maze', 'laser', 'drones'];
+    public const FAMILIES = ['route', 'stairs', 'code', 'traps', 'maze', 'laser', 'drones', 'lists'];
     public const MAX_DIFFICULTY = 5;
     private const ATTEMPTS = 60;
     private const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
@@ -47,6 +47,7 @@ final class PuzzleGenerator
                 'maze' => $this->maze($difficulty),
                 'laser' => $this->laser($difficulty),
                 'drones' => $this->drones($difficulty),
+                'lists' => $this->lists($difficulty),
             };
             if ($made === null) {
                 continue;
@@ -438,6 +439,121 @@ final class PuzzleGenerator
         ];
     }
 
+    /** Listes : un message différent à chaque tirage, à lire nombre par nombre. */
+    private function lists(int $d): ?array
+    {
+        if ($d <= 2 && $this->int(0, 2) === 0) {
+            return $this->rightKey($d);
+        }
+        $append = $d >= 4;
+        $reverse = $d === 3 || $d === 5;
+        $base = $this->pick([1, 2, 3, $this->int(1, 2)], $append || $d === 1 ? 3 : $this->int(3, 4));
+        $last = $append ? $this->int(1, 3) : null;
+        $legs = [];
+        for ($guard = 0; \count($legs) < 3 && $guard < 30; ++$guard) {
+            $p = $this->rng->shuffleArray($base);
+            $legs[implode(',', $p)] = $p;
+        }
+        if (\count($legs) < 3) {
+            return null;
+        }
+        $jumps = $d === 1 || $this->int(0, 1) === 1;
+        $side = $this->int(1, 2);
+        $up = $this->int(0, 1) === 1;
+        $worlds = [];
+        foreach ($legs as $p) {
+            // Le message est donné à l'envers, et sans la dernière étape : au joueur de compléter la liste
+            $way = $append ? ($reverse ? [$last, ...$p] : [...$p, $last]) : $p;
+            $world = $jumps ? $this->hopWay($way) : $this->stepWay($way, $side, $up, $d);
+            $worlds[] = $world + ['list' => $reverse ? array_reverse($p) : $p];
+        }
+        if (\strlen($worlds[0]['map'][0]) > 16 || \count($worlds[0]['map']) > 8) {
+            return null;
+        }
+        $turns = $up ? ['left', 'right'] : ['right', 'left'];
+        $program = [['k' => 'readlist']];
+        if ($append) {
+            $program[] = ['k' => 'append', 'n' => $last];
+        }
+        if ($reverse) {
+            $program[] = ['k' => 'reverse'];
+        }
+        $program[] = ['k' => 'foreach', 'body' => $jumps
+            ? [['k' => 'movex'], ['k' => 'jump']]
+            : [['k' => 'movex'], ['k' => $turns[0]], $this->move($side), ['k' => $turns[1]]]];
+
+        return [
+            [
+                'map' => $worlds[0]['map'],
+                'start' => $worlds[0]['start'],
+                'palette' => [...($jumps ? ['move', 'jump'] : ['move', 'left', 'right']), 'readlist', ...($append ? ['append'] : []), ...($d >= 3 ? ['reverse'] : []), 'foreach', 'movex'],
+                'worlds' => $worlds,
+            ],
+            $program,
+            \count($program) + ($jumps ? 3 : 5),
+        ];
+    }
+
+    /** Ligne droite : après chaque nombre du message, un piège à sauter. */
+    private function hopWay(array $way): array
+    {
+        $x = 0;
+        $traps = [];
+        foreach ($way as $n) {
+            $traps[] = [$x + $n + 1, 1];
+            $x += $n + 2;
+        }
+
+        return ['map' => ['T'.str_repeat(' ', $x), str_repeat('.', $x).'E'], 'start' => [0, 1], 'trapsAt' => $traps];
+    }
+
+    /** Escalier dont chaque palier a la longueur donnée par le message. */
+    private function stepWay(array $way, int $side, bool $up, int $crystals): array
+    {
+        [$x, $y] = [0, 0];
+        $cells = [[0, 0]];
+        $corners = [];
+        foreach ($way as $n) {
+            for ($i = 0; $i < $n; ++$i) {
+                $cells[] = [++$x, $y];
+            }
+            for ($i = 0; $i < $side; ++$i) {
+                $cells[] = [$x, $y += $up ? -1 : 1];
+            }
+            $corners[] = [$x, $y];
+        }
+        array_pop($corners);
+        $grid = $this->floor($cells);
+        foreach (\array_slice($corners, 0, $crystals) as [$cx, $cy]) {
+            $grid["$cx,$cy"] = 'c';
+        }
+        $grid['0,'.($up ? -1 : 1)] = 'T';
+
+        return $this->board($grid, $cells);
+    }
+
+    /** Une seule clé du message ouvre la porte : les essayer une par une. */
+    private function rightKey(int $d): array
+    {
+        $door = $this->int(3, 4 + $d);
+        $length = $door + $this->int(3, 4);
+        $row = str_repeat('.', $length);
+        $row[0] = 'R';
+        $row[$door] = 'D';
+        $row[$length - 1] = 'E';
+        $worlds = [];
+        for ($i = 0; $i < 3; ++$i) {
+            $keys = $this->pick(range(1, 9), 2 + $d);
+            $worlds[] = ['list' => $keys, 'code' => $keys[$i % \count($keys)]];
+        }
+
+        return [
+            ['map' => ['T'.str_repeat(' ', $length - 1), $row], 'start' => [0, 1], 'palette' => ['move', 'readlist', 'foreach', 'cond', 'openx'], 'conds' => ['fitX'], 'worlds' => $worlds],
+            [$this->move($door - 1), ['k' => 'readlist'], ['k' => 'foreach', 'body' => [$this->cond('fitX', [['k' => 'openx']], [])]], $this->move($length - $door)],
+            7,
+        ];
+    }
+
     /* ---------- Mode Debug ---------- */
 
     /** Programme de départ : la solution avec une erreur (deux à partir de la difficulté 4), qui échoue vraiment. */
@@ -460,6 +576,12 @@ final class PuzzleGenerator
                         break;
                     case 'right':
                         $node['k'] = 'left';
+                        break;
+                    case 'append':
+                        $node['n'] = $node['n'] === 9 ? 8 : $node['n'] + 1;
+                        break;
+                    case 'movex':
+                        $node = $this->move(2);
                         break;
                     case 'cond':
                         [$node['then'], $node['other']] = [$node['other'], $node['then']];

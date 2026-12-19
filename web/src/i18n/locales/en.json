@@ -1498,7 +1498,8 @@
     "terrains": {
       "room": "Big room",
       "maze": "Maze",
-      "vault": "Code vault"
+      "vault": "Code vault",
+      "depot": "List warehouse"
     },
     "create": "Create",
     "delete": "Delete",
@@ -1509,7 +1510,8 @@
     "missions": {
       "room": "Make Bip dance, draw a square, grab the crystals: you choose.",
       "maze": "Write a program that finds its own way.",
-      "vault": "Read the terminal, open the door and fetch the crystal."
+      "vault": "Read the terminal, open the door and fetch the crystal.",
+      "depot": "Store numbers in a list, then use them to move Bip. The terminal hides a message."
     }
   },
   "ship": {
@@ -1617,7 +1619,11 @@
     "skip": "Skip",
     "go": "Let's go!",
     "replay": "Watch the story again",
-    "repaired": "Part repaired"
+    "repaired": "Part repaired",
+    "found": "Bip found something",
+    "finds": "Bip's finds",
+    "findLocked_one": "{count} more mission to complete.",
+    "findLocked_other": "{count} more missions to complete."
   },
   "review": {
     "short": "Review",
@@ -1630,6 +1636,8 @@
     "fresh": "Nothing to review today.",
     "next": "Nothing to review today. Next review: {date}.",
     "back": "Back to review",
+    "exercise": "Fresh exercise",
+    "exerciseAria": "Fresh exercise: {name}",
     "why": {
       "draws": "Your program worked in one draw, but not in all of them.",
       "errors_one": "{count} failed try before you got it.",

@@ -26,7 +26,7 @@ final class ReviewService
     private const REST_LONG = 4;
     private const REST_SOLID = 14;
 
-    public function __construct(private readonly Connection $db, private readonly GameClock $clock) {}
+    public function __construct(private readonly Connection $db, private readonly GameClock $clock, private readonly InfiniteService $infinite, private readonly FeatureFlags $flags) {}
 
     /** @return array{items: list<array>, next: ?string, done: int} */
     public function forUser(User $user): array
@@ -46,7 +46,29 @@ final class ReviewService
             $l['day'] = $l['at'] === null ? null : (new \DateTimeImmutable($l['at']))->setTimezone($paris)->format('Y-m-d');
         }
 
-        return self::suggest($levels, $events, $this->clock->today());
+        $review = self::suggest($levels, $events, $this->clock->today());
+
+        return ['items' => self::withExercises($review['items'], $this->flags->isOn('infinite') ? $this->infinite->learned($user) : [])] + $review;
+    }
+
+    /**
+     * Pour une compétence fragile, une famille d'Infinite qui la travaille sur des missions neuves (une seule fois par famille).
+     *
+     * @param string[] $learned familles déjà ouvertes au joueur
+     */
+    public static function withExercises(array $items, array $learned): array
+    {
+        foreach ($items as &$i) {
+            $family = InfiniteService::SKILL_FAMILIES[$i['skill'] ?? ''] ?? null;
+            $weak = array_intersect(['draws', 'errors', 'hints', 'skill', 'prepare'], array_column($i['reasons'], 'id'));
+            $at = $weak ? array_search($family, $learned, true) : false;
+            $i['exercise'] = $at === false ? null : $family;
+            if ($at !== false) {
+                unset($learned[$at]);
+            }
+        }
+
+        return $items;
     }
 
     /**

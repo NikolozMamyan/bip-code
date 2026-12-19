@@ -17,7 +17,7 @@ final class TrackRequest
         public readonly ?string $campaign = null,
         #[Assert\Length(max: 120)]
         public readonly ?string $referrer = null,
-        #[Assert\Choice(['mobile', 'tablet', 'desktop'])]
+        #[Assert\Choice(choices: ['mobile', 'tablet', 'desktop'])]
         public readonly string $device = 'desktop',
         #[Assert\Length(max: 5)]
         public readonly ?string $lang = null,

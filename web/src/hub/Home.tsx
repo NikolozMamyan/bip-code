@@ -62,7 +62,7 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
     <div className={`hub home${waited ? ' arrive' : ''}`} style={{ '--av': avatarColor(avatar) } as CSSProperties}>
       <h1 className="sr-only" tabIndex={-1} data-start>{t('hub.menu')}</h1>
       <header className="home-top">
-        <button className="tap home-player" aria-label={user?.displayName} onClick={() => goTo('profile')}>
+        <button className="tap home-player" onClick={() => goTo('profile')}>
           <span className="home-player-av"><BipAvatar avatar={avatar} size={38} /></span>
           <span className="home-player-text">
             <b>{user?.displayName}</b>

@@ -27,6 +27,11 @@
           "story": [
             "Bip… bip… Mon vaisseau est en panne, et ses pièces sont éparpillées dans toute la galaxie !",
             "Je sais avancer et tourner, mais j'ai besoin de quelqu'un pour me guider. Tu m'aides ?"
+          ],
+          "finds": [
+            "Le mot « robot » vient du tchèque « robota », la corvée. Il a été inventé pour une pièce de théâtre, en 1920 !",
+            "Margaret Hamilton a dirigé l'équipe qui a écrit le programme de bord d'Apollo. Imprimé, il formait une pile aussi haute qu'elle !",
+            "L'ordinateur d'Apollo 11 avait environ 4 Ko de mémoire vive. Une photo de ton téléphone ne tiendrait jamais dedans !"
           ]
         },
         "en": {
@@ -41,6 +46,11 @@
           "story": [
             "Beep… beep… My ship broke down, and its parts are scattered all over the galaxy!",
             "I can move and turn, but I need someone to guide me. Will you help?"
+          ],
+          "finds": [
+            "The word “robot” comes from the Czech “robota”, meaning forced labour. It was invented for a play, in 1920!",
+            "Margaret Hamilton led the team that wrote Apollo's onboard software. Printed out, it made a pile as tall as she was!",
+            "Apollo 11's computer had about 4 KB of working memory. A photo from your phone would never fit in it!"
           ]
         }
       },
@@ -73,6 +83,11 @@
           "story": [
             "La station Orbite est dans le noir. Ses couloirs sont devenus un vrai labyrinthe.",
             "Si on rallume son cœur, elle nous donnera des panneaux solaires tout neufs !"
+          ],
+          "finds": [
+            "Dans beaucoup de labyrinthes, garder la main sur le même mur finit par mener à la sortie.",
+            "La Station spatiale internationale fait le tour de la Terre en une heure et demie : environ 16 levers de soleil par jour !",
+            "Vanguard 1, lancé en 1958, est le premier satellite à avoir utilisé des panneaux solaires. Il tourne toujours là-haut, en silence."
           ]
         },
         "en": {
@@ -87,6 +102,11 @@
           "story": [
             "Orbit Station has gone dark. Its corridors have turned into a real maze.",
             "If we restart its core, it will give us brand new solar panels!"
+          ],
+          "finds": [
+            "In many mazes, keeping one hand on the same wall ends up leading you to the exit.",
+            "The International Space Station circles the Earth in an hour and a half: about 16 sunrises a day!",
+            "Vanguard 1, launched in 1958, was the first satellite to use solar panels. It is still up there, silently orbiting."
           ]
         }
       },
@@ -118,6 +138,11 @@
           "story": [
             "Tu sens cette chaleur ? La Fonderie fabrique des réacteurs, mais ses tourelles ne laissent passer personne.",
             "Regarde bien avant d'avancer : ici, il faut choisir le bon moment."
+          ],
+          "finds": [
+            "Au début des années 1800, le métier à tisser de Jacquard suivait déjà des instructions : des cartes percées de trous.",
+            "Un processeur a une horloge, comme les tourelles : la sienne bat des milliards de fois par seconde.",
+            "Une fusée n'a pas besoin d'air pour s'appuyer : elle éjecte du gaz vers l'arrière, et cela la pousse vers l'avant."
           ]
         },
         "en": {
@@ -132,6 +157,11 @@
           "story": [
             "Feel that heat? The Foundry builds reactors, but its turrets won't let anyone through.",
             "Look carefully before you move: here, timing is everything."
+          ],
+          "finds": [
+            "In the early 1800s, Jacquard's loom already followed instructions: cards punched with holes.",
+            "A processor has a clock, just like the turrets: it ticks billions of times per second.",
+            "A rocket needs no air to push against: it throws gas backwards, and that pushes it forwards."
           ]
         }
       },
@@ -162,6 +192,11 @@
           "story": [
             "Écoute… sur la Lune Écho, tout ce qu'on nomme une fois peut être répété.",
             "Mon antenne est quelque part, là-haut. Avec elle, on pourra enfin appeler les autres mondes."
+          ],
+          "finds": [
+            "Un message radio met environ 1,3 seconde pour aller de la Terre à la Lune.",
+            "En 1952, Grace Hopper a créé l'un des premiers compilateurs : un programme qui aide à fabriquer d'autres programmes.",
+            "Voyager 1, partie en 1977, est l'engin humain le plus loin de la Terre. Il faut des antennes géantes pour entendre sa voix."
           ]
         },
         "en": {
@@ -176,6 +211,11 @@
           "story": [
             "Listen… on Echo Moon, anything you name once can be repeated.",
             "My antenna is up there somewhere. With it, we can finally call the other worlds."
+          ],
+          "finds": [
+            "A radio message takes about 1.3 seconds to travel from the Earth to the Moon.",
+            "In 1952, Grace Hopper created one of the first compilers: a program that helps make other programs.",
+            "Voyager 1, launched in 1977, is the farthest human-made object from Earth. It takes giant antennas to hear its voice."
           ]
         }
       },
@@ -206,6 +246,11 @@
           "story": [
             "La Comète Cargo transporte des milliers de caisses, toutes bien rangées dans des listes.",
             "Aidons l'équipage à livrer son message : il nous prêtera de quoi réparer ma soute."
+          ],
+          "finds": [
+            "En Python, comme dans beaucoup de langages, la première case d'une liste porte le numéro 0.",
+            "En 2014, le petit robot Philae s'est posé sur une comète… et il a rebondi avant de s'arrêter !",
+            "La queue de gaz d'une comète pointe à l'opposé du Soleil, même quand la comète s'en éloigne."
           ]
         },
         "en": {
@@ -220,6 +265,11 @@
           "story": [
             "The Cargo Comet carries thousands of crates, all neatly stored in lists.",
             "Let's help the crew deliver its message: they'll lend us what we need to fix my hold."
+          ],
+          "finds": [
+            "In Python, as in many languages, the first slot of a list is number 0.",
+            "In 2014, the little robot Philae landed on a comet… and bounced before coming to rest!",
+            "A comet's gas tail points away from the Sun, even when the comet is flying away from it."
           ]
         }
       },
@@ -250,6 +300,11 @@
           "story": [
             "D'ici, on voit toute la galaxie ! Enfin… on la verrait, si l'Observatoire n'était pas éteint.",
             "Mesure, calcule, compare : c'est comme ça que l'on retrouve son chemin parmi les étoiles."
+          ],
+          "finds": [
+            "Une année-lumière n'est pas une durée mais une distance : environ 9 500 milliards de kilomètres.",
+            "Le télescope James Webb travaille à environ 1,5 million de kilomètres de la Terre.",
+            "La lumière du Soleil met environ 8 minutes à nous parvenir. Regarder loin, c'est regarder le passé !"
           ]
         },
         "en": {
@@ -264,6 +319,11 @@
           "story": [
             "You can see the whole galaxy from here! Well… you could, if the Observatory wasn't switched off.",
             "Measure, calculate, compare: that's how you find your way among the stars."
+          ],
+          "finds": [
+            "A light-year is not a time but a distance: about 9,500 billion kilometres.",
+            "The James Webb telescope works about 1.5 million kilometres away from Earth.",
+            "Sunlight takes about 8 minutes to reach us. Looking far away is looking into the past!"
           ]
         }
       },
@@ -294,6 +354,11 @@
           "story": [
             "Voilà la Nébuleuse Dédale. Personne n'a jamais trouvé son centre par hasard.",
             "Ma boussole est tout au bout. Il nous faut une méthode : à toi de l'inventer !"
+          ],
+          "finds": [
+            "Le mot « algorithme » vient du nom d'Al-Khwarizmi, un savant qui vivait au 9e siècle.",
+            "Pour trouver un nom parmi 1 000 noms triés, 10 essais suffisent : il faut couper la liste en deux à chaque fois.",
+            "Edsger Dijkstra racontait avoir imaginé son algorithme du plus court chemin en vingt minutes, à la terrasse d'un café, en 1956."
           ]
         },
         "en": {
@@ -308,6 +373,11 @@
           "story": [
             "Here is the Labyrinth Nebula. Nobody has ever found its centre by chance.",
             "My compass is at the very end. We need a method: it's up to you to invent it!"
+          ],
+          "finds": [
+            "The word “algorithm” comes from the name of Al-Khwarizmi, a scholar who lived in the 9th century.",
+            "To find one name among 1,000 sorted names, 10 tries are enough: cut the list in half every time.",
+            "Edsger Dijkstra said he came up with his shortest path algorithm in twenty minutes, at a café terrace, in 1956."
           ]
         }
       },

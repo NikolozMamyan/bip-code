@@ -132,6 +132,7 @@ final class ProgressionTest extends ApiTestCase
                 self::assertNotEmpty($w['part']);
                 self::assertNotEmpty($w['i18n'][$lang]['partName'], $w['id']);
                 self::assertCount(2, $w['i18n'][$lang]['story'], $w['id']);
+                self::assertCount(3, $w['i18n'][$lang]['finds'], $w['id']);
             }
         }
         self::assertCount(2, $this->api('GET', '/config')[1]['worlds'][0]['story']);

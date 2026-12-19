@@ -19,7 +19,7 @@ import { Bubble, FailOverlay, WinOverlay } from './StageOverlay'
 import type { Tutorial } from './useTutorial'
 import { StageBackdrop } from './StageBackdrop'
 import { useFitScale } from './useFitScale'
-import { useDelayed } from './useDelayed'
+import { useWinShown } from './useDelayed'
 import { revealInScroller } from './scroll'
 
 /** Mise en page téléphone (maquette Mobile.dc.html) : scène en haut, onglets, barre d'actions au pouce. */
@@ -72,15 +72,17 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
   }, [g.track, g.L])
 
   const failed = run.outcome === 'fail' || run.outcome === 'partial'
-  const showWin = useDelayed(run.outcome === 'win', 1600)
+  const showWin = useWinShown(run.outcome === 'win', g.save.state === 'saved' || g.save.state === 'error')
+  // Pendant la fête, le bas de l'écran ne bouge pas : le bouton et la palette ne reviennent qu'une fois la carte fermée
+  const running = g.busy || run.outcome === 'win'
   // Pas à pas en cours : Bip est arrêté au milieu du programme
   const paused = !g.busy && !!run.frames && !run.outcome && run.fi > 0
-  const runLabel = g.busy ? t('mobile.stop') : paused ? t('game.continue') : t('game.run')
+  const runLabel = running ? t('mobile.stop') : paused ? t('game.continue') : t('game.run')
   const nOk = g.checks.filter((x) => x.ok).length
 
   // Un seul gros bouton : Lancer ⇄ Stop (comme le bouton lecture des jeux de puzzle de code)
   const play = () => {
-    if (g.busy) return g.reset()
+    if (running) return g.reset()
     if (tab === 'mission') setTab('prog')
     g.start()
   }
@@ -209,7 +211,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
       <div className="m-scroll" id="m-panel" role="tabpanel" aria-labelledby={`m-tab-${tab}`} ref={scrollRef}>
         {tab === 'prog' && (
           <div className="m-col">
-            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('mobile.emptyText')} trail={g.trail} errId={g.errId} palette={def.palette} conds={def.conds} breakpoints={g.breakpoints} />
+            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={running} actions={g.actions} emptyText={t('mobile.emptyText')} trail={g.trail} errId={g.errId} palette={def.palette} conds={def.conds} breakpoints={g.breakpoints} />
             {(g.prog.length > 0 || g.canUndo) && (
               <div className="m-edit">
                 <UndoRedo g={g} />
@@ -246,7 +248,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
       </div>
 
       {/* Palette toujours visible au-dessus du pouce : tous les blocs du niveau, sans défilement */}
-      {tab === 'prog' && !failed && !g.busy && (
+      {tab === 'prog' && !failed && !running && (
         <div className="m-dock">
           {g.target && (
             <div className="m-target">
@@ -259,8 +261,8 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
       )}
 
       <div className="m-actions">
-        <button className={`tap m-run${g.busy ? ' stop' : ''}`} data-guide="run" onClick={play}>
-          {g.busy
+        <button className={`tap m-run${running ? ' stop' : ''}`} data-guide="run" onClick={play}>
+          {running
             ? <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="#fff" /></svg>
             : <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#14240A" /></svg>}
           {runLabel}

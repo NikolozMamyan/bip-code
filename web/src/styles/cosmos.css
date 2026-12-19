@@ -181,7 +181,7 @@
   .home-tools .lang-switch .flag { opacity: 1; }
 }
 @media (max-width: 350px) { .home-top .home-stars { display: none; } }
-@media (max-width: 420px) { .home-player { flex: none; padding-right: 4px; } .home-player-text { display: none; } }
+@media (max-width: 420px) { .home-player { flex: none; padding-right: 4px; } .home-player-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 
 /* Choix du monde, en haut de la carte des missions */
 .pick-worlds { position: relative; display: flex; gap: 4px; flex: none; padding: 4px 16px 10px; overflow-x: auto; scrollbar-width: none; }
@@ -241,3 +241,6 @@
   .co-shoot { display: none !important; }
 }
 @media print { .cosmos { display: none; } }
+
+/* Téléphone : la carte de la galaxie s'affiche d'un coup, sans mondes qui surgissent un par un */
+@media (max-width: 820px) { .map-stop { animation: none; } }
