@@ -156,7 +156,7 @@ class Page {
     const names = combo.split(/\+(?=.)/)
     const key = names.pop()
     const modifiers = names.reduce((n, m) => n | { Alt: 1, Control: 2, Shift: 8 }[m], 0)
-    const [code, text] = { Enter: [13, '\r'], ' ': [32, ' '], Tab: [9], Escape: [27], End: [35], Home: [36], ArrowLeft: [37], ArrowUp: [38], ArrowRight: [39], ArrowDown: [40], Delete: [46] }[key] ?? [key.toUpperCase().charCodeAt(0), key]
+    const [code, text] = { Enter: [13, '\r'], ' ': [32, ' '], Tab: [9], Escape: [27], End: [35], Home: [36], ArrowLeft: [37], ArrowUp: [38], ArrowRight: [39], ArrowDown: [40], Delete: [46], Backspace: [8] }[key] ?? [key.toUpperCase().charCodeAt(0), key]
     for (let i = 0; i < times; i++) {
       const e = { key, code: key, windowsVirtualKeyCode: code, modifiers }
       await this.cdp('Input.dispatchKeyEvent', { type: text && !modifiers ? 'keyDown' : 'rawKeyDown', ...e, ...(text && !modifiers && { text }) })

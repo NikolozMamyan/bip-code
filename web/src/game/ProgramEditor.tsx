@@ -4,6 +4,7 @@ import { logEvent } from '../events'
 import { useTrans } from '../i18n/useTrans'
 import { BLOCKS, CAT_COLOR } from './blocks'
 import { blockText, lineMap, lineText, placeText, stepDest, WITH_NUMBER, type DropDest } from './program'
+import { NumInput } from './NumInput'
 import { revealInScroller } from './scroll'
 import { PythonEditor } from './PythonEditor'
 import type { Block, BlockKind, Branch, CondKey, Program, Target } from './types'
@@ -14,7 +15,7 @@ export interface ProgramActions {
   /** glisser-déposer : déplace un bloc (et son contenu) */
   move: (id: string, dest: DropDest) => void
   bump: (id: string, delta: number) => void
-  setVal: (id: string, raw: string) => void
+  setVal: (id: string, v: number) => void
   setList: (id: string, l: number[]) => void
   cycle: (id: string) => void
   setTarget: (t: Target) => void
@@ -210,8 +211,8 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
           <input key={i} className="num list-num" type="number" inputMode="numeric" min={1} max={9} value={v} readOnly={busy} aria-label={t('program.listItem', { i })}
             onFocus={(e) => e.target.select()}
             onChange={(e) => {
-              // Le dernier chiffre tapé remplace l'ancien : une case contient un nombre de 1 à 9
-              const n = Number(e.target.value.slice(-1))
+              // Le dernier chiffre tapé remplace l'ancien, où que soit le curseur : une case contient un nombre de 1 à 9
+              const n = Number(((e.nativeEvent as InputEvent).data ?? e.target.value).slice(-1))
               if (n) actions.setList(b.id, l.map((x, j) => (j === i ? n : x)))
             }} />
         ))}
@@ -257,8 +258,7 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
       else if (b.k === 'setvar') {
         pre = t('code.setvarPre')
         mid = (
-          <input className="num" type="number" inputMode="numeric" min={0} max={999} value={b.v} readOnly={busy}
-            onChange={(e) => actions.setVal(b.id, e.target.value)} aria-label={t('program.valueLabel')} />
+          <NumInput className="num" value={b.v ?? 0} readOnly={busy} onChange={(v) => actions.setVal(b.id, v)} label={t('program.valueLabel')} />
         )
       }
       else if (b.k === 'cond') { pre = t('code.ifPre'); mid = condBtn(b); post = ':' }

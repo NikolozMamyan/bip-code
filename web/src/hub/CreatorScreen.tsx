@@ -3,6 +3,7 @@ import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { api } from '../api/client'
 import type { Creation, Puzzle } from '../api/types'
 import { Board } from '../game/Board'
+import { NumInput } from '../game/NumInput'
 import { TutorialGame } from '../game/TutorialGame'
 import type { BlockKind, CondKey, LevelDefinition } from '../game/types'
 import type { PuzzleSession } from '../game/useTutorial'
@@ -269,7 +270,7 @@ function Editor() {
           <span>{t('creator.height')}</span><button className="tap adm-chip" onClick={() => resize(w, h - 1)} aria-disabled={h <= LIMITS.h[0]} aria-label={t('creator.shorter')}>−</button><b>{h}</b><button className="tap adm-chip" onClick={() => resize(w, h + 1)} aria-disabled={h >= LIMITS.h[1]} aria-label={t('creator.taller')}>+</button>
           {def.doorCode !== undefined && (
             <label className="v2-row">{t('creator.doorCode')}
-              <input className="v2-input mono" type="number" min={0} max={999} value={s.doorCode} onChange={(e) => set({ doorCode: Math.max(0, Math.min(999, Math.round(Number(e.target.value) || 0))) })} />
+              <NumInput className="v2-input mono" value={s.doorCode} onChange={(doorCode) => set({ doorCode })} />
             </label>
           )}
         </div>

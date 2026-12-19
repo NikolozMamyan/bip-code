@@ -417,10 +417,7 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
       else b.n = Math.max(1, Math.min(9, (b.n ?? 1) + delta))
     }),
     setList: (id, l) => update(id, (b) => { b.l = l }),
-    setVal: (id, raw) => {
-      const v = Number.parseInt(raw, 10)
-      update(id, (b) => { b.v = Number.isNaN(v) ? 0 : Math.max(0, Math.min(999, v)) })
-    },
+    setVal: (id, v) => update(id, (b) => { b.v = v }),
     cycle: (id) =>
       update(id, (b) => {
         if (b.k === 'calc') { b.op = OPS[(OPS.indexOf(b.op ?? '+') + 1) % OPS.length]; return }
