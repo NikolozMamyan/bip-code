@@ -1118,6 +1118,13 @@
     "loop": "Commence par une boucle : elle répète ce que tu mets dedans",
     "loopBody": "Mets ici les blocs d'une seule marche de l'escalier",
     "loopAfter": "Touche ici pour ajouter un bloc après la boucle",
+    "defiLoop": "Commence par « tant que » : Bip répète jusqu'à la sortie",
+    "defiInside": "Touche ici pour mettre des blocs dans la boucle",
+    "defiCond": "Dans la boucle, ajoute « si … sinon » : Bip regardera devant lui à chaque pas",
+    "defiJump": "Un piège devant Bip ? Mets ici « sauter() »",
+    "defiElse": "Touche ici pour remplir le « sinon » : la voie est libre",
+    "defiMove": "La voie est libre : ajoute « avancer »",
+    "defiRun": "Lance ! Les pièges changent de place, mais Bip regarde à chaque pas",
     "ok": "Compris"
   },
   "admin": {

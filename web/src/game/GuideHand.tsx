@@ -49,6 +49,17 @@ function useGuideStep(g: Tutorial, dragSeen: boolean): Step | null {
     if (!b.body?.length) return slot('body', 'loopBody')
     if (b.body.length >= 4 && g.target && i === g.prog.length - 1) return slot('end', 'loopAfter')
   }
+  // Trois nouveautés d'un coup (« tant que », « si » dedans, « sauter ») : beaucoup ouvraient la mission sans rien essayer
+  if (g.slug === 'tuto-defi') {
+    const loop = g.prog.find((b) => b.k === 'loopwhile')
+    if (!loop) return g.prog.length ? null : { sel: '[data-block="loopwhile"]', text: t('guide.defiLoop') }
+    const c = loop.body?.find((b) => b.k === 'cond')
+    if (!c) return loop.body?.length ? null : g.target?.br === 'body' ? slot('body', 'defiCond') : slot('body', 'defiInside')
+    if (c.c !== 'trapA') return null
+    if (!c.then?.length) return slot('then', 'defiJump')
+    if (!c.other?.length) return g.target?.br === 'other' ? slot('other', 'defiMove') : slot('other', 'defiElse')
+    return { sel: '[data-guide="run"]', text: t('guide.defiRun') }
+  }
   return null
 }
 

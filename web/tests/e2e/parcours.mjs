@@ -393,7 +393,7 @@ test('Nébuleuse Dédale : compter, chercher le meilleur, choisir', async () => 
   await p.see('.cert-title', t('badges.choices.name'))
 })
 
-test('tutoriel sur téléphone : la main guide les gestes des missions 3 à 5, et l\'indice s\'ouvre depuis l\'échec', async () => {
+test('tutoriel sur téléphone : la main guide les gestes des missions 3 à 6, et l\'indice s\'ouvre depuis l\'échec', async () => {
   const p = await guest('/', { width: 390, height: 740 })
   await p.see('.home-play')
   sql("INSERT INTO level_progress (user_id, level_id, stars, best_block_count, best_program, completions, first_completed_at, updated_at) SELECT (SELECT MAX(id) FROM user), id, 1, 9, '[]', 1, NOW(), NOW() FROM level WHERE slug IN ('tuto-pas', 'tuto-virage')")
@@ -459,6 +459,23 @@ test('tutoriel sur téléphone : la main guide les gestes des missions 3 à 5, e
   await guide('loopAfter')
   await p.click('.slot[data-slot="end"]')
   await block('move')
+  await run(p)
+
+  // Mission 6 : « tant que », « si » dedans, « sauter », un geste à la fois
+  await p.click('.win-actions .btn-next')
+  await p.see('[data-block="loopwhile"]')
+  await ready(p)
+  await guide('defiLoop')
+  await block('loopwhile')
+  await guide('defiCond')
+  await block('cond')
+  await guide('defiJump')
+  await block('jump')
+  await guide('defiElse')
+  await p.click('.slot[data-slot="other"]')
+  await guide('defiMove')
+  await block('move')
+  await guide('defiRun')
   await run(p)
 })
 

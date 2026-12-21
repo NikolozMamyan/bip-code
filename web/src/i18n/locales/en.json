@@ -1118,6 +1118,13 @@
     "loop": "Start with a loop: it repeats what you put inside",
     "loopBody": "Put the blocks for just one step of the staircase here",
     "loopAfter": "Tap here to add a block after the loop",
+    "defiLoop": "Start with \u201cwhile\u201d: Bip repeats until the exit",
+    "defiInside": "Tap here to put blocks inside the loop",
+    "defiCond": "Inside the loop, add \u201cif \u2026 else\u201d: Bip will look ahead at every step",
+    "defiJump": "A trap ahead of Bip? Put \u201cjump()\u201d here",
+    "defiElse": "Tap here to fill the \u201celse\u201d: the way is clear",
+    "defiMove": "The way is clear: add \u201cforward\u201d",
+    "defiRun": "Run it! The traps move around, but Bip looks at every step",
     "ok": "Got it"
   },
   "admin": {
