@@ -72,6 +72,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const res = await api<{ user: User }>('/me', { method: 'PATCH', body: { avatar } })
         setUser(res.user)
       },
+      async refreshUser() {
+        if (!tokenStore.has()) return
+        setUser((await api<{ user: User }>('/me')).user)
+      },
       async logout() {
         const refreshToken = tokenStore.refreshToken()
         if (refreshToken) await api('/auth/logout', { method: 'POST', body: { refreshToken } }).catch(() => undefined)

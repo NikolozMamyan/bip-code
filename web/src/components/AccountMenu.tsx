@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ApiError } from '../api/client'
+import { api, ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { useTrans } from '../i18n/useTrans'
 import type { AuthMode } from './AuthDialog'
@@ -17,6 +17,7 @@ export function AccountMenu({ onAuth, compact = false }: { onAuth: (mode: AuthMo
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [verify, setVerify] = useState<'idle' | 'sent' | string>('idle')
   const rootRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -82,6 +83,16 @@ export function AccountMenu({ onAuth, compact = false }: { onAuth: (mode: AuthMo
                 <strong>{user.displayName}</strong>
                 <span>{user.guest ? t('account.guestSubtitle') : user.email}</span>
               </div>
+              {!user.guest && user.emailVerified === false && (
+                <p className="account-verify">
+                  {verify === 'idle' ? t('account.verifyNotice') : verify === 'sent' ? t('account.verifySent') : verify}{' '}
+                  {verify === 'idle' && (
+                    <button className="link-btn" onClick={() => api('/me/verify-email', { method: 'POST' }).then(() => setVerify('sent'), (e) => setVerify(e instanceof ApiError ? e.message : t('common.genericError')))}>
+                      {t('account.verifyResend')}
+                    </button>
+                  )}
+                </p>
+              )}
               {user.guest && (
                 <>
                   <button className="hov btn-primary small" onClick={() => { setOpen(false); onAuth('register') }}>

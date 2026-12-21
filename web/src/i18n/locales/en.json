@@ -37,7 +37,13 @@
     "submitRegister": "Create my account",
     "pending": "One moment…",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "forgot": "Forgot your password?",
+    "forgotTitle": "Forgot password",
+    "forgotText": "Enter your account's address: Bip will send you a link to choose a new password.",
+    "forgotSend": "Get a link",
+    "forgotSent": "If an account exists for {email}, an email is on its way. Check your spam folder too.",
+    "backToLogin": "Back to sign in"
   },
   "account": {
     "guest": "Guest",
@@ -53,7 +59,10 @@
     "quitAnyway": "Leave anyway",
     "deleteGameWarning": "Your game and all your progress will be permanently deleted.",
     "deleteAccountWarning": "Your account and all your progress will be permanently deleted.",
-    "delete": "Delete"
+    "delete": "Delete",
+    "verifyNotice": "Confirm your address with the link sent by email.",
+    "verifyResend": "Send the link again",
+    "verifySent": "Link sent! Check your inbox."
   },
   "game": {
     "stars": "/ {max} stars",
@@ -1118,12 +1127,12 @@
     "loop": "Start with a loop: it repeats what you put inside",
     "loopBody": "Put the blocks for just one step of the staircase here",
     "loopAfter": "Tap here to add a block after the loop",
-    "defiLoop": "Start with \u201cwhile\u201d: Bip repeats until the exit",
+    "defiLoop": "Start with “while”: Bip repeats until the exit",
     "defiInside": "Tap here to put blocks inside the loop",
-    "defiCond": "Inside the loop, add \u201cif \u2026 else\u201d: Bip will look ahead at every step",
-    "defiJump": "A trap ahead of Bip? Put \u201cjump()\u201d here",
-    "defiElse": "Tap here to fill the \u201celse\u201d: the way is clear",
-    "defiMove": "The way is clear: add \u201cforward\u201d",
+    "defiCond": "Inside the loop, add “if … else”: Bip will look ahead at every step",
+    "defiJump": "A trap ahead of Bip? Put “jump()” here",
+    "defiElse": "Tap here to fill the “else”: the way is clear",
+    "defiMove": "The way is clear: add “forward”",
     "defiRun": "Run it! The traps move around, but Bip looks at every step",
     "ok": "Got it"
   },
@@ -1843,5 +1852,15 @@
     "change": "Change",
     "checked": "Everyone will see your mission once it has been checked.",
     "winner": "Winner"
+  },
+  "mailLink": {
+    "verifyTitle": "Your email address",
+    "verifyOk": "Address confirmed. Thanks!",
+    "expired": "This link is no longer valid or was already used.",
+    "play": "Play",
+    "resetTitle": "New password",
+    "newPassword": "New password",
+    "resetSubmit": "Save",
+    "resetOk": "Password changed. Your devices were signed out: sign in with the new one."
   }
 }

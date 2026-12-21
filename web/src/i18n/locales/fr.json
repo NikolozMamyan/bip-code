@@ -37,7 +37,13 @@
     "submitRegister": "Créer mon compte",
     "pending": "Un instant…",
     "showPassword": "Voir le mot de passe",
-    "hidePassword": "Cacher le mot de passe"
+    "hidePassword": "Cacher le mot de passe",
+    "forgot": "Mot de passe oublié ?",
+    "forgotTitle": "Mot de passe oublié",
+    "forgotText": "Donne l'adresse de ton compte : Bip t'envoie un lien pour choisir un nouveau mot de passe.",
+    "forgotSend": "Recevoir un lien",
+    "forgotSent": "Si un compte existe avec {email}, un e-mail vient de partir. Regarde aussi dans les courriers indésirables.",
+    "backToLogin": "Retour à la connexion"
   },
   "account": {
     "guest": "Invité",
@@ -53,7 +59,10 @@
     "quitAnyway": "Quitter quand même",
     "deleteGameWarning": "Suppression définitive de ta partie et de toute ta progression.",
     "deleteAccountWarning": "Suppression définitive de ton compte et de toute ta progression.",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "verifyNotice": "Confirme ton adresse avec le lien reçu par e-mail.",
+    "verifyResend": "Renvoyer le lien",
+    "verifySent": "Lien envoyé ! Regarde ta boîte e-mail."
   },
   "game": {
     "stars": "/ {max} étoiles",
@@ -1843,5 +1852,15 @@
     "change": "Changer",
     "checked": "Ta mission sera visible de tous une fois vérifiée.",
     "winner": "Gagnant"
+  },
+  "mailLink": {
+    "verifyTitle": "Ton adresse e-mail",
+    "verifyOk": "Adresse confirmée. Merci !",
+    "expired": "Ce lien n'est plus valable ou a déjà servi.",
+    "play": "Jouer",
+    "resetTitle": "Nouveau mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "resetSubmit": "Enregistrer",
+    "resetOk": "Mot de passe changé. Tes appareils ont été déconnectés : connecte-toi avec le nouveau."
   }
 }

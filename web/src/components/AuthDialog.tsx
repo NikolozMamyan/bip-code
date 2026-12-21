@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { useTrans } from '../i18n/useTrans'
+import { ForgotForm } from './ForgotForm'
 import { useReturnFocus } from './focus'
 import { BipAvatar } from '../hub/BipAvatar'
 import { Icon, IconButton, Info, Tabs } from '../hub/ui'
@@ -25,6 +26,7 @@ export function AuthDialog({ mode: initialMode, onClose, onMerged }: Props) {
   const [error, setError] = useState<ApiError | null>(null)
   const [pending, setPending] = useState(false)
   const [clear, setClear] = useState(false)
+  const [forgot, setForgot] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
   useReturnFocus()
   const isGuest = !!user?.guest
@@ -56,19 +58,27 @@ export function AuthDialog({ mode: initialMode, onClose, onMerged }: Props) {
   const field = (name: string) => error?.fieldError(name)
   const generalError = error && error.violations.length === 0 ? error.message : null
 
+  const head = (title: string, info: boolean) => (
+    <div className="auth-head">
+      <BipAvatar avatar={user?.avatar ?? 'lime'} size={48} className="auth-bip" />
+      <h2 id="auth-title">{title}</h2>
+      {info && <Info text={t(mode === 'register' ? 'auth.infoRegisterGuest' : 'auth.infoLoginGuest')} />}
+      <button type="button" className="icon-btn" onClick={onClose} aria-label={t('common.close')}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9C4EE" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+  )
+
   return (
     <dialog ref={dialogRef} className="auth-dialog" onClose={onClose} aria-labelledby="auth-title">
-      <form className="auth-card" onSubmit={submit} noValidate>
-        <div className="auth-head">
-          <BipAvatar avatar={user?.avatar ?? 'lime'} size={48} className="auth-bip" />
-          <h2 id="auth-title">
-            {mode === 'login' ? t('auth.titleLogin') : isGuest ? t('auth.titleSave') : t('auth.titleRegister')}
-          </h2>
-          {isGuest && <Info text={t(mode === 'register' ? 'auth.infoRegisterGuest' : 'auth.infoLoginGuest')} />}
-          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('common.close')}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9C4EE" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
+      {forgot ? (
+        <div className="auth-card">
+          {head(t('auth.forgotTitle'), false)}
+          <ForgotForm onBack={() => setForgot(false)} />
         </div>
+      ) : (
+      <form className="auth-card" onSubmit={submit} noValidate>
+        {head(mode === 'login' ? t('auth.titleLogin') : isGuest ? t('auth.titleSave') : t('auth.titleRegister'), isGuest)}
 
         <Tabs value={mode} onChange={(m) => { setMode(m); setError(null) }} tabs={[
           { id: 'register', icon: 'spark', label: t('auth.tabRegister') },
@@ -96,6 +106,7 @@ export function AuthDialog({ mode: initialMode, onClose, onMerged }: Props) {
           {mode === 'register' && !field('password') && <small className="field-hint">{t('auth.passwordHint')}</small>}
           {field('password') && <small className="field-error">{field('password')}</small>}
         </label>
+        {mode === 'login' && <button type="button" className="link-btn auth-forgot" onClick={() => { setForgot(true); setError(null) }}>{t('auth.forgot')}</button>}
 
         {generalError && <p className="form-error" role="alert">{generalError}</p>}
 
@@ -103,6 +114,7 @@ export function AuthDialog({ mode: initialMode, onClose, onMerged }: Props) {
           {pending ? t('auth.pending') : mode === 'login' ? t('auth.submitLogin') : isGuest ? t('auth.submitSave') : t('auth.submitRegister')}
         </button>
       </form>
+      )}
     </dialog>
   )
 }

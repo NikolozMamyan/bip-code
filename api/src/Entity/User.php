@@ -62,6 +62,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?User $invitedBy = null;
 
+    /** Adresse confirmée par le lien reçu par e-mail (ou par une réinitialisation du mot de passe). */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $emailVerifiedAt = null;
+
     /** Compte de test : tous les niveaux ouverts, absent du classement (voir app:user:admin). */
     #[ORM\Column(options: ['default' => false])]
     private bool $admin = false;
@@ -106,6 +110,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->guest = false;
         $this->registeredAt = new \DateTimeImmutable();
     }
+
+    public function isEmailVerified(): bool { return $this->emailVerifiedAt !== null; }
+    public function markEmailVerified(): void { $this->emailVerifiedAt ??= new \DateTimeImmutable(); }
+    /** Le mot de passe doit déjà être haché. */
+    public function changePassword(string $hashedPassword): void { $this->password = $hashedPassword; }
 
     public function getUserIdentifier(): string { return $this->uuid->toRfc4122(); }
 

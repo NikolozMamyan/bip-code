@@ -527,3 +527,12 @@ summary.cert-head::-webkit-details-marker { display: none; }
   .classes .adm-table { font-size: 11px; white-space: normal; }
   .classes .adm-table tr { break-inside: avoid; }
 }
+
+/* Mot de passe oublié, pages ouvertes depuis un e-mail, rappel de l'adresse à confirmer */
+.forgot { display: flex; flex-direction: column; gap: 12px; width: 100%; text-align: left; }
+.forgot-text { margin: 0; color: #C9C4EE; font-size: 15px; line-height: 1.45; }
+.forgot-sent, .mail-ok { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: #D4FF9E; font-size: 15px; line-height: 1.45; text-align: left; }
+.forgot-sent svg, .mail-ok svg { flex: none; margin-top: 1px; }
+.auth-forgot { align-self: flex-start; font-size: 14px; }
+.mail-link .pubcert-card { max-width: 420px; }
+.account-verify { margin: 0 0 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 210, 94, .12); color: #FFE3A0; font-size: 13px; line-height: 1.4; }

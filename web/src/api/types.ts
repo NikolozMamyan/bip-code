@@ -5,6 +5,8 @@ export interface User {
   id: string
   displayName: string
   email: string | null
+  /** Adresse confirmée par le lien reçu par e-mail. */
+  emailVerified?: boolean
   guest: boolean
   /** Compte de test : tous les niveaux sont ouverts. */
   admin?: boolean

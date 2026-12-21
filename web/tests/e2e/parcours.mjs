@@ -148,6 +148,53 @@ test('un mauvais mot de passe ne touche pas à la partie d\'invité', async () =
   await missions(p, 1)
 })
 
+test('adresse à confirmer, puis mot de passe oublié sur un autre appareil', async () => {
+  // Le jeton envoyé par e-mail n'est stocké que haché : on en pose un connu, comme s'il venait du lien reçu
+  const link = (kind, token) => sql(`INSERT INTO mail_token (user_id, kind, token_hash, expires_at, created_at) SELECT id, '${kind}', SHA2('${token}', 256), NOW() + INTERVAL 1 DAY, NOW() FROM user WHERE email = 'zoe@example.test'`)
+  const p = await guest()
+  await account(p, 'register', 'zoe@example.test', 'Zoé')
+  await p.click('.account-chip')
+  await p.see('.account-verify', t('account.verifyNotice'))
+  link('verify', 'e2e-confirmer-adresse')
+  await p.open('/#verify/e2e-confirmer-adresse')
+  await p.see('.mail-ok', t('mailLink.verifyOk'))
+  await p.click('.mail-link .btn-primary')
+  await p.see('.home-player-text', 'Zoé')
+  await p.click('.account-chip')
+  await p.see('.account-panel')
+  assert.equal(await p.has('.account-verify'), false)
+
+  const q = await guest()
+  await q.click('.account-chip')
+  await q.click('.account-panel button', t('account.haveAccount'))
+  await q.click('.auth-forgot')
+  await q.fill('.forgot input[type="email"]', 'zoe@example.test')
+  await q.click('.forgot .btn-primary')
+  await q.see('.forgot-sent', 'zoe@example.test')
+  link('reset', 'e2e-nouveau-mot-de-passe')
+  await q.open('/#reset/e2e-nouveau-mot-de-passe')
+  await q.fill('.forgot input[autocomplete="new-password"]', 'nouveau-mot-2')
+  await q.click('.forgot .btn-primary')
+  await q.see('.mail-ok', t('mailLink.resetOk').slice(0, 20))
+  // Le lien ne sert qu'une fois
+  await q.open('/#reset/e2e-nouveau-mot-de-passe')
+  await q.fill('.forgot input[autocomplete="new-password"]', 'encore-un-3')
+  await q.click('.forgot .btn-primary')
+  await q.see('.forgot [role="alert"]', t('mailLink.expired'))
+
+  // Le premier appareil a été déconnecté ; le nouveau mot de passe ouvre le compte
+  await p.open()
+  await p.see('.welcome')
+  await q.open('/#home')
+  await q.click('.account-chip')
+  await q.click('.account-panel button', t('account.haveAccount'))
+  await q.fill('input[type="email"]', 'zoe@example.test')
+  await q.fill('input[type="password"]', 'nouveau-mot-2')
+  await q.click('.auth-card .btn-primary')
+  await q.gone('.auth-dialog')
+  await q.see('.home-player-text', 'Zoé')
+})
+
 test('duel par lien : l\'ami joue sans compte et le classement se met à jour', async () => {
   const a = await guest()
   await a.hash('play')

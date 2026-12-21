@@ -2,13 +2,17 @@
 
 namespace App\Controller;
 
+use App\Dto\ForgotPasswordRequest;
 use App\Dto\GuestRequest;
 use App\Dto\LoginRequest;
 use App\Dto\RefreshRequest;
 use App\Dto\RegisterRequest;
+use App\Dto\ResetPasswordRequest;
+use App\Dto\VerifyEmailRequest;
 use App\Entity\User;
 use App\Exception\ApiException;
 use App\Presenter\ApiPresenter;
+use App\Service\AccountMail;
 use App\Service\AccountService;
 use App\Service\SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -29,6 +33,8 @@ final class AuthController extends AbstractController
         private readonly ApiPresenter $presenter,
         private readonly RateLimiterFactoryInterface $accountCreationLimiter,
         private readonly RateLimiterFactoryInterface $authLoginLimiter,
+        private readonly RateLimiterFactoryInterface $accountMailLimiter,
+        private readonly AccountMail $mail,
     ) {}
 
     /** « Jouer maintenant » : crée un compte invité et ouvre une session, sans aucune saisie. */
@@ -55,6 +61,7 @@ final class AuthController extends AbstractController
         $this->limit($this->accountCreationLimiter, $request->getClientIp());
         $user = $this->accounts->register($current, $body->email, $body->password, $body->displayName);
         $this->accounts->applyInvite($user, $body->inviteCode);
+        $this->mail->sendVerification($user);
 
         if ($current !== null) {
             return $this->json(['user' => $this->presenter->user($user), 'tokens' => null, 'upgradedFromGuest' => true]);
@@ -93,6 +100,39 @@ final class AuthController extends AbstractController
     public function logout(#[MapRequestPayload] RefreshRequest $body): Response
     {
         $this->sessions->close($body->refreshToken);
+
+        return new Response(null, Response::HTTP_NO_CONTENT);
+    }
+
+    /** Lien « confirmer mon adresse ». Pas besoin d'être connecté : le lien peut s'ouvrir sur un autre appareil. */
+    #[Route('/verify', methods: ['POST'])]
+    public function verify(#[MapRequestPayload] VerifyEmailRequest $body): Response
+    {
+        if ($this->mail->verify($body->token) === null) {
+            throw new ApiException(400, 'invalid_mail_token', 'error.invalid_mail_token');
+        }
+
+        return new Response(null, Response::HTTP_NO_CONTENT);
+    }
+
+    /** Mot de passe oublié : même réponse, que l'adresse ait un compte ou non. */
+    #[Route('/forgot', methods: ['POST'])]
+    public function forgot(Request $request, #[MapRequestPayload] ForgotPasswordRequest $body): Response
+    {
+        $this->limit($this->accountMailLimiter, $request->getClientIp().'|'.mb_strtolower($body->email));
+        $this->mail->requestReset($body->email);
+
+        return new Response(null, Response::HTTP_NO_CONTENT);
+    }
+
+    /** Nouveau mot de passe depuis le lien reçu ; le joueur se reconnecte ensuite (ses sessions sont fermées). */
+    #[Route('/reset', methods: ['POST'])]
+    public function reset(Request $request, #[MapRequestPayload] ResetPasswordRequest $body): Response
+    {
+        $this->limit($this->authLoginLimiter, $request->getClientIp().'|reset');
+        if ($this->mail->resetPassword($body->token, $body->password) === null) {
+            throw new ApiException(400, 'invalid_mail_token', 'error.invalid_mail_token');
+        }
 
         return new Response(null, Response::HTTP_NO_CONTENT);
     }

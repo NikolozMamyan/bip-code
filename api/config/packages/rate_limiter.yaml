@@ -10,6 +10,11 @@ framework:
             policy: sliding_window
             limit: 30
             interval: '1 hour'
+        # E-mails du compte (mot de passe oublié par IP + e-mail, renvoi de la confirmation par joueur)
+        account_mail:
+            policy: sliding_window
+            limit: 5
+            interval: '1 hour'
         # Mesure d'audience par IP
         tracking:
             policy: sliding_window

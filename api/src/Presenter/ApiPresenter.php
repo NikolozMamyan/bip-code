@@ -18,6 +18,7 @@ final class ApiPresenter
             'id' => $user->getUserIdentifier(),
             'displayName' => $user->getDisplayName(),
             'email' => $user->getEmail(),
+            'emailVerified' => $user->isEmailVerified(),
             'guest' => $user->isGuest(),
             'admin' => $user->isAdmin(),
             'avatar' => $user->getAvatar(),

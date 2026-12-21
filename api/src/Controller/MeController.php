@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Exception\ApiException;
 use App\Presenter\ApiPresenter;
 use App\Repository\LevelProgressRepository;
+use App\Service\AccountMail;
 use App\Service\AccountService;
 use App\Service\BadgeService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -16,6 +17,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
@@ -50,14 +52,33 @@ final class MeController extends AbstractController
 
     /** Suppression définitive du compte et de toutes ses données (exigée par les stores mobiles). */
     #[Route('', methods: ['DELETE'])]
-    public function delete(#[CurrentUser] User $user, AccountService $accounts, #[MapRequestPayload] DeleteAccountRequest $body = new DeleteAccountRequest()): Response
+    public function delete(#[CurrentUser] User $user, AccountService $accounts, AccountMail $mail, #[MapRequestPayload] DeleteAccountRequest $body = new DeleteAccountRequest()): Response
     {
         if (!$user->isGuest() && !$accounts->isPasswordValid($user, (string) $body->password)) {
             throw new ApiException(403, 'invalid_password', 'error.invalid_password', [
                 ['field' => 'password', 'message' => 'error.invalid_password'],
             ]);
         }
+        [$email, $name] = [$user->getEmail(), $user->getDisplayName()];
         $accounts->delete($user);
+        if ($email !== null) {
+            $mail->sendAccountDeleted($email, $name);
+        }
+
+        return new Response(null, Response::HTTP_NO_CONTENT);
+    }
+
+    /** Renvoyer le lien de confirmation (compte inscrit, adresse pas encore confirmée). */
+    #[Route('/verify-email', methods: ['POST'])]
+    public function resendVerification(#[CurrentUser] User $user, AccountMail $mail, RateLimiterFactoryInterface $accountMailLimiter): Response
+    {
+        if ($user->isGuest() || $user->isEmailVerified()) {
+            throw new ApiException(409, 'already_verified', 'error.already_verified');
+        }
+        if (!$accountMailLimiter->create('user-'.$user->getId())->consume()->isAccepted()) {
+            throw new ApiException(429, 'too_many_requests', 'error.too_many_requests');
+        }
+        $mail->sendVerification($user);
 
         return new Response(null, Response::HTTP_NO_CONTENT);
     }
