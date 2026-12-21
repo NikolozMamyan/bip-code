@@ -34,9 +34,11 @@ if [ -x "$NODE_BIN/npm" ]; then
 fi
 
 # Racine web : build React + point d'entrée de l'API + règles Apache
+# Les pages déjà ouvertes chargent encore leurs anciens fichiers (écrans chargés à la demande) :
+# on écrase sans rien vider, et les anciens fichiers de assets/ restent 7 jours.
 if [ -d "$APP_DIR/web/dist" ]; then
-  find "$WEB_ROOT" -mindepth 1 -maxdepth 1 ! -name '.well-known' ! -name 'cgi-bin' -exec rm -rf {} +
   cp -R "$APP_DIR/web/dist/." "$WEB_ROOT/"
+  find "$WEB_ROOT/assets" -type f -mtime +7 -delete
 fi
 sed "s#__API_DIR__#$APP_DIR/api#" "$APP_DIR/deploy/index.php" > "$WEB_ROOT/index.php"
 cp "$APP_DIR/deploy/.htaccess" "$WEB_ROOT/.htaccess"
