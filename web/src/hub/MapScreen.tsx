@@ -149,7 +149,7 @@ function WorldSheet({ world: w, adv, onClose }: { world: Place; adv: ReturnType<
   useEffect(() => {
     const d = ref.current
     if (d && !d.open) d.showModal()
-    d?.querySelector<HTMLElement>('.btn-primary')?.focus()
+    d?.querySelector<HTMLElement>('.btn-primary')?.focus({ preventScroll: true })
   }, [])
 
   return (

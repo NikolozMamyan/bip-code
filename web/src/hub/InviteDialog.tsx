@@ -24,7 +24,7 @@ export function InviteDialog({ profile, onClose }: { profile: Profile; onClose: 
 
   useEffect(() => {
     ref.current?.showModal()
-    copyRef.current?.focus()
+    copyRef.current?.focus({ preventScroll: true })
     play('whoosh')
   }, [])
 
