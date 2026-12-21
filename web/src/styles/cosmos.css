@@ -266,6 +266,20 @@
   :is(dialog, .intro-backdrop) :is(.tap, .hov) { transition: transform .12s ease; filter: none !important; }
   :is(dialog, .intro-backdrop) :is(.wa-a, .world-hero *, .route-bip, .story-scene *), :is(dialog, .intro-backdrop) .world-hero *::before { animation: none !important; }
   :is(dialog, .intro-backdrop) .intro-dots span { transition: none; }
+  /* Pas de flou derrière les fenêtres, même un téléphone tenu en largeur */
+  .intro-backdrop, .badge-dialog::backdrop, .picker::backdrop { backdrop-filter: none !important; }
+  /* Partout : seules des transformations et des opacités bougent en continu, rien n'est redessiné à chaque image */
+  .bd-floor { animation: none; }
+  .bd-scan { display: none; }
+  .bd-glow, .bd-nebula { filter: none; }
+  .map-line path.here { animation: none; }
+  .btn-next { animation-name: next-pulse-touch; }
+}
+@keyframes next-pulse-touch { 50% { transform: scale(1.04); } }
+/* Écran tactile : pas d'effet de survol qui reste collé après un toucher, pas d'éclaircissement (filtre) au toucher */
+@media (hover: none) {
+  .hov:hover:not(:disabled, [aria-disabled='true']) { transform: none; filter: none; }
+  .tap:active:not(:disabled) { filter: none; }
 }
 /* Position de la galaxie indépendante de la barre d'adresse */
 .map-galaxy { top: 54svh; }

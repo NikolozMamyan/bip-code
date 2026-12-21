@@ -92,7 +92,7 @@
   .win .conf:nth-of-type(n+25) { display: none; }
   .win-title { animation-iteration-count: 1; }
   .win .btn-next { animation-iteration-count: 3; }
-  .m-app:has(> .win) .m-stage :is(*, *::before, *::after) { animation-play-state: paused; }
+  .m-app:has(> .win) .m-stage *, .m-app:has(> .win) .m-stage *::before, .m-app:has(> .win) .m-stage *::after { animation-play-state: paused; }
 }
 @media (prefers-reduced-motion: reduce) {
   .win-rays, .win .conf, .burst, .exit-win { display: none; }
