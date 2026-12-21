@@ -39,7 +39,11 @@ export function WorldStory({ world, onClose }: { world: WorldInfo; onClose: () =
           <WorldArt id={world.id} size={150} live />
           <BipAvatar avatar={user?.avatar ?? 'lime'} size={72} className="story-bip" />
         </span>
-        <p id="story-text" className="story-text" key={i} aria-live="polite">{world.story[i]}</p>
+        {/* Bulle à la taille de la plus longue phrase : elle ne change plus de hauteur d'une phrase à l'autre */}
+        <p id="story-text" className="story-text" aria-live="polite">
+          <span>{world.story[i]}</span>
+          {world.story.map((s) => <span key={s} className="story-ghost" aria-hidden="true">{s}</span>)}
+        </p>
         <div className="intro-dots" aria-hidden="true">{world.story.map((s, k) => <span key={s} className={k === i ? 'on' : ''} />)}</div>
         <div className="intro-actions">
           {i > 0

@@ -251,12 +251,21 @@
   html:has(dialog[open], .intro-backdrop) { overflow: hidden; }
   dialog[open], .intro-backdrop, .picker-body, .intro-card { overscroll-behavior: contain; }
   /* Ciel et carte figés derrière une fenêtre : le téléphone n'a plus qu'elle à dessiner */
-  html:has(dialog[open], .intro-backdrop) :is(.cosmos, .map-space, .map-road) :is(*, *::before, *::after) { animation-play-state: paused !important; }
-  /* Apparition en fondu plutôt qu'en rebond, qui laissait la fenêtre à moitié dessinée */
-  .picker[open], dialog .pop, .intro-backdrop .pop { animation: modal-in .2s ease-out; }
+  html:has(dialog[open], .intro-backdrop) :is(.cosmos, .map-space, .map-road) *,
+  html:has(dialog[open], .intro-backdrop) :is(.cosmos, .map-space, .map-road) *::before,
+  html:has(dialog[open], .intro-backdrop) :is(.cosmos, .map-space, .map-road) *::after { animation-play-state: paused !important; }
+  /* Fenêtre affichée d'un coup : pendant un rebond ou un fondu, le téléphone la dessinait par morceaux, en retard */
+  .picker[open], dialog .pop, .intro-backdrop .pop { animation: none; }
+  :is(dialog, .intro-backdrop) .co-stars { transform: none; transition: none; }
   /* La galaxie ne tourne plus (260 s par tour, à peine visible) : une si grande image qui tourne clignotait */
   .map-galaxy svg { animation: none; }
+  /* Fiche d'un monde : les missions s'affichent d'un coup ; dans une fenêtre, dessins des mondes et Bip ne s'animent plus */
+  .route-node { animation: none; }
+  /* Bouton « Suivant » sans halo qui pulse, boutons sans éclaircissement au toucher : le bas de la fenêtre se redessinait sans cesse */
+  :is(dialog, .intro-backdrop) .btn-next { animation: none; }
+  :is(dialog, .intro-backdrop) :is(.tap, .hov) { transition: transform .12s ease; filter: none !important; }
+  :is(dialog, .intro-backdrop) :is(.wa-a, .world-hero *, .route-bip, .story-scene *), :is(dialog, .intro-backdrop) .world-hero *::before { animation: none !important; }
+  :is(dialog, .intro-backdrop) .intro-dots span { transition: none; }
 }
-@keyframes modal-in { from { opacity: 0; } }
 /* Position de la galaxie indépendante de la barre d'adresse */
 .map-galaxy { top: 54svh; }
