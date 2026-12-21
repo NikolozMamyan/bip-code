@@ -536,3 +536,5 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .auth-forgot { align-self: flex-start; font-size: 14px; }
 .mail-link .pubcert-card { max-width: 420px; }
 .account-verify { margin: 0 0 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 210, 94, .12); color: #FFE3A0; font-size: 13px; line-height: 1.4; }
+.check-row { display: flex; align-items: flex-start; gap: 10px; color: #C9C4EE; font-size: 14px; line-height: 1.4; text-align: left; cursor: pointer; }
+.check-row input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #B6F36B; }

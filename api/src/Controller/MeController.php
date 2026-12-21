@@ -14,6 +14,7 @@ use App\Service\BadgeService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
@@ -27,8 +28,14 @@ final class MeController extends AbstractController
     public function __construct(private readonly ApiPresenter $presenter) {}
 
     #[Route('', methods: ['GET'])]
-    public function show(#[CurrentUser] User $user): JsonResponse
+    public function show(#[CurrentUser] User $user, Request $request, EntityManagerInterface $em): JsonResponse
     {
+        // Langue des e-mails envoyés plus tard (rappels) : celle du jeu à la dernière visite
+        if (!$user->isGuest() && $user->getLocale() !== ApiPresenter::locale($request)) {
+            $user->setLocale(ApiPresenter::locale($request));
+            $em->flush();
+        }
+
         return $this->json(['user' => $this->presenter->user($user)]);
     }
 
@@ -44,6 +51,9 @@ final class MeController extends AbstractController
                 throw new ApiException(403, 'avatar_locked', 'error.avatar_locked');
             }
             $user->setAvatar($body->avatar);
+        }
+        if ($body->newsOptIn !== null && !$user->isGuest()) {
+            $user->setNewsOptIn($body->newsOptIn);
         }
         $em->flush();
 

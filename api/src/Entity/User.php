@@ -66,6 +66,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $emailVerifiedAt = null;
 
+    /** Accord pour les e-mails d'animation (case cochée à l'inscription ou dans le menu du compte). */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $newsOptInAt = null;
+
+    /** Langue du jeu à la dernière visite : celle des e-mails envoyés hors d'une requête. */
+    #[ORM\Column(length: 2, nullable: true)]
+    private ?string $locale = null;
+
     /** Compte de test : tous les niveaux ouverts, absent du classement (voir app:user:admin). */
     #[ORM\Column(options: ['default' => false])]
     private bool $admin = false;
@@ -113,6 +121,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function isEmailVerified(): bool { return $this->emailVerifiedAt !== null; }
     public function markEmailVerified(): void { $this->emailVerifiedAt ??= new \DateTimeImmutable(); }
+    public function getNewsOptInAt(): ?\DateTimeImmutable { return $this->newsOptInAt; }
+    public function setNewsOptIn(bool $on): void { $this->newsOptInAt = $on ? ($this->newsOptInAt ?? new \DateTimeImmutable()) : null; }
+    public function getLocale(): ?string { return $this->locale; }
+    public function setLocale(string $locale): void { $this->locale = $locale; }
     /** Le mot de passe doit déjà être haché. */
     public function changePassword(string $hashedPassword): void { $this->password = $hashedPassword; }
 

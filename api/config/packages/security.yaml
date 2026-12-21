@@ -24,6 +24,7 @@ security:
     # Seule la première règle qui correspond s'applique
     access_control:
         - { path: ^/api/auth/(guest|login|register|refresh|logout|verify|forgot|reset)$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/mail/unsubscribe$, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/levels$, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/track$, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/events$, roles: PUBLIC_ACCESS, methods: [POST] }

@@ -21,5 +21,7 @@ final class RegisterRequest
         public readonly ?string $deviceName = null,
         #[Assert\Length(max: 12)]
         public readonly ?string $inviteCode = null,
+        /** Case « Recevoir les nouvelles de Bip par e-mail », décochée par défaut. */
+        public readonly bool $newsOptIn = false,
     ) {}
 }

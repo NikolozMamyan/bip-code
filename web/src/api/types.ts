@@ -7,6 +7,8 @@ export interface User {
   email: string | null
   /** Adresse confirmée par le lien reçu par e-mail. */
   emailVerified?: boolean
+  /** Accepte les e-mails d'animation (rappels, monde terminé). */
+  newsOptIn?: boolean
   guest: boolean
   /** Compte de test : tous les niveaux sont ouverts. */
   admin?: boolean
@@ -98,7 +100,7 @@ export interface Review {
   done: number
 }
 
-export type Feature = 'daily' | 'expeditions' | 'infinite' | 'arena' | 'lab' | 'creator' | 'home' | 'review' | 'founder_interest' | 'payments' | 'education'
+export type Feature = 'daily' | 'expeditions' | 'infinite' | 'arena' | 'lab' | 'creator' | 'home' | 'review' | 'founder_interest' | 'payments' | 'education' | 'emails'
 
 export interface GameConfig {
   features: Record<Feature, boolean>

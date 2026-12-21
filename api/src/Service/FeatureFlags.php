@@ -24,10 +24,12 @@ final class FeatureFlags implements ResetInterface
         'founder_interest' => false,
         'payments' => false,
         'education' => false,
+        // E-mails d'animation (app:mail:send), aux seuls joueurs qui ont coché la case
+        'emails' => true,
     ];
 
     /** Modes construits : les seuls qu'un admin peut allumer ou éteindre. */
-    public const READY = ['daily', 'expeditions', 'infinite', 'arena', 'creator', 'lab', 'home', 'review', 'founder_interest', 'education'];
+    public const READY = ['daily', 'expeditions', 'infinite', 'arena', 'creator', 'lab', 'home', 'review', 'founder_interest', 'education', 'emails'];
 
     /** @var array<string, bool>|null */
     private ?array $all = null;

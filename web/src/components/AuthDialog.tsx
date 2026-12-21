@@ -27,6 +27,7 @@ export function AuthDialog({ mode: initialMode, onClose, onMerged }: Props) {
   const [pending, setPending] = useState(false)
   const [clear, setClear] = useState(false)
   const [forgot, setForgot] = useState(false)
+  const [news, setNews] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
   useReturnFocus()
   const isGuest = !!user?.guest
@@ -45,7 +46,7 @@ export function AuthDialog({ mode: initialMode, onClose, onMerged }: Props) {
         const merged = await login(email, password)
         if (merged > 0) onMerged?.(merged)
       } else {
-        await register(email, password, displayName)
+        await register(email, password, displayName, news)
       }
       onClose()
     } catch (err) {
@@ -106,6 +107,12 @@ export function AuthDialog({ mode: initialMode, onClose, onMerged }: Props) {
           {mode === 'register' && !field('password') && <small className="field-hint">{t('auth.passwordHint')}</small>}
           {field('password') && <small className="field-error">{field('password')}</small>}
         </label>
+        {mode === 'register' && (
+          <label className="check-row">
+            <input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} />
+            <span>{t('auth.newsOptIn')}</span>
+          </label>
+        )}
         {mode === 'login' && <button type="button" className="link-btn auth-forgot" onClick={() => { setForgot(true); setError(null) }}>{t('auth.forgot')}</button>}
 
         {generalError && <p className="form-error" role="alert">{generalError}</p>}

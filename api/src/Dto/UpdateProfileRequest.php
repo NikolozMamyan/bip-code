@@ -13,5 +13,7 @@ final class UpdateProfileRequest
         public readonly ?string $displayName = null,
         #[Assert\Length(max: 20)]
         public readonly ?string $avatar = null,
+        /** E-mails d'animation : oui ou non (comptes inscrits seulement). */
+        public readonly ?bool $newsOptIn = null,
     ) {}
 }

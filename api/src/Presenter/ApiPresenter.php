@@ -5,11 +5,18 @@ namespace App\Presenter;
 use App\Entity\Level;
 use App\Entity\LevelProgress;
 use App\Entity\User;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** Formes JSON publiques de l'API (contrat partagé par le web et l'app Flutter). */
 final class ApiPresenter
 {
+    /** Langue du jeu (en-tête Accept-Language) : fr ou en. */
+    public static function locale(Request $request): string
+    {
+        return $request->getLocale() === 'fr' ? 'fr' : 'en';
+    }
+
     public function __construct(private readonly TranslatorInterface $translator) {}
 
     public function user(User $user): array
@@ -19,6 +26,7 @@ final class ApiPresenter
             'displayName' => $user->getDisplayName(),
             'email' => $user->getEmail(),
             'emailVerified' => $user->isEmailVerified(),
+            'newsOptIn' => $user->getNewsOptInAt() !== null,
             'guest' => $user->isGuest(),
             'admin' => $user->isAdmin(),
             'avatar' => $user->getAvatar(),

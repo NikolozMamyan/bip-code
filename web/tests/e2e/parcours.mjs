@@ -163,6 +163,13 @@ test('adresse à confirmer, puis mot de passe oublié sur un autre appareil', as
   await p.click('.account-chip')
   await p.see('.account-panel')
   assert.equal(await p.has('.account-verify'), false)
+  // Case décochée à l'inscription ; on change d'avis dans le menu, gardé après rechargement
+  assert.equal(await p.eval(() => document.querySelector('.account-panel input[type="checkbox"]').checked), false)
+  await p.click('.account-panel .check-row input')
+  await p.see('.account-panel .check-row input:checked')
+  await p.open('/#home')
+  await p.click('.account-chip')
+  await p.see('.account-panel .check-row input:checked')
 
   const q = await guest()
   await q.click('.account-chip')

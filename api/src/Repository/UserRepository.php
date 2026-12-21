@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Uid\Uuid;
 
 /** @extends ServiceEntityRepository<User> */
 class UserRepository extends ServiceEntityRepository
@@ -33,5 +34,11 @@ class UserRepository extends ServiceEntityRepository
     public function findOneByEmail(string $email): ?User
     {
         return $this->findOneBy(['email' => mb_strtolower(trim($email))]);
+    }
+
+    /** Joueur désigné par son identifiant public (UUID), comme dans un lien de désinscription. */
+    public function findOneByIdentifier(string $id): ?User
+    {
+        return Uuid::isValid($id) ? $this->findOneBy(['uuid' => Uuid::fromString($id)]) : null;
     }
 }

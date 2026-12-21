@@ -7,12 +7,12 @@ import { BipAvatar } from '../hub/BipAvatar'
 import { Icon, IconButton } from '../hub/ui'
 import { useTrans } from '../i18n/useTrans'
 
-type Kind = 'verify' | 'reset' | 'forgot'
+type Kind = 'verify' | 'reset' | 'forgot' | 'unsubscribe'
 
-/** Pages ouvertes depuis un e-mail (#verify/JETON, #reset/JETON, #forgot) : connecté ou non, sur n'importe quel appareil. */
+/** Pages ouvertes depuis un e-mail (#verify/JETON, #reset/JETON, #forgot, #unsubscribe/JETON) : connecté ou non, sur n'importe quel appareil. */
 export function AccountLink({ kind, token }: { kind: Kind; token: string }) {
   const { t } = useTrans()
-  const title = { verify: 'mailLink.verifyTitle', reset: 'mailLink.resetTitle', forgot: 'auth.forgotTitle' }[kind]
+  const title = { verify: 'mailLink.verifyTitle', reset: 'mailLink.resetTitle', forgot: 'auth.forgotTitle', unsubscribe: 'mailLink.unsubscribeTitle' }[kind]
   return (
     <main className="pubcert mail-link">
       <div className="pubcert-tools"><LanguageSwitch /></div>
@@ -23,6 +23,7 @@ export function AccountLink({ kind, token }: { kind: Kind; token: string }) {
         {kind === 'verify' && <Verify token={token} />}
         {kind === 'reset' && <Reset token={token} />}
         {kind === 'forgot' && <ForgotForm />}
+        {kind === 'unsubscribe' && <Unsubscribe token={token} />}
       </article>
     </main>
   )
@@ -104,5 +105,37 @@ function Reset({ token }: { token: string }) {
         ? <button type="button" className="hov btn-primary" onClick={() => window.location.replace('#forgot')}>{t('auth.forgotSend')}</button>
         : <button type="submit" className="hov btn-primary" disabled={pending}>{pending ? t('auth.pending') : t('mailLink.resetSubmit')}</button>}
     </form>
+  )
+}
+
+/** Un bouton à toucher, pas un envoi automatique : les messageries qui ouvrent les liens à l'avance ne désinscrivent personne. */
+function Unsubscribe({ token }: { token: string }) {
+  const { t } = useTrans()
+  const { refreshUser } = useAuth()
+  const [state, setState] = useState<'idle' | 'pending' | 'ok' | 'bad'>('idle')
+
+  function confirm() {
+    setState('pending')
+    api('/mail/unsubscribe', { method: 'POST', body: { token } })
+      .then(() => { setState('ok'); refreshUser().catch(() => undefined) })
+      .catch(() => setState('bad'))
+  }
+
+  if (state === 'ok' || state === 'bad') {
+    return (
+      <>
+        <p role="status" className={state === 'ok' ? 'mail-ok' : 'form-error'}>
+          {state === 'ok' && <Icon name="check" size={20} />}
+          {t(state === 'ok' ? 'mailLink.unsubscribeOk' : 'mailLink.expired')}
+        </p>
+        <button className="hov btn-primary" onClick={home}><Icon name="play" size={20} />{t('mailLink.play')}</button>
+      </>
+    )
+  }
+  return (
+    <>
+      <p className="forgot-text">{t('mailLink.unsubscribeText')}</p>
+      <button className="hov btn-primary" onClick={confirm} disabled={state === 'pending'}>{state === 'pending' ? t('auth.pending') : t('mailLink.unsubscribeSubmit')}</button>
+    </>
   )
 }

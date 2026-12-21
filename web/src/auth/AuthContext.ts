@@ -11,9 +11,10 @@ export interface AuthContextValue {
   /** Retourne le nombre de niveaux de l'invité ajoutés au compte. */
   login: (email: string, password: string) => Promise<number>
   /** Inscrit, ou transforme le compte invité courant en conservant la progression. */
-  register: (email: string, password: string, displayName: string) => Promise<void>
+  register: (email: string, password: string, displayName: string, newsOptIn: boolean) => Promise<void>
   updateDisplayName: (displayName: string) => Promise<void>
   updateAvatar: (avatar: string) => Promise<void>
+  updateNewsOptIn: (on: boolean) => Promise<void>
   /** Relit le compte (adresse confirmée depuis un lien reçu par e-mail…). */
   refreshUser: () => Promise<void>
   logout: () => Promise<void>

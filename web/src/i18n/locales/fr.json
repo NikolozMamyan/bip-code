@@ -43,7 +43,8 @@
     "forgotText": "Donne l'adresse de ton compte : Bip t'envoie un lien pour choisir un nouveau mot de passe.",
     "forgotSend": "Recevoir un lien",
     "forgotSent": "Si un compte existe avec {email}, un e-mail vient de partir. Regarde aussi dans les courriers indésirables.",
-    "backToLogin": "Retour à la connexion"
+    "backToLogin": "Retour à la connexion",
+    "newsOptIn": "Recevoir les astuces et rappels de Bip par e-mail (2 par semaine au plus, désinscription en un clic)"
   },
   "account": {
     "guest": "Invité",
@@ -62,7 +63,8 @@
     "delete": "Supprimer",
     "verifyNotice": "Confirme ton adresse avec le lien reçu par e-mail.",
     "verifyResend": "Renvoyer le lien",
-    "verifySent": "Lien envoyé ! Regarde ta boîte e-mail."
+    "verifySent": "Lien envoyé ! Regarde ta boîte e-mail.",
+    "newsOptIn": "Astuces et rappels de Bip par e-mail"
   },
   "game": {
     "stars": "/ {max} étoiles",
@@ -1213,7 +1215,8 @@
       "founder_interest": "Intérêt Fondateur",
       "payments": "Paiements",
       "education": "Éducation",
-      "review": "Révision"
+      "review": "Révision",
+      "emails": "E-mails d'animation"
     },
     "moderation": "Créations à vérifier",
     "moderationEmpty": "Rien à vérifier.",
@@ -1861,6 +1864,10 @@
     "resetTitle": "Nouveau mot de passe",
     "newPassword": "Nouveau mot de passe",
     "resetSubmit": "Enregistrer",
-    "resetOk": "Mot de passe changé. Tes appareils ont été déconnectés : connecte-toi avec le nouveau."
+    "resetOk": "Mot de passe changé. Tes appareils ont été déconnectés : connecte-toi avec le nouveau.",
+    "unsubscribeTitle": "E-mails de Bip",
+    "unsubscribeText": "Tu ne recevras plus les astuces ni les rappels de Bip. Les e-mails utiles à ton compte (mot de passe oublié…) continueront d'arriver.",
+    "unsubscribeSubmit": "Ne plus les recevoir",
+    "unsubscribeOk": "C'est fait : Bip ne t'enverra plus d'astuces ni de rappels. Tu peux changer d'avis dans le menu de ton compte."
   }
 }

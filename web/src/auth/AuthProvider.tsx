@@ -60,8 +60,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         applyAuth(res)
         return res.mergedLevels ?? 0
       },
-      async register(email, password, displayName) {
-        applyAuth(await api<AuthResponse>('/auth/register', { method: 'POST', body: { email, password, displayName, deviceName: deviceName(), inviteCode: pendingInvite() } }))
+      async register(email, password, displayName, newsOptIn) {
+        applyAuth(await api<AuthResponse>('/auth/register', { method: 'POST', body: { email, password, displayName, newsOptIn, deviceName: deviceName(), inviteCode: pendingInvite() } }))
         clearInvite()
       },
       async updateDisplayName(displayName) {
@@ -70,6 +70,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async updateAvatar(avatar) {
         const res = await api<{ user: User }>('/me', { method: 'PATCH', body: { avatar } })
+        setUser(res.user)
+      },
+      async updateNewsOptIn(newsOptIn) {
+        const res = await api<{ user: User }>('/me', { method: 'PATCH', body: { newsOptIn } })
         setUser(res.user)
       },
       async refreshUser() {
