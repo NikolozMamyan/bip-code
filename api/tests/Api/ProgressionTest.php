@@ -66,6 +66,10 @@ final class ProgressionTest extends ApiTestCase
         self::assertTrue($rainbow['unlocked']);
         self::assertSame(200, $this->api('PATCH', '/me', ['avatar' => 'rainbow'], $t)[0]);
         self::assertSame(403, $this->api('PATCH', '/me', ['avatar' => 'ninja'], $t)[0]);
+        // Les teintes suivent leur costume
+        self::assertSame(403, $this->api('PATCH', '/me', ['avatar' => 'ninja-blue'], $t)[0]);
+        self::assertSame(403, $this->api('PATCH', '/me', ['avatar' => 'cat-nope'], $t)[0]);
+        self::assertSame(200, $this->api('PATCH', '/me', ['avatar' => 'cat-tabby'], $t)[0]);
     }
 
     public function testGuestProgressSurvivesRegistrationAndMerge(): void

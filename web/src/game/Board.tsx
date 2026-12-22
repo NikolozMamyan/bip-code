@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useAuth } from '../auth/AuthContext'
+import { lookOf } from '../hub/avatars'
 import { BipFigure, type BipMood } from '../hub/BipFigure'
+import { SkinFx, SkinTrail } from '../hub/SkinFx'
+import { moveOf } from '../hub/skinMoves'
 import { AGENTS, beamCells, cellType, dronePos, DIRS, turretState, watchCells } from './engine'
 import { AgentFigure, PowerBadge, SentryFigure, TankFigure } from './Fighters'
 import type { CellType, Frame, Fx, LevelDefinition, World } from './types'
@@ -196,8 +199,9 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
   // Atterrissage : Bip apparaît directement sur l'aire (pas de glissement à travers le vide)
   const botTransition = fx === 'land' ? 'none' : transition
   // Un cristal ramassé fait plaisir à Bip ; la victoire le fait danser
-  const face: BipMood = mood || (frame?.say?.key === 'sim.say.crystal' ? 'happy' : '')
+  const face: BipMood = mood || (frame?.say?.key === 'sim.say.crystal' ? 'happy' : reading ? 'focus' : '')
   const win = fx === 'win'
+  const { act } = moveOf(lookOf(look).skin)
   // Longueur de l'éclair : jusqu'au drone touché
   const zapLen = fx === 'zap' && frame?.boom ? Math.max(Math.abs(frame.boom[0] - px), Math.abs(frame.boom[1] - py)) * 60 : 0
 
@@ -333,7 +337,8 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
           ))}
         </div>
       )}
-      <div className={`bot${reading ? ' bot-reading' : ''}${face ? ` mood-${face}` : ''}${win ? ' dance' : ''}`} style={{ transform: `translate(${px * 60}px, ${py * 60}px)`, transition: botTransition }}>
+      <SkinTrail x={px} y={py} on={!!frame} avatar={look} />
+      <div className={`bot${reading ? ' bot-reading' : ''}${face ? ` mood-${face}` : ''}${win ? ` dance${act && ` do-${act}`}` : ''}`} style={{ transform: `translate(${px * 60}px, ${py * 60}px)`, transition: botTransition }}>
         {face === 'sleep' && <span className="bot-zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>}
         {face === 'angry' && <span className="bot-steam" aria-hidden="true"><i /><i /></span>}
         {turning !== 0 && (
@@ -342,6 +347,7 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
           </svg>
         )}
         {fx === 'shield' && <span key={`shield${fxKey}`} className={`shield-bubble${shielded ? ' hit' : ''}`} aria-hidden="true" />}
+        {win && <SkinFx avatar={look} />}
         <div className="bot-fx" ref={fxRef}>
           <div className="bot-dir" style={{ transform: `rotate(${rot}deg)`, transition }}>
             <svg className="bot-arrow" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true">

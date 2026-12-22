@@ -84,9 +84,39 @@ final class BadgeService implements ResetInterface
         'pirate' => 'nested_loops',
         'king' => 'perfect_tutorial',
         'golden' => 'perfect_station',
+        'diver' => 'stars_15',
+        'dragon' => 'foundry',
+        'ghost' => 'echo',
+        'knight' => 'cargo',
+        'mecha' => 'zenith',
+        'samurai' => 'dedale',
         'party' => 'ambassador',
         'neon' => 'recruiter',
         'hero' => 'comeback',
+    ];
+
+    /**
+     * Autres teintes d'un costume, offertes avec lui (« ninja-blue », 20 caractères au plus).
+     * Mêmes identifiants que COSTUMES (web/src/hub/avatars.ts) ; chaque apparence a son image dans assets/mail.
+     */
+    public const TINTS = [
+        'cat' => ['tabby', 'night'],
+        'astro' => ['orange', 'comet'],
+        'dj' => ['laser', 'acid'],
+        'ninja' => ['blue', 'shadow'],
+        'wizard' => ['forest', 'ember'],
+        'pirate' => ['navy', 'ghostship'],
+        'king' => ['ice', 'rose'],
+        'golden' => ['rosegold', 'platinum'],
+        'diver' => ['coral', 'lagoon'],
+        'dragon' => ['lava', 'frost'],
+        'ghost' => ['slime', 'dusk'],
+        'knight' => ['royal', 'dark'],
+        'mecha' => ['crimson', 'stealth'],
+        'samurai' => ['indigo', 'jade'],
+        'party' => ['ocean', 'fiesta'],
+        'neon' => ['magenta', 'matrix'],
+        'hero' => ['jade', 'midnight'],
     ];
 
     public function __construct(
@@ -195,12 +225,19 @@ final class BadgeService implements ResetInterface
         return array_column(array_filter($this->evaluate($user, $mine), static fn (array $b) => $b['earned']), 'id');
     }
 
-    /** @return string[] couleurs de Bip que le joueur peut choisir */
+    /** @return string[] apparences de Bip que le joueur peut choisir, teintes comprises */
     public function unlockedAvatars(User $user, ?array $earned = null): array
     {
         $earned ??= $this->earnedIds($user);
 
-        return array_keys(array_filter(self::AVATARS, static fn (?string $badge) => $badge === null || \in_array($badge, $earned, true)));
+        $ids = [];
+        foreach (self::AVATARS as $id => $badge) {
+            if ($badge === null || \in_array($badge, $earned, true)) {
+                array_push($ids, $id, ...array_map(static fn (string $tint) => "$id-$tint", self::TINTS[$id] ?? []));
+            }
+        }
+
+        return $ids;
     }
 
     /** @var array<string, Level[]>|null */

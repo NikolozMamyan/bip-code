@@ -2,12 +2,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Badge } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
-import { LockIcon, Star } from '../components/Icons'
+import { Star } from '../components/Icons'
 import { play } from '../game/sfx'
 import { useTrans } from '../i18n/useTrans'
-import { AVATAR_COLORS, avatarColor, SKINS } from './avatars'
+import { avatarColor } from './avatars'
 import { BadgeMedal } from './BadgeMedal'
 import { BipAvatar } from './BipAvatar'
+import { FittingRoom } from './FittingRoom'
 import { HubTop } from './HubTop'
 import { goTo } from './useScreen'
 import { Icon, Tabs } from './ui'
@@ -26,10 +27,7 @@ export function ProfileScreen() {
   const avatar = user?.avatar ?? 'lime'
   const date = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
 
-  async function choose(id: string, unlocked: boolean) {
-    if (!unlocked) return play('locked')
-    if (id === avatar) return
-    play('select')
+  async function choose(id: string) {
     setError('')
     try {
       await updateAvatar(id)
@@ -64,7 +62,7 @@ export function ProfileScreen() {
         <section className="p-card">
           <div className="p-hero">
             <span className="p-glow" aria-hidden="true" />
-            <BipAvatar avatar={avatar} size={110} className="home-bip" />
+            <BipAvatar avatar={avatar} size={64} />
           </div>
           <div className="p-id">
             <h2>{user?.displayName}</h2>
@@ -85,32 +83,7 @@ export function ProfileScreen() {
 
         <Tabs value={tab} onChange={setTab} tabs={[{ id: 'look', icon: 'look', label: t('hub.look') }, { id: 'badges', icon: 'medal', label: `${t('hub.badges')} ${s?.badges ?? 0}/${data?.badges.length ?? 0}` }]} />
 
-        {tab === 'look' && [
-          { title: t('hub.skins'), list: data?.avatars.filter((a) => SKINS.includes(a.id)) },
-          { title: t('hub.colors'), list: data?.avatars.filter((a) => !SKINS.includes(a.id)) },
-        ].map((group) => (
-          <section className="p-section" key={group.title}>
-            <h3>{group.title}</h3>
-            <div className="swatches">
-              {group.list?.map((a) => {
-                const label = a.unlocked ? t(`colors.${a.id}`) : t('hub.colorLocked', { color: t(`colors.${a.id}`), badge: t(`badges.${a.badge}.name`) })
-                return (
-                  <button
-                    key={a.id}
-                    className={`tap swatch${a.id === avatar ? ' on' : ''}${a.unlocked ? '' : ' locked'}`}
-                    style={{ '--c': AVATAR_COLORS[a.id] } as CSSProperties}
-                    onClick={() => choose(a.id, a.unlocked)}
-                    aria-label={label}
-                    title={label}
-                  >
-                    <BipAvatar avatar={a.id} size={44} />
-                    {!a.unlocked && <span className="swatch-lock"><LockIcon size={14} color="#F3F1FF" /></span>}
-                  </button>
-                )
-              })}
-            </div>
-          </section>
-        ))}
+        {tab === 'look' && <FittingRoom profile={data} worn={avatar} onWear={choose} onBadge={showBadge} />}
         {error && <p className="form-error">{error}</p>}
 
         {tab === 'badges' && (

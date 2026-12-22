@@ -615,6 +615,9 @@
     "yourRank": "Ta place",
     "unrankedHint": "Gagne une étoile pour entrer au classement",
     "refresh": "Actualiser",
+    "tint": "Teinte",
+    "fitWorn": "Porté",
+    "fitUnlock": "Gagne le badge « {badge} » pour le porter",
     "skins": "Costumes de Bip",
     "continue": "CONTINUER",
     "allDone": "Toutes les missions réussies : vise les 3 étoiles",
@@ -643,7 +646,32 @@
     "golden": "Bip doré",
     "party": "Fête",
     "neon": "Néon",
-    "hero": "Super-héros"
+    "hero": "Super-héros",
+    "dragon": "Dragon",
+    "samurai": "Samouraï",
+    "diver": "Plongeur",
+    "knight": "Chevalier",
+    "ghost": "Fantôme",
+    "mecha": "Super-robot"
+  },
+  "tints": {
+    "cat": { "base": "crème", "tabby": "tigré", "night": "nuit" },
+    "astro": { "base": "blanc", "orange": "orange", "comet": "comète" },
+    "dj": { "base": "rouge", "laser": "laser", "acid": "acide" },
+    "ninja": { "base": "rouge", "blue": "bleu", "shadow": "ombre" },
+    "wizard": { "base": "violet", "forest": "forêt", "ember": "braise" },
+    "pirate": { "base": "rouge", "navy": "marine", "ghostship": "vaisseau fantôme" },
+    "king": { "base": "or", "ice": "glace", "rose": "rose" },
+    "golden": { "base": "or", "rosegold": "or rose", "platinum": "platine" },
+    "diver": { "base": "jaune", "coral": "corail", "lagoon": "lagon" },
+    "dragon": { "base": "vert", "lava": "lave", "frost": "givre" },
+    "ghost": { "base": "blanc", "slime": "gelée", "dusk": "crépuscule" },
+    "knight": { "base": "argent", "royal": "royal", "dark": "noir" },
+    "mecha": { "base": "bleu", "crimson": "cramoisi", "stealth": "furtif" },
+    "samurai": { "base": "rouge", "indigo": "indigo", "jade": "jade" },
+    "party": { "base": "rose", "ocean": "océan", "fiesta": "fiesta" },
+    "neon": { "base": "bleu", "magenta": "magenta", "matrix": "matrice" },
+    "hero": { "base": "rouge", "jade": "jade", "midnight": "minuit" }
   },
   "badges": {
     "first_win": {

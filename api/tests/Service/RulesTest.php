@@ -9,6 +9,18 @@ use PHPUnit\Framework\TestCase;
 
 final class RulesTest extends TestCase
 {
+    /** Les e-mails joignent l'image du Bip de chaque joueur : une image absente ferait échouer l'envoi. */
+    public function testEveryLookHasItsMailImage(): void
+    {
+        $ids = [];
+        foreach (array_keys(\App\Service\BadgeService::AVATARS) as $id) {
+            array_push($ids, $id, ...array_map(static fn (string $t) => "$id-$t", \App\Service\BadgeService::TINTS[$id] ?? []));
+        }
+        $images = array_map(static fn (string $f) => substr(basename($f, '.png'), 4), glob(__DIR__.'/../../assets/mail/bip-*.png'));
+        self::assertEqualsCanonicalizing($ids, $images);
+        self::assertLessThanOrEqual(20, max(array_map('strlen', $ids)));
+    }
+
     /** Aujourd'hui : le jeudi 17 décembre 2026. */
     public static function streaks(): iterable
     {

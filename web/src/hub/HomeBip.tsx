@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { play } from '../game/sfx'
+import { lookOf } from './avatars'
 import { BipAvatar } from './BipAvatar'
+import { SkinFx } from './SkinFx'
+import { moveOf } from './skinMoves'
 
 /** Petits gestes que Bip fait de lui-même, à des moments imprévisibles (pas de boucle régulière). */
-const ACTIONS = ['blink', 'blink', 'look', 'tilt', 'hop', 'ping'] as const
-type Action = (typeof ACTIONS)[number] | 'tap'
-const DURATION: Record<Action, number> = { blink: 400, look: 1600, tilt: 1300, hop: 800, ping: 900, tap: 900 }
+const ACTIONS = ['blink', 'blink', 'look', 'tilt', 'hop', 'ping', 'tap'] as const
+type Action = (typeof ACTIONS)[number]
+const DURATION: Record<Action, number> = { blink: 400, look: 1600, tilt: 1300, hop: 800, ping: 900, tap: 1500 }
 
-/** Bip au menu : posé sur son socle, il suit le doigt/la souris des yeux et vit sa vie de robot. */
-export function HomeBip({ avatar }: { avatar: string }) {
+/** Bip en grand, posé sur son socle : il suit le doigt/la souris des yeux, vit sa vie de robot et fait le geste de son costume. `greet` : il le fait en arrivant. */
+export function HomeBip({ avatar, size = 150, greet = false }: { avatar: string; size?: number; greet?: boolean }) {
+  const move = moveOf(lookOf(avatar).skin)
   const ref = useRef<HTMLButtonElement>(null)
   const [eyes, setEyes] = useState({ dx: 0, dy: 0 })
-  const [action, setAction] = useState<Action | null>(null)
+  const [action, setAction] = useState<Action | null>(greet ? 'tap' : null)
   const [nonce, setNonce] = useState(0)
 
   // Les yeux suivent le pointeur
@@ -48,13 +52,15 @@ export function HomeBip({ avatar }: { avatar: string }) {
 
   const poke = () => {
     ;[3, 8, 5].forEach((n, i) => setTimeout(() => play('blip', n), 120 + i * 70))
+    if (move.act) play(move.sound)
     setAction('tap')
     setNonce((n) => n + 1)
   }
 
   return (
-    <button ref={ref} type="button" className={`home-bip-btn${action ? ` act-${action}` : ''}`} onClick={poke} tabIndex={-1} aria-hidden="true" key={nonce}>
-      <BipAvatar avatar={avatar} size={150} className="home-bip" dx={eyes.dx} dy={eyes.dy} />
+    <button ref={ref} type="button" className={`home-bip-btn${action === 'tap' && move.act ? ` act-do do-${move.act}` : action ? ` act-${action}` : ''}`} onClick={poke} tabIndex={-1} aria-hidden="true" key={nonce}>
+      <BipAvatar avatar={avatar} size={size} className="home-bip" dx={eyes.dx} dy={eyes.dy} mood={action === 'tap' ? (move.act ? 'proud' : 'happy') : action === 'hop' ? 'surprised' : ''} />
+      {action === 'tap' && <SkinFx avatar={avatar} />}
     </button>
   )
 }

@@ -107,7 +107,7 @@
 .p-section h3 { margin: 0 0 10px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
 .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
 .swatch {
-  width: 58px; height: 58px; border-radius: 16px; border: 3px solid #3A3577; background: #1A1744;
+  width: 66px; height: 66px; border-radius: 18px; border: 3px solid #3A3577; background: #1A1744;
   display: flex; align-items: center; justify-content: center; position: relative;
 }
 .swatch.on { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent), 0 0 18px color-mix(in srgb, var(--c) 50%, transparent); }
@@ -432,3 +432,129 @@
 .adm-link span { white-space: nowrap; }
 .adm-link span { color: #B6F36B; font-weight: 700; }
 @media (max-width: 640px) { .adm-funnel { grid-template-columns: repeat(2, 1fr); } }
+
+/* Bip vivant : pièces des costumes, gestes, effets, traces et cabine d'essayage */
+
+/* ---------- Pièces animées (Bip en grand et sur le plateau, jamais dans les listes) ---------- */
+.bip-fig, .bip-fig g[class] { transform-box: view-box; }
+.bip-fig { transform-origin: 30px 54px; }
+.bip-antenna { transform-origin: 30px 13px; }
+.bip-tail { transform-origin: 42px 48px; }
+.bip-cape { transform-origin: 30px 37px; }
+.bip-wing-l { transform-origin: 19px 41px; }
+.bip-wing-r { transform-origin: 41px 41px; }
+.bip-ribbon { transform-origin: 12px 15px; }
+.bip-feather { transform-origin: 38px 8px; }
+.bip-arm-l { transform-origin: 18px 41px; }
+.bip-arm-r { transform-origin: 42px 41px; }
+.bip-flame { transform-origin: 30px 54px; }
+.bip-eq rect { transform-box: fill-box; transform-origin: 50% 100%; }
+:is(.home-bip, .bot) .bip-antenna { animation: p-swing 2.6s ease-in-out infinite; --deg: 5deg; }
+:is(.home-bip, .bot) .bip-tail { animation: p-swing 1.5s ease-in-out infinite; --deg: 9deg; }
+:is(.home-bip, .bot) .bip-ribbon { animation: p-swing 1.1s ease-in-out infinite; --deg: 8deg; }
+:is(.home-bip, .bot) .bip-feather { animation: p-swing 2.2s ease-in-out infinite; --deg: 5deg; }
+:is(.home-bip, .bot) .bip-wing-l { animation: p-swing .9s ease-in-out infinite; --deg: 9deg; }
+:is(.home-bip, .bot) .bip-wing-r { animation: p-swing .9s ease-in-out infinite; --deg: -9deg; }
+:is(.home-bip, .bot) .bip-cape { animation: p-cape 2.4s ease-in-out infinite; }
+:is(.home-bip, .bot) .bip-flame { animation: p-flame .18s linear infinite alternate; }
+:is(.home-bip, .bot) :is(.bip-led, .bip-spark) { animation: p-glow 1.4s ease-in-out infinite; }
+:is(.home-bip, .bot) .bip-bubbles { animation: p-bubbles 2.6s ease-in infinite; }
+:is(.home-bip, .bot) .bip-confetti { animation: p-float 2.2s ease-in-out infinite; }
+:is(.home-bip, .bot) .bip-eq rect { animation: p-eq .5s ease-in-out infinite alternate; }
+.bip-eq rect:nth-child(2n) { animation-delay: -.2s !important; }
+.bip-eq rect:nth-child(3n) { animation-delay: -.35s !important; }
+@keyframes p-swing { 0%, 100% { transform: rotate(calc(-1 * var(--deg))); } 50% { transform: rotate(var(--deg)); } }
+@keyframes p-cape { 50% { transform: scale(1.05, .97) skewX(3deg); } }
+@keyframes p-flame { from { transform: scaleY(.7); } to { transform: scaleY(1.25); } }
+@keyframes p-glow { 50% { opacity: .35; } }
+@keyframes p-bubbles { from { transform: translateY(5px); opacity: 0; } 25% { opacity: 1; } to { transform: translateY(-9px); opacity: 0; } }
+@keyframes p-float { 50% { transform: translateY(-3px); } }
+@keyframes p-eq { from { transform: scaleY(.45); } to { transform: scaleY(1.15); } }
+/* Coucou de la main pendant les petits gestes */
+:is(.act-hop, .act-tap, .act-do, .dance) .bip-arm-l { animation: p-wave .45s ease-in-out 3 alternate; --deg: 70deg; }
+:is(.act-hop, .act-tap, .act-do, .dance) .bip-arm-r { animation: p-wave .45s ease-in-out 3 alternate; --deg: -70deg; }
+.dance :is(.bip-arm-l, .bip-arm-r) { animation-iteration-count: infinite; }
+@keyframes p-wave { to { transform: rotate(var(--deg)); } }
+
+/* ---------- Gestes des costumes : une fois au toucher, en boucle à la victoire ---------- */
+.do-pounce .bip-fig { animation: do-pounce 1.3s ease-in-out; }
+.do-float .bip-fig { animation: do-float 1.4s ease-in-out; }
+.do-beat .bip-fig { animation: do-beat 1.3s ease-in-out; }
+.do-vanish .bip-fig { animation: do-vanish 1.4s ease-in-out; }
+.do-cast .bip-fig { animation: do-cast 1.3s ease-in-out; }
+.do-sway .bip-fig { animation: do-sway 1.4s ease-in-out; }
+.do-bow .bip-fig { animation: do-bow 1.4s ease-in-out; }
+.do-spin .bip-fig { animation: do-spin 1.2s cubic-bezier(.4, 0, .3, 1); }
+.do-jump .bip-fig { animation: do-jump 1.2s ease-in-out; }
+.do-glitch .bip-fig { animation: do-glitch 1.2s steps(1); }
+.do-fly .bip-fig { animation: do-fly 1.4s cubic-bezier(.4, 0, .3, 1); }
+.do-roar .bip-fig { animation: do-roar 1.3s ease-out; }
+.do-dash .bip-fig { animation: do-dash 1.2s cubic-bezier(.5, 0, .2, 1); }
+.do-swim .bip-fig { animation: do-swim 1.4s ease-in-out; }
+.do-guard .bip-fig { animation: do-guard 1.2s ease-out; }
+.do-phase .bip-fig { animation: do-phase 1.4s ease-in-out; }
+.do-boost .bip-fig { animation: do-boost 1.4s ease-in-out; }
+.bot.dance[class*=' do-'] .bot-walk { animation: none; }
+.bot.dance[class*=' do-'] .bip-fig { animation-iteration-count: infinite; animation-delay: .4s; }
+@keyframes do-pounce { 20% { transform: scale(1.14, .78); } 45% { transform: translateY(-16px) scale(.92, 1.1) rotate(-6deg); } 65% { transform: scale(1.1, .86); } 80% { transform: rotate(5deg); } }
+@keyframes do-float { 30% { transform: translate(-4px, -14px) rotate(-14deg); } 65% { transform: translate(4px, -18px) rotate(12deg); } }
+@keyframes do-beat { 0%, 25%, 50%, 75%, 100% { transform: none; } 12% { transform: translateX(-4px) rotate(-7deg) scaleY(.92); } 37% { transform: translateX(4px) rotate(7deg) scaleY(.92); } 62% { transform: translateX(-4px) rotate(-7deg) scaleY(.92); } 87% { transform: translateX(4px) rotate(7deg) scaleY(.92); } }
+@keyframes do-vanish { 12% { transform: scale(1.08, .88); opacity: 1; } 24%, 55% { transform: translateY(-6px) scale(.5); opacity: 0; } 70% { transform: translateY(-14px); opacity: 1; } 84% { transform: scale(1.1, .86); } }
+@keyframes do-cast { 20% { transform: rotate(-10deg) scale(1.04, .94); } 45% { transform: translateY(-10px) rotate(12deg); } 70% { transform: translateY(-4px) rotate(-3deg); } }
+@keyframes do-sway { 20% { transform: rotate(-13deg); } 45% { transform: rotate(12deg); } 70% { transform: rotate(-8deg); } 88% { transform: rotate(4deg); } }
+@keyframes do-bow { 30%, 50% { transform: rotate(13deg) scale(1.03, .93); } 75% { transform: translateY(-6px) scale(.98, 1.05); } }
+@keyframes do-spin { 15% { transform: scale(1.06, .9); } 40% { transform: translateY(-10px) scaleX(-1); } 65% { transform: translateY(-10px) scaleX(1); } 85% { transform: scale(1.08, .9); } }
+@keyframes do-jump { 12%, 52% { transform: scale(1.1, .84); } 30% { transform: translateY(-20px) rotate(-10deg); } 70% { transform: translateY(-20px) rotate(10deg); } 88% { transform: scale(1.08, .88); } }
+@keyframes do-glitch { 0%, 100% { transform: none; opacity: 1; } 10% { transform: translateX(-6px) skewX(12deg); } 20% { transform: translateX(5px); opacity: .5; } 30% { transform: translateY(-5px) skewX(-14deg); opacity: 1; } 42% { transform: none; } 58% { transform: translateX(6px) scaleY(.9); opacity: .6; } 68% { transform: translateX(-4px) skewX(10deg); opacity: 1; } 80% { transform: none; } }
+@keyframes do-fly { 14% { transform: scale(1.12, .8); } 42% { transform: translateY(-26px) scale(.94, 1.08); } 60% { transform: translateY(-24px) rotate(6deg); } 82% { transform: scale(1.12, .84); } }
+@keyframes do-roar { 18% { transform: rotate(-10deg) scale(.96, 1.05); } 32%, 62% { transform: translateX(3px) rotate(7deg) scale(1.1); } 40%, 55% { transform: translateX(1px) rotate(6deg) scale(1.08); } }
+@keyframes do-dash { 18% { transform: translateX(-12px) skewX(8deg); } 38%, 60% { transform: translateX(12px) skewX(-10deg); } 80% { transform: translateX(-2px); } }
+@keyframes do-swim { 25% { transform: translate(-6px, -10px) rotate(-12deg); } 50% { transform: translateY(-14px) rotate(4deg); } 75% { transform: translate(6px, -8px) rotate(12deg); } }
+@keyframes do-guard { 15% { transform: translateX(-4px) rotate(-5deg); } 32%, 62% { transform: translateX(4px) scale(1.09); } 45% { transform: translateX(2px) scale(1.06); } }
+@keyframes do-phase { 25% { transform: translate(-9px, -8px); opacity: .25; } 50% { transform: translateY(-14px) scale(1.12); opacity: .8; } 75% { transform: translate(9px, -8px); opacity: .25; } }
+@keyframes do-boost { 14% { transform: scale(1.06, .88); } 40% { transform: translateY(-20px); } 48% { transform: translate(-1px, -22px); } 56% { transform: translate(1px, -21px); } 64% { transform: translateY(-22px); } 84% { transform: scale(1.1, .84); } }
+
+/* ---------- Effet autour de Bip ---------- */
+.skin-fx { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; overflow: visible; pointer-events: none; z-index: 3; }
+.sf-p { opacity: 0; animation: sf-go 1.05s cubic-bezier(.2, .7, .4, 1) both; }
+@keyframes sf-go { from { transform: translate(var(--x0), var(--y0)) rotate(0) scale(.3); opacity: 0; } 20% { opacity: 1; } 65% { opacity: 1; } to { transform: translate(var(--x1), var(--y1)) rotate(var(--r)) scale(1); opacity: 0; } }
+.sf-ring { opacity: 0; animation: sf-ring .8s ease-out both; }
+@keyframes sf-ring { from { transform: scale(.25); opacity: .9; } to { transform: scale(1.25); opacity: 0; } }
+.sf-slash { stroke-dasharray: 1; animation: sf-slash .6s ease-out .2s both; filter: drop-shadow(0 0 4px #FF8FD0); }
+@keyframes sf-slash { from { stroke-dashoffset: 1; opacity: 1; } 45% { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
+
+/* ---------- Traces sur le plateau ---------- */
+.skin-trail { position: absolute; overflow: visible; pointer-events: none; }
+.st-p { opacity: 0; animation: st-fade 1.1s ease-out both; }
+@keyframes st-fade { from { transform: scale(.3); opacity: 0; } 25% { transform: scale(.85); opacity: .9; } to { transform: translateY(-6px) scale(.5); opacity: 0; } }
+
+/* ---------- Accueil ---------- */
+.home-hero:has(.act-do) .home-pedestal, .fit-bip:has(.act-do, .act-tap) .home-pedestal { animation: pedestal .8s; }
+
+/* ---------- Cabine d'essayage ---------- */
+.profile .p-hero { width: 72px; height: 72px; }
+.fit-stage { position: sticky; top: -4px; z-index: 4; display: flex; align-items: center; gap: 22px; padding: 12px 18px; border-radius: 24px; border: 2px solid color-mix(in srgb, var(--av) 45%, #3A3577); background: radial-gradient(circle at 90px 60%, color-mix(in srgb, var(--av) 22%, #1A1744), #1A1744 190px); box-shadow: 0 10px 24px rgba(8,6,30,.55); }
+.fit-bip { position: relative; flex: none; width: 150px; height: 176px; display: flex; align-items: flex-end; justify-content: center; }
+.fit-bip .home-bip-btn { margin-bottom: 12px; }
+.fit-bip .home-pedestal { bottom: 2px; width: 130px; }
+.fit-info { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.fit-info h3 { margin: 0; font-size: 21px; }
+.fit-tints { display: flex; gap: 8px; flex-wrap: wrap; }
+.fit-tint { min-width: 66px; padding: 10px 6px 5px; border-radius: 14px; border: 3px solid #3A3577; background: #15123C; color: #F3F1FF; font: 600 12px/1.15 inherit; font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.fit-tint.on { border-color: var(--c); }
+.fit-worn { color: #B6F36B; font-size: 14px; font-weight: 600; }
+.fit-lock { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 8px; border: 2px dashed #FFD25E; border-radius: 14px; background: none; color: #FFE9A3; font: inherit; font-size: 14px; line-height: 1.25; text-align: left; }
+.fit-lock small { display: block; color: #C9C3FF; }
+.swatch.trying { border-color: #FFD25E; border-style: dashed; opacity: 1; }
+.swatch.trying .bip-avatar { filter: none; }
+@media (max-width: 480px) {
+  .profile .p-card { flex-direction: row; text-align: left; }
+  .profile .p-id { align-items: flex-start; }
+  .fit-stage { gap: 12px; padding: 10px 12px; }
+  .fit-bip { width: 112px; height: 160px; }
+  .fit-bip .home-pedestal { width: 104px; }
+  .fit-tints { gap: 5px; flex-wrap: nowrap; }
+  .fit-tint { min-width: 0; width: 60px; font-size: 11px; }
+}
+@media (max-height: 640px) { .fit-stage { position: static; } }
+@media (prefers-reduced-motion: reduce) { .bip-fig, .bip-fig *, .home-pedestal { animation: none !important; } }
