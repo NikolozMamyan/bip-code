@@ -1194,7 +1194,7 @@
     "modes": "Modes played",
     "missions": "Missions",
     "board": {
-      "hint": "Every mission, world by world. Tap a mission to see the players active during the period, those who haven't passed it yet first. Tries = programs run. Admin accounts are not counted. A guide switched off disappears for players within 5 minutes.",
+      "hint": "Every mission, world by world. Tap a mission to see the players active during the period, those who haven't passed it yet first. Tries = programs run. Admin accounts are not counted. A guide switched off or on changes for players the next time they load the page.",
       "playing_one": "{count} in progress",
       "playing_other": "{count} in progress",
       "won_one": "{count} passed",

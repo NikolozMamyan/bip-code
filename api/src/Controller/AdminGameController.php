@@ -45,7 +45,7 @@ final class AdminGameController extends AbstractController
         return $this->json(['tracks' => $insights->board($days, $request->getLocale())]);
     }
 
-    /** Coupe ou rallume la main guide d'une mission (les joueurs la voient changer sous 5 minutes, durée du cache des niveaux). */
+    /** Coupe ou rallume la main guide d'une mission (visible au prochain chargement de page : la liste des niveaux est revalidée à chaque fois). */
     #[Route('/missions/{slug}/guide', methods: ['PATCH'])]
     public function setGuide(string $slug, Request $request, EntityManagerInterface $em, #[CurrentUser] User $admin): JsonResponse
     {

@@ -1194,7 +1194,7 @@
     "modes": "Modes joués",
     "missions": "Missions",
     "board": {
-      "hint": "Toutes les missions, monde par monde. Touche une mission pour voir les joueurs actifs sur la période : d'abord ceux qui ne l'ont pas encore réussie. Essais = programmes lancés. Les comptes admin ne sont pas comptés. Un guide coupé disparaît pour les joueurs sous 5 minutes.",
+      "hint": "Toutes les missions, monde par monde. Touche une mission pour voir les joueurs actifs sur la période : d'abord ceux qui ne l'ont pas encore réussie. Essais = programmes lancés. Les comptes admin ne sont pas comptés. Un guide coupé ou rallumé change pour les joueurs dès leur prochain chargement de page.",
       "playing_one": "{count} en cours",
       "playing_other": "{count} en cours",
       "won_one": "{count} a réussi",

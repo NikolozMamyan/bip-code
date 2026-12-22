@@ -147,4 +147,23 @@ final class AdminTest extends ApiTestCase
         self::assertSame(422, $this->api('PATCH', '/admin/missions/tuto-saut/guide', ['enabled' => 'non'], $t)[0]);
         self::assertSame(404, $this->api('PATCH', '/admin/missions/inconnue/guide', ['enabled' => true], $t)[0]);
     }
+    public function testLevelListIsRevalidatedSoAGuideSwitchShowsAtOnce(): void
+    {
+        $t = $this->guest();
+        $this->db->executeStatement('UPDATE `user` SET admin = 1');
+        $get = function (?string $etag = null): array {
+            $this->client->request('GET', '/api/levels?track=tutorial', server: $etag === null ? [] : ['HTTP_IF_NONE_MATCH' => $etag]);
+            $r = $this->client->getResponse();
+
+            return [$r->getStatusCode(), $r->getEtag(), $r->headers->get('Cache-Control')];
+        };
+        [$status, $etag, $cache] = $get();
+        self::assertSame(200, $status);
+        self::assertStringContainsString('no-cache', (string) $cache);
+        self::assertSame(304, $get($etag)[0], 'rien de changé');
+        self::assertSame(304, $get(substr((string) $etag, 0, -1).'-gzip"')[0], 'ETag modifié par la compression d\'Apache');
+
+        $this->api('PATCH', '/admin/missions/tuto-saut/guide', ['enabled' => false], $t);
+        self::assertSame(200, $get($etag)[0], 'guide coupé : la liste change tout de suite');
+    }
 }
