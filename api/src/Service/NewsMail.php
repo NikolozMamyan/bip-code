@@ -79,7 +79,7 @@ final class NewsMail
                    MAX(IF(m.kind IN ('world', 'duel', 'news', 'recap', 'versus', 'turn'), NULL, m.sent_at)) AS last_nudge
             FROM `user` u LEFT JOIN mail_log m ON m.user_id = u.id AND m.sent_at > ?
             WHERE u.news_opt_in_at IS NOT NULL AND u.email IS NOT NULL AND u.guest = 0
-            GROUP BY u.id, u.news_per_week ORDER BY last IS NOT NULL, last
+            GROUP BY u.id, u.news_per_week ORDER BY last
             SQL, [$at('-7 days')]);
         foreach ($rows as $row) {
             if ($left <= 0) {
