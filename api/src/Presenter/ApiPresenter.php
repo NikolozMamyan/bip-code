@@ -27,6 +27,7 @@ final class ApiPresenter
             'email' => $user->getEmail(),
             'emailVerified' => $user->isEmailVerified(),
             'newsOptIn' => $user->getNewsOptInAt() !== null,
+            'newsAsk' => $user->canAskNews(),
             'guest' => $user->isGuest(),
             'admin' => $user->isAdmin(),
             'avatar' => $user->getAvatar(),

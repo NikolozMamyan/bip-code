@@ -16,7 +16,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 final class PreviewMailCommand extends Command
 {
     private const ACCOUNT = ['verify', 'reset', 'changed', 'deleted'];
-    private const NEWS = ['welcome', 'reminder1', 'reminder2', 'reminder3', 'reminder4', 'reminder5', 'almost', 'streak', 'daily', 'expedition', 'weekend', 'duel', 'recap', 'world'];
+    private const NEWS = ['welcome', 'stuck', 'reminder1', 'reminder2', 'reminder3', 'reminder4', 'reminder5', 'almost', 'streak', 'daily', 'expedition', 'weekend', 'duel', 'recap', 'world'];
 
     public function __construct(
         private readonly NewsMail $news,
@@ -70,7 +70,9 @@ final class PreviewMailCommand extends Command
             'name' => 'Lina', 'avatar' => 'cat', 'streak' => 4, 'days' => [true, true, false, true, true, false, false], 'stats' => [9, 21],
             'world' => $orbit, 'done' => $kind === 'almost' ? 9 : 4, 'total' => 11,
             'mission' => ['slug' => 'w1-code', 'name' => $fr ? 'La porte à code' : 'The code door', 'concept' => $fr ? 'Variable' : 'Variable',
-                'hint' => $fr ? 'Commence par ranger le premier chiffre dans une variable.' : 'Start by storing the first digit in a variable.'],
+                'hint' => $fr ? 'Commence par ranger le premier chiffre dans une variable.' : 'Start by storing the first digit in a variable.',
+                'hint2' => null, 'idea' => $fr ? ['Une variable, c\'est une boîte', 'Elle a un nom (son étiquette) et garde une valeur. Ton programme peut la relire plus tard, autant de fois qu\'il veut.'] : ['A variable is a box', 'It has a name (its label) and keeps a value. Your program can read it again later, as often as it likes.']],
+            'stuck' => ['fails' => 4, 'reason' => 'wrongCode'],
             'rival' => 'Noé', 'duel' => 'EXEMPLE',
             'expedition' => ['name' => $fr ? 'Le signal perdu' : 'The lost signal', 'story' => $fr ? 'Un vieux satellite répète le même message. Aide Bip à le capter.' : 'An old satellite keeps repeating the same message. Help Bip pick it up.',
                 'objectives' => [['tag' => 'any', 'current' => 2, 'target' => 5], ['tag' => 'loop', 'current' => 1, 'target' => 3], ['tag' => 'daily', 'current' => 0, 'target' => 1]]],

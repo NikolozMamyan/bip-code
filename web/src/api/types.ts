@@ -9,6 +9,8 @@ export interface User {
   emailVerified?: boolean
   /** Accepte les e-mails d'animation (rappels, monde terminé). */
   newsOptIn?: boolean
+  /** compte qui n'a jamais accepté les e-mails de Bip : on peut le lui proposer */
+  newsAsk?: boolean
   guest: boolean
   /** Compte de test : tous les niveaux sont ouverts. */
   admin?: boolean

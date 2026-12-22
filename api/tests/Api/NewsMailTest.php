@@ -128,6 +128,56 @@ final class NewsMailTest extends ApiTestCase
         self::assertStringContainsString('4 jours de série', $this->pass(self::TUESDAY.' +3 days')[0]->getSubject());
     }
 
+    public function testHelpsWhenStuckWithoutGivingTheSolution(): void
+    {
+        [, $id] = $this->player();
+        $fail = fn (string $why) => $this->db->executeStatement("INSERT INTO game_event (name, user_id, mode, ref, detail, created_at) VALUES ('program_failed', ?, 'adventure', 'tuto-pas', ?, ?)",
+            [$id, $why, (new \DateTimeImmutable(self::TUESDAY))->format('Y-m-d H:i:s')]);
+        $fail('notOnExit');
+        $fail('wall');
+        self::assertStringNotContainsString('coincé', implode('', array_map(static fn (Email $m) => $m->getSubject(), $this->pass(self::TUESDAY.' +1 day'))), 'deux échecs : normal');
+        $this->db->executeStatement('DELETE FROM mail_log');
+        $fail('wall');
+        [$mail] = $this->pass(self::TUESDAY.' +1 day');
+        $text = (string) $mail->getTextBody();
+        self::assertStringContainsString('coincé dans « Le réveil de Bip »', $mail->getSubject());
+        self::assertStringContainsString('Bip a foncé dans un mur', $text);
+        self::assertStringContainsString('À retenir', $text);
+        self::assertStringNotContainsString('Et ensuite', $text, 'deuxième indice seulement après 6 échecs');
+        self::assertStringNotContainsString('Solution', $text);
+        self::assertStringContainsString('t\'attend', $this->pass(self::TUESDAY.' +3 days')[0]->getSubject(), 'une fois par mission, puis le rappel normal');
+
+        // Raison inconnue envoyée par le client : phrase générale ; 6 échecs : deuxième indice
+        array_map($fail, ['x', 'x', '<b>']);
+        $this->db->executeStatement('DELETE FROM mail_log');
+        $text = (string) $this->pass(self::TUESDAY.' +1 day')[0]->getTextBody();
+        self::assertStringContainsString("Bip s'est arrêté en route", $text);
+        self::assertStringContainsString('Et ensuite', $text);
+        self::assertStringNotContainsString('Solution', $text);
+    }
+
+    public function testTheSecondHintIsNeverTheSolution(): void
+    {
+        foreach ($this->db->fetchAllKeyValue('SELECT slug, content FROM level') as $slug => $content) {
+            foreach (json_decode($content, true)['i18n'] as $lang => $text) {
+                self::assertDoesNotMatchRegularExpression('~^solution~i', implode("\n", \array_slice($text['hints'], 0, 2)), "$slug ($lang)");
+                self::assertCount(3, $text['hints'], "$slug ($lang) : le troisième indice est la solution, NewsMail ne l'envoie pas");
+            }
+        }
+    }
+
+    public function testInvitesOnlyAccountsThatNeverSaidYes(): void
+    {
+        self::assertFalse($this->api('GET', '/me', token: $this->guest())[1]['user']['newsAsk']);
+        [$access] = $this->player(false);
+        $ask = fn () => $this->api('GET', '/me', token: $access)[1]['user']['newsAsk'];
+        self::assertTrue($ask());
+        $this->api('PATCH', '/me', ['newsOptIn' => true], $access);
+        self::assertFalse($ask());
+        $this->api('PATCH', '/me', ['newsOptIn' => false], $access);
+        self::assertFalse($ask(), 'désinscrit : on ne le relance pas');
+    }
+
     public function testDuelOwnerIsToldOncePerDuel(): void
     {
         [, $id] = $this->player();
@@ -192,7 +242,7 @@ final class NewsMailTest extends ApiTestCase
         foreach (['fr', 'en'] as $lang) {
             $this->command(['command' => 'app:mail:preview', '--out' => $dir, '--locale' => $lang]);
             $files = glob("$dir/*-$lang.html");
-            self::assertCount(18, $files);
+            self::assertCount(19, $files);
             foreach ($files as $file) {
                 $html = (string) file_get_contents($file);
                 self::assertDoesNotMatchRegularExpression('~mail\.[a-z]+[\w.]*|%[a-z]+%~', strip_tags($html), "$file : texte ou valeur manquante");

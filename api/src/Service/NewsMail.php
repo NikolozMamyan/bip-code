@@ -16,7 +16,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * Événements : `world` (monde terminé), `duel` (quelqu'un relève son défi), `recap` (dimanche, s'il a joué dans la semaine).
  * Envies de revenir : `welcome` (lendemain de l'inscription), `streak` (dernier jour pour garder sa série), `almost` (1 ou 2 missions
- * avant la fin d'un monde), `reminder1` à `reminder5` (absence), et des rendez-vous : `expedition` (lundi), `daily` (mercredi), `weekend` (samedi).
+ * avant la fin d'un monde), `stuck` (mission ratée au moins 3 fois : ce qui a bloqué, l'idée à retenir, un indice), `reminder1` à `reminder5` (absence), et des rendez-vous : `expedition` (lundi), `daily` (mercredi), `weekend` (samedi).
  *
  * Rythme : `user.news_per_week` au plus sur 7 jours, un par jour, deux jours entre deux envies de revenir, à l'heure où le joueur joue
  * d'habitude. Après le dernier rappel, plus rien tant qu'il ne revient pas. Jamais la solution d'une mission.
@@ -25,6 +25,8 @@ final class NewsMail
 {
     /** Jours sans visite avant chaque rappel. */
     public const REMINDER_DAYS = [2, 5, 10, 20, 40];
+    /** Échecs sur la mission en cours avant d'envoyer un coup de pouce ; à partir du second nombre, un deuxième indice. */
+    private const STUCK_AFTER = [3, 6];
     /** Rendez-vous de la semaine : seulement à ceux venus depuis moins de 20 jours. */
     private const WEEKLY_MAX_DAYS = 20;
     /** Heures d'envoi (Paris) : de 8 h à 21 h, 17 h tant qu'on ne connaît pas ses habitudes. */
@@ -137,6 +139,7 @@ final class NewsMail
             'recap' => [$play, 'recap', [['stats', array_values(array_filter([[$d['stats'][0], $t('stat.missions'), '#B6F36B'], [$d['stats'][1], $t('stat.stars'), '#FFD25E'], [$d['streak'], $t('stat.streak'), '#FF9A4D']], static fn (array $s) => $s[0] > 0))], $days, $mission]],
             'welcome' => [$play, 'hello', [$mission, $list([['daily', '🎯'], ['skins', '🎨'], ['python', '🐍']])]],
             'streak' => ['daily', 'streak', [$days]],
+            'stuck' => [$play, 'stuck', [['list', $this->help($d, $t)], $mission]],
             'almost' => [$play, 'go-'.$d['world']['id'], [$mission, $hint]],
             'reminder1' => [$play, 'go-'.$d['world']['id'], [$mission, $hint]],
             'reminder2' => [$play, 'idea', [$hint, $mission]],
@@ -149,6 +152,35 @@ final class NewsMail
         };
 
         return ['params' => $params, 'screen' => $screen, 'hero' => $hero, 'blocks' => array_values(array_filter($blocks))];
+    }
+
+    /**
+     * Comprendre pourquoi Bip bloque, sans la réponse : le troisième indice de chaque mission est la solution, il n'est jamais envoyé.
+     *
+     * @return list<array{0: string, 1: string, 2: string}>
+     */
+    private function help(array $d, \Closure $t): array
+    {
+        $why = $t('why.'.$d['stuck']['reason']);
+        $m = $d['mission'];
+
+        return array_values(array_filter([
+            ['🔍', $t('stuck.why'), str_starts_with($why, 'mail.') ? $t('why.other') : $why],
+            ($m['idea'] ?? null) ? ['💡', $t('stuck.idea', ['%title%' => $m['idea'][0]]), $m['idea'][1]] : null,
+            ($m['hint'] ?? null) ? ['👉', $t('stuck.try'), $m['hint']] : null,
+            ($m['hint2'] ?? null) && $d['stuck']['fails'] >= self::STUCK_AFTER[1] ? ['➕', $t('stuck.then'), $m['hint2']] : null,
+        ]));
+    }
+
+    /** Échecs récents sur la mission en cours, et la raison du dernier (événement « program_failed » du jeu). @return array{fails: int, reason: string} */
+    private function stuckOn(User $user, string $slug, \DateTimeImmutable $now): array
+    {
+        $reasons = $this->em->getConnection()->fetchFirstColumn(
+            "SELECT detail FROM game_event WHERE user_id = ? AND name = 'program_failed' AND mode = 'adventure' AND ref = ? AND created_at > ? ORDER BY id DESC LIMIT 50",
+            [$user->getId(), $slug, $now->modify('-14 days')->format('Y-m-d H:i:s')],
+        );
+
+        return ['fails' => \count($reasons), 'reason' => $reasons[0] ?? 'other'];
     }
 
     /** « Bravo » : la mission suivante appartient au monde d'après, avec sa couleur. */
@@ -189,7 +221,8 @@ final class NewsMail
                     if (!isset($done[$level->getId()])) {
                         $text = $level->getContent()['i18n'][$lang] ?? $level->getContent()['i18n']['fr'];
                         $data += ['world' => $world, 'total' => \count($track), 'done' => \count(array_filter($track, static fn (Level $l) => isset($done[$l->getId()]))),
-                            'mission' => ['slug' => $level->getSlug(), 'name' => $text['name'], 'concept' => $text['concept'] ?? '', 'hint' => $text['hints'][0] ?? null]];
+                            'mission' => ['slug' => $level->getSlug(), 'name' => $text['name'], 'concept' => $text['concept'] ?? '', 'hint' => $text['hints'][0] ?? null,
+                                'hint2' => \count($text['hints'] ?? []) > 2 ? $text['hints'][1] : null, 'idea' => isset($text['conceptText']) ? [$text['conceptTitle'], $text['conceptText']] : null]];
                         break;
                     }
                 }
@@ -235,10 +268,12 @@ final class NewsMail
         $registered = $user->getRegisteredAt();
         $step = \count(array_filter(self::REMINDER_DAYS, static fn (int $d) => $away >= $d));
         $active = $away < self::WEEKLY_MAX_DAYS;
+        $data['stuck'] = $next ? $this->stuckOn($user, $data['mission']['slug'], $now) : ['fails' => 0, 'reason' => 'other'];
         $weekly = $active && ($step === 0 || $this->logged($user, "reminder$step", $seen->format('Y-m-d')));
         $candidates = [
             ['welcome', 'once', $next && $done === [] && $registered !== null && $registered > $now->modify('-3 days')],
             ['streak', $week, $this->flags->isOn('daily') && $streak['current'] >= 3 && !$streak['today'] && $streak['restLeft'] === 0],
+            ['stuck', $data['mission']['slug'] ?? '', $active && $data['stuck']['fails'] >= self::STUCK_AFTER[0]],
             ['almost', $data['world']['id'] ?? '', $next && $active && $data['done'] > 0 && $data['total'] - $data['done'] <= 2],
             ["reminder$step", $seen->format('Y-m-d'), $next && $step > 0],
             ['expedition', $week, $weekly && $dow === 1 && $this->flags->isOn('expeditions')],

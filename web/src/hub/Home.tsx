@@ -18,6 +18,7 @@ import { HomeModes, WeekStrip } from './Today'
 import { useAdventure } from '../game/useAdventure'
 import { resumePoint } from '../game/tracks'
 import { InviteDialog } from './InviteDialog'
+import { NewsInvite } from './NewsInvite'
 import { HomeBip } from './HomeBip'
 import { useEffect, useState, type CSSProperties } from 'react'
 
@@ -96,6 +97,8 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
           {mission && <span className="home-play-sub">{allDone ? t('hub.allDone') : mission.content.name}</span>}
           {s && <span className="home-play-sub">{t('hub.missions', { done: s.levelsDone, total: s.levelsTotal })}</span>}
         </button>
+
+        {!!s?.levelsDone && <NewsInvite />}
 
         {s && (
           <div className="home-modes">

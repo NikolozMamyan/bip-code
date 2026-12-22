@@ -1873,6 +1873,14 @@
     "checked": "Ta mission sera visible de tous une fois vérifiée.",
     "winner": "Gagnant"
   },
+  "news": {
+    "title": "Bip peut t'écrire ?",
+    "text": "Une astuce quand tu es coincé, le défi de la semaine, ton récap du dimanche. Envoyé à {email}, 4 e-mails par semaine au plus, désinscription en un clic.",
+    "yes": "Oui, je veux bien",
+    "no": "Non merci",
+    "doneTitle": "C'est noté !",
+    "done": "Bip t'écrira bientôt. Tu peux changer d'avis dans le menu de ton compte."
+  },
   "mailLink": {
     "verifyTitle": "Ton adresse e-mail",
     "verifyOk": "Adresse confirmée. Merci !",

@@ -131,6 +131,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function markEmailVerified(): void { $this->emailVerifiedAt ??= new \DateTimeImmutable(); }
     public function getNewsOptInAt(): ?\DateTimeImmutable { return $this->newsOptInAt; }
     public function getNewsPerWeek(): int { return $this->newsPerWeek; }
+    /** À inviter dans le jeu : jamais dit oui. Celui qui a accepté puis s'est désinscrit n'est pas relancé (news_per_week garde la trace de son accord). */
+    public function canAskNews(): bool { return !$this->guest && $this->newsOptInAt === null && $this->newsPerWeek !== self::NEWS_PER_WEEK; }
     public function setNewsOptIn(bool $on): void
     {
         if ($on && $this->newsOptInAt === null) {

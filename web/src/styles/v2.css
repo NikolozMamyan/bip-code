@@ -538,3 +538,11 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .account-verify { margin: 0 0 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 210, 94, .12); color: #FFE3A0; font-size: 13px; line-height: 1.4; }
 .check-row { display: flex; align-items: flex-start; gap: 10px; color: #C9C4EE; font-size: 14px; line-height: 1.4; text-align: left; cursor: pointer; }
 .check-row input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #B6F36B; }
+
+/* Accueil : proposer les e-mails de Bip */
+.home-news { width: min(420px, 100%); margin-top: 8px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; border: 2px solid #B6F36B; background: #25304A; color: #F3F1FF; text-align: left; box-shadow: 0 5px 0 #0B0924; }
+.home-news > svg { flex: none; overflow: visible; }
+.home-news-text { flex: 1; min-width: 0; }
+.home-news-text b { display: block; font-size: 16px; }
+.home-news-text span { display: block; font-size: 13px; line-height: 1.4; color: #D5D0F5; overflow-wrap: anywhere; }
+.home-news-btns { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; }
