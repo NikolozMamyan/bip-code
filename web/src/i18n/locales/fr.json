@@ -609,7 +609,8 @@
     "king": "Roi",
     "golden": "Bip doré",
     "party": "Fête",
-    "neon": "Néon"
+    "neon": "Néon",
+    "hero": "Super-héros"
   },
   "badges": {
     "first_win": {
@@ -696,6 +697,10 @@
     "ambassador": {
       "name": "Ambassadeur",
       "desc": "Un ami invité a réussi son premier niveau."
+    },
+    "comeback": {
+      "name": "Retour du héros",
+      "desc": "Réussis une mission après 10 jours sans jouer."
     },
     "recruiter": {
       "name": "Recruteur",
@@ -1880,6 +1885,80 @@
     "no": "Non merci",
     "doneTitle": "C'est noté !",
     "done": "Bip t'écrira bientôt. Tu peux changer d'avis dans le menu de ton compte."
+  },
+  "mailAdmin": {
+    "tab": "E-mails",
+    "write": "Écrire un « Quoi de neuf »",
+    "edit": "Modifier le brouillon",
+    "hint_one": "{count} joueur le recevrait. Il part à l'heure de chacun, 4 e-mails par semaine au plus, pendant 10 jours.",
+    "hint_other": "{count} joueurs le recevraient. Il part à l'heure de chacun, 4 e-mails par semaine au plus, pendant 10 jours.",
+    "title": "Titre et objet",
+    "body": "Message (une ligne = un paragraphe)",
+    "button": "Texte du bouton",
+    "hero": "Illustration",
+    "screen": "Le bouton ouvre",
+    "save": "Enregistrer et voir",
+    "list": "Tes nouvelles",
+    "preview": "Aperçu",
+    "test": "M'envoyer un essai",
+    "tested": "Essai envoyé ✓",
+    "testFailed": "Essai non envoyé",
+    "publish": "Envoyer aux joueurs",
+    "confirm_one": "Confirmer : {count} joueur",
+    "confirm_other": "Confirmer : {count} joueurs",
+    "stop": "Arrêter l'envoi",
+    "sent_one": "{count} envoyé",
+    "sent_other": "{count} envoyés",
+    "last30": "E-mails partis sur 30 jours",
+    "status": {
+      "draft": "Brouillon",
+      "sending": "En cours d'envoi",
+      "done": "Terminé",
+      "stopped": "Arrêté"
+    },
+    "heroes": {
+      "news": "Mégaphone",
+      "expedition": "Fusée",
+      "weekend": "Musique",
+      "daily": "Cible",
+      "gift": "Cadeau",
+      "duel": "Duel",
+      "idea": "Ampoule",
+      "recap": "Podium",
+      "heart": "Cœur",
+      "hello": "Bonjour"
+    },
+    "screens": {
+      "home": "L'accueil",
+      "play": "La mission en cours",
+      "map": "La carte",
+      "daily": "Le défi du jour",
+      "infinite": "Bip Infinite",
+      "arena": "L'Arène",
+      "creator": "Le Créateur",
+      "lab": "Le Labo",
+      "profile": "Le profil"
+    },
+    "kinds": {
+      "welcome": "Bienvenue",
+      "streak": "Série à sauver",
+      "stuck": "Bip est coincé",
+      "almost": "Monde presque fini",
+      "reminder1": "Rappel, 2 jours",
+      "reminder2": "Rappel, 5 jours",
+      "reminder3": "Rappel, 10 jours",
+      "gift": "Cadeau de retour",
+      "reminder4": "Rappel, 20 jours",
+      "reminder5": "Dernier rappel, 40 jours",
+      "expedition": "Expédition du lundi",
+      "daily": "Défi du mercredi",
+      "bug": "Bêtise du vendredi",
+      "weekend": "Idées du week-end",
+      "recap": "Récap du dimanche",
+      "world": "Monde terminé",
+      "duel": "Défi relevé",
+      "news": "Quoi de neuf"
+    }
   },
   "mailLink": {
     "verifyTitle": "Ton adresse e-mail",

@@ -4,24 +4,24 @@ namespace App\Command;
 
 use App\Service\MailSender;
 use App\Service\NewsMail;
+use App\Service\WeeklyBug;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-/** Tous les e-mails avec des données d'exemple, sans toucher à la base : dans des fichiers HTML, ou envoyés à sa propre adresse. */
+/** Tous les e-mails avec des données d'exemple, sans toucher aux joueurs : dans des fichiers HTML, ou envoyés à sa propre adresse. */
 #[AsCommand(name: 'app:mail:preview', description: "Aperçu des e-mails (fichiers HTML ou envoi à une adresse)")]
 final class PreviewMailCommand extends Command
 {
     private const ACCOUNT = ['verify', 'reset', 'changed', 'deleted'];
-    private const NEWS = ['welcome', 'stuck', 'reminder1', 'reminder2', 'reminder3', 'reminder4', 'reminder5', 'almost', 'streak', 'daily', 'expedition', 'weekend', 'duel', 'recap', 'world'];
+    private const NEWS = ['welcome', 'stuck', 'reminder1', 'reminder2', 'gift', 'reminder3', 'reminder4', 'reminder5', 'almost', 'streak', 'daily', 'expedition', 'weekend', 'bug', 'news', 'duel', 'recap', 'world'];
 
     public function __construct(
         private readonly NewsMail $news,
         private readonly MailSender $sender,
-        #[Autowire('%kernel.project_dir%/assets/mail')] private readonly string $assets,
+        private readonly WeeklyBug $bug,
     ) {
         parent::__construct();
     }
@@ -47,8 +47,7 @@ final class PreviewMailCommand extends Command
             $args = [$kind, $mail['params'], $kind === 'deleted' ? null : $this->sender->link($mail['screen']), $lang, $account ? null : $this->sender->link('home')];
             if ($dir) {
                 @mkdir($dir, 0o777, true);
-                $html = (string) $this->sender->build(...[...$args, $mail['hero'], $mail['blocks']])->getHtmlBody();
-                file_put_contents("$dir/$kind-$lang.html", preg_replace_callback('/cid:([\w.-]+)/', fn (array $m) => 'data:'.(str_ends_with($m[1], 'gif') ? 'image/gif' : 'image/png').';base64,'.base64_encode((string) file_get_contents("$this->assets/$m[1]")), $html));
+                file_put_contents("$dir/$kind-$lang.html", $this->sender->inlineHtml(...[...$args, $mail['hero'], $mail['blocks']]));
                 $output->writeln("$dir/$kind-$lang.html");
             }
             if ($to) {
@@ -77,6 +76,14 @@ final class PreviewMailCommand extends Command
             'expedition' => ['name' => $fr ? 'Le signal perdu' : 'The lost signal', 'story' => $fr ? 'Un vieux satellite répète le même message. Aide Bip à le capter.' : 'An old satellite keeps repeating the same message. Help Bip pick it up.',
                 'objectives' => [['tag' => 'any', 'current' => 2, 'target' => 5], ['tag' => 'loop', 'current' => 1, 'target' => 3], ['tag' => 'daily', 'current' => 0, 'target' => 1]]],
         ];
+        if ($kind === 'bug') {
+            $data['bug'] = $this->bug->show($this->bug->of(new \DateTimeImmutable()));
+        }
+        if ($kind === 'news') {
+            $text = $fr ? ['title' => '☄️ Les comètes débarquent !', 'body' => "Attention au-dessus de ta tête : des comètes tombent sur la Comète Cargo.\nHeureusement, Bip a un nouveau bloc : le bouclier. À toi de le lever au bon moment !", 'button' => 'Essayer le bouclier']
+                : ['title' => '☄️ Comets are coming!', 'body' => "Watch out above: comets are falling on Comet Cargo.\nLuckily, Bip has a new block: the shield. Raise it at the right moment!", 'button' => 'Try the shield'];
+            $data['post'] = ['texts' => [$lang => $text], 'hero' => 'news', 'screen' => 'map'];
+        }
         if ($kind === 'welcome') {
             $data = ['done' => 0, 'total' => 8, 'world' => ['id' => 'tutorial', 'name' => $fr ? 'Tutoriel' : 'Tutorial', 'color' => '#B6F36B'],
                 'mission' => ['slug' => 'tuto-pas', 'name' => $fr ? 'Le réveil de Bip' : 'Bip wakes up', 'concept' => $fr ? 'Séquence' : 'Sequence']] + $data;

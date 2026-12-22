@@ -424,3 +424,24 @@ export interface ClassReport {
 }
 
 export interface AdminEvent { month: string; goal: number; reward: number; texts: Record<'fr' | 'en', { name: string; story: string }> }
+
+/** « Quoi de neuf » : nouvelle écrite par un admin */
+export interface NewsPost {
+  id: number
+  texts: Record<'fr' | 'en', { title: string; body: string; button: string }>
+  hero: string
+  screen: string
+  status: 'draft' | 'sending' | 'done' | 'stopped'
+  publishedAt: string | null
+  sent: number
+}
+
+export interface AdminNews {
+  posts: NewsPost[]
+  /** joueurs qui recevraient une nouvelle publiée maintenant */
+  audience: number
+  heroes: string[]
+  screens: string[]
+  /** e-mails partis sur 30 jours, par type */
+  kinds: Record<string, number>
+}

@@ -3,6 +3,7 @@
 namespace App\Tests\Api;
 
 use App\Service\NewsMail;
+use App\Service\WeeklyBug;
 use App\Tests\ApiTestCase;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -63,7 +64,7 @@ final class NewsMailTest extends ApiTestCase
         self::assertSame([], $this->pass(self::TUESDAY.' +3 days'), 'jamais deux jours de suite');
 
         self::assertStringContainsString('Une astuce', $this->pass(self::TUESDAY.' +5 days')[0]->getSubject());
-        self::assertStringContainsString('endormi', $this->pass(self::TUESDAY.' +10 days')[0]->getSubject());
+        self::assertStringContainsString('costume de héros', $this->pass(self::TUESDAY.' +10 days')[0]->getSubject());
         self::assertStringContainsString('Ici Bip', $this->pass(self::TUESDAY.' +20 days')[0]->getSubject());
         self::assertSame([], $this->pass(self::TUESDAY.' +29 days'), 'plus de rendez-vous après 20 jours d\'absence');
         self::assertStringContainsString('Ta progression est gardée, Lina', $this->pass(self::TUESDAY.' +40 days')[0]->getSubject());
@@ -116,6 +117,97 @@ final class NewsMailTest extends ApiTestCase
         self::assertStringContainsString('missions réussies : 1', (string) $recap->getTextBody());
         // Lundi de la semaine suivante : expédition, deux jours au moins après la dernière relance
         self::assertStringContainsString('Nouvelle expédition', $this->pass(self::TUESDAY.' +6 days 1 hour')[0]->getSubject());
+    }
+
+    public function testWeeklyBugIsTheSameForAllPlayableAndNotAlreadyFixed(): void
+    {
+        [$access] = $this->player();
+        $this->db->executeStatement("INSERT INTO mail_log (user_id, kind, ref, sent_at) SELECT id, 'reminder1', DATE(last_seen_at), ? FROM user", [(new \DateTimeImmutable('-30 days'))->format('Y-m-d H:i:s')]);
+        [$mail] = $this->pass(self::TUESDAY.' +3 days');
+        self::assertStringContainsString('Bip a fait une bêtise', $mail->getSubject());
+        self::assertSame(1, preg_match('~#puzzle/(\w+)~', (string) $mail->getTextBody(), $m));
+        $bug = static::getContainer()->get(WeeklyBug::class);
+        self::assertSame($m[1], $bug->of(new \DateTimeImmutable(self::TUESDAY.' +3 days'))->getCode(), 'une seule mission par semaine');
+
+        [$status, $puzzle] = $this->api('GET', "/puzzles/$m[1]", token: $access);
+        self::assertSame(200, $status);
+        self::assertSame('debug', ($puzzle['puzzle'] ?? $puzzle)['mode']);
+        $starter = json_decode((string) $this->db->fetchOne('SELECT definition FROM puzzle WHERE code = ?', [$m[1]]), true)['starter'];
+        self::assertSame(422, $this->api('POST', "/puzzles/$m[1]/completions", ['program' => $starter], $access)[0], 'le programme montré échoue');
+        $fixed = json_decode((string) $this->db->fetchOne('SELECT reference FROM puzzle WHERE code = ?', [$m[1]]), true);
+        self::assertContains($this->api('POST', "/puzzles/$m[1]/completions", ['program' => $fixed], $access)[0], [200, 201]);
+
+        // Un an de semaines : que des blocs que l'e-mail sait écrire, et une raison d'échec expliquée
+        $texts = json_decode((string) file_get_contents(\dirname(__DIR__, 2).'/translations/messages.fr.json'), true);
+        for ($i = 0; $i < 52; ++$i) {
+            $show = $bug->show($bug->of(new \DateTimeImmutable("+$i weeks")));
+            self::assertArrayHasKey('mail.bug.'.$show['reason'], $texts);
+            self::assertMatchesRegularExpression('~^[ .cRE]+$~', implode('', $show['map']), 'cases que l\'e-mail sait dessiner');
+            self::assertLessThanOrEqual(13, \strlen($show['map'][0]));
+            array_walk_recursive($show['program'], static fn ($v, $k) => $k !== 'k' || self::assertArrayHasKey("mail.block.$v", $texts));
+        }
+    }
+
+    public function testAdminWritesNewsAndPlayersGetItOnce(): void
+    {
+        [$access, $id] = $this->player();
+        $post = ['hero' => 'news', 'screen' => 'map', 'texts' => ['fr' => ['title' => 'Du <b>neuf</b> %name%', 'body' => "Première ligne\nDeuxième ligne", 'button' => 'Voir'], 'en' => ['title' => 'New', 'body' => 'Line', 'button' => 'See']]];
+        self::assertSame(403, $this->api('POST', '/admin/news', $post, $access)[0]);
+
+        $this->api('POST', '/auth/register', ['email' => 'chef@example.com', 'password' => 'robot-de-test-1', 'displayName' => 'Chef']);
+        $this->db->executeStatement("UPDATE user SET admin = 1 WHERE email = 'chef@example.com'");
+        $admin = $this->api('POST', '/auth/login', ['email' => 'chef@example.com', 'password' => 'robot-de-test-1'])[1]['tokens']['accessToken'];
+        self::assertSame(422, $this->api('POST', '/admin/news', ['screen' => 'https://ailleurs'] + $post, $admin)[0]);
+        $news = $this->api('POST', '/admin/news', $post, $admin)[1]['id'];
+
+        $html = $this->api('GET', "/admin/news/$news/preview", token: $admin)[1]['html'];
+        self::assertStringContainsString('&lt;b&gt;neuf', $html);
+        self::assertStringNotContainsString('cid:', $html);
+        self::assertSame([], $this->pass(self::TUESDAY), 'brouillon : rien ne part');
+
+        self::assertSame(['sent' => true], $this->api('POST', "/admin/news/$news/test", token: $admin)[1]);
+        $board = $this->api('POST', "/admin/news/$news/publish", token: $admin)[1];
+        self::assertSame(['sending', 1], [$board['posts'][0]['status'], $board['audience']]);
+        self::assertSame(422, $this->api('PUT', "/admin/news/$news", $post, $admin)[0], 'déjà partie : ne change plus');
+        // Publiée après l'accord du joueur, et reçue dans les 10 jours
+        $this->db->executeStatement('UPDATE news_post SET published_at = ?', [(new \DateTimeImmutable(self::TUESDAY.' -1 hour'))->format('Y-m-d H:i:s')]);
+        [$mail] = $this->pass(self::TUESDAY);
+        self::assertSame('lina@example.com', $mail->getTo()[0]->getAddress());
+        self::assertSame('Du <b>neuf</b> %name%', $mail->getSubject());
+        self::assertStringContainsString('utm_campaign=news#map', (string) $mail->getTextBody());
+        self::assertSame(1, $this->api('GET', '/admin/news', token: $admin)[1]['posts'][0]['sent']);
+
+        $this->db->executeStatement('DELETE FROM mail_log WHERE user_id = ?', [$id]);
+        $this->api('POST', "/admin/news/$news/stop", token: $admin);
+        self::assertSame([], $this->pass(self::TUESDAY), 'envoi arrêté');
+    }
+
+    public function testGiftIsWonByComingBackAndPromisedOnlyOnce(): void
+    {
+        [$access, $id] = $this->player();
+        $hero = fn () => array_column($this->api('GET', '/me/profile', token: $access)[1]['avatars'], 'unlocked', 'id')['hero'];
+        $win = fn () => $this->api('POST', '/levels/tuto-pas/completions', ['program' => [['k' => 'move', 'n' => 4]]], $access);
+        $created = fn (string $ago) => $this->db->executeStatement('UPDATE user SET created_at = ? WHERE id = ?', [(new \DateTimeImmutable($ago))->format('Y-m-d H:i:s'), $id]);
+        $this->db->executeStatement("INSERT INTO player_activity (user_id, day, ref, kind, tags, created_at) VALUES (?, ?, 'x', 'daily', '', NOW())", [$id, (new \DateTimeImmutable('-9 days'))->format('Y-m-d')]);
+        $created('-12 days');
+        self::assertSame(403, $this->api('PATCH', '/me', ['avatar' => 'hero'], $access)[0]);
+        [$status, $data] = $win();
+        self::assertContains($status, [200, 201], json_encode($data));
+        self::assertNotContains('comeback', $data['newBadges'], '9 jours : pas encore');
+        self::assertFalse($hero());
+
+        // Même joueur, absent un jour de plus
+        $this->db->executeStatement('DELETE FROM level_progress WHERE user_id = ?', [$id]);
+        $this->db->executeStatement("DELETE FROM player_activity WHERE user_id = ? AND ref <> 'x'", [$id]);
+        $this->db->executeStatement("UPDATE player_activity SET day = ? WHERE user_id = ?", [(new \DateTimeImmutable('-10 days'))->format('Y-m-d'), $id]);
+        self::assertFalse($hero(), 'revenir ne suffit pas, il faut une mission');
+        self::assertContains('comeback', $win()[1]['newBadges']);
+        self::assertTrue($hero());
+        self::assertSame(200, $this->api('PATCH', '/me', ['avatar' => 'hero'], $access)[0]);
+
+        // Déjà gagné : le rappel habituel, pas une promesse vide
+        $this->away($id, self::TUESDAY);
+        self::assertStringContainsString('endormi', $this->pass(self::TUESDAY.' +10 days')[0]->getSubject());
     }
 
     public function testStreakOnTheLastDayToSaveIt(): void
@@ -242,7 +334,7 @@ final class NewsMailTest extends ApiTestCase
         foreach (['fr', 'en'] as $lang) {
             $this->command(['command' => 'app:mail:preview', '--out' => $dir, '--locale' => $lang]);
             $files = glob("$dir/*-$lang.html");
-            self::assertCount(19, $files);
+            self::assertCount(22, $files);
             foreach ($files as $file) {
                 $html = (string) file_get_contents($file);
                 self::assertDoesNotMatchRegularExpression('~mail\.[a-z]+[\w.]*|%[a-z]+%~', strip_tags($html), "$file : texte ou valeur manquante");

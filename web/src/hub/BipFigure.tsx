@@ -4,6 +4,7 @@ import { avatarColor } from './avatars'
 const BODY: Record<string, { head: string; face: string; body: string; feet: string }> = {
   golden: { head: '#FFD25E', face: '#5A3A06', body: '#F2B92C', feet: '#9A6A10' },
   neon: { head: '#1B1840', face: '#05041A', body: '#241F5E', feet: '#0B0924' },
+  hero: { head: '#F6F5FF', face: '#1B1840', body: '#3F6BE8', feet: '#D93A4F' },
   ninja: { head: '#2A2466', face: '#05041A', body: '#3B3296', feet: '#1D1856' },
 }
 const DEFAULT_BODY = { head: '#F6F5FF', face: '#1B1840', body: '#C9C3FF', feet: '#3B3296' }
@@ -24,6 +25,7 @@ export function BipFigure({ avatar = 'lime', dx = 0, dy = 0, shadow = false, moo
   return (
     <g className={`bip-fig skin-${avatar}`}>
       {shadow && <ellipse cx="30" cy="55" rx="16" ry="4" fill="rgba(0,0,0,.35)" />}
+      {avatar === 'hero' && <path d="M19 37h22l12 15q-6 3-10 0-4 4-8 1-5 4-10 0-4 3-8-1-5 3-10 0z" fill="#FF5D73" stroke="#C22E45" strokeWidth="1.2" strokeLinejoin="round" />}
       {avatar === 'ninja' && <path d="M46 16c6 1 9 4 11 9M46 18c5 3 7 7 7 12" stroke="#E04A3A" strokeWidth="3" strokeLinecap="round" fill="none" />}
       {!hatOnHead && (
         <>
@@ -39,12 +41,15 @@ export function BipFigure({ avatar = 'lime', dx = 0, dy = 0, shadow = false, moo
         </>
       )}
       <rect x="17" y="38" width="26" height="13" rx="5" fill={b.body} {...stroke} />
-      <circle cx="30" cy="44.5" r="2.6" fill={eye} />
+      {avatar === 'hero'
+        ? <path d="M30 39.4l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#FFD25E" />
+        : <circle cx="30" cy="44.5" r="2.6" fill={eye} />}
       <rect x="12" y="49" width="11" height="6" rx="3" fill={b.feet} />
       <rect x="37" y="49" width="11" height="6" rx="3" fill={b.feet} />
       <rect x="10" y="12" width="40" height="28" rx="11" fill={b.head} {...stroke} />
       <rect x="15" y="17" width="30" height="17" rx="8" fill={b.face} />
       {avatar === 'ninja' && <rect x="10" y="12" width="40" height="5" rx="2" fill="#E04A3A" />}
+      {avatar === 'hero' && <path d="M9.5 20q10-3 20.5 1 10.500-4 20.500-1l-1 9q-3 4-11 3-6-1-8.500-4-2.500 3-8.500 4-8 1-11-3z" fill="#E8384F" />}
       {mood === 'happy' && (
         <path className="bip-eyes" d="M20.5 27.5l3.5-4 3.5 4M32.5 27.5l3.5-4 3.5 4" stroke={eye} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       )}

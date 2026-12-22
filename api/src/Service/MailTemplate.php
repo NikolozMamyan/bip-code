@@ -12,6 +12,8 @@ namespace App\Service;
  * - ['stats', [[valeur, libellé, couleur], …]]
  * - ['days', titre, [[lettre, joué], …]]
  * - ['goals', titre, texte, [[libellé, fait, total], …], couleur]
+ * - ['board', légende, lignes du plateau]
+ * - ['code', titre, [[texte, décalage, couleur], …]]
  * - ['list', [[emoji, titre, texte], …]]
  */
 final class MailTemplate
@@ -59,6 +61,8 @@ final class MailTemplate
             'stats' => implode("\n", array_map(static fn (array $s) => "$s[1] : $s[0]", $b[1])),
             'days' => $b[1].' : '.implode(' ', array_map(static fn (array $d) => $d[0].($d[1] ? '✓' : '·'), $b[2])),
             'goals' => "$b[1]\n$b[2]\n".implode("\n", array_map(static fn (array $g) => "- $g[0] : $g[1]/$g[2]", $b[3])),
+            'board' => "$b[1]\n".implode("\n", array_map(static fn (string $row) => implode('', array_map(self::cell(...), str_split($row))), $b[2])),
+            'code' => "$b[1]\n".implode("\n", array_map(static fn (array $l) => str_repeat('    ', $l[1]).$l[0], $b[2])),
             'list' => implode("\n", array_map(static fn (array $i) => "$i[0] $i[1] : $i[2]", $b[1])),
         }, $blocks);
     }
@@ -94,6 +98,18 @@ final class MailTemplate
                 .'</tr></table>', '#FF9A4D'),
             'goals' => $this->box('<div style="font-size:21px;line-height:1.25;font-weight:700;color:#FFFFFF">'.$e($b[1]).'</div><div style="margin:5px 0 4px;font-size:15px;line-height:1.5;color:#C9C3FF">'.$e($b[2]).'</div>'
                 .implode('', array_map(fn (array $g) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:12px 0 6px"><tr><td style="font-size:14px;color:#E6E2FF">'.$e($g[0]).'</td><td align="right" style="font-size:14px;font-weight:700;color:'.$b[4].'">'.$g[1].' / '.$g[2].'</td></tr></table>'.$this->bar($g[1], $g[2], $b[4]), $b[3])), $b[4]),
+            'board' => '<div style="margin:18px 0 10px;font-size:15px;font-weight:700;color:#C9C3FF;text-align:center">'.$e($b[1]).'</div>'
+                .'<table role="presentation" align="center" cellpadding="0" cellspacing="3" border="0" style="margin:0 auto">'
+                .implode('', array_map(static fn (string $row) => '<tr>'.implode('', array_map(static function (string $c) use ($b): string {
+                    // Un plateau large (13 cases) tient aussi sur un téléphone
+                    $size = min(34, intdiv(285, \strlen($b[2][0])) - 3);
+                    $color = match ($c) { ' ' => '#1A1744', 'R' => '#3F56B8', 'E' => '#4E8A3A', default => '#4A4299' };
+
+                    return '<td align="center" width="'.$size.'" height="'.$size.'" bgcolor="'.$color.'" style="width:'.$size.'px;height:'.$size.'px;border-radius:'.intdiv($size, 4).'px;background:'.$color.';font-size:'.intdiv($size * 11, 20).'px;line-height:'.$size.'px">'.($c === ' ' || $c === '.' ? '&nbsp;' : self::cell($c)).'</td>';
+                }, str_split($row))).'</tr>', $b[2])).'</table>',
+            'code' => $this->box('<div style="margin:0 0 10px;font-size:14px;font-weight:700;color:#C9C3FF">'.$e($b[1]).'</div>'
+                .implode('', array_map(static fn (array $l, int $i) => '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 6px"><tr>'
+                    .'<td width="'.(26 + 26 * $l[1]).'" valign="middle" style="font-size:12px;color:#7A72B8">'.($i + 1).'</td><td bgcolor="'.$l[2].'" style="background:'.$l[2].";border-radius:10px;padding:8px 14px;font-family:'JetBrains Mono',Consolas,Menlo,monospace;font-size:16px;font-weight:700;color:#1B1456\">".$e($l[0]).'</td></tr></table>', $b[2], array_keys($b[2]))), '#B9A6FF'),
             'list' => implode('', array_map(static fn (array $i) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:12px 0 0"><tr>'
                 .'<td width="58" align="center" bgcolor="#25205C" style="background:#25205C;border-radius:18px 0 0 18px;font-size:27px">'.$i[0].'</td>'
                 .'<td bgcolor="#25205C" style="background:#25205C;border-radius:0 18px 18px 0;padding:13px 16px 13px 4px"><div style="font-size:17px;font-weight:700;color:#FFFFFF">'.$e($i[1]).'</div><div style="margin-top:2px;font-size:14px;line-height:1.45;color:#C9C3FF">'.$e($i[2]).'</div></td></tr></table>', $b[1])),
@@ -114,8 +130,14 @@ final class MailTemplate
         return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#141136" style="background:#141136;border-radius:5px"><tr>'.$cell($w, $color).$cell(100 - $w, '#141136').'</tr></table>';
     }
 
+    private static function cell(string $c): string
+    {
+        return match ($c) { 'R' => '🤖', 'E' => '🏁', 'c' => '💎', '.' => '⬜', default => '⬛' };
+    }
+
     private static function e(string $s): string
     {
-        return htmlspecialchars($s, \ENT_QUOTES);
+        // Espaces insécables du français : pas de « ? » seul en début de ligne
+        return (string) preg_replace(['/ (?=[?!:;»])/u', '/(?<=«) /u'], '&nbsp;', htmlspecialchars($s, \ENT_QUOTES));
     }
 }

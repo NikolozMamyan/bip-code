@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\Level;
+use App\Entity\NewsPost;
 use App\Entity\User;
 use App\Repository\LevelProgressRepository;
 use App\Repository\LevelRepository;
@@ -14,9 +15,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * E-mails d'animation, seulement aux joueurs qui ont coché la case (`user.news_opt_in_at`). Lancé toutes les heures par `app:mail:send`.
  *
- * Événements : `world` (monde terminé), `duel` (quelqu'un relève son défi), `recap` (dimanche, s'il a joué dans la semaine).
+ * Événements : `world` (monde terminé), `duel` (quelqu'un relève son défi), `news` (nouvelle écrite par un admin), `recap` (dimanche, s'il a joué dans la semaine).
  * Envies de revenir : `welcome` (lendemain de l'inscription), `streak` (dernier jour pour garder sa série), `almost` (1 ou 2 missions
- * avant la fin d'un monde), `stuck` (mission ratée au moins 3 fois : ce qui a bloqué, l'idée à retenir, un indice), `reminder1` à `reminder5` (absence), et des rendez-vous : `expedition` (lundi), `daily` (mercredi), `weekend` (samedi).
+ * avant la fin d'un monde), `stuck` (mission ratée au moins 3 fois : ce qui a bloqué, l'idée à retenir, un indice), `reminder1` à `reminder5` (absence),
+ * `gift` (à la place du troisième rappel, tant que le costume de retour n'est pas gagné), et des rendez-vous : `expedition` (lundi), `daily` (mercredi),
+ * `bug` (vendredi : un programme cassé à réparer), `weekend` (samedi).
  *
  * Rythme : `user.news_per_week` au plus sur 7 jours, un par jour, deux jours entre deux envies de revenir, à l'heure où le joueur joue
  * d'habitude. Après le dernier rappel, plus rien tant qu'il ne revient pas. Jamais la solution d'une mission.
@@ -27,6 +30,8 @@ final class NewsMail
     public const REMINDER_DAYS = [2, 5, 10, 20, 40];
     /** Échecs sur la mission en cours avant d'envoyer un coup de pouce ; à partir du second nombre, un deuxième indice. */
     private const STUCK_AFTER = [3, 6];
+    /** Une nouvelle part pendant 10 jours, puis elle n'est plus fraîche ; jamais à ceux qui ont reçu le dernier rappel. */
+    public const NEWS_DAYS = 10;
     /** Rendez-vous de la semaine : seulement à ceux venus depuis moins de 20 jours. */
     private const WEEKLY_MAX_DAYS = 20;
     /** Heures d'envoi (Paris) : de 8 h à 21 h, 17 h tant qu'on ne connaît pas ses habitudes. */
@@ -46,6 +51,7 @@ final class NewsMail
         private readonly LevelProgressRepository $progress,
         private readonly GameCatalog $catalog,
         private readonly ActivityService $activity,
+        private readonly WeeklyBug $bug,
         private readonly FeatureFlags $flags,
         private readonly MailSender $sender,
         private readonly TranslatorInterface $translator,
@@ -65,7 +71,7 @@ final class NewsMail
         $sent = [];
         $rows = $db->fetchAllAssociative(<<<'SQL'
             SELECT u.id, u.news_per_week AS max, COUNT(m.id) AS week, MAX(m.sent_at) AS last,
-                   MAX(IF(m.kind IN ('world', 'duel', 'recap'), NULL, m.sent_at)) AS last_nudge
+                   MAX(IF(m.kind IN ('world', 'duel', 'news', 'recap'), NULL, m.sent_at)) AS last_nudge
             FROM `user` u LEFT JOIN mail_log m ON m.user_id = u.id AND m.sent_at > ?
             WHERE u.news_opt_in_at IS NOT NULL AND u.email IS NOT NULL AND u.guest = 0
             GROUP BY u.id, u.news_per_week ORDER BY last IS NOT NULL, last
@@ -90,6 +96,13 @@ final class NewsMail
         }
 
         return $sent;
+    }
+
+    /** Joueurs qui recevraient une nouvelle publiée maintenant. */
+    public function audience(\DateTimeImmutable $now): int
+    {
+        return (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM `user` WHERE news_opt_in_at IS NOT NULL AND email IS NOT NULL AND guest = 0 AND COALESCE(last_seen_at, registered_at) > ?',
+            [$now->modify('-'.max(self::REMINDER_DAYS).' days')->format('Y-m-d H:i:s')]);
     }
 
     /** Lien de désinscription en un clic, sans connexion : identifiant du joueur signé avec le secret de l'application. */
@@ -127,6 +140,10 @@ final class NewsMail
         $params = ['%name%' => $d['name'], '%world%' => $d['world']['name'] ?? '', '%mission%' => $d['mission']['name'] ?? '', '%streak%' => $d['streak'] ?? 0,
             '%rival%' => $d['rival'] ?? '', '%expedition%' => $d['expedition']['name'] ?? '', '%left%' => ($d['total'] ?? 0) - ($d['done'] ?? 0), '%missions%' => $d['stats'][0] ?? 0];
         $t = fn (string $key, array $p = []) => $this->translator->trans("mail.$key", $p + $params, null, $lang);
+        if (isset($d['post'])) {
+            $text = $d['post']['texts'][$lang];
+            $params += ['%title%' => $text['title'], '%text%' => $text['body'], '%button%' => $text['button'], '%intro%' => mb_strimwidth(strtok($text['body'], "\n"), 0, 110, '…')];
+        }
         $mission = isset($d['mission']) ? ['mission', $d['mission']['name'], $d['world']['name'], $t('missionOf', ['%n%' => $d['done'] + 1, '%total%' => $d['total'], '%concept%' => $d['mission']['concept']]), $d['world']['color'], $d['avatar'], $d['done'], $d['total']] : null;
         $hint = isset($d['mission']['hint']) ? ['hint', $t('hint', ['%hint%' => $d['mission']['hint']])] : null;
         $play = isset($d['mission']) ? 'play/'.$d['mission']['slug'] : 'home';
@@ -144,14 +161,33 @@ final class NewsMail
             'reminder1' => [$play, 'go-'.$d['world']['id'], [$mission, $hint]],
             'reminder2' => [$play, 'idea', [$hint, $mission]],
             'reminder3' => [$play, 'sleep', [$mission]],
+            'gift' => [$play, 'gift', [$mission]],
             'reminder4' => [$play, 'lost', [$mission, $hint]],
             'reminder5' => [$play, 'heart', [$mission]],
             'expedition' => ['home', 'expedition', [['goals', $d['expedition']['name'], $d['expedition']['story'], array_map(fn (array $o) => [$t('tag.'.$o['tag']), $o['current'], $o['target']], $d['expedition']['objectives']), '#B9A6FF']]],
+            'news' => [$d['post']['screen'], $d['post']['hero'], []],
+            'bug' => ['puzzle/'.$d['bug']['code'], 'bug', [
+                ['board', $t('bug.board', ['%dir%' => $t('dir.'.$d['bug']['dir'])]).(str_contains(implode('', $d['bug']['map']), 'c') ? ' '.$t('bug.crystals') : ''), $d['bug']['map']],
+                ['code', $t('bug.program'), self::lines($d['bug']['program'], $t)],
+                ['hint', $t('outcome', ['%why%' => $t('bug.'.(\in_array($d['bug']['reason'], ['void', 'notOnExit'], true) ? $d['bug']['reason'] : 'other'))])],
+            ]],
             'daily' => ['daily', 'daily', [$list([['beginner', '🟢'], ['intermediate', '🟡'], ['advanced', '🔴']])]],
             'weekend' => ['home', 'weekend', [$list([['duel', '⚔️'], ['infinite', '♾️'], ['creator', '🛠️']])]],
         };
 
         return ['params' => $params, 'screen' => $screen, 'hero' => $hero, 'blocks' => array_values(array_filter($blocks))];
+    }
+
+    /** Le programme en blocs colorés, avec les mots du jeu. @return list<array{0: string, 1: int, 2: string}> */
+    private static function lines(array $program, \Closure $t, int $depth = 0): array
+    {
+        $out = [];
+        foreach ($program as $b) {
+            $out[] = [$t('block.'.$b['k'], ['%n%' => $b['n'] ?? 1]), $depth, ['move' => '#B6F36B', 'jump' => '#FFD25E', 'repeat' => '#FF9A7E'][$b['k']] ?? '#5FD3FF'];
+            array_push($out, ...self::lines($b['body'] ?? [], $t, $depth + 1));
+        }
+
+        return $out;
     }
 
     /**
@@ -244,6 +280,16 @@ final class NewsMail
             return ['duel', $rival['code'], ['rival' => $rival['name'], 'duel' => $rival['code']] + $data];
         }
 
+        $seen = $user->getLastSeenAt() ?? $user->getRegisteredAt() ?? $now;
+        $away = (int) floor(($now->getTimestamp() - $seen->getTimestamp()) / 86400);
+        if ($away < max(self::REMINDER_DAYS)) {
+            $posts = $this->em->createQuery('SELECT p FROM '.NewsPost::class.' p WHERE p.publishedAt > :since AND p.publishedAt <= :now AND p.stoppedAt IS NULL ORDER BY p.id DESC')
+                ->setParameters(['since' => max($user->getNewsOptInAt(), $now->modify('-'.self::NEWS_DAYS.' days')), 'now' => $now])->setMaxResults(1)->getResult();
+            if ($posts && !$this->logged($user, 'news', (string) $posts[0]->getId())) {
+                return ['news', (string) $posts[0]->getId(), ['post' => ['texts' => $posts[0]->getTexts(), 'hero' => $posts[0]->getHero(), 'screen' => $posts[0]->getScreen()]] + $data];
+            }
+        }
+
         $week = GameClock::week($today);
         $monday = GameClock::monday($today);
         $played = $db->fetchFirstColumn('SELECT DISTINCT day FROM player_activity WHERE user_id = ? AND day <= ? ORDER BY day', [$user->getId(), $today->format('Y-m-d')]);
@@ -258,8 +304,6 @@ final class NewsMail
             return ['recap', $week, ['stats' => [(int) $db->fetchOne('SELECT COUNT(DISTINCT ref) FROM player_activity WHERE user_id = ? AND day >= ?', $range), (int) $stars]] + $data];
         }
 
-        $seen = $user->getLastSeenAt() ?? $user->getRegisteredAt() ?? $now;
-        $away = (int) floor(($now->getTimestamp() - $seen->getTimestamp()) / 86400);
         // Venu aujourd'hui : rien à lui rappeler
         if (!$nudge || $seen->setTimezone($paris->getTimezone())->format('Y-m-d') === $paris->format('Y-m-d')) {
             return null;
@@ -269,20 +313,28 @@ final class NewsMail
         $step = \count(array_filter(self::REMINDER_DAYS, static fn (int $d) => $away >= $d));
         $active = $away < self::WEEKLY_MAX_DAYS;
         $data['stuck'] = $next ? $this->stuckOn($user, $data['mission']['slug'], $now) : ['fails' => 0, 'reason' => 'other'];
-        $weekly = $active && ($step === 0 || $this->logged($user, "reminder$step", $seen->format('Y-m-d')));
+        // Le cadeau n'est promis qu'une fois l'absence assez longue pour le gagner (BadgeService, « comeback »)
+        $gift = $step === array_search(BadgeService::BADGES['comeback']['days'], self::REMINDER_DAYS, true) + 1 && !$db->fetchOne("SELECT 1 FROM user_badge WHERE user_id = ? AND badge = 'comeback'", [$user->getId()]);
+        $reminder = $gift ? 'gift' : "reminder$step";
+        $weekly = $active && ($step === 0 || $this->logged($user, $reminder, $seen->format('Y-m-d')));
         $candidates = [
             ['welcome', 'once', $next && $done === [] && $registered !== null && $registered > $now->modify('-3 days')],
             ['streak', $week, $this->flags->isOn('daily') && $streak['current'] >= 3 && !$streak['today'] && $streak['restLeft'] === 0],
             ['stuck', $data['mission']['slug'] ?? '', $active && $data['stuck']['fails'] >= self::STUCK_AFTER[0]],
             ['almost', $data['world']['id'] ?? '', $next && $active && $data['done'] > 0 && $data['total'] - $data['done'] <= 2],
-            ["reminder$step", $seen->format('Y-m-d'), $next && $step > 0],
+            [$reminder, $seen->format('Y-m-d'), $next && $step > 0],
             ['expedition', $week, $weekly && $dow === 1 && $this->flags->isOn('expeditions')],
             ['daily', $week, $weekly && $dow === 3 && $this->flags->isOn('daily')],
+            ['bug', $week, $weekly && $dow === 5 && $this->flags->isOn('infinite')],
             ['weekend', $week, $weekly && $dow === 6 && $streak['week'] === 0 && $this->flags->isOn('arena') && $this->flags->isOn('infinite') && $this->flags->isOn('creator')],
         ];
         foreach ($candidates as [$kind, $ref, $wanted]) {
             if ($wanted && !$this->logged($user, $kind, $ref)) {
-                return [$kind, $ref, $kind === 'expedition' ? ['expedition' => $this->activity->expedition($user, $lang)] + $data : $data];
+                return [$kind, $ref, match ($kind) {
+                    'expedition' => ['expedition' => $this->activity->expedition($user, $lang)],
+                    'bug' => ['bug' => $this->bug->show($this->bug->of($today))],
+                    default => [],
+                } + $data];
             }
         }
 

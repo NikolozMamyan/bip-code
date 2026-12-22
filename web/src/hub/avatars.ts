@@ -19,9 +19,10 @@ export const AVATAR_COLORS: Record<string, string> = {
   golden: '#FFF6C9',
   party: '#FF8FD0',
   neon: '#5FD3FF',
+  hero: '#FFFFFF',
 }
 
 /** Costumes (accessoires dessinés sur Bip), par opposition aux simples couleurs. */
-export const SKINS = ['cat', 'astro', 'dj', 'ninja', 'wizard', 'pirate', 'king', 'golden', 'party', 'neon']
+export const SKINS = ['cat', 'astro', 'dj', 'ninja', 'wizard', 'pirate', 'king', 'golden', 'party', 'neon', 'hero']
 
 export const avatarColor = (id: string | undefined) => AVATAR_COLORS[id ?? 'lime'] ?? AVATAR_COLORS.lime

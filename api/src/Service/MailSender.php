@@ -70,6 +70,13 @@ final class MailSender
         }
     }
 
+    /** L'e-mail en une seule page, images comprises : pour l'aperçu. */
+    public function inlineHtml(string $kind, array $params, ?string $link, ?string $locale = null, ?string $unsubscribe = null, ?string $hero = null, array $blocks = []): string
+    {
+        return (string) preg_replace_callback('/cid:([\w.-]+)/', fn (array $m) => 'data:'.(str_ends_with($m[1], 'gif') ? 'image/gif' : 'image/png').';base64,'.base64_encode((string) file_get_contents("$this->assets/$m[1]")),
+            (string) $this->build($kind, $params, $link, $locale, $unsubscribe, $hero, $blocks)->getHtmlBody());
+    }
+
     public function build(string $kind, array $params, ?string $link, ?string $locale = null, ?string $unsubscribe = null, ?string $hero = null, array $blocks = []): Email
     {
         $t = fn (string $key) => $this->translator->trans($key, $params, null, $locale);

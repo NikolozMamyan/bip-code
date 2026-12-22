@@ -60,6 +60,8 @@ final class BadgeService implements ResetInterface
         'stars_all' => ['kind' => 'milestone', 'rule' => 'stars_all'],
         'saved' => ['kind' => 'milestone', 'rule' => 'registered'],
         'ambassador' => ['kind' => 'milestone', 'rule' => 'invites', 'count' => 1],
+        // Une mission réussie après 10 jours sans jouer : le cadeau de retour annoncé par e-mail (NewsMail)
+        'comeback' => ['kind' => 'milestone', 'rule' => 'comeback', 'days' => 10],
         'recruiter' => ['kind' => 'milestone', 'rule' => 'invites', 'count' => 3],
     ];
 
@@ -84,6 +86,7 @@ final class BadgeService implements ResetInterface
         'golden' => 'perfect_station',
         'party' => 'ambassador',
         'neon' => 'recruiter',
+        'hero' => 'comeback',
     ];
 
     public function __construct(
@@ -161,6 +164,7 @@ final class BadgeService implements ResetInterface
                 'stars' => [min($stars, $b['count']), $b['count'], $latest($mine)],
                 'stars_all' => [$stars, $maxStars, $latest($mine)],
                 'registered' => [$user->isGuest() ? 0 : 1, 1, $user->getRegisteredAt()],
+                'comeback' => isset($owned[$id]) ? [1, 1, new \DateTimeImmutable($owned[$id])] : $this->comebackRule($user, $b['days']),
                 'invites' => [min($invites ??= $this->users->inviteStats($user)['active'], $b['count']), $b['count'], null],
             };
             $earned = $target > 0 && $current >= $target;
@@ -222,6 +226,25 @@ final class BadgeService implements ResetInterface
         $at = $done ? max(array_map(static fn (LevelProgress $p) => $p->getFirstCompletedAt(), $done)) : null;
 
         return [\count($done), \count($slugs), $at];
+    }
+
+    /** Premier retour après assez de jours sans réussite ; les réussites d'avant player_activity (V1) comptent aussi. */
+    private function comebackRule(User $user, int $days): array
+    {
+        $played = $this->db->fetchFirstColumn(<<<'SQL'
+            SELECT DATE(created_at) AS day FROM `user` WHERE id = :u
+            UNION SELECT day FROM player_activity WHERE user_id = :u
+            UNION SELECT DATE(first_completed_at) FROM level_progress WHERE user_id = :u
+            UNION SELECT DATE(updated_at) FROM level_progress WHERE user_id = :u
+            ORDER BY day
+            SQL, ['u' => $user->getId()]);
+        foreach (\array_slice($played, 1) as $i => $day) {
+            if ((new \DateTimeImmutable($played[$i]))->diff(new \DateTimeImmutable($day))->days >= $days) {
+                return [1, 1, new \DateTimeImmutable($day)];
+            }
+        }
+
+        return [0, 1, null];
     }
 
     /** @param Level[] $levels */

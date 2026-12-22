@@ -609,7 +609,8 @@
     "king": "King",
     "golden": "Golden Bip",
     "party": "Party",
-    "neon": "Neon"
+    "neon": "Neon",
+    "hero": "Superhero"
   },
   "badges": {
     "first_win": {
@@ -696,6 +697,10 @@
     "ambassador": {
       "name": "Ambassador",
       "desc": "A friend you invited completed their first level."
+    },
+    "comeback": {
+      "name": "The hero returns",
+      "desc": "Complete a mission after 10 days without playing."
     },
     "recruiter": {
       "name": "Recruiter",
@@ -1880,6 +1885,80 @@
     "no": "No thanks",
     "doneTitle": "Got it!",
     "done": "Bip will write soon. You can change your mind in your account menu."
+  },
+  "mailAdmin": {
+    "tab": "Emails",
+    "write": "Write a “What's new”",
+    "edit": "Edit the draft",
+    "hint_one": "{count} player would get it. It goes out at each player's usual time, 4 emails a week at most, for 10 days.",
+    "hint_other": "{count} players would get it. It goes out at each player's usual time, 4 emails a week at most, for 10 days.",
+    "title": "Title and subject",
+    "body": "Message (one line = one paragraph)",
+    "button": "Button text",
+    "hero": "Picture",
+    "screen": "The button opens",
+    "save": "Save and preview",
+    "list": "Your news",
+    "preview": "Preview",
+    "test": "Send me a test",
+    "tested": "Test sent ✓",
+    "testFailed": "Test not sent",
+    "publish": "Send to players",
+    "confirm_one": "Confirm: {count} player",
+    "confirm_other": "Confirm: {count} players",
+    "stop": "Stop sending",
+    "sent_one": "{count} sent",
+    "sent_other": "{count} sent",
+    "last30": "Emails sent over 30 days",
+    "status": {
+      "draft": "Draft",
+      "sending": "Sending",
+      "done": "Done",
+      "stopped": "Stopped"
+    },
+    "heroes": {
+      "news": "Megaphone",
+      "expedition": "Rocket",
+      "weekend": "Music",
+      "daily": "Target",
+      "gift": "Gift",
+      "duel": "Duel",
+      "idea": "Light bulb",
+      "recap": "Podium",
+      "heart": "Heart",
+      "hello": "Hello"
+    },
+    "screens": {
+      "home": "Home",
+      "play": "The current mission",
+      "map": "The map",
+      "daily": "The daily challenge",
+      "infinite": "Bip Infinite",
+      "arena": "The Arena",
+      "creator": "The Creator",
+      "lab": "The Lab",
+      "profile": "The profile"
+    },
+    "kinds": {
+      "welcome": "Welcome",
+      "streak": "Streak to save",
+      "stuck": "Bip is stuck",
+      "almost": "World almost done",
+      "reminder1": "Reminder, 2 days",
+      "reminder2": "Reminder, 5 days",
+      "reminder3": "Reminder, 10 days",
+      "gift": "Welcome-back gift",
+      "reminder4": "Reminder, 20 days",
+      "reminder5": "Last reminder, 40 days",
+      "expedition": "Monday expedition",
+      "daily": "Wednesday challenge",
+      "bug": "Friday mess-up",
+      "weekend": "Weekend ideas",
+      "recap": "Sunday recap",
+      "world": "World complete",
+      "duel": "Challenge taken",
+      "news": "What's new"
+    }
   },
   "mailLink": {
     "verifyTitle": "Your email address",

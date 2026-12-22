@@ -33,7 +33,7 @@ final class AccountMailTest extends ApiTestCase
         [$email, $token] = $this->sent('verify');
         self::assertSame('lina@example.com', $email->getTo()[0]->getAddress());
         self::assertSame('Confirme ton adresse e-mail', $email->getSubject(), 'en français, la langue du jeu');
-        self::assertStringContainsString('Bienvenue, Lina !', (string) $email->getHtmlBody());
+        self::assertStringContainsString('Bienvenue, Lina&nbsp;!', (string) $email->getHtmlBody());
 
         self::assertSame(204, $this->api('POST', '/auth/verify', ['token' => $token])[0]);
         self::assertSame(400, $this->api('POST', '/auth/verify', ['token' => $token])[0], 'une seule fois');
