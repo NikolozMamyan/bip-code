@@ -66,6 +66,7 @@ export function HomeAlerts({ enabled }: { enabled: boolean }) {
           </div>
         </article>
       ))}
+      {(bot.isError || act.isError) && <p className="form-error" role="alert">{(bot.error ?? act.error)?.message}</p>}
     </section>
   )
 }

@@ -97,6 +97,7 @@ export function VersusScreen({ code }: { code: string }) {
               <div className="vs-cta">
                 {v.seat === 0 && !v.players[1] && <ShareButton text={t('versus.shareText')} url={versusLink(v.code)} label={t('versus.share')} className="hov btn-primary vs-big" />}
                 {v.seat === 0 && <button className="hov tap btn-sec" disabled={again.isPending} onClick={() => again.mutate({ bot: true })}>🤖 {t('versus.botMeanwhile')}</button>}
+                {again.isError && <p className="form-error" role="alert">{again.error.message}</p>}
                 {v.seat !== 0 && <button className="hov btn-run vs-big" disabled={act.isPending} onClick={() => act.mutate({ join: true })}><Icon name="arena" size={22} />{t('versus.join')}</button>}
                 {v.seat === 1 && <button className="link-btn" disabled={act.isPending} onClick={() => act.mutate({ forfeit: true })}>{t('versus.decline')}</button>}
               </div>

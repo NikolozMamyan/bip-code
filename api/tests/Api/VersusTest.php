@@ -3,6 +3,7 @@
 namespace App\Tests\Api;
 
 use App\Service\NewsMail;
+use App\Service\VersusService;
 use App\Tests\ApiTestCase;
 use Symfony\Component\Mime\Email;
 
@@ -195,6 +196,9 @@ final class VersusTest extends ApiTestCase
     public function testBipBotAcceptsAtOnceAndAnswersEachMove(): void
     {
         $a = $this->guest();
+        foreach (range(1, VersusService::MAX_OPEN) as $i) {
+            $this->api('POST', '/versus', [], $a);
+        }
         [$status, $v] = $this->api('POST', '/versus', ['bot' => true], $a);
         self::assertSame(201, $status, json_encode($v));
         self::assertSame(['playing', 0, true, true], [$v['status'], $v['seat'], $v['players'][1]['bot'], $v['players'][1]['online']]);

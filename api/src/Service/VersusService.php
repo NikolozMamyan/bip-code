@@ -122,7 +122,8 @@ final class VersusService
 
     private function open(User $owner, ?string $map, ?User $invited, ?string $detail): Versus
     {
-        $open = $this->em->getRepository(Versus::class)->count(['playerA' => $owner, 'status' => Versus::OPEN]);
+        // Contre Bip-Bot, le duel commence aussitôt : ce n'est pas un défi en attente
+        $open = $invited?->isBot() ? 0 : $this->em->getRepository(Versus::class)->count(['playerA' => $owner, 'status' => Versus::OPEN]);
         if ($open >= self::MAX_OPEN) {
             throw new ApiException(409, 'versus_too_many', 'error.versus_too_many');
         }
