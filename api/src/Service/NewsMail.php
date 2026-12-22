@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Repository\LevelProgressRepository;
 use App\Repository\LevelRepository;
 use App\Repository\UserRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -15,9 +16,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * E-mails d'animation, seulement aux joueurs qui ont coché la case (`user.news_opt_in_at`). Lancé toutes les heures par `app:mail:send`.
  *
- * Événements : `world` (monde terminé), `duel` (quelqu'un relève son défi), `news` (nouvelle écrite par un admin), `recap` (dimanche, s'il a joué dans la semaine),
- * `versus` (un joueur le défie en duel coup par coup) et `turn` (l'adversaire a joué et il n'est pas revenu voir) : ces deux-là partent dès
- * le passage suivant, de 8 h à 21 h, sans attendre son heure habituelle.
+ * Événements : `world` (monde terminé), `news` (nouvelle écrite par un admin), `recap` (dimanche, s'il a joué dans la semaine).
  * Envies de revenir : `welcome` (lendemain de l'inscription), `streak` (dernier jour pour garder sa série), `almost` (1 ou 2 missions
  * avant la fin d'un monde), `stuck` (mission ratée au moins 3 fois : ce qui a bloqué, l'idée à retenir, un indice), `reminder1` à `reminder5` (absence),
  * `gift` (à la place du troisième rappel, tant que le costume de retour n'est pas gagné), et des rendez-vous : `expedition` (lundi), `daily` (mercredi),
@@ -25,9 +24,14 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * Rythme : `user.news_per_week` au plus sur 7 jours, un par jour, deux jours entre deux envies de revenir, à l'heure où le joueur joue
  * d'habitude. Après le dernier rappel, plus rien tant qu'il ne revient pas. Jamais la solution d'une mission.
+ *
+ * Alertes de jeu (ALERTS), avec leur propre accord (`user.alerts_opt_in_at`) et hors de ce rythme : `versus` (un joueur le défie en duel coup par coup),
+ * `turn` (l'adversaire a joué et il n'est pas revenu voir), `duel` (quelqu'un relève son défi), `helpAsked` (on lui demande de l'aide),
+ * `friendAsked` et `friendAccepted`. Elles partent dès le passage suivant, de 8 h à 21 h, une de chaque type par jour au plus.
  */
 final class NewsMail
 {
+    public const ALERTS = ['versus', 'turn', 'duel', 'helpAsked', 'friendAsked', 'friendAccepted'];
     /** Jours sans visite avant chaque rappel. */
     public const REMINDER_DAYS = [2, 5, 10, 20, 40];
     /** Échecs sur la mission en cours avant d'envoyer un coup de pouce ; à partir du second nombre, un deuxième indice. */
@@ -42,9 +46,9 @@ final class NewsMail
     private const DEFAULT_HOUR = 17;
     /** Sur les 300 e-mails par jour de l'offre gratuite Brevo, on garde de la place pour les mots de passe oubliés et les inscriptions. */
     private const PER_DAY_ALL = 220;
-    /** Duel coup par coup : on laisse 20 minutes aux joueurs en ligne avant d'écrire, et un défi vieux de 3 jours n'est plus envoyé. */
+    /** Duel coup par coup : on laisse 20 minutes aux joueurs en ligne avant d'écrire, et une alerte vieille de 3 jours n'est plus envoyée. */
     private const ARENA_QUIET = '-20 minutes';
-    private const ARENA_MAX = '-3 days';
+    private const ALERT_MAX = '-3 days';
 
     /** @var array<string, Level[]> */
     private array $tracks = [];
@@ -73,14 +77,15 @@ final class NewsMail
         $db = $this->em->getConnection();
         $at = static fn (string $ago) => $now->modify($ago)->format('Y-m-d H:i:s');
         $left = self::PER_DAY_ALL - (int) $db->fetchOne('SELECT COUNT(*) FROM mail_log WHERE sent_at > ?', [$at('-24 hours')]);
-        $sent = [];
+        $sent = $this->sendAlerts($now, $anyHour, $left);
+        $left -= array_sum($sent);
         $rows = $db->fetchAllAssociative(<<<'SQL'
             SELECT u.id, u.news_per_week AS max, COUNT(m.id) AS week, MAX(m.sent_at) AS last,
-                   MAX(IF(m.kind IN ('world', 'duel', 'news', 'recap', 'versus', 'turn'), NULL, m.sent_at)) AS last_nudge
-            FROM `user` u LEFT JOIN mail_log m ON m.user_id = u.id AND m.sent_at > ?
+                   MAX(IF(m.kind IN ('world', 'news', 'recap'), NULL, m.sent_at)) AS last_nudge
+            FROM `user` u LEFT JOIN mail_log m ON m.user_id = u.id AND m.sent_at > ? AND m.kind NOT IN (?)
             WHERE u.news_opt_in_at IS NOT NULL AND u.email IS NOT NULL AND u.guest = 0
             GROUP BY u.id, u.news_per_week ORDER BY last
-            SQL, [$at('-7 days')]);
+            SQL, [$at('-7 days'), self::ALERTS], [1 => ArrayParameterType::STRING]);
         foreach ($rows as $row) {
             if ($left <= 0) {
                 break;
@@ -92,7 +97,7 @@ final class NewsMail
             if ($user !== null) {
                 $mail = $anyHour || $this->isHisHour($user, $now)
                     ? $this->due($user, $now, $row['last_nudge'] === null || $row['last_nudge'] <= $at('-44 hours'))
-                    : ($this->isDaytime($now) ? $this->arenaMail($user, $now) : null);
+                    : null;
                 if ($mail !== null && $this->deliver($user, $now, ...$mail)) {
                     $sent[$mail[0]] = ($sent[$mail[0]] ?? 0) + 1;
                     --$left;
@@ -100,6 +105,39 @@ final class NewsMail
             }
             $this->em->clear();
             $this->tracks = [];
+        }
+
+        return $sent;
+    }
+
+    /** @return array<string, int> alertes envoyées, par type */
+    private function sendAlerts(\DateTimeImmutable $now, bool $anyHour, int $left): array
+    {
+        if (!$this->flags->isOn('arena') || (!$anyHour && !$this->isDaytime($now))) {
+            return [];
+        }
+        $db = $this->em->getConnection();
+        // Dates de la base : dans le fuseau du serveur
+        $server = new \DateTimeZone(date_default_timezone_get());
+        $today = $now->setTimezone(new \DateTimeZone(GameClock::TIMEZONE))->setTime(0, 0)->setTimezone($server)->format('Y-m-d H:i:s');
+        $sent = [];
+        foreach ($db->fetchFirstColumn('SELECT id FROM `user` WHERE alerts_opt_in_at IS NOT NULL AND email IS NOT NULL AND guest = 0 ORDER BY id') as $id) {
+            $user = $this->users->find($id);
+            $last = $db->fetchAllKeyValue('SELECT kind, MAX(sent_at) FROM mail_log WHERE user_id = ? AND kind IN (?) GROUP BY kind', [$id, self::ALERTS], [1 => ArrayParameterType::STRING]);
+            foreach ($user === null ? [] : self::ALERTS as $kind) {
+                if ($left <= 0) {
+                    return $sent;
+                }
+                if (($last[$kind] ?? '') >= $today) {
+                    continue;
+                }
+                $mail = $this->alert($user, $now->setTimezone($server), $kind, $last[$kind] ?? '');
+                if ($mail !== null && $this->deliver($user, $now, $kind, ...$mail)) {
+                    $sent[$kind] = ($sent[$kind] ?? 0) + 1;
+                    --$left;
+                }
+            }
+            $this->em->clear();
         }
 
         return $sent;
@@ -113,22 +151,29 @@ final class NewsMail
     }
 
     /** Lien de désinscription en un clic, sans connexion : identifiant du joueur signé avec le secret de l'application. */
-    public function unsubscribeToken(User $user): string
+    public function unsubscribeToken(User $user, bool $alerts = false): string
     {
         $id = $user->getUserIdentifier();
 
-        return $id.'.'.substr(hash_hmac('sha256', 'news-unsubscribe:'.$id, $this->secret), 0, 32);
+        return $id.'.'.$this->signature($alerts ? 'alerts' : 'news', $id);
     }
 
+    private function signature(string $list, string $id): string
+    {
+        return substr(hash_hmac('sha256', $list.'-unsubscribe:'.$id, $this->secret), 0, 32);
+    }
+
+    /** Le jeton dit aussi quels e-mails arrêter : ceux d'animation ou les alertes de jeu. */
     public function unsubscribe(string $token): bool
     {
         [$id, $sig] = array_pad(explode('.', $token, 2), 2, '');
-        if ($sig === '' || !hash_equals(substr(hash_hmac('sha256', 'news-unsubscribe:'.$id, $this->secret), 0, 32), $sig)) {
+        $alerts = hash_equals($this->signature('alerts', $id), $sig);
+        if (!$alerts && !hash_equals($this->signature('news', $id), $sig)) {
             return false;
         }
         $user = $this->users->findOneByIdentifier($id);
         if ($user !== null) {
-            $user->setNewsOptIn(false);
+            $alerts ? $user->setAlertsOptIn(false) : $user->setNewsOptIn(false);
             $this->em->flush();
         }
 
@@ -144,7 +189,7 @@ final class NewsMail
      */
     public function compose(string $kind, string $lang, array $d): array
     {
-        $params = ['%name%' => $d['name'], '%world%' => $d['world']['name'] ?? '', '%mission%' => $d['mission']['name'] ?? '', '%streak%' => $d['streak'] ?? 0,
+        $params = ['%name%' => $d['name'], '%world%' => $d['world']['name'] ?? '', '%mission%' => $d['mission']['name'] ?? $d['help'] ?? '', '%streak%' => $d['streak'] ?? 0,
             '%rival%' => $d['rival'] ?? '', '%map%' => $d['versus']['map'] ?? '', '%expedition%' => $d['expedition']['name'] ?? '', '%left%' => ($d['total'] ?? 0) - ($d['done'] ?? 0), '%missions%' => $d['stats'][0] ?? 0];
         $t = fn (string $key, array $p = []) => $this->translator->trans("mail.$key", $p + $params, null, $lang);
         if (isset($d['post'])) {
@@ -162,6 +207,9 @@ final class NewsMail
             'duel' => ['duel/'.$d['duel'], 'duel', []],
             'versus' => ['versus/'.$d['versus']['code'], 'duel', [['board', $t('versus.board'), $d['versus']['rows']]]],
             'turn' => ['versus/'.$d['versus']['code'], 'duel', [['board', $t('turn.board'), $d['versus']['rows']]]],
+            'helpAsked' => ['home', 'idea', []],
+            'friendAsked' => ['community', 'hello', []],
+            'friendAccepted' => ['community', 'heart', []],
             'recap' => [$play, 'recap', [['stats', array_values(array_filter([[$d['stats'][0], $t('stat.missions'), '#B6F36B'], [$d['stats'][1], $t('stat.stars'), '#FFD25E'], [$d['streak'], $t('stat.streak'), '#FF9A4D']], static fn (array $s) => $s[0] > 0))], $days, $mission]],
             'welcome' => [$play, 'hello', [$mission, $list([['daily', '🎯'], ['skins', '🎨'], ['python', '🐍']])]],
             'streak' => ['daily', 'streak', [$days]],
@@ -277,23 +325,7 @@ final class NewsMail
             return ['world', $finished['id'], ['next' => $data['world'] ?? null, 'world' => $finished] + $data];
         }
 
-        $arena = $this->arenaMail($user, $now);
-        if ($arena !== null) {
-            return $arena;
-        }
-
         $db = $this->em->getConnection();
-        $rival = $db->fetchAssociative(<<<'SQL'
-            SELECT p.id, d.code, u.display_name AS name FROM duel d
-            JOIN duel_player p ON p.duel_id = d.id AND p.user_id <> d.owner_id JOIN `user` u ON u.id = p.user_id
-            WHERE d.owner_id = ? AND p.joined_at > ? AND NOT EXISTS (SELECT 1 FROM mail_log m WHERE m.user_id = d.owner_id AND m.kind = 'duel' AND m.ref = d.code)
-            ORDER BY p.id DESC LIMIT 1
-            SQL, [$user->getId(), max($user->getNewsOptInAt(), $now->modify('-3 days'))->format('Y-m-d H:i:s')]);
-        if ($rival !== false && $this->flags->isOn('arena')) {
-            // Une fois par duel : un tournoi à 30 joueurs n'envoie pas 30 e-mails
-            return ['duel', $rival['code'], ['rival' => $rival['name'], 'duel' => $rival['code']] + $data];
-        }
-
         $seen = $user->getLastSeenAt() ?? $user->getRegisteredAt() ?? $now;
         $away = (int) floor(($now->getTimestamp() - $seen->getTimestamp()) / 86400);
         if ($away < max(self::REMINDER_DAYS)) {
@@ -356,31 +388,69 @@ final class NewsMail
     }
 
     /**
-     * Duel coup par coup qui attend ce joueur : défi reçu, ou son tour après un coup de l'adversaire qu'il n'a pas encore vu.
-     * Un e-mail par défi et par coup au plus (le rythme général en laisse passer un par jour).
+     * Alerte de jeu due pour ce type. Pour un ami ou une aide, seul ce qui est arrivé depuis la dernière alerte du même type compte :
+     * plusieurs demandes le même jour donnent un seul e-mail, le reste se voit dans le jeu.
      *
-     * @return array{0: string, 1: string, 2: array}|null
+     * @return array{0: string, 1: array}|null référence, données pour compose()
      */
-    private function arenaMail(User $user, \DateTimeImmutable $now): ?array
+    private function alert(User $user, \DateTimeImmutable $now, string $kind, string $last): ?array
     {
-        if (!$this->flags->isOn('arena')) {
-            return null;
+        $since = max($user->getAlertsOptInAt(), $now->modify(self::ALERT_MAX))->format('Y-m-d H:i:s');
+        $p = ['u' => $user->getId(), 'since' => \in_array($kind, ['versus', 'turn', 'duel'], true) ? $since : max($since, $last)];
+        $sql = match ($kind) {
+            'versus' => <<<'SQL'
+                SELECT v.code AS ref, v.code, v.map, a.display_name AS rival
+                FROM versus v JOIN `user` a ON a.id = v.player_a_id
+                WHERE v.status = 'open' AND v.player_b_id = :u AND a.bot = 0 AND v.updated_at > :since AND v.updated_at < :quiet
+                ORDER BY v.updated_at DESC LIMIT 5
+                SQL,
+            'turn' => <<<'SQL'
+                SELECT CONCAT(v.code, ':', JSON_LENGTH(v.moves)) AS ref, v.code, v.map, IF(v.player_a_id = :u, b.display_name, a.display_name) AS rival
+                FROM versus v JOIN `user` a ON a.id = v.player_a_id JOIN `user` b ON b.id = v.player_b_id
+                WHERE v.status = 'playing' AND a.bot = 0 AND b.bot = 0 AND v.updated_at > :since AND v.updated_at < :quiet
+                  AND ((v.player_a_id = :u AND JSON_LENGTH(v.moves) % 2 = 0 AND (v.seen_a IS NULL OR v.seen_a < v.updated_at))
+                    OR (v.player_b_id = :u AND JSON_LENGTH(v.moves) % 2 = 1 AND (v.seen_b IS NULL OR v.seen_b < v.updated_at)))
+                ORDER BY v.updated_at DESC LIMIT 5
+                SQL,
+            // Une fois par duel : un tournoi à 30 joueurs n'envoie pas 30 e-mails
+            'duel' => <<<'SQL'
+                SELECT d.code AS ref, d.code AS duel, u.display_name AS rival
+                FROM duel d JOIN duel_player p ON p.duel_id = d.id AND p.user_id <> d.owner_id JOIN `user` u ON u.id = p.user_id
+                WHERE d.owner_id = :u AND p.joined_at > :since
+                  AND NOT EXISTS (SELECT 1 FROM mail_log m WHERE m.user_id = d.owner_id AND m.kind = 'duel' AND m.ref = d.code)
+                ORDER BY p.id DESC LIMIT 1
+                SQL,
+            'helpAsked' => <<<'SQL'
+                SELECT r.id AS ref, r.level_id AS level, u.display_name AS rival
+                FROM help_request r JOIN `user` u ON u.id = r.asker_id
+                WHERE r.helper_id = :u AND r.helper_seen_at IS NULL AND r.created_at >= :since
+                ORDER BY r.id DESC LIMIT 1
+                SQL,
+            // Une demande d'aide envoie aussi une demande d'ami : un seul e-mail pour les deux
+            'friendAsked' => <<<'SQL'
+                SELECT f.id AS ref, u.display_name AS rival
+                FROM friendship f JOIN `user` u ON u.id = f.requester_id
+                WHERE f.addressee_id = :u AND f.accepted = 0 AND f.created_at >= :since
+                  AND NOT EXISTS (SELECT 1 FROM help_request h WHERE h.asker_id = f.requester_id AND h.helper_id = f.addressee_id)
+                ORDER BY f.id DESC LIMIT 1
+                SQL,
+            'friendAccepted' => <<<'SQL'
+                SELECT f.id AS ref, u.display_name AS rival
+                FROM friendship f JOIN `user` u ON u.id = f.addressee_id
+                WHERE f.requester_id = :u AND f.accepted = 1 AND f.accepted_at >= :since
+                ORDER BY f.accepted_at DESC, f.id DESC LIMIT 1
+                SQL,
+        };
+        if ($kind === 'versus' || $kind === 'turn') {
+            $p['quiet'] = $now->modify(self::ARENA_QUIET)->format('Y-m-d H:i:s');
         }
-        // Dates de la base : dans le fuseau du serveur
-        $now = $now->setTimezone(new \DateTimeZone(date_default_timezone_get()));
-        $rows = $this->em->getConnection()->fetchAllAssociative(<<<'SQL'
-            SELECT v.code, v.map, v.status, JSON_LENGTH(v.moves) AS n, IF(v.player_a_id = :u, b.display_name, a.display_name) AS rival
-            FROM versus v JOIN `user` a ON a.id = v.player_a_id JOIN `user` b ON b.id = v.player_b_id
-            WHERE ((v.status = 'open' AND v.player_b_id = :u)
-                OR (v.status = 'playing' AND v.player_a_id = :u AND JSON_LENGTH(v.moves) % 2 = 0 AND (v.seen_a IS NULL OR v.seen_a < v.updated_at))
-                OR (v.status = 'playing' AND v.player_b_id = :u AND JSON_LENGTH(v.moves) % 2 = 1 AND (v.seen_b IS NULL OR v.seen_b < v.updated_at)))
-              AND a.bot = 0 AND b.bot = 0 AND v.updated_at > :since AND v.updated_at < :quiet
-            ORDER BY v.updated_at DESC LIMIT 5
-            SQL, ['u' => $user->getId(), 'since' => max($user->getNewsOptInAt(), $now->modify(self::ARENA_MAX))->format('Y-m-d H:i:s'), 'quiet' => $now->modify(self::ARENA_QUIET)->format('Y-m-d H:i:s')]);
-        foreach ($rows as $r) {
-            [$kind, $ref] = $r['status'] === 'open' ? ['versus', $r['code']] : ['turn', $r['code'].':'.$r['n']];
-            if (!$this->logged($user, $kind, $ref)) {
-                return [$kind, $ref, ['name' => $user->getDisplayName(), 'avatar' => $user->getAvatar(), 'rival' => $r['rival'], 'versus' => $this->versusMap($r['code'], $r['map'], $user->getLocale() ?? 'fr')]];
+        $lang = $user->getLocale() ?? 'fr';
+        foreach ($this->em->getConnection()->fetchAllAssociative($sql, $p) as $r) {
+            if (!$this->logged($user, $kind, (string) $r['ref'])) {
+                return [(string) $r['ref'], ['name' => $user->getDisplayName(), 'avatar' => $user->getAvatar(), 'rival' => $r['rival']]
+                    + (isset($r['map']) ? ['versus' => $this->versusMap($r['code'], $r['map'], $lang)] : [])
+                    + (isset($r['duel']) ? ['duel' => $r['duel']] : [])
+                    + (isset($r['level']) ? ['help' => $this->levels->find($r['level'])?->localizedContent($lang)['name'] ?? ''] : [])];
             }
         }
 
@@ -444,7 +514,7 @@ final class NewsMail
         }
         $lang = $user->getLocale() ?? 'fr';
         $mail = $this->compose($kind, $lang, $data);
-        $token = $this->unsubscribeToken($user);
+        $token = $this->unsubscribeToken($user, \in_array($kind, self::ALERTS, true));
         $ok = $this->sender->send(
             (string) $user->getEmail(), $kind, $mail['params'], $this->sender->link($mail['screen'], $kind), $lang,
             $this->sender->link('unsubscribe/'.$token), $this->sender->apiUrl('/mail/unsubscribe?token='.rawurlencode($token)), $mail['hero'], $mail['blocks'],

@@ -44,7 +44,7 @@
     "forgotSend": "Get a link",
     "forgotSent": "If an account exists for {email}, an email is on its way. Check your spam folder too.",
     "backToLogin": "Back to sign in",
-    "newsOptIn": "Get Bip's tips and reminders by email (4 a week at most, unsubscribe in one click)"
+    "newsOptIn": "Get Bip's tips (4 a week at most) and game alerts by email: challenge, friend, help (unsubscribe in one click)"
   },
   "account": {
     "guest": "Guest",
@@ -64,7 +64,8 @@
     "verifyNotice": "Confirm your address with the link sent by email.",
     "verifyResend": "Send the link again",
     "verifySent": "Link sent! Check your inbox.",
-    "newsOptIn": "Bip's tips and reminders by email (4 a week at most)"
+    "newsOptIn": "Bip's tips and reminders by email (4 a week at most)",
+    "alertsOptIn": "Game alerts by email: challenge, your turn, friend, help (one of each a day at most)"
   },
   "game": {
     "stars": "/ {max} stars",
@@ -2116,7 +2117,7 @@
   },
   "news": {
     "title": "Can Bip write to you?",
-    "text": "A tip when you're stuck, the weekly challenge, your Sunday recap. Sent to {email}, 4 emails a week at most, unsubscribe in one click.",
+    "text": "A tip when you're stuck, the weekly challenge, your Sunday recap (4 a week at most), and an alert when a player challenges you, adds you or asks for help. Sent to {email}, unsubscribe in one click.",
     "yes": "Yes please",
     "no": "No thanks",
     "doneTitle": "Got it!",
@@ -2193,6 +2194,11 @@
       "recap": "Sunday recap",
       "world": "World complete",
       "duel": "Challenge taken",
+      "versus": "Alert: challenge received",
+      "turn": "Alert: your turn",
+      "helpAsked": "Alert: help request",
+      "friendAsked": "Alert: friend request",
+      "friendAccepted": "Alert: friend accepted",
       "news": "What's new"
     }
   },
@@ -2206,8 +2212,8 @@
     "resetSubmit": "Save",
     "resetOk": "Password changed. Your devices were signed out: sign in with the new one.",
     "unsubscribeTitle": "Emails from Bip",
-    "unsubscribeText": "You will no longer get Bip's tips or reminders. Emails needed for your account (forgotten password…) will still arrive.",
+    "unsubscribeText": "You will no longer get this type of email (tips and reminders, or game alerts, depending on the email you opened). Emails needed for your account (forgotten password…) will still arrive.",
     "unsubscribeSubmit": "Stop these emails",
-    "unsubscribeOk": "Done: Bip won't send you tips or reminders anymore. You can change your mind in your account menu."
+    "unsubscribeOk": "Done: Bip won't send you this type of email anymore. You can change your mind in your account menu."
   }
 }

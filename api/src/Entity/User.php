@@ -82,6 +82,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::SMALLINT, options: ['default' => 2])]
     private int $newsPerWeek = 2;
 
+    /** Accord pour les alertes de jeu par e-mail (défi, tour de jeu, ami, aide), en plus des e-mails d'animation : NewsMail::ALERTS. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $alertsOptInAt = null;
+
     /** Qui peut le défier en duel coup par coup : everyone, friends ou nobody. */
     #[ORM\Column(length: 10, options: ['default' => 'everyone'])]
     private string $challengeFrom = 'everyone';
@@ -150,6 +154,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
         $this->newsOptInAt = $on ? ($this->newsOptInAt ?? new \DateTimeImmutable()) : null;
     }
+    public function getAlertsOptInAt(): ?\DateTimeImmutable { return $this->alertsOptInAt; }
+    public function setAlertsOptIn(bool $on): void { $this->alertsOptInAt = $on ? ($this->alertsOptInAt ?? new \DateTimeImmutable()) : null; }
     public function getChallengeFrom(): string { return $this->challengeFrom; }
     public function setChallengeFrom(string $who): void { $this->challengeFrom = $who; }
     public function getLocale(): ?string { return $this->locale; }

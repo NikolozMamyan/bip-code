@@ -61,7 +61,9 @@ final class AuthController extends AbstractController
         $this->limit($this->accountCreationLimiter, $request->getClientIp());
         $user = $this->accounts->register($current, $body->email, $body->password, $body->displayName);
         $this->accounts->applyInvite($user, $body->inviteCode);
+        // Une seule case à l'inscription, deux réglages ensuite dans le menu du compte
         $user->setNewsOptIn($body->newsOptIn);
+        $user->setAlertsOptIn($body->newsOptIn);
         $user->setLocale(ApiPresenter::locale($request));
         $this->mail->sendVerification($user);
 

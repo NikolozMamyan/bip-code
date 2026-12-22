@@ -55,6 +55,9 @@ final class MeController extends AbstractController
         if ($body->newsOptIn !== null && !$user->isGuest()) {
             $user->setNewsOptIn($body->newsOptIn);
         }
+        if ($body->alertsOptIn !== null && !$user->isGuest()) {
+            $user->setAlertsOptIn($body->alertsOptIn);
+        }
         $em->flush();
 
         return $this->json(['user' => $this->presenter->user($user)]);

@@ -14,7 +14,7 @@ export interface AuthContextValue {
   register: (email: string, password: string, displayName: string, newsOptIn: boolean) => Promise<void>
   updateDisplayName: (displayName: string) => Promise<void>
   updateAvatar: (avatar: string) => Promise<void>
-  updateNewsOptIn: (on: boolean) => Promise<void>
+  updateMailOptIn: (choice: { newsOptIn?: boolean; alertsOptIn?: boolean }) => Promise<void>
   /** Relit le compte (adresse confirmée depuis un lien reçu par e-mail…). */
   refreshUser: () => Promise<void>
   logout: () => Promise<void>

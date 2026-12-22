@@ -16,7 +16,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 final class PreviewMailCommand extends Command
 {
     private const ACCOUNT = ['verify', 'reset', 'changed', 'deleted'];
-    private const NEWS = ['welcome', 'stuck', 'reminder1', 'reminder2', 'gift', 'reminder3', 'reminder4', 'reminder5', 'almost', 'streak', 'daily', 'expedition', 'weekend', 'bug', 'news', 'duel', 'versus', 'turn', 'recap', 'world'];
+    private const NEWS = ['welcome', 'stuck', 'reminder1', 'reminder2', 'gift', 'reminder3', 'reminder4', 'reminder5', 'almost', 'streak', 'daily', 'expedition', 'weekend', 'bug', 'news', 'duel', 'versus', 'turn', 'helpAsked', 'friendAsked', 'friendAccepted', 'recap', 'world'];
 
     public function __construct(
         private readonly NewsMail $news,

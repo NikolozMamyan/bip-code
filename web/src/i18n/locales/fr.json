@@ -44,7 +44,7 @@
     "forgotSend": "Recevoir un lien",
     "forgotSent": "Si un compte existe avec {email}, un e-mail vient de partir. Regarde aussi dans les courriers indésirables.",
     "backToLogin": "Retour à la connexion",
-    "newsOptIn": "Recevoir les astuces et rappels de Bip par e-mail (4 par semaine au plus, désinscription en un clic)"
+    "newsOptIn": "Recevoir par e-mail les astuces de Bip (4 par semaine au plus) et les alertes de jeu : défi, ami, aide (désinscription en un clic)"
   },
   "account": {
     "guest": "Invité",
@@ -64,7 +64,8 @@
     "verifyNotice": "Confirme ton adresse avec le lien reçu par e-mail.",
     "verifyResend": "Renvoyer le lien",
     "verifySent": "Lien envoyé ! Regarde ta boîte e-mail.",
-    "newsOptIn": "Astuces et rappels de Bip par e-mail (4 par semaine au plus)"
+    "newsOptIn": "Astuces et rappels de Bip par e-mail (4 par semaine au plus)",
+    "alertsOptIn": "Alertes de jeu par e-mail : défi, tour de jeu, ami, aide (une de chaque par jour au plus)"
   },
   "game": {
     "stars": "/ {max} étoiles",
@@ -2116,7 +2117,7 @@
   },
   "news": {
     "title": "Bip peut t'écrire ?",
-    "text": "Une astuce quand tu es coincé, le défi de la semaine, ton récap du dimanche. Envoyé à {email}, 4 e-mails par semaine au plus, désinscription en un clic.",
+    "text": "Une astuce quand tu es coincé, le défi de la semaine, ton récap du dimanche (4 par semaine au plus), et une alerte quand un joueur te défie, t'ajoute ou te demande de l'aide. Envoyé à {email}, désinscription en un clic.",
     "yes": "Oui, je veux bien",
     "no": "Non merci",
     "doneTitle": "C'est noté !",
@@ -2193,6 +2194,11 @@
       "recap": "Récap du dimanche",
       "world": "Monde terminé",
       "duel": "Défi relevé",
+      "versus": "Alerte : défi reçu",
+      "turn": "Alerte : à toi de jouer",
+      "helpAsked": "Alerte : demande d'aide",
+      "friendAsked": "Alerte : demande d'ami",
+      "friendAccepted": "Alerte : ami accepté",
       "news": "Quoi de neuf"
     }
   },
@@ -2206,8 +2212,8 @@
     "resetSubmit": "Enregistrer",
     "resetOk": "Mot de passe changé. Tes appareils ont été déconnectés : connecte-toi avec le nouveau.",
     "unsubscribeTitle": "E-mails de Bip",
-    "unsubscribeText": "Tu ne recevras plus les astuces ni les rappels de Bip. Les e-mails utiles à ton compte (mot de passe oublié…) continueront d'arriver.",
+    "unsubscribeText": "Tu ne recevras plus ce type d'e-mails (les astuces et rappels, ou les alertes de jeu, selon l'e-mail que tu as ouvert). Les e-mails utiles à ton compte (mot de passe oublié…) continueront d'arriver.",
     "unsubscribeSubmit": "Ne plus les recevoir",
-    "unsubscribeOk": "C'est fait : Bip ne t'enverra plus d'astuces ni de rappels. Tu peux changer d'avis dans le menu de ton compte."
+    "unsubscribeOk": "C'est fait : Bip ne t'enverra plus ce type d'e-mails. Tu peux changer d'avis dans le menu de ton compte."
   }
 }

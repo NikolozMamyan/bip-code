@@ -15,5 +15,7 @@ final class UpdateProfileRequest
         public readonly ?string $avatar = null,
         /** E-mails d'animation : oui ou non (comptes inscrits seulement). */
         public readonly ?bool $newsOptIn = null,
+        /** Alertes de jeu par e-mail (défi, ami, aide) : oui ou non (comptes inscrits seulement). */
+        public readonly ?bool $alertsOptIn = null,
     ) {}
 }

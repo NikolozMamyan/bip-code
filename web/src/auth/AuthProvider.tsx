@@ -72,8 +72,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const res = await api<{ user: User }>('/me', { method: 'PATCH', body: { avatar } })
         setUser(res.user)
       },
-      async updateNewsOptIn(newsOptIn) {
-        const res = await api<{ user: User }>('/me', { method: 'PATCH', body: { newsOptIn } })
+      async updateMailOptIn(choice) {
+        const res = await api<{ user: User }>('/me', { method: 'PATCH', body: choice })
         setUser(res.user)
       },
       async refreshUser() {

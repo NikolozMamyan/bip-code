@@ -28,6 +28,10 @@ class Friendship
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
+    /** Vide pour les amitiés acceptées avant le 2026-12-22. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $acceptedAt = null;
+
     public function __construct(User $requester, User $addressee)
     {
         $this->requester = $requester;
@@ -39,6 +43,12 @@ class Friendship
     public function getRequester(): User { return $this->requester; }
     public function getAddressee(): User { return $this->addressee; }
     public function isAccepted(): bool { return $this->accepted; }
-    public function accept(): void { $this->accepted = true; }
+    public function accept(): void
+    {
+        if (!$this->accepted) {
+            $this->accepted = true;
+            $this->acceptedAt = new \DateTimeImmutable();
+        }
+    }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
 }

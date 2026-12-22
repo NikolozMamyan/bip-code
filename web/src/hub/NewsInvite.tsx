@@ -10,7 +10,7 @@ const asked = (id: string) => { try { return localStorage.getItem(key(id)) !== n
 /** Propose une seule fois les e-mails de Bip aux comptes qui ne les ont jamais acceptés (inscrits avant la case, ou case laissée vide). */
 export function NewsInvite() {
   const { t } = useTrans()
-  const { user, updateNewsOptIn } = useAuth()
+  const { user, updateMailOptIn } = useAuth()
   const [show] = useState(() => !!user?.newsAsk && !asked(user.id))
   const [state, setState] = useState<'ask' | 'busy' | 'done' | 'error' | 'closed'>('ask')
   if (!show || !user || state === 'closed') return null
@@ -20,7 +20,7 @@ export function NewsInvite() {
     play('tap')
     setState('busy')
     try {
-      await updateNewsOptIn(true)
+      await updateMailOptIn({ newsOptIn: true, alertsOptIn: true })
       remember()
       setState('done')
     } catch {

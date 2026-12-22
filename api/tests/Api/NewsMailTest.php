@@ -290,6 +290,52 @@ final class NewsMailTest extends ApiTestCase
         self::assertStringNotContainsString('relevé', implode('', array_map(static fn (Email $m) => $m->getSubject(), $this->pass(self::TUESDAY.' +1 day 1 hour'))));
     }
 
+    public function testGameAlertsOneOfEachPerDayOutsideTheWeeklyLimit(): void
+    {
+        [$access, $id] = $this->player();
+        $day = fn (string $when) => (new \DateTimeImmutable(self::TUESDAY.' '.$when))->format('Y-m-d H:i:s');
+        $rival = function (string $name): int {
+            $this->guest();
+            $rid = (int) $this->db->fetchOne('SELECT MAX(id) FROM user');
+            $this->db->executeStatement('UPDATE user SET display_name = ? WHERE id = ?', [$name, $rid]);
+
+            return $rid;
+        };
+        $ask = fn (int $from, string $when) => $this->db->executeStatement('INSERT INTO friendship (requester_id, addressee_id, accepted, created_at) VALUES (?, ?, 0, ?)', [$from, $id, $day($when)]);
+        $subjects = fn (string $when, bool $anyHour = false) => array_map(static fn (Email $m) => $m->getSubject(), $this->pass(self::TUESDAY." $when", $anyHour));
+        // Rythme des e-mails d'animation déjà atteint : les alertes partent quand même
+        foreach (['a', 'b', 'c', 'd'] as $ref) {
+            $this->db->executeStatement("INSERT INTO mail_log (user_id, kind, ref, sent_at) VALUES (?, 'world', ?, ?)", [$id, $ref, $day('')]);
+        }
+        $ask($rival('Noé'), '-1 hour');
+        $ask($rival('Zoé'), '-30 minutes');
+        $max = $rival('Max');
+        $ask($max, '-10 minutes');
+        $level = (int) $this->db->fetchOne("SELECT id FROM level WHERE slug = 'tuto-pas'");
+        $this->db->executeStatement("INSERT INTO help_request (asker_id, helper_id, level_id, block, created_at) VALUES (?, ?, ?, '{}', ?)", [$max, $id, $level, $day('-10 minutes')]);
+        $this->db->executeStatement('INSERT INTO friendship (requester_id, addressee_id, accepted, created_at, accepted_at) VALUES (?, ?, 1, ?, ?)', [$id, $rival('Ada'), $day('-9 days'), $day('-5 minutes')]);
+
+        self::assertSame([], $subjects('+5 hours'), 'rien la nuit');
+        $mails = $this->pass(self::TUESDAY, false);
+        self::assertSame(['💡 Max a besoin de ton aide !', "👋 Zoé t'a envoyé une demande d'ami !", "🤝 Ada a accepté ta demande d'ami !"], array_map(static fn (Email $m) => $m->getSubject(), $mails));
+        self::assertStringContainsString('« Le réveil de Bip »', (string) $mails[0]->getTextBody());
+        self::assertStringContainsString('alertes de jeu', (string) $mails[0]->getTextBody());
+
+        $ask($rival('Lou'), '+10 minutes');
+        self::assertSame([], $subjects('+1 hour'), 'une de chaque par jour');
+        self::assertSame(["👋 Lou t'a envoyé une demande d'ami !"], $subjects('+1 day'));
+        self::assertSame([], $subjects('+2 days'), 'les demandes déjà couvertes ne repartent pas');
+
+        // Désinscription : seulement les alertes
+        preg_match('~token=([^>]+)>~', $mails[0]->getHeaders()->get('List-Unsubscribe')->getBodyAsString(), $m);
+        self::assertSame(204, $this->api('POST', '/mail/unsubscribe?token='.$m[1])[0]);
+        $user = $this->api('GET', '/me', token: $access)[1]['user'];
+        self::assertSame([true, false], [$user['newsOptIn'], $user['alertsOptIn']]);
+        $ask($rival('Eva'), '+3 days');
+        self::assertSame([], $subjects('+3 days'));
+        self::assertTrue($this->api('PATCH', '/me', ['alertsOptIn' => true], $access)[1]['user']['alertsOptIn']);
+    }
+
     public function testNothingWithoutTheBoxAndOneClickUnsubscribe(): void
     {
         [$access, $id] = $this->player(false);
@@ -334,7 +380,7 @@ final class NewsMailTest extends ApiTestCase
         foreach (['fr', 'en'] as $lang) {
             $this->command(['command' => 'app:mail:preview', '--out' => $dir, '--locale' => $lang]);
             $files = glob("$dir/*-$lang.html");
-            self::assertCount(24, $files);
+            self::assertCount(27, $files);
             foreach ($files as $file) {
                 $html = (string) file_get_contents($file);
                 self::assertDoesNotMatchRegularExpression('~mail\.[a-z]+[\w.]*|%[a-z]+%~', strip_tags($html), "$file : texte ou valeur manquante");

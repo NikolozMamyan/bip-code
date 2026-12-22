@@ -82,7 +82,7 @@ final class MailSender
         $t = fn (string $key) => $this->translator->trans($key, $params, null, $locale);
         $lines = array_values(array_filter(array_map(trim(...), explode("\n", $t("mail.$kind.body")))));
         $button = $link !== null ? $t("mail.$kind.button") : null;
-        $footer = $t($unsubscribe !== null ? 'mail.footerNews' : 'mail.footer');
+        $footer = $t($unsubscribe === null ? 'mail.footer' : (\in_array($kind, NewsMail::ALERTS, true) ? 'mail.footerAlerts' : 'mail.footerNews'));
         $hero ??= self::HEROES[$kind];
         $email = (new Email())
             ->subject($t("mail.$kind.subject"))
