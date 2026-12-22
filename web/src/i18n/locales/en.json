@@ -44,7 +44,7 @@
     "forgotSend": "Get a link",
     "forgotSent": "If an account exists for {email}, an email is on its way. Check your spam folder too.",
     "backToLogin": "Back to sign in",
-    "newsOptIn": "Get Bip's tips and reminders by email (2 a week at most, unsubscribe in one click)"
+    "newsOptIn": "Get Bip's tips and reminders by email (4 a week at most, unsubscribe in one click)"
   },
   "account": {
     "guest": "Guest",
@@ -64,7 +64,7 @@
     "verifyNotice": "Confirm your address with the link sent by email.",
     "verifyResend": "Send the link again",
     "verifySent": "Link sent! Check your inbox.",
-    "newsOptIn": "Bip's tips and reminders by email"
+    "newsOptIn": "Bip's tips and reminders by email (4 a week at most)"
   },
   "game": {
     "stars": "/ {max} stars",

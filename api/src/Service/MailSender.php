@@ -11,15 +11,20 @@ use Symfony\Component\Mime\Email;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Mise en forme et envoi de tous les e-mails du jeu. Textes : `mail.<type>.subject|title|body|button`
- * (une ligne de `body` = un paragraphe). Aucune image distante ni pixel de suivi.
+ * Envoi de tous les e-mails du jeu, habillés par MailTemplate. Textes : `mail.<type>.subject|preheader|title|body|button`
+ * (une ligne de `body` = un paragraphe). Images jointes au message : aucune image distante ni pixel de suivi.
  */
 final class MailSender
 {
+    /** Illustration des e-mails du compte ; ceux d'animation donnent la leur. */
+    private const HEROES = ['verify' => 'hello', 'reset' => 'shield', 'changed' => 'shield', 'deleted' => 'bye'];
+
     public function __construct(
         private readonly MailerInterface $mailer,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly MailTemplate $template,
+        #[Autowire('%kernel.project_dir%/assets/mail')] private readonly string $assets,
         #[Autowire('%env(APP_PUBLIC_URL)%')] private readonly string $publicUrl,
     ) {}
 
@@ -42,19 +47,14 @@ final class MailSender
      * @param array<string, string|int> $params
      * @param string|null $unsubscribe page de désinscription (e-mails d'animation) ; `$oneClick` : adresse POST pour Gmail et Yahoo
      *
+     * @param array<int, array> $blocks voir MailTemplate
+     *
      * @return bool envoyé ; un échec est noté sans interrompre l'appelant
      */
-    public function send(string $to, string $kind, array $params, ?string $link, ?string $locale = null, ?string $unsubscribe = null, ?string $oneClick = null, array $extraLines = []): bool
+    public function send(string $to, string $kind, array $params, ?string $link, ?string $locale = null, ?string $unsubscribe = null, ?string $oneClick = null, ?string $hero = null, array $blocks = [], string $subjectPrefix = ''): bool
     {
-        $t = fn (string $key, array $p = []) => $this->translator->trans($key, $p + $params, null, $locale);
-        $lines = [...array_values(array_filter(array_map(trim(...), explode("\n", $t("mail.$kind.body"))))), ...$extraLines];
-        $button = $link !== null ? $t("mail.$kind.button") : null;
-        $footer = $t($unsubscribe !== null ? 'mail.footerNews' : 'mail.footer');
-        $email = (new Email())
-            ->to(new Address($to))
-            ->subject($t("mail.$kind.subject"))
-            ->text(implode("\n\n", [...$lines, ...($link ? [$button.' : '.$link] : []), $footer, ...($unsubscribe ? [$t('mail.unsubscribe').' : '.$unsubscribe] : [])]))
-            ->html($this->html($t("mail.$kind.title"), $lines, $button, $link, $footer, $unsubscribe ? [$t('mail.unsubscribe'), $unsubscribe] : null, $t('mail.copy')));
+        $email = $this->build($kind, $params, $link, $locale, $unsubscribe, $hero, $blocks)->to(new Address($to));
+        $email->subject($subjectPrefix.$email->getSubject());
         if ($oneClick !== null) {
             $email->getHeaders()->addTextHeader('List-Unsubscribe', "<$oneClick>");
             $email->getHeaders()->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
@@ -70,22 +70,21 @@ final class MailSender
         }
     }
 
-    /** @param array{0: string, 1: string}|null $unsubscribe */
-    private function html(string $title, array $lines, ?string $button, ?string $link, string $footer, ?array $unsubscribe, string $copy): string
+    public function build(string $kind, array $params, ?string $link, ?string $locale = null, ?string $unsubscribe = null, ?string $hero = null, array $blocks = []): Email
     {
-        $e = static fn (string $s) => htmlspecialchars($s, \ENT_QUOTES);
-        $text = implode('', array_map(static fn (string $l) => '<p style="margin:0 0 14px;font-size:16px;line-height:1.5;color:#E6E2FF">'.$e($l).'</p>', $lines));
-        $cta = $button && $link
-            ? '<p style="margin:22px 0 8px;text-align:center"><a href="'.$e($link).'" style="display:inline-block;background:#B6F36B;color:#14240A;font-weight:700;font-size:17px;text-decoration:none;padding:14px 26px;border-radius:14px">'.$e($button).'</a></p>'
-              .'<p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:#9D95D2;word-break:break-all">'.$e($copy).'<br>'.$e($link).'</p>'
-            : '';
-        $out = $unsubscribe ? '<br><a href="'.$e($unsubscribe[1]).'" style="color:#B9A6FF">'.$e($unsubscribe[0]).'</a>' : '';
+        $t = fn (string $key) => $this->translator->trans($key, $params, null, $locale);
+        $lines = array_values(array_filter(array_map(trim(...), explode("\n", $t("mail.$kind.body")))));
+        $button = $link !== null ? $t("mail.$kind.button") : null;
+        $footer = $t($unsubscribe !== null ? 'mail.footerNews' : 'mail.footer');
+        $hero ??= self::HEROES[$kind];
+        $email = (new Email())
+            ->subject($t("mail.$kind.subject"))
+            ->text(implode("\n\n", [...$lines, ...$this->template->text($blocks), ...($link ? [$button.' : '.$link] : []), $footer, ...($unsubscribe ? [$t('mail.unsubscribe').' : '.$unsubscribe] : [])]))
+            ->html($this->template->html($locale ?? $this->translator->getLocale(), $hero, $t("mail.$kind.preheader"), $t("mail.$kind.title"), $lines, $blocks, $button, $link, $footer, $unsubscribe ? [$t('mail.unsubscribe'), $unsubscribe] : null, $t('mail.copy')));
+        foreach (["$hero.gif", ...MailTemplate::images($blocks)] as $file) {
+            $email->embedFromPath("$this->assets/$file", $file);
+        }
 
-        return '<!doctype html><html><body style="margin:0;padding:24px 12px;background:#0F0D2E;font-family:Arial,Helvetica,sans-serif">'
-            .'<div style="max-width:520px;margin:0 auto;background:#1A1744;border:2px solid #3A3577;border-radius:22px;padding:28px 24px">'
-            .'<p style="margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.08em;color:#B6F36B">BIP·CODE</p>'
-            .'<h1 style="margin:0 0 18px;font-size:22px;color:#FFFFFF">'.$e($title).'</h1>'.$text.$cta
-            .'</div><p style="max-width:520px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#8F87CC;text-align:center">'.$e($footer).$out.'</p>'
-            .'</body></html>';
+        return $email;
     }
 }

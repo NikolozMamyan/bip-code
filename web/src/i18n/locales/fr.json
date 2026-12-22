@@ -44,7 +44,7 @@
     "forgotSend": "Recevoir un lien",
     "forgotSent": "Si un compte existe avec {email}, un e-mail vient de partir. Regarde aussi dans les courriers indésirables.",
     "backToLogin": "Retour à la connexion",
-    "newsOptIn": "Recevoir les astuces et rappels de Bip par e-mail (2 par semaine au plus, désinscription en un clic)"
+    "newsOptIn": "Recevoir les astuces et rappels de Bip par e-mail (4 par semaine au plus, désinscription en un clic)"
   },
   "account": {
     "guest": "Invité",
@@ -64,7 +64,7 @@
     "verifyNotice": "Confirme ton adresse avec le lien reçu par e-mail.",
     "verifyResend": "Renvoyer le lien",
     "verifySent": "Lien envoyé ! Regarde ta boîte e-mail.",
-    "newsOptIn": "Astuces et rappels de Bip par e-mail"
+    "newsOptIn": "Astuces et rappels de Bip par e-mail (4 par semaine au plus)"
   },
   "game": {
     "stars": "/ {max} étoiles",

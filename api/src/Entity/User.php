@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -17,6 +18,9 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Table(name: '`user`')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    /** Au plus tant d'e-mails d'animation par semaine, annoncé sous la case à cocher. */
+    public const NEWS_PER_WEEK = 4;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -70,6 +74,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $newsOptInAt = null;
 
+    /** Maximum annoncé au joueur quand il a coché la case : 2 par semaine avant le 2026-12-22, NEWS_PER_WEEK depuis. */
+    #[ORM\Column(type: Types::SMALLINT, options: ['default' => 2])]
+    private int $newsPerWeek = 2;
+
     /** Langue du jeu à la dernière visite : celle des e-mails envoyés hors d'une requête. */
     #[ORM\Column(length: 2, nullable: true)]
     private ?string $locale = null;
@@ -122,7 +130,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function isEmailVerified(): bool { return $this->emailVerifiedAt !== null; }
     public function markEmailVerified(): void { $this->emailVerifiedAt ??= new \DateTimeImmutable(); }
     public function getNewsOptInAt(): ?\DateTimeImmutable { return $this->newsOptInAt; }
-    public function setNewsOptIn(bool $on): void { $this->newsOptInAt = $on ? ($this->newsOptInAt ?? new \DateTimeImmutable()) : null; }
+    public function getNewsPerWeek(): int { return $this->newsPerWeek; }
+    public function setNewsOptIn(bool $on): void
+    {
+        if ($on && $this->newsOptInAt === null) {
+            $this->newsPerWeek = self::NEWS_PER_WEEK;
+        }
+        $this->newsOptInAt = $on ? ($this->newsOptInAt ?? new \DateTimeImmutable()) : null;
+    }
     public function getLocale(): ?string { return $this->locale; }
     public function setLocale(string $locale): void { $this->locale = $locale; }
     /** Le mot de passe doit déjà être haché. */

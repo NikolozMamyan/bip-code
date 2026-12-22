@@ -4,7 +4,7 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 
-/** E-mail d'animation envoyé : jamais deux fois le même (type + référence), et au plus 2 par semaine. */
+/** E-mail d'animation envoyé : jamais deux fois le même (type + référence), et jamais plus que `user.news_per_week`. */
 #[ORM\Entity]
 #[ORM\UniqueConstraint(columns: ['user_id', 'kind', 'ref'])]
 #[ORM\Index(columns: ['user_id', 'sent_at'])]

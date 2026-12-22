@@ -12,15 +12,27 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * E-mails d'animation, seulement aux joueurs qui ont coché la case (`user.news_opt_in_at`) :
- * - « Bravo » : un monde terminé depuis l'accord, dans les 7 derniers jours ;
- * - rappels après 3, 7 puis 21 jours sans visite, avec la prochaine mission et sa première astuce (jamais la solution), puis plus rien.
- * Au plus 2 par semaine et par joueur, un seul par passage. Lancé toutes les heures par `app:mail:send`.
+ * E-mails d'animation, seulement aux joueurs qui ont coché la case (`user.news_opt_in_at`). Lancé toutes les heures par `app:mail:send`.
+ *
+ * Événements : `world` (monde terminé), `duel` (quelqu'un relève son défi), `recap` (dimanche, s'il a joué dans la semaine).
+ * Envies de revenir : `welcome` (lendemain de l'inscription), `streak` (dernier jour pour garder sa série), `almost` (1 ou 2 missions
+ * avant la fin d'un monde), `reminder1` à `reminder5` (absence), et des rendez-vous : `expedition` (lundi), `daily` (mercredi), `weekend` (samedi).
+ *
+ * Rythme : `user.news_per_week` au plus sur 7 jours, un par jour, deux jours entre deux envies de revenir, à l'heure où le joueur joue
+ * d'habitude. Après le dernier rappel, plus rien tant qu'il ne revient pas. Jamais la solution d'une mission.
  */
 final class NewsMail
 {
-    public const REMINDER_DAYS = [3, 7, 21];
-    private const PER_WEEK = 2;
+    /** Jours sans visite avant chaque rappel. */
+    public const REMINDER_DAYS = [2, 5, 10, 20, 40];
+    /** Rendez-vous de la semaine : seulement à ceux venus depuis moins de 20 jours. */
+    private const WEEKLY_MAX_DAYS = 20;
+    /** Heures d'envoi (Paris) : de 8 h à 21 h, 17 h tant qu'on ne connaît pas ses habitudes. */
+    public const FIRST_HOUR = 8;
+    public const LAST_HOUR = 21;
+    private const DEFAULT_HOUR = 17;
+    /** Sur les 300 e-mails par jour de l'offre gratuite Brevo, on garde de la place pour les mots de passe oubliés et les inscriptions. */
+    private const PER_DAY_ALL = 220;
 
     /** @var array<string, Level[]> */
     private array $tracks = [];
@@ -31,28 +43,48 @@ final class NewsMail
         private readonly LevelRepository $levels,
         private readonly LevelProgressRepository $progress,
         private readonly GameCatalog $catalog,
+        private readonly ActivityService $activity,
+        private readonly FeatureFlags $flags,
         private readonly MailSender $sender,
         private readonly TranslatorInterface $translator,
         #[Autowire('%kernel.secret%')] private readonly string $secret,
     ) {}
 
-    /** @return array<string, int> e-mails envoyés, par type */
-    public function sendDue(\DateTimeImmutable $now): array
+    /**
+     * @param bool $anyHour ne pas attendre l'heure habituelle de chaque joueur
+     *
+     * @return array<string, int> e-mails envoyés, par type
+     */
+    public function sendDue(\DateTimeImmutable $now, bool $anyHour = false): array
     {
         $db = $this->em->getConnection();
+        $at = static fn (string $ago) => $now->modify($ago)->format('Y-m-d H:i:s');
+        $left = self::PER_DAY_ALL - (int) $db->fetchOne('SELECT COUNT(*) FROM mail_log WHERE sent_at > ?', [$at('-24 hours')]);
         $sent = [];
-        $ids = $db->fetchFirstColumn('SELECT id FROM user WHERE news_opt_in_at IS NOT NULL AND email IS NOT NULL AND guest = 0');
-        foreach ($ids as $id) {
-            $user = $this->users->find($id);
-            $recent = (int) $db->fetchOne('SELECT COUNT(*) FROM mail_log WHERE user_id = ? AND sent_at > ?', [$id, $now->modify('-7 days')->format('Y-m-d H:i:s')]);
-            if ($user === null || $recent >= self::PER_WEEK) {
+        $rows = $db->fetchAllAssociative(<<<'SQL'
+            SELECT u.id, u.news_per_week AS max, COUNT(m.id) AS week, MAX(m.sent_at) AS last,
+                   MAX(IF(m.kind IN ('world', 'duel', 'recap'), NULL, m.sent_at)) AS last_nudge
+            FROM `user` u LEFT JOIN mail_log m ON m.user_id = u.id AND m.sent_at > ?
+            WHERE u.news_opt_in_at IS NOT NULL AND u.email IS NOT NULL AND u.guest = 0
+            GROUP BY u.id, u.news_per_week ORDER BY last IS NOT NULL, last
+            SQL, [$at('-7 days')]);
+        foreach ($rows as $row) {
+            if ($left <= 0) {
+                break;
+            }
+            if ($row['week'] >= $row['max'] || ($row['last'] !== null && $row['last'] > $at('-20 hours'))) {
                 continue;
             }
-            $mail = $this->due($user, $now);
-            if ($mail !== null && $this->deliver($user, $now, ...$mail)) {
-                $sent[$mail[0]] = ($sent[$mail[0]] ?? 0) + 1;
+            $user = $this->users->find($row['id']);
+            if ($user !== null && ($anyHour || $this->isHisHour($user, $now))) {
+                $mail = $this->due($user, $now, $row['last_nudge'] === null || $row['last_nudge'] <= $at('-44 hours'));
+                if ($mail !== null && $this->deliver($user, $now, ...$mail)) {
+                    $sent[$mail[0]] = ($sent[$mail[0]] ?? 0) + 1;
+                    --$left;
+                }
             }
             $this->em->clear();
+            $this->tracks = [];
         }
 
         return $sent;
@@ -81,50 +113,161 @@ final class NewsMail
         return true;
     }
 
-    /** @return array{0: string, 1: string, 2: array<string, string>, 3: string, 4: string[]}|null type, référence, paramètres, écran, lignes ajoutées */
-    private function due(User $user, \DateTimeImmutable $now): ?array
+    /**
+     * Mise en page d'un e-mail à partir de données simples (celles d'un joueur, ou d'exemple pour l'aperçu).
+     *
+     * @param array{name: string, avatar: string, world?: array, mission?: array, done?: int, total?: int, days?: bool[], streak?: int, stats?: int[], expedition?: array, rival?: string, duel?: string} $d
+     *
+     * @return array{params: array<string, string|int>, screen: string, hero: string, blocks: array<int, array>}
+     */
+    public function compose(string $kind, string $lang, array $d): array
     {
+        $params = ['%name%' => $d['name'], '%world%' => $d['world']['name'] ?? '', '%mission%' => $d['mission']['name'] ?? '', '%streak%' => $d['streak'] ?? 0,
+            '%rival%' => $d['rival'] ?? '', '%expedition%' => $d['expedition']['name'] ?? '', '%left%' => ($d['total'] ?? 0) - ($d['done'] ?? 0), '%missions%' => $d['stats'][0] ?? 0];
+        $t = fn (string $key, array $p = []) => $this->translator->trans("mail.$key", $p + $params, null, $lang);
+        $mission = isset($d['mission']) ? ['mission', $d['mission']['name'], $d['world']['name'], $t('missionOf', ['%n%' => $d['done'] + 1, '%total%' => $d['total'], '%concept%' => $d['mission']['concept']]), $d['world']['color'], $d['avatar'], $d['done'], $d['total']] : null;
+        $hint = isset($d['mission']['hint']) ? ['hint', $t('hint', ['%hint%' => $d['mission']['hint']])] : null;
+        $play = isset($d['mission']) ? 'play/'.$d['mission']['slug'] : 'home';
+        $days = isset($d['days']) ? ['days', $t('week'), array_map(null, explode(' ', $t('weekdays')), $d['days'])] : null;
+        $list = fn (array $items) => ['list', array_map(static fn (array $i) => [$i[1], $t("$kind.$i[0].title"), $t("$kind.$i[0].text")], $items)];
+
+        [$screen, $hero, $blocks] = match ($kind) {
+            'world' => ['map', 'win-'.$d['world']['id'], [$mission === null ? null : $this->nextWorld($mission, $d, $t)]],
+            'duel' => ['duel/'.$d['duel'], 'duel', []],
+            'recap' => [$play, 'recap', [['stats', array_values(array_filter([[$d['stats'][0], $t('stat.missions'), '#B6F36B'], [$d['stats'][1], $t('stat.stars'), '#FFD25E'], [$d['streak'], $t('stat.streak'), '#FF9A4D']], static fn (array $s) => $s[0] > 0))], $days, $mission]],
+            'welcome' => [$play, 'hello', [$mission, $list([['daily', '🎯'], ['skins', '🎨'], ['python', '🐍']])]],
+            'streak' => ['daily', 'streak', [$days]],
+            'almost' => [$play, 'go-'.$d['world']['id'], [$mission, $hint]],
+            'reminder1' => [$play, 'go-'.$d['world']['id'], [$mission, $hint]],
+            'reminder2' => [$play, 'idea', [$hint, $mission]],
+            'reminder3' => [$play, 'sleep', [$mission]],
+            'reminder4' => [$play, 'lost', [$mission, $hint]],
+            'reminder5' => [$play, 'heart', [$mission]],
+            'expedition' => ['home', 'expedition', [['goals', $d['expedition']['name'], $d['expedition']['story'], array_map(fn (array $o) => [$t('tag.'.$o['tag']), $o['current'], $o['target']], $d['expedition']['objectives']), '#B9A6FF']]],
+            'daily' => ['daily', 'daily', [$list([['beginner', '🟢'], ['intermediate', '🟡'], ['advanced', '🔴']])]],
+            'weekend' => ['home', 'weekend', [$list([['duel', '⚔️'], ['infinite', '♾️'], ['creator', '🛠️']])]],
+        };
+
+        return ['params' => $params, 'screen' => $screen, 'hero' => $hero, 'blocks' => array_values(array_filter($blocks))];
+    }
+
+    /** « Bravo » : la mission suivante appartient au monde d'après, avec sa couleur. */
+    private function nextWorld(array $mission, array $d, \Closure $t): array
+    {
+        $mission[2] = $t('nextWorld', ['%next%' => $d['next']['name']]);
+        $mission[4] = $d['next']['color'];
+
+        return $mission;
+    }
+
+    /** @return array{0: string, 1: string, 2: array}|null type, référence, données pour compose() */
+    private function due(User $user, \DateTimeImmutable $now, bool $nudge): ?array
+    {
+        $paris = $now->setTimezone(new \DateTimeZone(GameClock::TIMEZONE));
+        $today = new \DateTimeImmutable($paris->format('Y-m-d'));
         $lang = $user->getLocale() ?? 'fr';
+        $data = ['name' => $user->getDisplayName(), 'avatar' => $user->getAvatar()];
         $done = [];
         foreach ($this->progress->findForUser($user) as $p) {
             $done[$p->getLevel()->getId()] = $p->getFirstCompletedAt();
         }
         $since = max($user->getNewsOptInAt(), $now->modify('-7 days'));
-        $next = null;
-        foreach ($this->catalog->get('worlds')['worlds'] as $world) {
-            $track = $this->tracks[$world['id']] ??= $this->levels->findTrack($world['id']);
+        $finished = null;
+        foreach ($this->catalog->get('worlds')['worlds'] as $w) {
+            $track = $this->tracks[$w['id']] ??= $this->levels->findTrack($w['id']);
             $last = end($track);
             if (!$last) {
                 continue;
             }
-            $name = $world['i18n'][$lang]['name'] ?? $world['i18n']['fr']['name'];
-            $finished = $done[$last->getId()] ?? null;
-            if ($finished !== null && $finished >= $since && !$this->logged($user, 'world', $world['id'])) {
-                return ['world', $world['id'], ['%world%' => $name], 'map', []];
+            $world = ['id' => $w['id'], 'color' => $w['color'], 'name' => $w['i18n'][$lang]['name'] ?? $w['i18n']['fr']['name']];
+            $end = $done[$last->getId()] ?? null;
+            if ($end !== null && $end >= $since && $finished === null && !$this->logged($user, 'world', $w['id'])) {
+                $finished = $world;
             }
-            if ($next === null && $finished === null) {
+            if ($end === null && !isset($data['mission'])) {
                 foreach ($track as $level) {
                     if (!isset($done[$level->getId()])) {
-                        $next = $level;
+                        $text = $level->getContent()['i18n'][$lang] ?? $level->getContent()['i18n']['fr'];
+                        $data += ['world' => $world, 'total' => \count($track), 'done' => \count(array_filter($track, static fn (Level $l) => isset($done[$l->getId()]))),
+                            'mission' => ['slug' => $level->getSlug(), 'name' => $text['name'], 'concept' => $text['concept'] ?? '', 'hint' => $text['hints'][0] ?? null]];
                         break;
                     }
                 }
             }
         }
-        if ($next === null) {
-            return null;
+        if ($finished !== null) {
+            return ['world', $finished['id'], ['next' => $data['world'] ?? null, 'world' => $finished] + $data];
         }
-        $seen = $user->getLastSeenAt() ?? $user->getRegisteredAt() ?? $now;
-        $days = (int) floor(($now->getTimestamp() - $seen->getTimestamp()) / 86400);
-        $step = \count(array_filter(self::REMINDER_DAYS, static fn (int $d) => $days >= $d));
-        if ($step === 0) {
-            return null;
-        }
-        $text = $next->getContent()['i18n'][$lang] ?? $next->getContent()['i18n']['fr'];
-        $hint = $text['hints'][0] ?? null;
 
-        return ["reminder$step", $seen->format('Y-m-d'), ['%mission%' => $text['name']], 'play/'.$next->getSlug(),
-            $hint ? [$this->translator->trans('mail.hint', ['%hint%' => $hint], null, $lang)] : []];
+        $db = $this->em->getConnection();
+        $rival = $db->fetchAssociative(<<<'SQL'
+            SELECT p.id, d.code, u.display_name AS name FROM duel d
+            JOIN duel_player p ON p.duel_id = d.id AND p.user_id <> d.owner_id JOIN `user` u ON u.id = p.user_id
+            WHERE d.owner_id = ? AND p.joined_at > ? AND NOT EXISTS (SELECT 1 FROM mail_log m WHERE m.user_id = d.owner_id AND m.kind = 'duel' AND m.ref = d.code)
+            ORDER BY p.id DESC LIMIT 1
+            SQL, [$user->getId(), max($user->getNewsOptInAt(), $now->modify('-3 days'))->format('Y-m-d H:i:s')]);
+        if ($rival !== false && $this->flags->isOn('arena')) {
+            // Une fois par duel : un tournoi à 30 joueurs n'envoie pas 30 e-mails
+            return ['duel', $rival['code'], ['rival' => $rival['name'], 'duel' => $rival['code']] + $data];
+        }
+
+        $week = GameClock::week($today);
+        $monday = GameClock::monday($today);
+        $played = $db->fetchFirstColumn('SELECT DISTINCT day FROM player_activity WHERE user_id = ? AND day <= ? ORDER BY day', [$user->getId(), $today->format('Y-m-d')]);
+        $streak = ActivityService::computeStreak($played, $today);
+        $data['streak'] = $streak['current'];
+        $data['days'] = array_map(static fn (int $i) => \in_array($monday->modify("+$i days")->format('Y-m-d'), $played, true), range(0, 6));
+        $dow = (int) $paris->format('N');
+        if ($dow === 7 && $streak['week'] > 0 && (int) $paris->format('G') >= self::DEFAULT_HOUR && !$this->logged($user, 'recap', $week)) {
+            $range = [$user->getId(), $monday->format('Y-m-d')];
+            $stars = $db->fetchOne('SELECT COALESCE(SUM(p.stars), 0) FROM level_progress p WHERE p.user_id = ? AND p.first_completed_at >= ?', $range);
+
+            return ['recap', $week, ['stats' => [(int) $db->fetchOne('SELECT COUNT(DISTINCT ref) FROM player_activity WHERE user_id = ? AND day >= ?', $range), (int) $stars]] + $data];
+        }
+
+        $seen = $user->getLastSeenAt() ?? $user->getRegisteredAt() ?? $now;
+        $away = (int) floor(($now->getTimestamp() - $seen->getTimestamp()) / 86400);
+        // Venu aujourd'hui : rien à lui rappeler
+        if (!$nudge || $seen->setTimezone($paris->getTimezone())->format('Y-m-d') === $paris->format('Y-m-d')) {
+            return null;
+        }
+        $next = isset($data['mission']);
+        $registered = $user->getRegisteredAt();
+        $step = \count(array_filter(self::REMINDER_DAYS, static fn (int $d) => $away >= $d));
+        $active = $away < self::WEEKLY_MAX_DAYS;
+        $weekly = $active && ($step === 0 || $this->logged($user, "reminder$step", $seen->format('Y-m-d')));
+        $candidates = [
+            ['welcome', 'once', $next && $done === [] && $registered !== null && $registered > $now->modify('-3 days')],
+            ['streak', $week, $this->flags->isOn('daily') && $streak['current'] >= 3 && !$streak['today'] && $streak['restLeft'] === 0],
+            ['almost', $data['world']['id'] ?? '', $next && $active && $data['done'] > 0 && $data['total'] - $data['done'] <= 2],
+            ["reminder$step", $seen->format('Y-m-d'), $next && $step > 0],
+            ['expedition', $week, $weekly && $dow === 1 && $this->flags->isOn('expeditions')],
+            ['daily', $week, $weekly && $dow === 3 && $this->flags->isOn('daily')],
+            ['weekend', $week, $weekly && $dow === 6 && $streak['week'] === 0 && $this->flags->isOn('arena') && $this->flags->isOn('infinite') && $this->flags->isOn('creator')],
+        ];
+        foreach ($candidates as [$kind, $ref, $wanted]) {
+            if ($wanted && !$this->logged($user, $kind, $ref)) {
+                return [$kind, $ref, $kind === 'expedition' ? ['expedition' => $this->activity->expedition($user, $lang)] + $data : $data];
+            }
+        }
+
+        return null;
+    }
+
+    /** L'heure où il réussit le plus de missions depuis deux mois (Paris), et tout le reste de la journée si ce passage est manqué. */
+    private function isHisHour(User $user, \DateTimeImmutable $now): bool
+    {
+        $paris = new \DateTimeZone(GameClock::TIMEZONE);
+        $count = [];
+        foreach ($this->em->getConnection()->fetchFirstColumn('SELECT created_at FROM player_activity WHERE user_id = ? AND created_at > ?', [$user->getId(), $now->modify('-60 days')->format('Y-m-d H:i:s')]) as $at) {
+            $h = (int) (new \DateTimeImmutable($at))->setTimezone($paris)->format('G');
+            $count[$h] = ($count[$h] ?? 0) + 1;
+        }
+        arsort($count);
+        $best = max(self::FIRST_HOUR, min(self::LAST_HOUR - 2, array_key_first($count) ?? self::DEFAULT_HOUR));
+        $hour = (int) $now->setTimezone($paris)->format('G');
+
+        return $hour >= $best && $hour < self::LAST_HOUR;
     }
 
     private function logged(User $user, string $kind, string $ref): bool
@@ -133,16 +276,18 @@ final class NewsMail
     }
 
     /** Noté avant l'envoi (deux passages en même temps n'envoient pas deux fois), retiré si l'envoi échoue. */
-    private function deliver(User $user, \DateTimeImmutable $now, string $kind, string $ref, array $params, string $screen, array $extra): bool
+    private function deliver(User $user, \DateTimeImmutable $now, string $kind, string $ref, array $data): bool
     {
         $db = $this->em->getConnection();
         if ($db->executeStatement('INSERT IGNORE INTO mail_log (user_id, kind, ref, sent_at) VALUES (?, ?, ?, ?)', [$user->getId(), $kind, $ref, $now->format('Y-m-d H:i:s')]) === 0) {
             return false;
         }
+        $lang = $user->getLocale() ?? 'fr';
+        $mail = $this->compose($kind, $lang, $data);
         $token = $this->unsubscribeToken($user);
         $ok = $this->sender->send(
-            (string) $user->getEmail(), $kind, $params + ['%name%' => $user->getDisplayName()], $this->sender->link($screen, $kind),
-            $user->getLocale() ?? 'fr', $this->sender->link('unsubscribe/'.$token), $this->sender->apiUrl('/mail/unsubscribe?token='.rawurlencode($token)), $extra,
+            (string) $user->getEmail(), $kind, $mail['params'], $this->sender->link($mail['screen'], $kind), $lang,
+            $this->sender->link('unsubscribe/'.$token), $this->sender->apiUrl('/mail/unsubscribe?token='.rawurlencode($token)), $mail['hero'], $mail['blocks'],
         );
         if (!$ok) {
             $db->executeStatement('DELETE FROM mail_log WHERE user_id = ? AND kind = ? AND ref = ?', [$user->getId(), $kind, $ref]);

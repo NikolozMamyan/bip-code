@@ -10,6 +10,8 @@ use Symfony\Component\Mime\Email;
 
 final class NewsMailTest extends ApiTestCase
 {
+    private const TUESDAY = 'tuesday next week 18:00';
+
     /** @return array{0: string, 1: int} jeton d'accès, identifiant en base */
     private function player(bool $news = true): array
     {
@@ -17,14 +19,19 @@ final class NewsMailTest extends ApiTestCase
         self::assertSame(201, $status, json_encode($data));
         self::assertSame($news, $data['user']['newsOptIn']);
 
-        return [$data['tokens']['accessToken'], (int) $this->db->fetchOne("SELECT id FROM user WHERE email = 'lina@example.com'")];
+        $id = (int) $this->db->fetchOne("SELECT id FROM user WHERE email = 'lina@example.com'");
+        // Inscrit depuis longtemps, venu pour la dernière fois un mardi (le jour de la semaine compte)
+        $this->db->executeStatement('UPDATE user SET registered_at = ? WHERE id = ?', [(new \DateTimeImmutable('-60 days'))->format('Y-m-d H:i:s'), $id]);
+        $this->away($id, self::TUESDAY);
+
+        return [$data['tokens']['accessToken'], $id];
     }
 
     /** Lance un passage d'envoi (comme le cron) et retourne les e-mails partis. @return Email[] */
-    private function pass(string $at = 'now'): array
+    private function pass(string $at = self::TUESDAY, bool $anyHour = true): array
     {
         static::getContainer()->get('services_resetter')->reset();
-        static::getContainer()->get(NewsMail::class)->sendDue(new \DateTimeImmutable($at));
+        static::getContainer()->get(NewsMail::class)->sendDue(new \DateTimeImmutable($at), $anyHour);
 
         return array_values(array_filter(self::getMailerMessages(), static fn ($m) => $m instanceof Email));
     }
@@ -42,53 +49,121 @@ final class NewsMailTest extends ApiTestCase
         self::assertFalse($this->api('PATCH', '/me', ['newsOptIn' => true], $this->guest())[1]['user']['newsOptIn'], 'un invité n\'a pas d\'adresse');
     }
 
-    public function testRemindersAfter3_7_21DaysWithTheNextMissionAndATipThenNothing(): void
+    public function testRemindersWithTheNextMissionAndATipThenNothing(): void
     {
         [, $id] = $this->player();
         self::assertSame([], $this->pass(), 'joueur venu à l\'instant');
 
-        [$mail] = $this->pass('+4 days');
+        [$mail] = $this->pass(self::TUESDAY.' +2 days');
         self::assertSame('Bip t\'attend pour « Le réveil de Bip »', $mail->getSubject());
         self::assertStringContainsString('https://playbipcode.com/?utm_source=email&utm_medium=email&utm_campaign=reminder1#play/tuto-pas', (string) $mail->getTextBody());
         self::assertStringContainsString("L'astuce de Bip : Compte les cases", (string) $mail->getTextBody());
         self::assertMatchesRegularExpression('~^<https://playbipcode\.com/api/mail/unsubscribe\?token=~', $mail->getHeaders()->get('List-Unsubscribe')->getBodyAsString());
-        self::assertSame([], $this->pass('+5 days'), 'jamais deux fois le même');
+        self::assertSame(['go-tutorial.gif', 'bip-lime.png'], array_map(static fn ($p) => $p->getName(), $mail->getAttachments()), 'illustrations jointes, rien à télécharger');
+        self::assertSame([], $this->pass(self::TUESDAY.' +3 days'), 'jamais deux jours de suite');
 
-        self::assertSame('Une astuce pour « Le réveil de Bip »', $this->pass('+8 days')[0]->getSubject());
-        self::assertSame('Ta progression est gardée, Lina', $this->pass('+22 days')[0]->getSubject());
-        self::assertSame([], $this->pass('+60 days'), 'plus rien après le troisième rappel');
+        self::assertStringContainsString('Une astuce', $this->pass(self::TUESDAY.' +5 days')[0]->getSubject());
+        self::assertStringContainsString('endormi', $this->pass(self::TUESDAY.' +10 days')[0]->getSubject());
+        self::assertStringContainsString('Ici Bip', $this->pass(self::TUESDAY.' +20 days')[0]->getSubject());
+        self::assertSame([], $this->pass(self::TUESDAY.' +29 days'), 'plus de rendez-vous après 20 jours d\'absence');
+        self::assertStringContainsString('Ta progression est gardée, Lina', $this->pass(self::TUESDAY.' +40 days')[0]->getSubject());
+        self::assertSame([], $this->pass(self::TUESDAY.' +90 days'), 'plus rien après le dernier rappel');
 
         // Il revient : une nouvelle série pourra commencer
-        $this->away($id, '+30 days');
-        self::assertCount(1, $this->pass('+33 days'));
+        $this->away($id, self::TUESDAY.' +91 days');
+        self::assertCount(1, $this->pass(self::TUESDAY.' +93 days'));
     }
 
-    public function testAtMostTwoAWeek(): void
+    public function testNeverMoreThanWhatThePlayerAccepted(): void
+    {
+        [$access, $id] = $this->player();
+        self::assertSame(4, (int) $this->db->fetchOne('SELECT news_per_week FROM user WHERE id = ?', [$id]));
+        foreach (['a', 'b'] as $ref) {
+            $this->db->executeStatement("INSERT INTO mail_log (user_id, kind, ref, sent_at) VALUES (?, 'world', ?, ?)", [$id, $ref, (new \DateTimeImmutable(self::TUESDAY))->format('Y-m-d H:i:s')]);
+        }
+        // Accord donné quand la case disait « 2 par semaine au plus »
+        $this->db->executeStatement('UPDATE user SET news_per_week = 2 WHERE id = ?', [$id]);
+        self::assertSame([], $this->pass(self::TUESDAY.' +2 days'));
+        // Il décoche puis recoche avec le nouveau texte
+        $this->api('PATCH', '/me', ['newsOptIn' => false], $access);
+        $this->api('PATCH', '/me', ['newsOptIn' => true], $access);
+        $this->away($id, self::TUESDAY);
+        self::assertCount(1, $this->pass(self::TUESDAY.' +2 days'));
+    }
+
+    public function testWaitsForTheHourThePlayerUsuallyPlays(): void
     {
         [, $id] = $this->player();
-        foreach (['a', 'b'] as $ref) {
-            $this->db->executeStatement("INSERT INTO mail_log (user_id, kind, ref, sent_at) VALUES (?, 'world', ?, ?)", [$id, $ref, (new \DateTimeImmutable('-2 days'))->format('Y-m-d H:i:s')]);
+        $day = (new \DateTimeImmutable(self::TUESDAY))->modify('+3 days')->format('Y-m-d');
+        self::assertSame([], $this->pass("$day 10:30 Europe/Paris", false), 'sans habitude connue : 17 h');
+        $at = (new \DateTimeImmutable(self::TUESDAY))->modify('-7 days')->format('Y-m-d').' 10:15 Europe/Paris';
+        $this->activity($id, $at);
+        self::assertSame([], $this->pass("$day 09:30 Europe/Paris", false));
+        self::assertSame([], $this->pass("$day 21:30 Europe/Paris", false));
+        self::assertCount(1, $this->pass("$day 10:30 Europe/Paris", false));
+    }
+
+    public function testWeeklyMeetings(): void
+    {
+        [, $id] = $this->player();
+        // Mercredi : défi du jour, à celui venu la veille
+        self::assertStringContainsString('défi du mercredi', $this->pass(self::TUESDAY.' +1 day')[0]->getSubject());
+        // Dimanche : récap, même s'il a joué le jour même
+        $this->activity($id, self::TUESDAY.' +4 days');
+        $this->away($id, self::TUESDAY.' +5 days');
+        [$recap] = $this->pass(self::TUESDAY.' +5 days');
+        self::assertStringContainsString('Ta semaine avec Bip', $recap->getSubject());
+        self::assertStringContainsString('missions réussies : 1', (string) $recap->getTextBody());
+        // Lundi de la semaine suivante : expédition, deux jours au moins après la dernière relance
+        self::assertStringContainsString('Nouvelle expédition', $this->pass(self::TUESDAY.' +6 days 1 hour')[0]->getSubject());
+    }
+
+    public function testStreakOnTheLastDayToSaveIt(): void
+    {
+        [, $id] = $this->player();
+        foreach (['-3 days', '-2 days', '-1 day', '+0 day'] as $d) {
+            $this->activity($id, self::TUESDAY." $d");
         }
-        self::assertSame([], $this->pass('+4 days'));
-        self::assertCount(1, $this->pass('+6 days'));
+        $this->db->executeStatement("INSERT INTO mail_log (user_id, kind, ref, sent_at) VALUES (?, 'reminder1', ?, ?)", [$id, (new \DateTimeImmutable(self::TUESDAY))->format('Y-m-d'), (new \DateTimeImmutable('-30 days'))->format('Y-m-d H:i:s')]);
+        self::assertStringContainsString('4 jours de série', $this->pass(self::TUESDAY.' +3 days')[0]->getSubject());
+    }
+
+    public function testDuelOwnerIsToldOncePerDuel(): void
+    {
+        [, $id] = $this->player();
+        $this->db->executeStatement("INSERT INTO duel (code, owner_id, puzzles, scoring_version, created_at) VALUES ('DUELTEST', ?, '[]', 1, NOW())", [$id]);
+        $duel = $this->db->lastInsertId();
+        $join = function () use ($duel): void {
+            $this->guest();
+            $rival = (int) $this->db->fetchOne('SELECT MAX(id) FROM user');
+            $this->db->executeStatement("UPDATE user SET display_name = 'Noé <b>' WHERE id = ?", [$rival]);
+            $this->db->executeStatement('INSERT INTO duel_player (duel_id, user_id, joined_at) VALUES (?, ?, ?)', [$duel, $rival, (new \DateTimeImmutable(self::TUESDAY))->format('Y-m-d H:i:s')]);
+        };
+        $join();
+        [$mail] = $this->pass(self::TUESDAY.' +1 hour');
+        self::assertStringContainsString('a relevé ton défi', $mail->getSubject());
+        self::assertStringContainsString('#duel/DUELTEST', (string) $mail->getTextBody());
+        self::assertStringNotContainsString('<b>', (string) $mail->getHtmlBody(), 'pseudo échappé');
+        $join();
+        self::assertStringNotContainsString('relevé', implode('', array_map(static fn (Email $m) => $m->getSubject(), $this->pass(self::TUESDAY.' +1 day 1 hour'))));
     }
 
     public function testNothingWithoutTheBoxAndOneClickUnsubscribe(): void
     {
         [$access, $id] = $this->player(false);
-        $this->away($id, '-4 days');
-        self::assertSame([], $this->pass());
+        $later = self::TUESDAY.' +2 days';
+        self::assertSame([], $this->pass($later));
 
         $this->api('PATCH', '/me', ['newsOptIn' => true], $access);
-        $this->away($id, '-4 days');
-        [$mail] = $this->pass();
+        $this->away($id, self::TUESDAY);
+        [$mail] = $this->pass($later);
         preg_match('~token=([^>]+)>~', $mail->getHeaders()->get('List-Unsubscribe')->getBodyAsString(), $m);
         self::assertSame(400, $this->api('POST', '/mail/unsubscribe?token='.rawurlencode(substr(urldecode($m[1]), 0, -1).'0'))[0]);
         // Comme Gmail : un POST sur l'adresse de l'en-tête, sans connexion
         self::assertSame(204, $this->api('POST', '/mail/unsubscribe?token='.$m[1])[0]);
         self::assertFalse($this->api('GET', '/me', token: $access)[1]['user']['newsOptIn']);
-        $this->away($id, '-8 days');
-        self::assertSame([], $this->pass());
+        $this->away($id, self::TUESDAY);
+        self::assertSame([], $this->pass(self::TUESDAY.' +5 days'));
     }
 
     public function testBravoWhenAWorldIsFinishedOnlyOnceAndNotForOldWorlds(): void
@@ -101,15 +176,37 @@ final class NewsMailTest extends ApiTestCase
         self::assertSame([], $this->pass(), 'terminé avant l\'accord');
 
         $this->db->executeStatement('DELETE FROM level_progress');
-        $finish((new \DateTimeImmutable())->format('Y-m-d H:i:s'));
+        $finish((new \DateTimeImmutable(self::TUESDAY))->format('Y-m-d H:i:s'));
         [$mail] = $this->pass();
-        self::assertSame('Bravo, Lina : Tutoriel terminé !', $mail->getSubject());
+        self::assertStringContainsString('Bravo, Lina : Tutoriel terminé !', $mail->getSubject());
         self::assertStringContainsString('#map', (string) $mail->getTextBody());
         self::assertSame([], $this->pass());
 
         // Le rappel suivant propose la première mission du monde d'après
-        $this->away($id, '-4 days');
-        self::assertStringContainsString('#play/', (string) $this->pass()[0]->getTextBody());
+        self::assertStringContainsString('#play/w1-', (string) $this->pass(self::TUESDAY.' +2 days')[0]->getTextBody());
+    }
+
+    public function testEveryMailCanBeBuiltInBothLanguages(): void
+    {
+        $dir = sys_get_temp_dir().'/bip-mail-test';
+        foreach (['fr', 'en'] as $lang) {
+            $this->command(['command' => 'app:mail:preview', '--out' => $dir, '--locale' => $lang]);
+            $files = glob("$dir/*-$lang.html");
+            self::assertCount(18, $files);
+            foreach ($files as $file) {
+                $html = (string) file_get_contents($file);
+                self::assertDoesNotMatchRegularExpression('~mail\.[a-z]+[\w.]*|%[a-z]+%~', strip_tags($html), "$file : texte ou valeur manquante");
+                self::assertStringNotContainsString('cid:', $html);
+                unlink($file);
+            }
+        }
+    }
+
+    private function activity(int $id, string $at): void
+    {
+        $at = new \DateTimeImmutable($at);
+        $this->db->executeStatement("INSERT INTO player_activity (user_id, day, ref, kind, tags, created_at) VALUES (?, ?, 'tuto-pas', 'adventure', '', ?)",
+            [$id, $at->format('Y-m-d'), $at->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s')]);
     }
 
     public function testTheAdminSwitchStopsEverything(): void
