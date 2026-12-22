@@ -3,15 +3,15 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { api } from '../api/client'
 import type { DuelBlock, DuelEvent, DuelFrame, DuelSnap, Versus } from '../api/types'
 import { BlockIcon } from '../components/Icons'
-import { BLOCKS, CAT_COLOR, SPEEDS } from '../game/blocks'
+import { BLOCKS, SPEEDS } from '../game/blocks'
 import { DIRS } from '../game/engine'
 import { toPython } from '../game/python'
 import { play, type Sfx } from '../game/sfx'
-import type { BlockKind } from '../game/types'
 import { useFitScale } from '../game/useFitScale'
 import { useTrans } from '../i18n/useTrans'
 import { BipAvatar } from './BipAvatar'
 import { BipFigure } from './BipFigure'
+import { aimBlock, reach, sight, turned, type Aim } from './duelAim'
 import { ShareButton } from './ShareButton'
 import { useCreateVersus, useVersus, versusLink } from './useArena'
 import { goTo } from './useScreen'
@@ -58,6 +58,12 @@ export function VersusScreen({ code }: { code: string }) {
   const view = v ? flipView(v, snap ?? v.state, frame) : null
   const top = v?.seat === 1 ? 0 : 1
   const canQuit = !!v && v.status !== 'done' && (v.seat === 0 || (v.seat === 1 && v.status === 'playing'))
+  // Le coup que je prépare : une case d'avance par défaut, pour voir tout de suite la démonstration ; oublié au coup suivant
+  const [picked, setPicked] = useState<(Aim & { at: number }) | null>(null)
+  const seat = v?.seat ?? null
+  const cells = v && view && seat !== null && v.status === 'playing' && v.turn === seat && !busy && !act.isPending ? reach(view, seat, v.maxMove) : null
+  const aim: Aim = picked && picked.at === v?.moves.length ? picked : { n: cells?.length ? 1 : 0, t: null }
+  const setAim = (a: Aim) => { play(a.t && a.t !== aim.t ? 'turn' : 'tap'); setPicked({ ...a, at: v?.moves.length ?? 0 }) }
   const left = view ? view.snap.g.filter((h) => h === null).length : 0
 
   return (
@@ -78,8 +84,9 @@ export function VersusScreen({ code }: { code: string }) {
         <>
           <PlayerStrip v={v} seat={top as 0 | 1} snap={view.real} />
           <div className="vs-play">
-            <DuelBoard v={v} view={view} />
-            <Banner v={v} />
+            <DuelBoard v={v} view={view} plan={cells && !rules && !quit ? { cells, aim, onAim: setAim } : null} />
+            {/* Pendant qu'un coup se joue, pas de « À toi de jouer » */}
+            {!(v.status === 'playing' && v.turn === v.seat && (busy || act.isPending)) && <Banner key={v.moves.length} v={v} />}
             {toast && <EventToast key={toast.n} v={v} events={toast.events} />}
             {rules && <Rules v={v} onClose={() => setRules(false)} />}
           </div>
@@ -92,7 +99,7 @@ export function VersusScreen({ code }: { code: string }) {
                 <button className="link-btn" onClick={() => setQuit(false)}>{t('common.back')}</button>
               </div>
             ) : v.status === 'playing' && v.seat !== null ? (
-              <Controls max={v.maxMove} mine={v.turn === v.seat} disabled={act.isPending || busy || v.turn !== v.seat} onPlay={(b) => { play('add'); act.mutate({ block: b }) }} />
+              <Controls v={v} view={view} cells={cells} aim={aim} onAim={setAim} onPlay={(b) => { play('add'); act.mutate({ block: b }) }} />
             ) : v.status === 'open' ? (
               <div className="vs-cta">
                 {v.seat === 0 && !v.players[1] && <ShareButton text={t('versus.shareText')} url={versusLink(v.code)} label={t('versus.share')} className="hov btn-primary vs-big" />}
@@ -187,6 +194,7 @@ function Rules({ v, onClose }: { v: Versus; onClose: () => void }) {
     <div className="vs-rules pop" role="dialog" aria-label={t('versus.goal')}>
       <h2>{t('versus.goal')}</h2>
       <ul>
+        <li><span aria-hidden="true">👆</span>{t('versus.ruleMove')}</li>
         <li><span aria-hidden="true">💎</span>{t('versus.ruleGems')}</li>
         <li><span aria-hidden="true">⚡</span>{t('versus.ruleZap', { range: v.zapRange })}</li>
         <li><span aria-hidden="true">👾</span>{t('versus.ruleDrone')}</li>
@@ -288,7 +296,10 @@ function flipView(v: Versus, snap: DuelSnap, frame: DuelFrame | null) {
   }
 }
 
-function DuelBoard({ v, view }: { v: Versus; view: ReturnType<typeof flipView> }) {
+type View = ReturnType<typeof flipView>
+interface Plan { cells: [number, number][]; aim: Aim; onAim: (a: Aim) => void }
+
+function DuelBoard({ v, view, plan }: { v: Versus; view: View; plan: Plan | null }) {
   const { grid, snap, frame } = view
   const cols = grid[0].length
   const rows = grid.length
@@ -324,6 +335,7 @@ function DuelBoard({ v, view }: { v: Versus; view: ReturnType<typeof flipView> }
             </svg>
           </div>
         ))}
+        {plan && v.seat !== null && <AimLayer v={v} view={view} seat={v.seat} plan={plan} />}
         {([0, 1] as const).map((q) => <DuelBip key={q} seat={q} snap={snap} frame={frame} avatar={v.players[q]?.avatar} transition={transition} />)}
         {boom && (
           <div key={`boom${boom[0]},${boom[1]}${frame.fx}`} className="boom" style={{ left: boom[0] * 60, top: boom[1] * 60 }} aria-hidden="true">
@@ -378,33 +390,84 @@ function MyCode({ v }: { v: Versus }) {
   )
 }
 
-const THEN = [['left', '↺'], [null, '↑'], ['right', '↻']] as const
-
-/** Mes blocs, comme des cartes à jouer : avancer de 1 à 3 (et tourner à l'arrivée si on veut), tourner, zapper. Grisés quand ce n'est pas mon tour. */
-function Controls({ max, mine, disabled, onPlay }: { max: number; mine: boolean; disabled: boolean; onPlay: (b: DuelBlock) => void }) {
-  const { t } = useTrans()
-  const [then, setThen] = useState<'left' | 'right' | null>(null)
-  const cards: { k: BlockKind; n?: number }[] = [...Array.from({ length: max }, (_, i) => ({ k: 'move' as const, n: i + 1 })), { k: 'left' }, { k: 'right' }, { k: 'zap' }]
-  const label = (c: { k: BlockKind; n?: number }) => t(`blocks.${c.k}.label`).replace('(n)', `(${c.n})`) + (c.k === 'move' && then ? ` + ${t(`blocks.${then}.label`)}` : '')
+/** Flèche dans le sens réel de l'écran : 0 droite, 1 bas, 2 gauche, 3 haut. */
+function Arrow({ d, size = 22 }: { d: number; size?: number }) {
   return (
-    <section className={`vs-cards${mine ? ' mine' : ''}`} aria-label={t('versus.pick')}>
-      <div className="vs-then" role="radiogroup" aria-label={t('versus.then')}>
+    <svg width={size} height={size} viewBox="0 0 24 24" style={{ transform: `rotate(${d * 90}deg)` }} fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" /></svg>
+  )
+}
+
+/** Sur le plateau : les cases où je peux aller, et un Bip fantôme qui montre en boucle mon coup (il avance, puis il tourne). */
+function AimLayer({ v, view, seat, plan: { cells, aim, onAim } }: { v: Versus; view: View; seat: 0 | 1; plan: Plan }) {
+  const { t } = useTrans()
+  const [x, y, d] = view.snap.b[seat]
+  const [gx, gy] = aim.n ? cells[aim.n - 1] : [x, y]
+  const to = turned(d, aim.t)
+  const drone = (cx: number, cy: number) => view.snap.dr.some((r) => r && r[0] === cx && r[1] === cy)
+  // Un drone sur la case d'arrivée renvoie à la base : Bip ne tournera pas
+  const crash = aim.n > 0 && drone(gx, gy)
+  const now = sight(view, seat, x, y, d, v.zapRange)
+  const target = now.target && now.cells[now.cells.length - 1]
+  const quarter = aim.t === 'left' ? -90 : aim.t === 'right' ? 90 : 0
+  return (
+    <>
+      {!crash && aimBlock(aim) && sight(view, seat, gx, gy, to, v.zapRange).cells.map(([cx, cy]) => <span key={`see${cx},${cy}`} className="aim-see" style={{ left: cx * 60, top: cy * 60 }} aria-hidden="true" />)}
+      {cells.map(([cx, cy], i) => (
+        <button key={`go${i}`} className={`aim-cell${aim.n === i + 1 ? ' on' : ''}${drone(cx, cy) ? ' danger' : ''}`} style={{ left: cx * 60, top: cy * 60 }} tabIndex={-1} aria-label={t('versus.aimMove', { count: i + 1 })} onClick={() => onAim({ ...aim, n: i + 1 })}><b>{i + 1}</b></button>
+      ))}
+      {!crash && (['left', 'right'] as const).map((side) => {
+        const to = turned(d, side)
+        const [cx, cy] = [gx + DIRS[to][0], gy + DIRS[to][1]]
+        return view.grid[cy]?.[cx] !== undefined && (
+          <button key={side} className={`aim-turn${aim.t === side ? ' on' : ''}`} style={{ left: cx * 60 + 8, top: cy * 60 + 8 }} tabIndex={-1} aria-label={t(`versus.then_${side}`)} onClick={() => onAim({ ...aim, t: aim.t === side ? null : side })}><Arrow d={to} size={24} /></button>
+        )
+      })}
+      {target && <span className="aim-target" style={{ left: target[0] * 60, top: target[1] * 60 }} aria-hidden="true" />}
+      {aimBlock(aim) && (
+        <div key={`${aim.n}${aim.t}`} className="aim-ghost" style={{ left: gx * 60, top: gy * 60, '--dx': `${(x - gx) * 60}px`, '--dy': `${(y - gy) * 60}px`, '--from': `${d * 90}deg`, '--to': `${d * 90 + (crash ? 0 : quarter)}deg`, '--s': SEAT_COLOR[seat] } as CSSProperties} aria-hidden="true">
+          <svg width="60" height="60" viewBox="0 0 60 60"><BipFigure avatar={v.players[seat]?.avatar} dx={DIRS[to][0] * 3} dy={DIRS[to][1] * 2.5} mood="" /></svg>
+          <span className="aim-dir"><svg width="18" height="26" viewBox="0 0 10 16"><path d="M1 1l8 7-8 7z" /></svg></span>
+        </div>
+      )}
+    </>
+  )
+}
+
+/** Mon coup en deux choix : de combien avancer, puis où regarder. Le plateau le montre en direct ; « Jouer » l'envoie. Zapper est un coup à part. */
+function Controls({ v, view, cells, aim, onAim, onPlay }: { v: Versus; view: View; cells: [number, number][] | null; aim: Aim; onAim: (a: Aim) => void; onPlay: (b: DuelBlock) => void }) {
+  const { t } = useTrans()
+  const seat = v.seat ?? 0
+  const [x, y, d] = view.snap.b[seat]
+  const off = !cells
+  const block = aimBlock(aim)
+  const target = cells && sight(view, seat, x, y, d, v.zapRange).target
+  const name = v.players[1 - seat]?.displayName ?? ''
+  const what = [aim.n > 0 && t('versus.aimMove', { count: aim.n }), aim.t && t(`versus.aim_${aim.t}`)].filter(Boolean).join(t('versus.aimThen'))
+  const code = [aim.n > 0 && t('blocks.move.label').replace('(n)', `(${aim.n})`), aim.t && t(`blocks.${aim.t}.label`)].filter(Boolean).join(' · ')
+  return (
+    <section className={`vs-cards${v.turn === seat ? ' mine' : ''}`} aria-label={t('versus.pick')}>
+      <div className="vs-pick" role="radiogroup" aria-label={t('versus.go')}>
+        <span>{t('versus.go')}</span>
+        {Array.from({ length: v.maxMove + 1 }, (_, n) => (
+          <button key={n} role="radio" aria-checked={aim.n === n} className={`tap${!off && aim.n === n ? ' on' : ''}`} disabled={off || n > cells.length} aria-label={n ? t('versus.aimMove', { count: n }) : t('versus.stay')} onClick={() => onAim({ ...aim, n })}>{n}</button>
+        ))}
+      </div>
+      <div className="vs-pick turn" role="radiogroup" aria-label={t('versus.then')}>
         <span>{t('versus.then')}</span>
-        {THEN.map(([k, arrow]) => (
-          <button key={k ?? 'none'} role="radio" aria-checked={then === k} className={`tap${then === k ? ' on' : ''}`} disabled={disabled} onClick={() => { play('tap'); setThen(k) }}>
-            <i aria-hidden="true">{arrow}</i>{t(`versus.then_${k ?? 'none'}`)}
+        {(['left', null, 'right'] as const).map((k) => (
+          <button key={k ?? 'none'} role="radio" aria-checked={aim.t === k} className={`tap${!off && aim.t === k ? ' on' : ''}`} disabled={off} onClick={() => onAim({ ...aim, t: k })}>
+            <Arrow d={turned(d, k)} size={18} /><small>{t(`versus.then_${k ?? 'none'}`)}</small>
           </button>
         ))}
       </div>
-      {cards.map((c) => (
-        <button key={`${c.k}${c.n ?? ''}`} className={`tap vs-card k-${c.k}`} disabled={disabled} style={{ '--k': CAT_COLOR[BLOCKS[c.k].cat] } as CSSProperties}
-          onClick={() => { onPlay({ id: 'new', k: c.k, ...(c.n && { n: c.n }), ...(c.k === 'move' && then && { t: then }) }); setThen(null) }} aria-label={label(c)}>
-          <BlockIcon def={BLOCKS[c.k]} size={26} strokeWidth={2.4} />
-          {c.n && <b>×{c.n}</b>}
-          {c.k === 'move' && then && <em className="vs-card-then" aria-hidden="true">{then === 'left' ? '↺' : '↻'}</em>}
-          <span className="mono">{t(`blocks.${c.k}.label`).replace('(n)', `(${c.n})`)}</span>
-        </button>
-      ))}
+      <button className={`tap vs-zap${target ? ' ready' : ''}`} disabled={!target} onClick={() => onPlay({ id: 'new', k: 'zap' })}>
+        <BlockIcon def={BLOCKS.zap} size={22} strokeWidth={2.4} />
+        <span><b>{t(target === 'bip' ? 'versus.zapThem' : target === 'drone' ? 'versus.zapDrone' : 'versus.zap', { name })}</b>{!off && !target && <small>{t('versus.zapNobody')}</small>}</span>
+      </button>
+      <button className="hov tap btn-run vs-send" disabled={off || !block} onClick={() => block && onPlay(block)}>
+        <span><b>{off ? t('versus.sendWait') : block ? what : t(cells.length ? 'versus.sendPick' : 'versus.sendBlocked')}</b>{!off && block && <small className="mono">{code}</small>}</span>
+        {!off && block && <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l15-8.5z" /></svg>}
+      </button>
     </section>
   )
 }

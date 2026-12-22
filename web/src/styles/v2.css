@@ -766,16 +766,9 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .vs-dock { flex: none; display: flex; flex-direction: column; gap: 6px; }
 .vs-dock .vs-quit { padding: 10px 0; }
 .vs-dock .vs-cta { padding: 4px 0; }
-.vs-cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 8px; border-radius: 18px; background: rgba(21, 18, 60, .75); border: 2px solid #2C2866; transition: border-color .2s, box-shadow .2s; }
+.vs-cards { display: grid; grid-template-columns: 4fr 5fr; gap: 6px; padding: 8px; border-radius: 18px; background: rgba(21, 18, 60, .75); border: 2px solid #2C2866; transition: border-color .2s, box-shadow .2s; }
 .vs-cards.mine { border-color: #B6F36B; box-shadow: 0 0 16px rgba(182, 243, 107, .3); }
-.vs-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 66px; padding: 6px 2px 4px; border: 0; border-radius: 14px; background: var(--k); color: #1B1456; font: inherit; box-shadow: 0 4px 0 rgba(0, 0, 0, .35), inset 0 2px 0 rgba(255, 255, 255, .35); cursor: pointer; transition: transform .1s, opacity .2s, filter .2s; }
-.vs-card:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
-.vs-card:disabled { opacity: .4; filter: grayscale(.6); cursor: default; }
-.vs-card b { position: absolute; top: 3px; right: 6px; font-size: 13px; font-weight: 900; }
-.vs-card .mono { font-size: 10px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vs-card.k-zap { background: linear-gradient(160deg, #FFE36B, #FFB547); }
-@media (max-width: 380px) { .vs-card .mono { display: none; } .vs-card { min-height: 56px; } }
-@media (max-height: 640px) { .vs-strip { padding: 3px 8px; } .vs-strip .vs-av svg { width: 32px; height: 32px; } .vs-card { min-height: 52px; } .vs-card .mono { display: none; } }
+@media (max-height: 640px) { .vs-strip { padding: 3px 8px; } .vs-strip .vs-av svg { width: 32px; height: 32px; } .vs-pick button { min-height: 38px; } .vs-send, .vs-zap { min-height: 46px; } }
 
 /* Alertes de l'accueil, aide entre joueurs, Bip-Bot */
 .home-alerts { display: grid; gap: 8px; }
@@ -793,11 +786,48 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .vs-robot { margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: rgba(255, 255, 255, .14); color: #E2DCFF; font-size: 11px; font-weight: 700; vertical-align: middle; }
 .vs-bot-btn { justify-content: center; }
 /* Duel : virage facultatif à l'arrivée d'un « avancer » */
-.vs-then { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #C9C4EE; }
-.vs-then > span { margin-right: auto; font-weight: 700; }
-.vs-then button { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid #3A3577; border-radius: 99px; background: rgba(255, 255, 255, .06); color: #E2DCFF; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-.vs-then button i { font-style: normal; font-size: 14px; }
-.vs-then button.on { background: #5FD3FF; border-color: #5FD3FF; color: #10194A; }
-.vs-then button:disabled { opacity: .45; cursor: default; }
-.vs-card-then { position: absolute; top: 2px; left: 6px; font-style: normal; font-size: 15px; font-weight: 900; }
-@media (max-width: 380px) { .vs-then > span { display: none; } .vs-then { justify-content: space-between; } }
+
+/* Duel, préparer son coup : deux choix, le bouton « Jouer », et la démonstration sur le plateau */
+.vs-pick { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.vs-pick > span { flex: 0 0 100%; font-size: 12px; font-weight: 700; color: #C9C4EE; }
+.vs-pick button { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px; border: 2px solid #3A3577; border-radius: 12px; background: #1A1744; color: #F3F1FF; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.vs-pick button small { font-size: 10px; font-weight: 700; white-space: nowrap; }
+.vs-pick button.on { background: #FFD25E; border-color: #FFD25E; color: #3A2A00; box-shadow: 0 0 12px rgba(255, 210, 94, .45); }
+.vs-pick button:disabled { opacity: .35; cursor: default; }
+.vs-zap { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 54px; padding: 4px 8px; border: 0; border-radius: 14px; background: linear-gradient(160deg, #FFE36B, #FFB547); color: #3A2A00; font: inherit; box-shadow: 0 4px 0 #B8862A; cursor: pointer; }
+.vs-zap:disabled { background: #1A1744; color: #A9A3D9; box-shadow: inset 0 0 0 2px #3A3577; cursor: default; }
+.vs-zap.ready { animation: zap-ready 1s ease-in-out infinite; }
+.vs-zap:disabled svg { display: none; }
+.vs-zap span, .vs-send span { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.vs-zap b { font-size: 14px; overflow-wrap: anywhere; }
+.vs-zap small { font-size: 11px; }
+.vs-send { min-height: 54px; padding: 4px 12px; justify-content: center; gap: 8px; text-align: center; }
+.vs-send b { font-size: 14px; }
+.vs-send small { font-size: 11px; opacity: .8; }
+.vs-send:disabled { opacity: .5; filter: grayscale(.5); cursor: default; }
+
+.aim-cell, .aim-turn { position: absolute; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.aim-cell { width: 60px; height: 60px; z-index: 4; }
+.aim-cell::before { content: ''; position: absolute; inset: 5px 5px 11px; border-radius: 11px; border: 3px solid #FFD25E; background: rgba(255, 210, 94, .22); animation: aim-glow 2.4s ease-in-out infinite; }
+.aim-cell.on::before { background: rgba(255, 210, 94, .4); animation: none; }
+.aim-cell.danger::before { border-color: #FF5D73; background: rgba(255, 93, 115, .4); }
+.aim-cell b { position: absolute; right: 8px; top: 7px; min-width: 17px; padding: 1px 3px; border-radius: 7px; background: #3A2A00; color: #FFD25E; font-size: 12px; font-weight: 900; line-height: 15px; }
+.aim-turn { width: 44px; height: 44px; z-index: 7; display: grid; place-items: center; border-radius: 50%; background: rgba(26, 23, 68, .88); color: #FFD25E; box-shadow: 0 0 0 3px #FFD25E, 0 4px 10px rgba(0, 0, 0, .4); }
+.aim-turn.on { background: #FFD25E; color: #3A2A00; }
+.aim-see { position: absolute; width: 60px; height: 60px; z-index: 2; pointer-events: none; }
+.aim-see::before { content: ''; position: absolute; inset: 14px 14px 20px; border-radius: 8px; border: 2px dashed #8A5CF6; background: rgba(138, 92, 246, .28); }
+.aim-target { position: absolute; width: 60px; height: 60px; z-index: 8; pointer-events: none; }
+.aim-target::before { content: ''; position: absolute; inset: 0 0 4px; border-radius: 50%; border: 4px dashed #FF5D73; animation: aim-spin 4s linear infinite; }
+.aim-ghost { position: absolute; width: 60px; height: 60px; z-index: 6; pointer-events: none; animation: aim-walk 3.6s ease-in-out infinite; }
+.aim-ghost > svg { opacity: .38; overflow: visible; }
+.aim-dir { position: absolute; inset: 0; transform: rotate(var(--to)); animation: aim-look 3.6s ease-in-out infinite; }
+.aim-dir svg { position: absolute; right: -13px; top: 17px; width: 15px; height: 22px; fill: #FFD25E; opacity: .8; overflow: visible; }
+@keyframes zap-ready { 50% { box-shadow: 0 4px 0 #B8862A, 0 0 0 3px #FFF4C2, 0 0 18px #FFD25E; } }
+/* « À toi de jouer » s'annonce puis laisse voir le plateau */
+.vs-pill.vs-go { animation: vs-toast-out .5s ease-in 2s forwards; }
+@keyframes aim-glow { 50% { opacity: .7; } }
+@keyframes aim-spin { to { transform: rotate(360deg); } }
+@keyframes aim-walk { 0% { transform: translate(var(--dx), var(--dy)); opacity: 0; } 8% { transform: translate(var(--dx), var(--dy)); opacity: 1; } 38%, 92% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+@keyframes aim-look { 0%, 42% { transform: rotate(var(--from)); } 60%, 100% { transform: rotate(var(--to)); } }
+@media (max-width: 380px) { .vs-send small, .vs-send svg { display: none; } .vs-send { padding: 4px 6px; } .vs-send b, .vs-zap b { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .aim-cell::before, .aim-target::before, .aim-ghost, .aim-dir, .vs-zap.ready { animation: none; } }

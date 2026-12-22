@@ -805,3 +805,28 @@ test('page de contenu : mini-jeu en Python, erreur expliquée puis réussite', a
   await p.click('.mg-run')
   await p.see('.mg-win .btn', 'Niveau suivant')
 })
+
+test('duel contre Bip-Bot : on vise sur le plateau, le fantôme montre le virage, puis on joue', async () => {
+  const p = await guest('/', { width: 375, height: 740 })
+  await p.see('.home-play')
+  await p.hash('arena')
+  await p.click('button', t('versus.botShort'))
+  await p.see('.vs-screen')
+  // Toujours la même carte : base en bas à gauche, tournée vers le haut
+  sql("UPDATE versus SET map = 'cross'")
+  await p.open(await p.eval(() => window.location.pathname + window.location.hash))
+  await p.click('.vs-rules .btn-run')
+  await p.see('.aim-cell.on', '1')
+  await p.click('.aim-cell', '2')
+  await p.click('.aim-turn', t('versus.then_right'))
+  await p.see('.vs-send', `${t('versus.aimMove_other', { count: 2 })}, puis ${t('versus.aim_right')}`)
+  await p.see('.aim-ghost')
+  // Personne en face : le zap ne se gaspille pas
+  assert.equal(await p.eval(() => document.querySelector('.vs-zap').disabled), true)
+  await p.click('.vs-send')
+  // Bip-Bot a répondu : c'est de nouveau à moi, au bon endroit et dans le bon sens
+  await p.see('.vs-bar-chip', t('versus.turn', { n: 2, max: 25 }))
+  await p.see('.vs-send:not(:disabled)')
+  assert.match(await p.eval(() => document.querySelector('.duel-bot').style.transform), /translate\(0px, 240px\)/)
+  assert.match(await p.eval(() => document.querySelector('.duel-bot .bot-dir').style.transform), /rotate\(360deg\)|rotate\(0deg\)/)
+})
