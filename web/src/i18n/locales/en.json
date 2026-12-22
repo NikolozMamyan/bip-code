@@ -261,6 +261,10 @@
       "label": "zap()",
       "desc": "Anti-drone bolt"
     },
+    "shield": {
+      "label": "shield()",
+      "desc": "Bounces comets away"
+    },
     "func": {
       "label": "function helper",
       "desc": "Create the function"
@@ -344,6 +348,14 @@
     "mover": {
       "label": "forward(​result)",
       "desc": "Take result steps"
+    },
+    "nova": {
+      "label": "nova.activate()",
+      "desc": "Switch Nova on"
+    },
+    "zoe": {
+      "label": "zoe.activate()",
+      "desc": "Switch Zoé on"
     }
   },
   "code": {
@@ -372,6 +384,7 @@
       "wallA": "ahead == \"wall\"",
       "laserA": "beam ahead",
       "droneA": "drone in sight",
+      "cometA": "comet coming",
       "fitX": "x opens the door",
       "gtN": "x > {n}",
       "ltN": "x < {n}",
@@ -384,6 +397,7 @@
     "wait": "wait({n})",
     "waitPre": "wait(",
     "zap": "zap()",
+    "shield": "shield()",
     "func": "function helper:",
     "call": "helper()",
     "funcx": "function helper(x):",
@@ -417,7 +431,9 @@
       "gtN": "x >",
       "ltN": "x <",
       "eqN": "x =="
-    }
+    },
+    "nova": "nova.activate()",
+    "zoe": "zoe.activate()"
   },
   "sim": {
     "say": {
@@ -449,6 +465,9 @@
       "noGear": "Activate… what?",
       "zapMiss": "Zap… into thin air!",
       "zapped": "Drone knocked out!",
+      "shieldUp": "Shield up… but no comet.",
+      "shielded": "Bang! The comet bounces off the shield!",
+      "comet": "Ouch! A comet!",
       "launch": "Lift-off!",
       "land": "Smooth landing!",
       "rocketOff": "The rocket is off…",
@@ -472,7 +491,13 @@
       "calc": "Now x is {v}",
       "result": "Noted: result is {v}",
       "whichResult": "result? Never heard of it…",
-      "tooBig": "Too big for my memory!"
+      "tooBig": "Too big for my memory!",
+      "noAgent": "{name} isn't here…",
+      "agentKo": "{name} is knocked out…",
+      "hurt": "Tank hit! One more shot.",
+      "spotted": "The sentry saw me!",
+      "agentOn": "{name}: switched on, I've got you covered!",
+      "agentAlready": "{name} is already on."
     },
     "fail": {
       "wall": "Bip crashed into a wall. Check the number of steps and which way the turns go.",
@@ -489,6 +514,7 @@
       "notOnExit": "The program is over… but Bip isn't on the exit. Are some instructions missing?",
       "laser": "Bip was hit by the turret's beam. Watch when it fires.",
       "drone": "The drone caught Bip! Watch its patrol before crossing.",
+      "comet": "A comet hit Bip. When Bip stops on an orange target, the comet comes: raise the shield right away, before moving on.",
       "noGear": "There's no gear right in front of Bip.",
       "noDrone": "Zap into thin air: no drone in sight in front of Bip.",
       "noFunc": "Bip does not know helper() yet. Put the function before the first call.",
@@ -501,7 +527,9 @@
       "badIndex": "Slot {i} doesn't exist: the list has {count} number(s), counted from 0 to {last}.",
       "wrongKey": "Key {value} doesn't open this door. Test each key with an if before opening.",
       "noResult": "Error: result doesn't exist yet. Give it a start value (result = 0) before using it.",
-      "tooBig": "This number goes over {max}: Bip's memory overflows. Check the calculation in your loop."
+      "tooBig": "This number goes over {max}: Bip's memory overflows. Check the calculation in your loop.",
+      "noAgent": "{name} isn't part of this mission.",
+      "sentry": "A sentry spotted Bip: it watches 3 squares in front of it (the red zone). Go around it, or zap it first."
     },
     "log": {
       "crystal": "   crystal collected ({got}/{total})",
@@ -511,7 +539,12 @@
       "cond": "{code}  → {result}",
       "engine": "   engine started",
       "zapped": "   drone knocked out",
-      "launch": "   lift-off!"
+      "shielded": "   comet stopped by the shield",
+      "launch": "   lift-off!",
+      "hurt": "   tank hit: 1 more shot",
+      "agentZap": "   {name} takes out an enemy",
+      "agentHurt": "   {name} hits a tank",
+      "agentKo": "   {name} is knocked out"
     }
   },
   "mobile": {
@@ -873,6 +906,10 @@
       "text": "Bip fires a bolt straight ahead, up to 3 squares. The first drone it hits is knocked out.",
       "code": "zap()"
     },
+    "shield": {
+      "text": "When Bip stops on an orange target, a comet comes. shield() bounces it away, and the target goes out.",
+      "code": "shield()"
+    },
     "c:laserA": {
       "text": "True when the beam right in front of Bip is firing or charging. False when it's off: the way is clear!",
       "code": "if beam ahead:\n    wait(1)"
@@ -880,6 +917,10 @@
     "c:droneA": {
       "text": "True when a drone is within bolt range, straight in front of Bip (3 squares).",
       "code": "if drone in sight:\n    zap()"
+    },
+    "c:cometA": {
+      "text": "True when Bip is on an orange target: the comet is coming, time for the shield.",
+      "code": "if comet coming:\n    shield()"
     },
     "func": {
       "text": "A function is a recipe with a name. Bip writes it down but does nothing until you call it.",
@@ -988,6 +1029,14 @@
     "c:ltR": {
       "text": "True when x is smaller than the value kept in result.",
       "code": "if x < result:\n    result = x"
+    },
+    "nova": {
+      "text": "Nova waits, switched off, next to Bip. Switch her on: she follows him step by step and zaps enemies up to 2 squares around her on her own (diagonals too). Switching her on takes no time. While she's off, enemies ignore her.",
+      "code": "nova.activate()"
+    },
+    "zoe": {
+      "text": "Zoé is the second agent of the escort: switch her on too, and two robots cover Bip all the way to the exit.",
+      "code": "zoe.activate()"
     }
   },
   "invite": {
@@ -1086,6 +1135,7 @@
       "other": "Something's off… What if you watched the moment it goes wrong with Step?",
       "laser": "That beam had a rhythm… At what exact moment could I have crossed?",
       "drone": "That drone always follows the same path. Where will it be when I get there?",
+      "comet": "I was on the orange target… I had to raise the shield right away, before moving!",
       "noGear": "I reached out… but nothing was there. Where exactly is the gear?",
       "noDrone": "My bolt doesn't go very far. Was the drone really in range?",
       "noFunc": "You call helper()… but when did you teach me that recipe?",
@@ -1098,7 +1148,9 @@
       "badIndex": "I looked everywhere for that slot. What number is the first one again?",
       "wrongKey": "That key wouldn't turn. How could I know it's the right one before trying to open?",
       "noResult": "You talk about a result… but what was its value at the start?",
-      "tooBig": "This number grows every time… What was supposed to stop it?"
+      "tooBig": "This number grows every time… What was supposed to stop it?",
+      "noAgent": "I switched on an agent who isn't in this mission. Look who's next to me!",
+      "sentry": "I walked right in front of the sentry… What if someone dealt with it first?"
     },
     "offerHint": "Attempt #{n}: you're getting warmer! The Hint button is there if you want a nudge.",
     "idle": {
@@ -1462,7 +1514,8 @@
     "calcShape": "Here, x is measured or calculated: x = distance() or x = x - 1",
     "resultShape": "result is written: result = 0, result = x, result = result + x, result = result + 1 or result = helper(x)",
     "returnShape": "Here the function always returns x: return x",
-    "argMissing": "This function expects a number in the parentheses: helper(3)"
+    "argMissing": "This function expects a number in the parentheses: helper(3)",
+    "agentOrder": "An agent knows only one action: {name}.activate()."
   },
   "arena": {
     "short": "Arena",
@@ -1816,8 +1869,15 @@
     "pad": "landing pad",
     "padRocket": "landing pad with the rocket",
     "drone": "drone",
+    "comet": "comet target: stop and raise the shield",
     "beam": "laser beam",
-    "beamSoon": "laser beam about to fire"
+    "beamSoon": "laser beam about to fire",
+    "agent": "agent {name}",
+    "tank": "armored robot",
+    "sentry": "sentry",
+    "watch": "watched by a sentry",
+    "agentKo": "agent {name}, knocked out",
+    "agentOff": "agent {name}, switched off"
   },
   "portfolio": {
     "title": "My portfolio",

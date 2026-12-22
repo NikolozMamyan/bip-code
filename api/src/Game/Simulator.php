@@ -15,6 +15,8 @@ final class Simulator
     private const MAX_STEPS = 300;
     private const DEFAULT_PATTERN = '-~*';
     private const ZAP_RANGE = 3;
+    /** Un agent qui attaque tire sur un ennemi à AGENT_RANGE cases autour de lui au plus (diagonales comprises). */
+    private const AGENT_RANGE = 2;
     /** x et result restent entre -MAX_VALUE et MAX_VALUE. */
     private const MAX_VALUE = 999;
 
@@ -28,7 +30,7 @@ final class Simulator
     private bool $door;
     private array $got;
     private array $vars;
-    /** @var array<int, array{0: int, 1: int, 2: int}> */
+    /** @var array<int, list<int>> Bip [x, y, direction] à chaque instant, puis chaque agent [x, y, direction] */
     private array $path;
     private int $steps;
     private int $total;
@@ -39,6 +41,23 @@ final class Simulator
     private array $zapped;
     private array $turrets;
     private array $drones;
+    /** Cibles des comètes : Bip arrêté sur l'une d'elles reçoit une comète à l'action suivante, sauf bouclier() ; la cible s'éteint alors. */
+    private array $targets;
+    private bool $shield;
+    private bool $armed;
+    /** @var list<string> */
+    private array $cleared;
+    /**
+     * Escorte (Nova, Zoé) : x, y, dir, on (activée), ko, p (rang dans les pas de Bip), px, py (case d'avant).
+     * Elle marche dans les pas de Bip ; nova.attaquer() la fait tirer sur l'ennemi en vue ; un ennemi qui la touche la met KO.
+     *
+     * @var list<array{x: int, y: int, dir: int, on: bool, ko: bool, p: int, px: int, py: int}>
+     */
+    private array $agents;
+    /** @var list<array{0: int, 1: int}> les pas de Bip, précédés des cases de départ des agents */
+    private array $trail;
+    /** @var list<int> blindés touchés une fois (il leur faut 2 tirs) */
+    private array $hurt;
     /** Contenu de la fonction aide(), une fois définie, et si elle attend une valeur : aide(x). */
     private ?array $helper;
     private bool $param;
@@ -83,7 +102,23 @@ final class Simulator
         $this->launched = false;
         $this->zapped = [];
         $this->turrets = $definition['turrets'] ?? [];
-        $this->drones = $definition['drones'] ?? [];
+        // Un tirage avec sa propre carte peut aussi avoir ses ennemis et son escorte
+        $this->drones = $world['drones'] ?? $definition['drones'] ?? [];
+        $this->targets = $world['cometsAt'] ?? $definition['cometsAt'] ?? [];
+        $this->shield = false;
+        $this->cleared = [];
+        $this->armed = $this->onTarget();
+        $this->agents = [];
+        $this->trail = [];
+        $agents = $world['agents'] ?? $definition['agents'] ?? [];
+        $n = \count($agents);
+        foreach ($agents as $i => $a) {
+            [$ax, $ay] = $a['at'];
+            $this->agents[] = ['x' => $ax, 'y' => $ay, 'dir' => $a['dir'] ?? 0, 'on' => false, 'ko' => false, 'p' => $n - 1 - $i, 'px' => $ax, 'py' => $ay];
+            array_unshift($this->trail, [$ax, $ay]);
+        }
+        $this->trail[] = [$this->x, $this->y];
+        $this->hurt = [];
         $this->helper = null;
         $this->param = false;
         $this->calls = 0;
@@ -113,7 +148,11 @@ final class Simulator
     /** Position de Bip à l'instant t (la dernière connue pour cet instant) : sert aux tests de parité et au coût d'exécution. */
     private function mark(): void
     {
-        $this->path[$this->t] = [$this->x, $this->y, $this->dir];
+        $pose = [$this->x, $this->y, $this->dir];
+        foreach ($this->agents as $a) {
+            array_push($pose, $a['x'], $a['y'], $a['dir'], (int) $a['ko']);
+        }
+        $this->path[$this->t] = $pose;
     }
 
     public static function cellType(array $map, array $start, array $world, int $x, int $y): string
@@ -255,11 +294,162 @@ final class Simulator
         }
     }
 
+    /** @return list<array{0: int, 1: int}> cases vues par une sentinelle : ZAP_RANGE cases devant elle, jusqu'au premier mur ou porte fermée */
+    private function watchCells(array $d): array
+    {
+        $out = [];
+        [$dx, $dy] = self::DIRS[$d['dir'] ?? 0];
+        for ($k = 1; $k <= self::ZAP_RANGE; ++$k) {
+            $x = $d['from'][0] + $dx * $k;
+            $y = $d['from'][1] + $dy * $k;
+            $c = $this->at($x, $y);
+            if (self::isSolid($c) || ($c === 'door' && !$this->door)) {
+                break;
+            }
+            $out[] = [$x, $y];
+        }
+
+        return $out;
+    }
+
+    /** Une sentinelle encore active voit-elle cette case ? */
+    private function seen(int $x, int $y): bool
+    {
+        foreach ($this->drones as $i => $d) {
+            if (($d['kind'] ?? null) === 'sentry' && !\in_array($i, $this->zapped, true) && \in_array([$x, $y], $this->watchCells($d), true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Un tir (de Bip ou d'un agent) : le blindé encaisse un premier coup, tout le reste tombe. */
+    private function strike(int $i): void
+    {
+        if (($this->drones[$i]['kind'] ?? null) === 'tank' && !\in_array($i, $this->hurt, true)) {
+            $this->hurt[] = $i;
+
+            return;
+        }
+        $this->zapped[] = $i;
+    }
+
+    /** @return array{0: int, 1: int}|null ennemi le plus proche autour d'un agent (anneau après anneau, AGENT_RANGE cases au plus, diagonales comprises) : [indice, direction] */
+    private function enemyAround(array $a): ?array
+    {
+        for ($r = 1; $r <= self::AGENT_RANGE; ++$r) {
+            for ($dy = -$r; $dy <= $r; ++$dy) {
+                for ($dx = -$r; $dx <= $r; ++$dx) {
+                    if (max(abs($dx), abs($dy)) !== $r) {
+                        continue;
+                    }
+                    $i = $this->droneAt($a['x'] + $dx, $a['y'] + $dy);
+                    if ($i !== null) {
+                        return [$i, abs($dx) >= abs($dy) ? ($dx > 0 ? 0 : 2) : ($dy > 0 ? 1 : 3)];
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** L'escorte activée agit, dans l'ordre (Nova puis Zoé) : jusqu'à 2 pas dans les pas de Bip (pour rattraper un saut), puis un tir si un ennemi est à portée. */
+    private function escort(): void
+    {
+        if (!$this->agents) {
+            return;
+        }
+        [$lx, $ly] = end($this->trail);
+        if ([$lx, $ly] !== [$this->x, $this->y]) {
+            // un saut : la case sautée compte aussi dans le chemin de Bip
+            if (($this->x === $lx && abs($this->y - $ly) === 2) || ($this->y === $ly && abs($this->x - $lx) === 2)) {
+                $this->trail[] = [intdiv($this->x + $lx, 2), intdiv($this->y + $ly, 2)];
+            }
+            $this->trail[] = [$this->x, $this->y];
+        }
+        $rank = 0;
+        foreach ($this->agents as &$a) {
+            $a['px'] = $a['x'];
+            $a['py'] = $a['y'];
+            if ($a['ko'] || !$a['on']) {
+                continue;
+            }
+            ++$rank;
+            $goal = min($a['p'] + 2, \count($this->trail) - 1 - $rank);
+            if ($a['p'] < $goal) {
+                $a['p'] = $goal;
+                [$x, $y] = $this->trail[$a['p']];
+                $a['dir'] = match (true) {
+                    $x > $a['x'] => 0,
+                    $x < $a['x'] => 2,
+                    $y > $a['y'] => 1,
+                    $y < $a['y'] => 3,
+                    default => $a['dir'],
+                };
+                $a['x'] = $x;
+                $a['y'] = $y;
+            }
+            $e = $this->enemyAround($a);
+            if ($e !== null) {
+                $a['dir'] = $e[1];
+                $this->strike($e[0]);
+            }
+        }
+        unset($a);
+    }
+
+    /** Ennemis contre escorte : un agent activé touché (ou croisé, ou vu par une sentinelle) est KO ; éteint, les ennemis l'ignorent. */
+    private function escortHit(): void
+    {
+        foreach ($this->agents as &$a) {
+            if ($a['ko'] || !$a['on']) {
+                continue;
+            }
+            $crossed = false;
+            if ($a['px'] !== $a['x'] || $a['py'] !== $a['y']) {
+                foreach ($this->drones as $j => $d) {
+                    if (!\in_array($j, $this->zapped, true) && $this->dronePos($d, $this->t) === [$a['px'], $a['py']] && $this->dronePos($d, $this->t - 1) === [$a['x'], $a['y']]) {
+                        $crossed = true;
+                    }
+                }
+            }
+            if ($this->droneAt($a['x'], $a['y']) !== null || $crossed || $this->seen($a['x'], $a['y'])) {
+                $a['ko'] = true;
+            }
+        }
+        unset($a);
+    }
+
     private function pass(?int $px = null, ?int $py = null): void
     {
         ++$this->t;
-        $this->mark();
+        $this->escort();
         $this->danger($px, $py);
+        if ($this->seen($this->x, $this->y)) {
+            $this->stop(false, 'sentry');
+        }
+        $this->escortHit();
+        $this->mark();
+        if ($this->armed) {
+            if (!$this->shield) {
+                $this->stop(false, 'comet');
+            }
+            $this->cleared[] = "{$this->x},{$this->y}";
+        }
+        $this->armed = $this->onTarget();
+    }
+
+    private function onTarget(): bool
+    {
+        foreach ($this->targets as [$x, $y]) {
+            if ($x === $this->x && $y === $this->y) {
+                return !\in_array("$x,$y", $this->cleared, true);
+            }
+        }
+
+        return false;
     }
 
     /** @return array{0: int, 1: int} */
@@ -344,6 +534,7 @@ final class Simulator
             'wallA' => self::isSolid($this->front()) || ($this->front() === 'door' && !$this->door),
             'laserA' => $this->inBeam(...[...$this->ahead(), static fn (string $st) => $st !== '-']),
             'droneA' => $this->droneInSight() !== null,
+            'cometA' => $this->armed,
             'fitX' => $this->front() === 'door' && ($this->vars['x'] ?? null) === $this->doorCode,
             'gtN' => $this->value() > $b['n'],
             'ltN' => $this->value() < $b['n'],
@@ -502,8 +693,13 @@ final class Simulator
                 if ($i === null) {
                     $this->stop(false, 'noDrone');
                 }
-                $this->zapped[] = $i;
+                $this->strike($i);
                 $this->pass();
+                break;
+            case 'shield':
+                $this->shield = true;
+                $this->pass();
+                $this->shield = false;
                 break;
             case 'open':
                 $this->openDoor('code');
@@ -589,6 +785,15 @@ final class Simulator
                 break;
             case 'call':
                 $this->invoke(null);
+                break;
+            // Activer un agent ne prend pas de temps : dès le pas suivant, il suit Bip et tire tout seul
+            case 'nova':
+            case 'zoe':
+                $i = $b['k'] === 'nova' ? 0 : 1;
+                if ($i >= \count($this->agents)) {
+                    $this->stop(false, 'noAgent');
+                }
+                $this->agents[$i]['on'] = true;
                 break;
             case 'callx':
                 $this->invoke($b['n']);

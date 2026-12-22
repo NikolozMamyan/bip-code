@@ -6,7 +6,7 @@
 export type Sfx =
   | 'step' | 'turn' | 'jump' | 'crystal' | 'door' | 'bump' | 'fall' | 'fail' | 'win' | 'star' | 'add' | 'read'
   | 'run' | 'tap' | 'whoosh' | 'badge' | 'stamp' | 'select' | 'locked' | 'blip' | 'think'
-  | 'engine' | 'launch' | 'land' | 'zap' | 'laser' | 'caught'
+  | 'engine' | 'launch' | 'land' | 'zap' | 'laser' | 'caught' | 'shield' | 'comet'
 
 const KEY = 'bipcode.sound'
 let ctx: AudioContext | null = null
@@ -149,6 +149,9 @@ export function play(name: Sfx, n = 0) {
       tone(a, 160, 0.12, 0.35, 'square', 0.1, 45)
       break
     case 'laser': tone(a, 1200, 0, 0.35, 'sawtooth', 0.09, 180); tone(a, 90, 0.05, 0.3, 'square', 0.08, 50); break
+    // Bouclier : un « ding » clair ; s'il arrête une comète, le choc s'ajoute
+    case 'shield': [880, 1320].forEach((f, i) => tone(a, f, i * 0.05, 0.25, 'sine', 0.07)); break
+    case 'comet': noise(a, 0, 0.6, 2500, 150, 0.2); tone(a, 140, 0.04, 0.4, 'square', 0.1, 40); break
     case 'caught': [520, 390, 260].forEach((f, i) => tone(a, f, i * 0.07, 0.12, 'square', 0.08)); noise(a, 0.05, 0.3, 800, 200, 0.1); break
     case 'tap': tone(a, 520, 0, 0.05, 'sine', 0.08, 680); break
     case 'select': [660, 990].forEach((f, i) => tone(a, f, i * 0.05, 0.1, 'triangle', 0.1)); break

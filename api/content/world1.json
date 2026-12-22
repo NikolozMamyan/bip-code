@@ -452,68 +452,6 @@
             }
           }
         ],
-        "guide": [
-          {
-            "add": "read",
-            "at": [
-              0
-            ]
-          },
-          {
-            "add": "move",
-            "at": [
-              1
-            ]
-          },
-          {
-            "set": "n",
-            "value": 2,
-            "at": [
-              1
-            ]
-          },
-          {
-            "add": "open",
-            "at": [
-              2
-            ]
-          },
-          {
-            "add": "move",
-            "at": [
-              3
-            ]
-          },
-          {
-            "set": "n",
-            "value": 3,
-            "at": [
-              3
-            ]
-          },
-          {
-            "add": "right",
-            "at": [
-              4
-            ]
-          },
-          {
-            "add": "move",
-            "at": [
-              5
-            ]
-          },
-          {
-            "set": "n",
-            "value": 2,
-            "at": [
-              5
-            ]
-          },
-          {
-            "run": true
-          }
-        ],
         "i18n": {
           "en": {
             "concept": "Variables",
@@ -547,18 +485,6 @@
               "Read the code with read_terminal()",
               "Open the door",
               "Succeed with every code"
-            ],
-            "guide": [
-              "The code changes on every try: tap “code = read_terminal()” so Bip reads it himself",
-              "",
-              "Press + until 2: the door is 2 squares away",
-              "Tap “open_door()”: Bip uses the code he just read",
-              "",
-              "",
-              "",
-              "",
-              "",
-              ""
             ]
           },
           "fr": {
@@ -593,18 +519,6 @@
               "Lis le code avec lire_terminal()",
               "Ouvre la porte",
               "Réussis avec tous les codes"
-            ],
-            "guide": [
-              "Le code change à chaque essai : touche « code = lire_terminal() », Bip le lira lui-même",
-              "",
-              "Appuie sur + jusqu'à 2 : la porte est à 2 cases",
-              "Touche « ouvrir_porte() » : Bip utilise le code qu'il vient de lire",
-              "",
-              "",
-              "",
-              "",
-              "",
-              ""
             ]
           }
         }
@@ -821,45 +735,6 @@
             }
           }
         ],
-        "guide": [
-          {
-            "add": "loopwhile",
-            "at": [
-              0
-            ]
-          },
-          {
-            "add": "cond",
-            "at": [
-              0,
-              "body",
-              0
-            ]
-          },
-          {
-            "add": "left",
-            "at": [
-              0,
-              "body",
-              0,
-              "then",
-              0
-            ]
-          },
-          {
-            "add": "move",
-            "at": [
-              0,
-              "body",
-              0,
-              "other",
-              0
-            ]
-          },
-          {
-            "run": true
-          }
-        ],
         "i18n": {
           "en": {
             "concept": "Algorithm",
@@ -902,13 +777,6 @@
               "Inside the loop, test for a wall ahead",
               "Collect the 3 crystals and get out",
               "5 blocks maximum"
-            ],
-            "guide": [
-              "Tap “while …”: Bip will walk until the exit",
-              "Inside the loop: tap “if … else”, Bip will check for a wall",
-              "A wall ahead? Tap “left()” to turn",
-              "Otherwise: tap “forward(n)”",
-              "Run it! Bip follows the spiral by himself"
             ]
           },
           "fr": {
@@ -952,13 +820,6 @@
               "Dans la boucle, teste s'il y a un mur devant",
               "Ramasse les 3 cristaux et sors",
               "5 blocs maximum"
-            ],
-            "guide": [
-              "Touche « tant que … » : Bip marchera jusqu'à la sortie",
-              "Dans la boucle : touche « si … sinon », Bip regardera s'il y a un mur",
-              "Un mur devant ? Touche « gauche() » pour tourner",
-              "Sinon : touche « avancer(n) »",
-              "Lance ! Bip suit la spirale tout seul"
             ]
           }
         }

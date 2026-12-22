@@ -8,7 +8,7 @@ import { play } from './sfx'
 
 type Cell = '' | 'trap' | 'door' | 'term' | 'wall' | 'exit' | 'gear'
 /** Mini-scène animée de chaque bloc : cases, position de départ de Bip, éléments en plus. */
-const SCENES: Record<string, { cells: Cell[]; bip: number; box?: boolean; list?: string; name?: 'x' | 'result'; light?: boolean; bubble?: string; beam?: boolean; drone?: boolean; rocket?: boolean }> = {
+const SCENES: Record<string, { cells: Cell[]; bip: number; box?: boolean; list?: string; name?: 'x' | 'result'; light?: boolean; bubble?: string; beam?: boolean; drone?: boolean; rocket?: boolean; comet?: boolean; agent?: string }> = {
   move: { cells: ['', '', '', 'exit'], bip: 0 },
   left: { cells: ['', '', '', ''], bip: 1 },
   right: { cells: ['', '', '', ''], bip: 1 },
@@ -25,8 +25,11 @@ const SCENES: Record<string, { cells: Cell[]; bip: number; box?: boolean; list?:
   activate: { cells: ['', 'gear', '', ''], bip: 0, rocket: true },
   wait: { cells: ['', '', '', 'exit'], bip: 0, beam: true },
   zap: { cells: ['', '', '', ''], bip: 0, drone: true },
+  shield: { cells: ['', '', '', 'exit'], bip: 0, comet: true },
   func: { cells: ['', '', '', ''], bip: 0, bubble: '{ }' },
   call: { cells: ['', '', '', 'exit'], bip: 0 },
+  nova: { cells: ['', '', '', ''], bip: 0, drone: true, agent: 'nova' },
+  zoe: { cells: ['', '', '', ''], bip: 0, drone: true, agent: 'zoe' },
   funcx: { cells: ['', '', '', ''], bip: 0, bubble: 'x' },
   callx: { cells: ['', '', '', 'exit'], bip: 0, list: '3', name: 'x' },
   ret: { cells: ['', '', '', ''], bip: 0, bubble: 'x' },
@@ -54,6 +57,7 @@ const SCENES: Record<string, { cells: Cell[]; bip: number; box?: boolean; list?:
   'c:ltR': { cells: ['', '', '', ''], bip: 1, bubble: '<' },
   'c:laserA': { cells: ['', '', '', 'exit'], bip: 0, beam: true, bubble: '!' },
   'c:droneA': { cells: ['', '', '', ''], bip: 0, drone: true, bubble: '!' },
+  'c:cometA': { cells: ['', '', '', 'exit'], bip: 0, comet: true, bubble: '!' },
 }
 
 export function BlockDemo({ id }: { id: string }) {
@@ -89,6 +93,10 @@ export function BlockDemo({ id }: { id: string }) {
       {s.drone && <span className="d-drone"><i /></span>}
       {s.drone && <span className="d-bolt" />}
       {s.rocket && <span className="d-rocket">🚀</span>}
+      {s.agent && <span className={`d-agent ${s.agent}`}><i /></span>}
+      {s.comet && <span className="d-shadow" />}
+      {s.comet && <span className="d-comet" />}
+      {id === 'shield' && <span className="d-shield" />}
       {id === 'read' && <span className="d-token">58</span>}
       {id === 'setvar' && <span className="d-token">42</span>}
       {(id === 'repeat' || id === 'foreach') && (

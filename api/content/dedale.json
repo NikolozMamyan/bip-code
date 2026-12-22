@@ -3,13 +3,14 @@
   "levels": [
     {
       "slug": "a-compter",
-      "optimalBlocks": 8,
-      "maxBlocks": 10,
+      "optimalBlocks": 9,
+      "maxBlocks": 11,
       "definition": {
         "map": [
           "    E  ",
-          "    .  ",
-          "T...c.."
+          "   ... ",
+          "T...c..",
+          " .     "
         ],
         "start": [
           1,
@@ -24,7 +25,8 @@
           "setr",
           "inc",
           "mover",
-          "cond"
+          "cond",
+          "nova"
         ],
         "conds": [
           "eqN",
@@ -35,8 +37,9 @@
           {
             "map": [
               "    E  ",
-              "    .  ",
-              "T...c.."
+              "   ... ",
+              "T...c..",
+              " .     "
             ],
             "start": [
               1,
@@ -48,13 +51,35 @@
               2,
               7,
               7
+            ],
+            "agents": [
+              {
+                "at": [
+                  1,
+                  3
+                ],
+                "dir": 3
+              }
+            ],
+            "drones": [
+              {
+                "from": [
+                  3,
+                  1
+                ],
+                "to": [
+                  5,
+                  1
+                ]
+              }
             ]
           },
           {
             "map": [
               "   E  ",
-              "   .  ",
-              "T..c.."
+              "  ... ",
+              "T..c..",
+              " .    "
             ],
             "start": [
               1,
@@ -66,13 +91,36 @@
               4,
               1,
               7
-            ]
+            ],
+            "agents": [
+              {
+                "at": [
+                  1,
+                  3
+                ],
+                "dir": 3
+              }
+            ],
+            "drones": [
+              {
+                "from": [
+                  2,
+                  1
+                ],
+                "to": [
+                  4,
+                  1
+                ]
+              }
+            ],
+            "phase": 1
           },
           {
             "map": [
               "     E ",
-              "     . ",
-              "T....c."
+              "    ...",
+              "T....c.",
+              " .     "
             ],
             "start": [
               1,
@@ -86,7 +134,29 @@
               7,
               5,
               7
-            ]
+            ],
+            "agents": [
+              {
+                "at": [
+                  1,
+                  3
+                ],
+                "dir": 3
+              }
+            ],
+            "drones": [
+              {
+                "from": [
+                  4,
+                  1
+                ],
+                "to": [
+                  6,
+                  1
+                ]
+              }
+            ],
+            "phase": 2
           }
         ],
         "requires": "zenith"
@@ -119,87 +189,12 @@
             }
           }
         ],
-        "guide": [
-          {
-            "add": "readlist",
-            "at": [
-              0
-            ]
-          },
-          {
-            "add": "setr",
-            "at": [
-              1
-            ]
-          },
-          {
-            "add": "foreach",
-            "at": [
-              2
-            ]
-          },
-          {
-            "add": "cond",
-            "at": [
-              2,
-              "body",
-              0
-            ]
-          },
-          {
-            "set": "n",
-            "value": 7,
-            "at": [
-              2,
-              "body",
-              0
-            ]
-          },
-          {
-            "add": "inc",
-            "at": [
-              2,
-              "body",
-              0,
-              "then",
-              0
-            ]
-          },
-          {
-            "add": "mover",
-            "at": [
-              3
-            ]
-          },
-          {
-            "add": "left",
-            "at": [
-              4
-            ]
-          },
-          {
-            "add": "move",
-            "at": [
-              5
-            ]
-          },
-          {
-            "set": "n",
-            "value": 2,
-            "at": [
-              5
-            ]
-          },
-          {
-            "run": true
-          }
-        ],
         "i18n": {
           "fr": {
             "concept": "Compter",
             "name": "Les balises 7",
             "intro": "Bienvenue dans la Nébuleuse Dédale ! Ici, la bonne réponse se cherche avec une méthode : un algorithme.",
-            "mission": "Compte combien de fois 7 apparaît dans le message. Avance d'autant de cases, puis tourne à gauche : la sortie est à 2 cases.",
+            "mission": "Compte combien de fois 7 apparaît dans le message. Avance d'autant de cases, puis tourne à gauche : la sortie est à 2 cases. Un drone patrouille devant la sortie : active Nova, elle le neutralisera.",
             "conceptTitle": "Compter ce qui correspond",
             "conceptText": "Commence à 0, regarde chaque nombre, et ajoute 1 seulement quand il correspond. C'est ton premier algorithme de comptage.",
             "example": [
@@ -232,26 +227,13 @@
               "Avance du résultat",
               "Rejoins la sortie"
             ],
-            "sector": "Nébuleuse Dédale · Les balises 7",
-            "guide": [
-              "",
-              "",
-              "",
-              "",
-              "",
-              "Si x vaut 7 : touche « resultat = resultat + 1 », une balise de plus",
-              "",
-              "",
-              "",
-              "",
-              ""
-            ]
+            "sector": "Nébuleuse Dédale · Les balises 7"
           },
           "en": {
             "concept": "Counting",
             "name": "The 7 beacons",
             "intro": "Welcome to the Labyrinth Nebula! Here, you find the right answer with a method: an algorithm.",
-            "mission": "Count how many times 7 appears in the message. Move that many squares, then turn left: the exit is 2 squares away.",
+            "mission": "Count how many times 7 appears in the message. Move that many squares, then turn left: the exit is 2 squares away. A drone patrols in front of the exit: switch Nova on, she will take it out.",
             "conceptTitle": "Counting what matches",
             "conceptText": "Start at 0, look at each number, and add 1 only when it matches. That's your first counting algorithm.",
             "example": [
@@ -284,33 +266,21 @@
               "Move by the result",
               "Reach the exit"
             ],
-            "sector": "Labyrinth Nebula · The 7 beacons",
-            "guide": [
-              "",
-              "",
-              "",
-              "",
-              "",
-              "If x is 7: tap “result = result + 1”, one more beacon",
-              "",
-              "",
-              "",
-              "",
-              ""
-            ]
+            "sector": "Labyrinth Nebula · The 7 beacons"
           }
         }
       }
     },
     {
       "slug": "a-grand",
-      "optimalBlocks": 8,
-      "maxBlocks": 10,
+      "optimalBlocks": 9,
+      "maxBlocks": 11,
       "definition": {
         "map": [
           "      E  ",
-          "      .  ",
-          "T.....c.."
+          "     ... ",
+          "T.....c..",
+          " .       "
         ],
         "start": [
           1,
@@ -325,7 +295,8 @@
           "setr",
           "keep",
           "mover",
-          "cond"
+          "cond",
+          "nova"
         ],
         "conds": [
           "gtR",
@@ -335,8 +306,9 @@
           {
             "map": [
               "      E  ",
-              "      .  ",
-              "T.....c.."
+              "     ... ",
+              "T.....c..",
+              " .       "
             ],
             "start": [
               1,
@@ -347,13 +319,36 @@
               2,
               5,
               3
-            ]
+            ],
+            "agents": [
+              {
+                "at": [
+                  1,
+                  3
+                ],
+                "dir": 3
+              }
+            ],
+            "drones": [
+              {
+                "from": [
+                  5,
+                  1
+                ],
+                "to": [
+                  7,
+                  1
+                ]
+              }
+            ],
+            "phase": 1
           },
           {
             "map": [
               "       E ",
-              "       . ",
-              "T......c."
+              "      ...",
+              "T......c.",
+              " .       "
             ],
             "start": [
               1,
@@ -365,13 +360,36 @@
               1,
               4,
               2
-            ]
+            ],
+            "agents": [
+              {
+                "at": [
+                  1,
+                  3
+                ],
+                "dir": 3
+              }
+            ],
+            "drones": [
+              {
+                "from": [
+                  6,
+                  1
+                ],
+                "to": [
+                  8,
+                  1
+                ]
+              }
+            ],
+            "phase": 2
           },
           {
             "map": [
               "     E   ",
-              "     .   ",
-              "T....c..."
+              "    ...  ",
+              "T....c...",
+              " .       "
             ],
             "start": [
               1,
@@ -383,6 +401,27 @@
               3,
               2,
               4
+            ],
+            "agents": [
+              {
+                "at": [
+                  1,
+                  3
+                ],
+                "dir": 3
+              }
+            ],
+            "drones": [
+              {
+                "from": [
+                  4,
+                  1
+                ],
+                "to": [
+                  6,
+                  1
+                ]
+              }
             ]
           }
         ]
@@ -415,78 +454,12 @@
             }
           }
         ],
-        "guide": [
-          {
-            "add": "readlist",
-            "at": [
-              0
-            ]
-          },
-          {
-            "add": "setr",
-            "at": [
-              1
-            ]
-          },
-          {
-            "add": "foreach",
-            "at": [
-              2
-            ]
-          },
-          {
-            "add": "cond",
-            "at": [
-              2,
-              "body",
-              0
-            ]
-          },
-          {
-            "add": "keep",
-            "at": [
-              2,
-              "body",
-              0,
-              "then",
-              0
-            ]
-          },
-          {
-            "add": "mover",
-            "at": [
-              3
-            ]
-          },
-          {
-            "add": "left",
-            "at": [
-              4
-            ]
-          },
-          {
-            "add": "move",
-            "at": [
-              5
-            ]
-          },
-          {
-            "set": "n",
-            "value": 2,
-            "at": [
-              5
-            ]
-          },
-          {
-            "run": true
-          }
-        ],
         "i18n": {
           "fr": {
             "concept": "Maximum",
             "name": "Le plus grand",
             "intro": "Un seul nombre du message est le bon : le plus grand. Mais il n'est jamais à la même place.",
-            "mission": "Trouve le plus grand nombre, avance d'autant de cases, puis tourne à gauche : la sortie est à 2 cases.",
+            "mission": "Trouve le plus grand nombre, avance d'autant de cases, puis tourne à gauche : la sortie est à 2 cases. Un drone patrouille devant la sortie : active Nova.",
             "conceptTitle": "Garder le meilleur",
             "conceptText": "Garde dans resultat le plus grand nombre vu jusqu'ici. Si x le dépasse, x prend sa place. À la fin, il ne reste que le plus grand.",
             "example": [
@@ -511,25 +484,13 @@
               "Avance du résultat",
               "Rejoins la sortie"
             ],
-            "sector": "Nébuleuse Dédale · Le plus grand",
-            "guide": [
-              "",
-              "",
-              "",
-              "",
-              "Si x est plus grand : touche « resultat = x », c'est le nouveau record",
-              "",
-              "",
-              "",
-              "",
-              ""
-            ]
+            "sector": "Nébuleuse Dédale · Le plus grand"
           },
           "en": {
             "concept": "Maximum",
             "name": "The biggest",
             "intro": "Only one number in the message is right: the biggest. But it's never in the same place.",
-            "mission": "Find the biggest number, move that many squares, then turn left: the exit is 2 squares away.",
+            "mission": "Find the biggest number, move that many squares, then turn left: the exit is 2 squares away. A drone patrols in front of the exit: switch Nova on.",
             "conceptTitle": "Keeping the best",
             "conceptText": "Keep in result the biggest number seen so far. If x beats it, x takes its place. In the end, only the biggest is left.",
             "example": [
@@ -554,36 +515,25 @@
               "Move by the result",
               "Reach the exit"
             ],
-            "sector": "Labyrinth Nebula · The biggest",
-            "guide": [
-              "",
-              "",
-              "",
-              "",
-              "If x is bigger: tap “result = x”, it is the new record",
-              "",
-              "",
-              "",
-              "",
-              ""
-            ]
+            "sector": "Labyrinth Nebula · The biggest"
           }
         }
       }
     },
     {
       "slug": "a-court",
-      "optimalBlocks": 8,
-      "maxBlocks": 10,
+      "optimalBlocks": 9,
+      "maxBlocks": 11,
       "definition": {
         "map": [
+          " .     ",
           "T..c...",
-          "   .   ",
+          "  ...  ",
           "   E   "
         ],
         "start": [
           1,
-          0
+          1
         ],
         "palette": [
           "move",
@@ -594,7 +544,8 @@
           "setr",
           "keep",
           "mover",
-          "cond"
+          "cond",
+          "nova"
         ],
         "conds": [
           "gtR",
@@ -603,30 +554,54 @@
         "worlds": [
           {
             "map": [
+              " .     ",
               "T..c...",
-              "   .   ",
+              "  ...  ",
               "   E   "
             ],
             "start": [
               1,
-              0
+              1
             ],
             "dir": 0,
             "list": [
               4,
               2,
               5
+            ],
+            "agents": [
+              {
+                "at": [
+                  1,
+                  0
+                ],
+                "dir": 1
+              }
+            ],
+            "drones": [
+              {
+                "from": [
+                  2,
+                  2
+                ],
+                "to": [
+                  4,
+                  2
+                ],
+                "kind": "tank"
+              }
             ]
           },
           {
             "map": [
+              " .    ",
               "T...c.",
-              "    . ",
+              "   ...",
               "    E "
             ],
             "start": [
               1,
-              0
+              1
             ],
             "dir": 0,
             "list": [
@@ -634,17 +609,41 @@
               7,
               4,
               8
-            ]
+            ],
+            "agents": [
+              {
+                "at": [
+                  1,
+                  0
+                ],
+                "dir": 1
+              }
+            ],
+            "drones": [
+              {
+                "from": [
+                  3,
+                  2
+                ],
+                "to": [
+                  5,
+                  2
+                ],
+                "kind": "tank"
+              }
+            ],
+            "phase": 1
           },
           {
             "map": [
+              " .    ",
               "T.c...",
-              "  .   ",
+              " ...  ",
               "  E   "
             ],
             "start": [
               1,
-              0
+              1
             ],
             "dir": 0,
             "list": [
@@ -652,7 +651,30 @@
               9,
               5,
               1
-            ]
+            ],
+            "agents": [
+              {
+                "at": [
+                  1,
+                  0
+                ],
+                "dir": 1
+              }
+            ],
+            "drones": [
+              {
+                "from": [
+                  1,
+                  2
+                ],
+                "to": [
+                  3,
+                  2
+                ],
+                "kind": "tank"
+              }
+            ],
+            "phase": 2
           }
         ]
       },
@@ -689,7 +711,7 @@
             "concept": "Minimum",
             "name": "Le plus court",
             "intro": "Cette fois, il faut le plus petit nombre. Presque pareil… sauf un détail qui piège tout le monde !",
-            "mission": "Trouve le plus petit nombre, avance d'autant de cases, puis tourne à droite : la sortie est à 2 cases.",
+            "mission": "Trouve le plus petit nombre, avance d'autant de cases, puis tourne à droite : la sortie est à 2 cases. Un blindé garde la sortie : active Nova, elle tire deux fois.",
             "conceptTitle": "Bien choisir le départ",
             "conceptText": "Aucun nombre n'est plus petit que 0 : si resultat part de 0, rien ne change jamais. Pars d'un nombre plus grand que tous les autres.",
             "example": [
@@ -724,7 +746,7 @@
             "concept": "Minimum",
             "name": "The shortest",
             "intro": "This time, you need the smallest number. Almost the same… except for a detail that tricks everyone!",
-            "mission": "Find the smallest number, move that many squares, then turn right: the exit is 2 squares away.",
+            "mission": "Find the smallest number, move that many squares, then turn right: the exit is 2 squares away. A tank guards the exit: switch Nova on, she fires twice.",
             "conceptTitle": "Choosing the right start",
             "conceptText": "No number is smaller than 0: if result starts at 0, nothing ever changes. Start from a number bigger than all the others.",
             "example": [

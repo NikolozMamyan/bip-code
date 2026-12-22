@@ -1,10 +1,10 @@
 import type { Msg } from '../i18n/i18n'
 
-export type BlockKind = 'move' | 'left' | 'right' | 'jump' | 'open' | 'setvar' | 'repeat' | 'loopwhile' | 'cond' | 'read' | 'activate' | 'wait' | 'zap' | 'func' | 'call'
+export type BlockKind = 'move' | 'left' | 'right' | 'jump' | 'open' | 'setvar' | 'repeat' | 'loopwhile' | 'cond' | 'read' | 'activate' | 'wait' | 'zap' | 'shield' | 'nova' | 'zoe' | 'func' | 'call'
   | 'funcx' | 'callx' | 'ret' | 'getr'
   | 'list' | 'readlist' | 'append' | 'reverse' | 'item' | 'foreach' | 'movex' | 'openx'
   | 'scan' | 'calc' | 'setr' | 'addr' | 'inc' | 'keep' | 'mover'
-export type CondKey = 'sigG' | 'sigR' | 'trapA' | 'clearA' | 'notArr' | 'wallA' | 'laserA' | 'droneA' | 'fitX' | 'gtN' | 'ltN' | 'eqN' | 'gtR' | 'ltR'
+export type CondKey = 'sigG' | 'sigR' | 'trapA' | 'clearA' | 'notArr' | 'wallA' | 'laserA' | 'droneA' | 'cometA' | 'fitX' | 'gtN' | 'ltN' | 'eqN' | 'gtR' | 'ltR'
 /** Opération de « x = x … n » ; « // » est la division entière de Python. */
 export type CalcOp = '+' | '-' | '*' | '//'
 export type Branch = 'body' | 'then' | 'other'
@@ -39,12 +39,17 @@ export interface World {
   code?: number
   /** message du terminal pour ce tirage (sinon celui de la mission) */
   list?: number[]
+  /** cibles des comètes pour ce tirage (sinon celles de la mission) */
+  cometsAt?: [number, number][]
   /** décalage dans le temps des tourelles et des drones pour ce tirage */
   phase?: number
   /** carte, départ et orientation propres à ce tirage (un même programme doit réussir sur plusieurs cartes) */
   map?: string[]
   start?: [number, number]
   dir?: number
+  /** ennemis et escorte propres à ce tirage (avec sa propre carte) */
+  drones?: Drone[]
+  agents?: LevelDefinition['agents']
 }
 
 /**
@@ -58,11 +63,16 @@ export interface Turret {
   phase?: number
 }
 
-/** Drone : patrouille en ligne droite entre `from` et `to` (aller-retour), une case par unité de temps. */
+/**
+ * Ennemi : patrouille en ligne droite entre `from` et `to` (aller-retour), une case par unité de temps.
+ * drone : 1 tir ; blindé (tank) : 2 tirs ; sentinelle (sentry) : immobile (from), voit ZAP_RANGE cases dans la direction dir.
+ */
 export interface Drone {
   from: [number, number]
   to: [number, number]
   phase?: number
+  kind?: 'tank' | 'sentry'
+  dir?: number
 }
 
 export interface LevelDefinition {
@@ -80,6 +90,10 @@ export interface LevelDefinition {
   requires?: string
   turrets?: Turret[]
   drones?: Drone[]
+  /** Cibles des comètes : quand Bip s'arrête sur l'une d'elles, une comète tombe à l'action suivante. Seul bouclier() la renvoie. */
+  cometsAt?: [number, number][]
+  /** Escorte de Bip (Nova, puis Zoé), placée derrière lui : elle marche dans ses pas et obéit à nova.attaquer()… */
+  agents?: { at: [number, number]; dir?: number }[]
   /** programme de départ à corriger (mode débogage) */
   starter?: Program
 }
@@ -90,6 +104,8 @@ export type CheckRule =
   | { type: 'condBranches'; options: { c: CondKey; then: BlockKind; other: BlockKind }[] }
   | { type: 'loopBody'; loop: 'repeat' | 'loopwhile' | 'foreach'; minLength?: number; contains: BlockKind[] }
   | { type: 'won' }
+  /** objectif bonus : mission réussie avec tous les ennemis neutralisés */
+  | { type: 'allDown' }
   | { type: 'maxBlocks'; max: number }
 
 export interface LevelContent {
@@ -126,7 +142,7 @@ export interface GuideStep {
 
 export type CellType = 'void' | 'wall' | 'term' | 'exit' | 'door' | 'crystal' | 'signal' | 'pit' | 'trap' | 'floor'
   | 'gear' | 'motor' | 'turret' | 'rocket' | 'pad'
-export type Fx = '' | 'bump' | 'fall' | 'jump' | 'win' | 'hit' | 'zap' | 'activate' | 'launch' | 'land'
+export type Fx = '' | 'bump' | 'fall' | 'jump' | 'win' | 'hit' | 'zap' | 'shield' | 'activate' | 'launch' | 'land'
 
 export interface Frame {
   x: number
@@ -151,6 +167,24 @@ export interface Frame {
   zapped: number[]
   /** case où un drone vient d'exploser */
   boom: [number, number] | null
+  /** cibles de comète déjà éteintes par le bouclier (« x,y ») */
+  cleared?: string[]
+  /** l'escorte de Bip */
+  agents?: AgentPose[]
+  /** blindés touchés une fois */
+  hurt?: number[]
+  /** tirs des agents pendant cette image : agent, case visée */
+  shots?: { from: number; at: [number, number] }[]
+}
+
+export interface AgentPose {
+  x: number
+  y: number
+  dir: number
+  rot: number
+  /** activé : suit Bip et tire ; éteint : immobile, ignoré des ennemis */
+  on: boolean
+  ko: boolean
 }
 
 export interface SimResult {

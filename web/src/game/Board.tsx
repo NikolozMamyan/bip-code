@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { BipFigure, type BipMood } from '../hub/BipFigure'
-import { beamCells, cellType, dronePos, DIRS, turretState } from './engine'
+import { AGENTS, beamCells, cellType, dronePos, DIRS, turretState, watchCells } from './engine'
+import { AgentFigure, PowerBadge, SentryFigure, TankFigure } from './Fighters'
 import type { CellType, Frame, Fx, LevelDefinition, World } from './types'
 
 interface Props {
@@ -47,6 +48,18 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
   const launched = frame?.launched ?? false
   const turrets = def.turrets ?? []
   const drones = def.drones ?? []
+  // Comètes : des cibles sur le plateau ; Bip arrêté sur une cible voit la comète arriver, puis elle rebondit sur le bouclier ou le frappe
+  const targets = world.cometsAt ?? def.cometsAt ?? []
+  const cleared = frame?.cleared ?? []
+  const shielded = fx === 'shield' && frame?.say?.key === 'sim.say.shielded'
+  const struck = fx === 'hit' && frame?.say?.key === 'sim.say.comet'
+  const incoming = !shielded && !struck && fx !== 'win' && targets.some(([x, y]) => x === px && y === py && !cleared.includes(`${x},${y}`))
+  // Agents de Bip (arène) : leur position vient de l'image en cours, sinon du départ
+  const agents = frame?.agents ?? (def.agents ?? []).map((a) => ({ x: a.at[0], y: a.at[1], dir: a.dir ?? 0, rot: (a.dir ?? 0) * 90, on: false, ko: false }))
+  // L'impact dure plus longtemps qu'une image du programme : on le garde jusqu'au suivant (l'animation finit invisible)
+  const [impact, setImpact] = useState<{ kind: 'deflect' | 'strike'; x: number; y: number; key: string } | null>(null)
+  if ((shielded || struck) && impact?.key !== fxKey) setImpact({ kind: shielded ? 'deflect' : 'strike', x: px, y: py, key: fxKey })
+  if (!frame && impact) setImpact(null)
 
   useLayoutEffect(() => {
     const el = fxRef.current
@@ -207,11 +220,24 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
             style={{ left: x0 * 60, top: y0 * 60, width: (Math.max(...xs) - x0 + 1) * 60, height: (Math.max(...ys) - y0 + 1) * 60 }} />
         )
       })}
+      {/* Zone surveillée par chaque sentinelle encore active */}
+      {drones.map((d, i) => {
+        if (d.kind !== 'sentry' || frame?.zapped.includes(i)) return null
+        const seen = watchCells(def, world, d, frame?.door ?? false)
+        if (!seen.length) return null
+        const xs = seen.map((c) => c[0])
+        const ys = seen.map((c) => c[1])
+        const x0 = Math.min(...xs)
+        const y0 = Math.min(...ys)
+        return <div key={`watch${i}`} className={`watch d${d.dir ?? 0}`} style={{ left: x0 * 60 + 3, top: y0 * 60 + 3, width: (Math.max(...xs) - x0 + 1) * 60 - 6, height: (Math.max(...ys) - y0 + 1) * 60 - 6 }} aria-hidden="true" />
+      })}
       {drones.map((d, i) => {
         const [dx, dy] = dronePos(d, time, world)
         const gone = frame?.zapped.includes(i)
+        const hurt = !!frame?.hurt?.includes(i)
         return (
-          <div key={`drone${i}`} className={`drone${gone ? ' gone' : ''}`} style={{ transform: `translate(${dx * 60}px, ${dy * 60}px)`, transition }} aria-hidden="true">
+          <div key={`drone${i}`} className={`drone enemy-${d.kind ?? 'drone'}${gone ? ' gone' : ''}${hurt ? ' hurt' : ''}`} style={{ transform: `translate(${dx * 60}px, ${dy * 60}px)`, transition }} aria-hidden="true">
+            {d.kind === 'tank' ? <TankFigure hurt={hurt} /> : d.kind === 'sentry' ? <SentryFigure dir={d.dir ?? 0} /> : (
             <svg width="60" height="60" viewBox="0 0 60 60">
               <ellipse cx="30" cy="53" rx="13" ry="3.5" fill="rgba(0,0,0,.35)" />
               <g className="drone-body">
@@ -223,14 +249,72 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
                 <circle cx="30" cy="31" r="2.4" fill="#FFE1E6" />
               </g>
             </svg>
+            )}
           </div>
         )
       })}
-      {frame?.boom && (
-        <div key={`boom${fxKey}`} className="boom" style={{ left: frame.boom[0] * 60, top: frame.boom[1] * 60 }} aria-hidden="true">
+      {targets.map(([x, y]) => {
+        const off = cleared.includes(`${x},${y}`)
+        return (
+          <div key={`target${x},${y}`} className={`comet-target${off ? ' off' : incoming && x === px && y === py ? ' hot' : ''}`} style={{ left: x * 60, top: y * 60 }} aria-hidden="true">
+            {off ? <span className="comet-crater" /> : (
+              <svg width="60" height="60" viewBox="0 0 60 60">
+                <g className="target-ring">
+                  <circle cx="30" cy="27" r="18" fill="rgba(255,120,50,.16)" stroke="#FF8A3D" strokeWidth="2.5" strokeDasharray="7 5" />
+                  <path d="M30 6v6M30 42v6M9 27h6M45 27h6" stroke="#FF8A3D" strokeWidth="2.5" strokeLinecap="round" />
+                </g>
+                <circle cx="30" cy="27" r="6" fill="none" stroke="#FFB067" strokeWidth="2.5" />
+                <circle cx="30" cy="27" r="2" fill="#FFB067" />
+              </svg>
+            )}
+          </div>
+        )
+      })}
+      {[incoming && { kind: 'incoming', x: px, y: py, key: `incoming${px},${py}` }, impact].map((c) => c && (
+        <div key={c.key} className={`comet ${c.kind}`} style={{ left: c.x * 60, top: c.y * 60, '--ms': `${Math.max(moveMs, 260)}ms` } as CSSProperties} aria-hidden="true">
+          <svg className="comet-body" width="100" height="100" viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="comet-tail" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#FF7A3D" stopOpacity="0" />
+                <stop offset=".65" stopColor="#FFB347" stopOpacity=".75" />
+                <stop offset="1" stopColor="#FFF4D0" />
+              </linearGradient>
+              <radialGradient id="comet-head" cx=".4" cy=".4">
+                <stop offset="0" stopColor="#FFFFFF" />
+                <stop offset=".35" stopColor="#FFE08A" />
+                <stop offset=".75" stopColor="#FF8A3D" />
+                <stop offset="1" stopColor="#D9480F" />
+              </radialGradient>
+            </defs>
+            <path d="M13 73L98 2L27 87Z" fill="url(#comet-tail)" />
+            <path d="M17 77L80 22L23 83Z" fill="#FFF4D0" opacity=".55" />
+            <circle cx="20" cy="80" r="15" fill="rgba(255,150,60,.3)" />
+            <circle cx="20" cy="80" r="9" fill="url(#comet-head)" />
+            <circle cx="50" cy="52" r="1.6" fill="#FFF4D0" /><circle cx="66" cy="34" r="1.3" fill="#FFE08A" /><circle cx="40" cy="70" r="1.2" fill="#FFF4D0" />
+          </svg>
+          {c.kind !== 'incoming' && <span className="comet-burst">{Array.from({ length: 12 }, (_, k) => <i key={k} style={{ '--a': `${k * 30}deg` } as CSSProperties} />)}</span>}
+        </div>
+      ))}
+      {agents.map((a, i) => {
+        const shot = frame?.shots?.find((sh) => sh.from === i)
+        return (
+          <div key={`agent${i}`} className={`agent agent-${i}${a.ko ? ' ko' : a.on ? '' : ' off'}${shot ? ' firing' : ''}`} style={{ transform: `translate(${a.x * 60}px, ${a.y * 60}px)`, transition: botTransition }} aria-hidden="true">
+            <AgentFigure index={i} rot={a.rot} on={a.on} ko={a.ko} moveMs={moveMs} />
+            {shot && (
+              <div className="agent-aim" style={{ transform: `rotate(${(Math.atan2(shot.at[1] - a.y, shot.at[0] - a.x) * 180) / Math.PI}deg)` }}>
+                <span key={fxKey} className="zap-bolt agent-bolt" style={{ width: Math.hypot(shot.at[0] - a.x, shot.at[1] - a.y) * 60 - 14 }} />
+              </div>
+            )}
+            {a.ko ? <span className="agent-smoke"><i /><i /><i /></span> : <PowerBadge key={String(a.on)} on={a.on} />}
+            <span className="agent-name">{AGENTS[i]}</span>
+          </div>
+        )
+      })}
+      {[...(frame?.boom ? [frame.boom] : []), ...(frame?.shots ?? []).map((sh) => sh.at)].map(([bx, by], n) => (
+        <div key={`boom${fxKey}-${n}`} className="boom" style={{ left: bx * 60, top: by * 60 }} aria-hidden="true">
           {Array.from({ length: 10 }, (_, k) => <i key={k} style={{ '--a': `${k * 36}deg` } as CSSProperties} />)}
         </div>
-      )}
+      ))}
       {ghost && (
         <div className="ghost" key={`${ghost.x},${ghost.y},${ghost.from},${ghost.to}`} style={{ transform: `translate(${ghost.x * 60}px, ${ghost.y * 60}px)` }} aria-hidden="true">
           <svg className="ghost-bip" width="60" height="60" viewBox="0 0 60 60"><BipFigure avatar={look} /></svg>
@@ -257,6 +341,7 @@ export function Board({ def, world, frame, moveMs, fx, fxKey, scale, ghost, turn
             <path d={turning > 0 ? 'M21 12a9 9 0 1 1-9-9 9.7 9.7 0 0 1 6.7 2.7L21 8M21 3v5h-5' : 'M3 12a9 9 0 1 0 9-9 9.7 9.7 0 0 0-6.7 2.7L3 8M3 3v5h5'} fill="none" stroke="#FFD25E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         )}
+        {fx === 'shield' && <span key={`shield${fxKey}`} className={`shield-bubble${shielded ? ' hit' : ''}`} aria-hidden="true" />}
         <div className="bot-fx" ref={fxRef}>
           <div className="bot-dir" style={{ transform: `rotate(${rot}deg)`, transition }}>
             <svg className="bot-arrow" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true">

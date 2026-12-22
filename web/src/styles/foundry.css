@@ -107,3 +107,101 @@
 @media (prefers-reduced-motion: reduce) {
   .gear-cell.on .gear-svg, .motor.on, .motor.on .motor-piston, .motor-smoke i, .beam::before, .drone-body, .drone-prop, .drone-eye, .bd-forge { animation: none !important; }
 }
+
+/* Comètes (Comète Cargo) : cible sur une case ; Bip arrêté dessus voit la comète arriver, puis elle rebondit sur le bouclier ou le frappe.
+   Seulement transform et opacity : rien n'est repeint à chaque image */
+.comet-target { position: absolute; width: 60px; height: 60px; z-index: 2; pointer-events: none; }
+.comet-target svg { position: absolute; inset: 0; }
+.target-ring { transform-origin: 30px 27px; animation: target-spin 6s linear infinite; }
+@keyframes target-spin { to { transform: rotate(360deg); } }
+.comet-target.hot svg { animation: target-hot .35s ease-in-out infinite alternate; transform-origin: 30px 27px; }
+@keyframes target-hot { from { transform: scale(1); } to { transform: scale(1.14); } }
+.comet-target.hot::after { content: ''; position: absolute; left: 9px; top: 34px; width: 42px; height: 14px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,90,40,.7), rgba(255,90,40,0)); animation: comet-shadow .5s ease-out both; }
+@keyframes comet-shadow { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.comet-crater { position: absolute; left: 14px; top: 17px; width: 32px; height: 20px; border-radius: 50%; background: radial-gradient(closest-side, rgba(60,30,90,.45), rgba(127,231,255,.25) 70%, rgba(127,231,255,0)); animation: crater-in .5s ease-out both; }
+@keyframes crater-in { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.comet { position: absolute; width: 60px; height: 60px; z-index: 8; pointer-events: none; }
+.comet-body { position: absolute; left: 10px; top: -50px; overflow: visible; }
+.comet.incoming .comet-body { animation: comet-arrive var(--ms) ease-out both, comet-hover .5s var(--ms) ease-in-out infinite alternate; }
+@keyframes comet-arrive { from { transform: translate(120px, -230px); opacity: 0; } to { transform: translate(14px, -62px); opacity: 1; } }
+@keyframes comet-hover { from { transform: translate(14px, -62px); } to { transform: translate(10px, -55px); } }
+.comet.deflect .comet-body { animation: comet-deflect .8s cubic-bezier(.3, 0, .6, 1) both; }
+@keyframes comet-deflect { from { transform: translate(14px, -62px); } 35% { transform: translate(3px, -24px); opacity: 1; } 42% { transform: translate(6px, -28px) scale(.9); } to { transform: translate(130px, -190px) rotate(80deg) scale(.4); opacity: 0; } }
+.comet.strike .comet-body { animation: comet-strike .7s ease-in both; }
+@keyframes comet-strike { from { transform: translate(14px, -62px); } 45% { transform: translate(0, 0); opacity: 1; } to { transform: translate(0, 4px) scale(1.6); opacity: 0; } }
+.comet-burst i { position: absolute; left: 27px; top: 12px; width: 7px; height: 7px; border-radius: 50%; opacity: 0; transform: rotate(var(--a)); }
+.comet.deflect .comet-burst i { top: 4px; background: #BFF6FF; box-shadow: 0 0 8px #7FE7FF; animation: comet-spark .5s .28s ease-out both; }
+.comet.strike .comet-burst i { top: 22px; background: #FFD25E; box-shadow: 0 0 8px #FF7E67; animation: comet-spark .5s .32s ease-out both; }
+@keyframes comet-spark { from { transform: rotate(var(--a)) translateY(0) scale(1.2); opacity: 1; } to { transform: rotate(var(--a)) translateY(-34px) scale(.3); opacity: 0; } }
+.shield-bubble { position: absolute; inset: -7px; border-radius: 50%; border: 3px solid #7FE7FF; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), rgba(255,255,255,0) 22%), radial-gradient(circle, rgba(127,231,255,0) 52%, rgba(127,231,255,.4)); box-shadow: 0 0 14px rgba(127,231,255,.6); z-index: 6; animation: shield-up .4s ease-out both; }
+.shield-bubble.hit { animation: shield-up .3s ease-out both, shield-flash .35s .26s ease-out both; }
+@keyframes shield-up { from { transform: scale(.4); opacity: 0; } 40% { transform: scale(1.08); opacity: 1; } to { transform: scale(1); opacity: .9; } }
+@keyframes shield-flash { 40% { transform: scale(1.15, .9); opacity: 1; } to { transform: scale(1); opacity: .9; } }
+
+/* Présentation du bouclier : Bip est sur la cible, la comète arrive, le bouclier se lève et la renvoie */
+.d-shadow { position: absolute; left: 4px; top: 56px; width: 44px; height: 16px; border-radius: 50%; border: 2px dashed #FF8A3D; background: radial-gradient(closest-side, rgba(255,120,60,.45), rgba(255,120,60,.05)); animation: d-shadow 3.6s ease-in-out infinite; z-index: 1; }
+@keyframes d-shadow { 0%, 20% { transform: scale(.85); } 40% { transform: scale(1.1); } 50%, 100% { transform: scale(1); } }
+.d-comet { position: absolute; left: 14px; top: 0; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFFFFF, #FFE08A 35%, #FF8A3D 75%, #D9480F); box-shadow: 0 0 10px rgba(255,150,60,.8); opacity: 0; animation: d-comet 3.6s ease-in infinite; z-index: 3; }
+.d-comet::after { content: ''; position: absolute; left: 9px; top: -30px; width: 6px; height: 40px; border-radius: 3px; background: linear-gradient(rgba(255,122,61,0), #FFE08A); transform: rotate(45deg); transform-origin: 50% 100%; }
+@keyframes d-comet { 0%, 20% { transform: translate(60px, -70px); opacity: 0; } 25% { opacity: 1; } 45% { transform: translate(0, 2px); opacity: 1; } 65%, 100% { transform: translate(60px, -50px) rotate(60deg) scale(.5); opacity: 0; } }
+.d-shield { position: absolute; left: -4px; top: 22px; width: 56px; height: 56px; border-radius: 50%; border: 3px solid #7FE7FF; background: radial-gradient(circle, rgba(127,231,255,0) 52%, rgba(127,231,255,.4)); box-shadow: 0 0 12px rgba(127,231,255,.6); opacity: 0; animation: d-shield 3.6s ease-out infinite; z-index: 3; }
+@keyframes d-shield { 0%, 30% { transform: scale(.4); opacity: 0; } 38%, 62% { transform: scale(1); opacity: 1; } 46% { transform: scale(1.12, .9); } 75%, 100% { opacity: 0; } }
+
+/* Escorte de Bip (Nova, Zoé) : robots volants à visière, propulseur ; badge de l'ordre au-dessus ; KO : gris, penché, fumée.
+   Seulement transform et opacity dans les animations */
+.agent { position: absolute; left: 0; top: 0; width: 60px; height: 60px; z-index: 4; pointer-events: none; }
+.agent > svg { position: absolute; inset: 0; overflow: visible; transition: transform .4s, filter .4s; }
+.agent-0 { color: #5FD3FF; }
+.agent-1 { color: #FF8FD0; }
+.agent-body { animation: agent-float 1.6s ease-in-out infinite; }
+.agent-1 .agent-body { animation-delay: -.8s; }
+@keyframes agent-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.agent-flame { transform-box: fill-box; transform-origin: top center; animation: agent-flame .18s ease-in-out infinite alternate; }
+@keyframes agent-flame { from { transform: scaleY(.6); opacity: .7; } to { transform: scaleY(1.15); opacity: 1; } }
+.agent.firing > svg { animation: agent-recoil .3s ease-out; }
+@keyframes agent-recoil { 30% { transform: scale(1.1); } }
+.agent.ko > svg { filter: grayscale(1) brightness(.75); transform: rotate(-16deg) translateY(4px); }
+.agent.ko .agent-body { animation: none; }
+.agent-name { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); padding: 0 5px; border-radius: 6px; background: rgba(15,12,40,.8); color: currentColor; font: 700 10px/14px var(--font-ui, sans-serif); white-space: nowrap; }
+.agent-aim { position: absolute; inset: 0; }
+.agent-bolt { left: 44px; top: 26px; height: 8px; background: linear-gradient(90deg, #FFF, currentColor); filter: drop-shadow(0 0 6px currentColor); }
+.order-badge { position: absolute; left: 50%; top: -8px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #1B1840; z-index: 1; animation: badge-pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+.order-on { background: #FF7E67; }
+.order-off { background: #8E88C4; }
+.agent.off > svg { filter: saturate(.35) brightness(.8); transform: translateY(5px); }
+.agent.off .agent-body { animation: none; }
+@keyframes badge-pop { from { transform: scale(0); } }
+.agent-smoke i { position: absolute; left: 26px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: rgba(200, 195, 230, .6); animation: smoke 1.4s ease-out infinite; }
+.agent-smoke i:nth-child(2) { left: 31px; animation-delay: .45s; }
+.agent-smoke i:nth-child(3) { left: 22px; animation-delay: .9s; }
+@keyframes smoke { from { transform: translateY(0) scale(.6); opacity: .8; } to { transform: translateY(-22px) scale(1.6); opacity: 0; } }
+
+/* Ennemis : blindé (2 tirs, fissuré au premier), sentinelle (zone rouge balayée devant elle), chute en éclat */
+.enemy-tank .tank-body { animation: tank-rumble .5s ease-in-out infinite alternate; }
+@keyframes tank-rumble { from { transform: translateY(0); } to { transform: translateY(-1px); } }
+.tank-eye, .sentry-eye { transform-box: fill-box; transform-origin: center; animation: pulse 1s ease-in-out infinite; }
+.tank-sparks { animation: sparks .5s steps(2) infinite; }
+@keyframes sparks { 50% { opacity: 0; } }
+.enemy-tank.hurt svg { animation: hurt-shake .35s; }
+@keyframes hurt-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.drone.gone svg { transform: scale(1.35) rotate(18deg); transition: transform .45s ease-out; }
+.watch { position: absolute; z-index: 3; pointer-events: none; background: rgba(255, 93, 115, .14); border: 2px dashed rgba(255, 93, 115, .55); border-radius: 10px; overflow: hidden; }
+.watch::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 93, 115, .45), transparent); animation: watch-h 1.6s linear infinite; }
+.watch.d1::before, .watch.d3::before { background: linear-gradient(180deg, transparent, rgba(255, 93, 115, .45), transparent); animation-name: watch-v; }
+.watch.d2::before, .watch.d3::before { animation-direction: reverse; }
+@keyframes watch-h { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes watch-v { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+
+/* Présentation des agents : l'agent, devant Bip, zappe le drone */
+.d-agent { position: absolute; left: 58px; top: 34px; width: 30px; height: 30px; border-radius: 11px; background: #F6F5FF; border: 2px solid currentColor; z-index: 3; animation: d-agent 3.6s ease-in-out infinite; }
+.d-agent i { position: absolute; left: 4px; top: 8px; width: 18px; height: 9px; border-radius: 5px; background: #1B1840; box-shadow: inset 4px 0 0 -1px currentColor; }
+.d-agent.nova { color: #5FD3FF; box-shadow: 0 0 10px rgba(95, 211, 255, .6); }
+.d-agent.zoe { color: #FF8FD0; box-shadow: 0 0 10px rgba(255, 143, 208, .6); }
+@keyframes d-agent { 0%, 20% { transform: translateY(0); } 35%, 70% { transform: translateY(-4px) scale(1.08); } 100% { transform: translateY(0); } }
+.demo-nova .d-bolt, .demo-zoe .d-bolt { left: 90px; width: 62px; }
+.demo-nova .d-bolt { background: linear-gradient(90deg, #FFF, #5FD3FF); }
+.demo-zoe .d-bolt { background: linear-gradient(90deg, #FFF, #FF8FD0); box-shadow: 0 0 10px #FF8FD0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-body, .agent-flame, .agent.firing > svg, .agent-smoke i, .order-badge, .tank-body, .tank-eye, .sentry-eye, .tank-sparks, .enemy-tank.hurt svg, .watch::before, .d-agent { animation: none !important; }
+}

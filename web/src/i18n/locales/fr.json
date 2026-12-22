@@ -261,6 +261,10 @@
       "label": "zapper()",
       "desc": "Éclair anti-drone"
     },
+    "shield": {
+      "label": "bouclier()",
+      "desc": "Renvoie la comète"
+    },
     "func": {
       "label": "fonction aide",
       "desc": "Créer la fonction"
@@ -344,6 +348,14 @@
     "mover": {
       "label": "avancer(​resultat)",
       "desc": "Faire resultat pas"
+    },
+    "nova": {
+      "label": "nova.activer()",
+      "desc": "Active Nova"
+    },
+    "zoe": {
+      "label": "zoé.activer()",
+      "desc": "Active Zoé"
     }
   },
   "code": {
@@ -372,6 +384,7 @@
       "wallA": "devant == \"mur\"",
       "laserA": "rayon devant",
       "droneA": "drone en vue",
+      "cometA": "comète en approche",
       "fitX": "x ouvre la porte",
       "gtN": "x > {n}",
       "ltN": "x < {n}",
@@ -384,6 +397,7 @@
     "wait": "attendre({n})",
     "waitPre": "attendre(",
     "zap": "zapper()",
+    "shield": "bouclier()",
     "func": "fonction aide :",
     "call": "aide()",
     "funcx": "fonction aide(x) :",
@@ -417,7 +431,9 @@
       "gtN": "x >",
       "ltN": "x <",
       "eqN": "x =="
-    }
+    },
+    "nova": "nova.activer()",
+    "zoe": "zoé.activer()"
   },
   "sim": {
     "say": {
@@ -449,6 +465,9 @@
       "noGear": "Activer… quoi ?",
       "zapMiss": "Zap… dans le vide !",
       "zapped": "Drone neutralisé !",
+      "shieldUp": "Bouclier levé… mais aucune comète.",
+      "shielded": "Bang ! La comète rebondit sur le bouclier !",
+      "comet": "Aïe ! Une comète !",
       "launch": "Décollage !",
       "land": "Atterrissage réussi !",
       "rocketOff": "La fusée est éteinte…",
@@ -472,7 +491,13 @@
       "calc": "Maintenant, x vaut {v}",
       "result": "Je note : resultat vaut {v}",
       "whichResult": "resultat ? Connais pas…",
-      "tooBig": "Trop grand pour ma mémoire !"
+      "tooBig": "Trop grand pour ma mémoire !",
+      "noAgent": "{name} n'est pas là…",
+      "agentKo": "{name} est KO…",
+      "hurt": "Blindé touché ! Encore un coup.",
+      "spotted": "La sentinelle m'a vu !",
+      "agentOn": "{name} : activée, je te couvre !",
+      "agentAlready": "{name} est déjà activée."
     },
     "fail": {
       "wall": "Bip a foncé dans un mur. Vérifie le nombre de pas et le sens des virages.",
@@ -489,6 +514,7 @@
       "notOnExit": "Le programme est fini… mais Bip n'est pas sur la sortie. Il manque des instructions ?",
       "laser": "Bip a été touché par le rayon de la tourelle. Observe quand elle tire.",
       "drone": "Le drone a attrapé Bip ! Observe sa ronde avant de passer.",
+      "comet": "Une comète a frappé Bip. Quand Bip s'arrête sur une cible orange, la comète arrive : lève le bouclier juste après, avant de repartir.",
       "noGear": "Il n'y a pas de roue dentée juste devant Bip.",
       "noDrone": "Zap dans le vide : aucun drone en vue devant Bip.",
       "noFunc": "Bip ne connaît pas encore aide(). Place la fonction avant le premier appel.",
@@ -501,7 +527,9 @@
       "badIndex": "La case {i} n'existe pas : la liste a {count} nombre(s), numérotés de 0 à {last}.",
       "wrongKey": "La clé {value} n'ouvre pas cette porte. Teste chaque clé avec un si avant d'ouvrir.",
       "noResult": "Erreur : resultat n'existe pas encore. Donne-lui une valeur de départ (resultat = 0) avant de t'en servir.",
-      "tooBig": "Ce nombre dépasse {max} : la mémoire de Bip déborde. Vérifie le calcul dans ta boucle."
+      "tooBig": "Ce nombre dépasse {max} : la mémoire de Bip déborde. Vérifie le calcul dans ta boucle.",
+      "noAgent": "{name} ne participe pas à cette mission.",
+      "sentry": "Une sentinelle a vu Bip : elle surveille 3 cases devant elle (la zone rouge). Contourne-la, ou zappe-la avant."
     },
     "log": {
       "crystal": "   cristal ramassé ({got}/{total})",
@@ -511,7 +539,12 @@
       "cond": "{code}  → {result}",
       "engine": "   moteur démarré",
       "zapped": "   drone neutralisé",
-      "launch": "   décollage !"
+      "shielded": "   comète arrêtée par le bouclier",
+      "launch": "   décollage !",
+      "hurt": "   blindé touché : encore 1 coup",
+      "agentZap": "   {name} neutralise un ennemi",
+      "agentHurt": "   {name} touche un blindé",
+      "agentKo": "   {name} est KO"
     }
   },
   "mobile": {
@@ -873,6 +906,10 @@
       "text": "Bip lance un éclair tout droit, jusqu'à 3 cases. Le premier drone touché est neutralisé.",
       "code": "zapper()"
     },
+    "shield": {
+      "text": "Quand Bip s'arrête sur une cible orange, une comète arrive. bouclier() la fait rebondir, et la cible s'éteint.",
+      "code": "bouclier()"
+    },
     "c:laserA": {
       "text": "Vrai quand le rayon juste devant Bip tire ou se charge. Faux quand il est éteint : la voie est libre !",
       "code": "si rayon devant :\n    attendre(1)"
@@ -880,6 +917,10 @@
     "c:droneA": {
       "text": "Vrai quand un drone est à portée d'éclair, tout droit devant Bip (3 cases).",
       "code": "si drone en vue :\n    zapper()"
+    },
+    "c:cometA": {
+      "text": "Vrai quand Bip est sur une cible orange : la comète arrive, c'est le moment du bouclier.",
+      "code": "si comète en approche :\n    bouclier()"
     },
     "func": {
       "text": "Une fonction, c'est une recette avec un nom. Bip la note, mais ne fait rien tant que tu ne l'appelles pas.",
@@ -988,6 +1029,14 @@
     "c:ltR": {
       "text": "Vrai quand x est plus petit que la valeur gardée dans resultat.",
       "code": "si x < resultat :\n    resultat = x"
+    },
+    "nova": {
+      "text": "Nova attend, éteinte, à côté de Bip. Active-la : elle le suit pas à pas et tire toute seule sur les ennemis à 2 cases autour d'elle (diagonales comprises). L'activer ne prend pas de temps. Éteinte, les ennemis l'ignorent.",
+      "code": "nova.activer()"
+    },
+    "zoe": {
+      "text": "Zoé, c'est la deuxième agente de l'escorte : active-la elle aussi, et deux robots couvrent Bip jusqu'à la sortie.",
+      "code": "zoé.activer()"
     }
   },
   "invite": {
@@ -1086,6 +1135,7 @@
       "other": "Quelque chose cloche… Et si tu regardais en Pas à pas l'instant où ça déraille ?",
       "laser": "Ce rayon avait un rythme… À quel moment exact est-ce que j'aurais pu passer ?",
       "drone": "Ce drone suit toujours le même chemin. Où sera-t-il quand j'arriverai ?",
+      "comet": "J'étais sur la cible orange… Il fallait lever le bouclier tout de suite, avant de bouger !",
       "noGear": "J'ai tendu la main… mais rien devant moi. Où se trouve la roue exactement ?",
       "noDrone": "Mon éclair ne va pas très loin. Le drone était-il vraiment à portée ?",
       "noFunc": "Tu m'appelles aide()… mais à quel moment m'as-tu appris cette recette ?",
@@ -1098,7 +1148,9 @@
       "badIndex": "J'ai cherché cette case partout. La première porte quel numéro, déjà ?",
       "wrongKey": "Cette clé ne tournait pas. Comment savoir si c'est la bonne avant d'essayer d'ouvrir ?",
       "noResult": "Tu me parles d'un résultat… mais quelle était sa valeur au départ ?",
-      "tooBig": "Ce nombre grossit à chaque tour… Qu'est-ce qui devait l'arrêter ?"
+      "tooBig": "Ce nombre grossit à chaque tour… Qu'est-ce qui devait l'arrêter ?",
+      "noAgent": "J'ai activé un agent qui n'est pas dans cette mission. Regarde qui est à côté de moi !",
+      "sentry": "Je suis passé juste devant la sentinelle… Et si quelqu'un s'en occupait d'abord ?"
     },
     "offerHint": "Essai n°{n} : tu chauffes ! Le bouton Indice est là si tu veux un coup de pouce.",
     "idle": {
@@ -1462,7 +1514,8 @@
     "calcShape": "Ici, x se mesure ou se calcule : x = distance() ou x = x - 1",
     "resultShape": "result s'écrit : result = 0, result = x, result = result + x, result = result + 1 ou result = helper(x)",
     "returnShape": "Ici, la fonction renvoie toujours x : return x",
-    "argMissing": "Cette fonction attend un nombre entre les parenthèses : helper(3)"
+    "argMissing": "Cette fonction attend un nombre entre les parenthèses : helper(3)",
+    "agentOrder": "Un agent ne connaît qu'une action : {name}.activate()."
   },
   "arena": {
     "short": "Arène",
@@ -1816,8 +1869,15 @@
     "pad": "aire d'atterrissage",
     "padRocket": "aire d'atterrissage avec la fusée",
     "drone": "drone",
+    "comet": "cible de comète : s'arrêter et lever le bouclier",
     "beam": "rayon",
-    "beamSoon": "rayon en préparation"
+    "beamSoon": "rayon en préparation",
+    "agent": "agent {name}",
+    "tank": "robot blindé",
+    "sentry": "sentinelle",
+    "watch": "vue par une sentinelle",
+    "agentKo": "agent {name}, KO",
+    "agentOff": "agent {name}, éteinte"
   },
   "portfolio": {
     "title": "Mon portfolio",

@@ -51,76 +51,6 @@
             }
           }
         ],
-        "guide": [
-          {
-            "add": "func",
-            "at": [
-              0
-            ]
-          },
-          {
-            "add": "move",
-            "at": [
-              0,
-              "body",
-              0
-            ]
-          },
-          {
-            "set": "n",
-            "value": 2,
-            "at": [
-              0,
-              "body",
-              0
-            ]
-          },
-          {
-            "add": "left",
-            "at": [
-              0,
-              "body",
-              1
-            ]
-          },
-          {
-            "add": "move",
-            "at": [
-              0,
-              "body",
-              2
-            ]
-          },
-          {
-            "add": "right",
-            "at": [
-              0,
-              "body",
-              3
-            ]
-          },
-          {
-            "add": "call",
-            "at": [
-              1
-            ]
-          },
-          {
-            "add": "call",
-            "at": [
-              2
-            ]
-          },
-          {
-            "add": "call",
-            "at": [
-              3
-            ]
-          },
-          {
-            "run": true
-          }
-        ],
         "i18n": {
           "fr": {
             "concept": "Fonctions",
@@ -162,19 +92,7 @@
               "Appelle-la",
               "Arrive à la sortie"
             ],
-            "sector": "Lune Écho · Le premier écho",
-            "guide": [
-              "Touche « fonction aide » : tu y ranges un morceau de chemin, une seule fois",
-              "Dans la fonction, une marche de l'escalier : touche « avancer(n) »",
-              "",
-              "",
-              "",
-              "",
-              "Après la fonction : touche « aide() » pour l'appeler, Bip fait tout ce qu'elle contient",
-              "Appelle-la encore : touche « aide() »",
-              "Et une 3e fois : touche « aide() »",
-              "Lance ! Chaque appel refait le même morceau de chemin"
-            ]
+            "sector": "Lune Écho · Le premier écho"
           },
           "en": {
             "concept": "Functions",
@@ -216,39 +134,44 @@
               "Call it",
               "Reach the exit"
             ],
-            "sector": "Echo Moon · The first echo",
-            "guide": [
-              "Tap “function helper”: you store a piece of path in it, just once",
-              "Inside the function, one step of the stairs: tap “forward(n)”",
-              "",
-              "",
-              "",
-              "",
-              "After the function: tap “helper()” to call it, Bip does everything inside",
-              "Call it again: tap “helper()”",
-              "And a 3rd time: tap “helper()”",
-              "Run it! Each call walks the same piece of path again"
-            ]
+            "sector": "Echo Moon · The first echo"
           }
         }
       }
     },
     {
       "slug": "e-cristaux",
-      "optimalBlocks": 9,
-      "maxBlocks": 10,
+      "optimalBlocks": 8,
+      "maxBlocks": 11,
       "definition": {
         "map": [
-          "             E",
-          "             .",
-          "             c",
-          "             .",
-          "             .",
-          "...c.......c.."
+          ".............",
+          "............E",
+          "............."
         ],
         "start": [
-          0,
-          5
+          2,
+          1
+        ],
+        "agents": [
+          {
+            "at": [
+              1,
+              1
+            ]
+          }
+        ],
+        "drones": [
+          {
+            "from": [
+              11,
+              0
+            ],
+            "to": [
+              11,
+              2
+            ]
+          }
         ],
         "palette": [
           "move",
@@ -256,37 +179,61 @@
           "right",
           "jump",
           "func",
-          "call"
+          "call",
+          "nova"
         ],
         "conds": [],
         "worlds": [
           {
             "trapsAt": [
               [
-                1,
-                5
-              ],
-              [
                 4,
-                5
+                1
               ],
               [
-                9,
-                5
-              ],
-              [
-                12,
-                5
-              ],
-              [
-                13,
-                4
-              ],
-              [
-                13,
+                8,
                 1
               ]
             ]
+          },
+          {
+            "trapsAt": [
+              [
+                4,
+                1
+              ],
+              [
+                8,
+                1
+              ]
+            ],
+            "phase": 1
+          },
+          {
+            "trapsAt": [
+              [
+                4,
+                1
+              ],
+              [
+                8,
+                1
+              ]
+            ],
+            "phase": 2
+          },
+          {
+            "trapsAt": [
+              [
+                4,
+                1
+              ],
+              [
+                8,
+                1
+              ]
+            ],
+            "phase": 3
           }
         ]
       },
@@ -294,6 +241,12 @@
         "num": "02",
         "color": "#B9A6FF",
         "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "nova"
+            }
+          },
           {
             "rule": {
               "type": "has",
@@ -315,102 +268,208 @@
         "i18n": {
           "fr": {
             "concept": "Réutiliser",
-            "name": "Le champ de cristaux",
-            "intro": "Trois cristaux, chacun gardé par deux pièges. Tu vois le motif ?",
-            "mission": "Ramasse les trois cristaux. Ils sont protégés de la même façon, mais le chemin entre eux change.",
+            "name": "Nova se réveille",
+            "intro": "Sur Écho, Bip n'est plus seul : Nova, une petite agente volante, attend à côté de lui. Active-la !",
+            "mission": "Saute les deux pièges et rejoins la sortie. Un drone patrouille au bout du couloir : active Nova, elle le neutralisera.",
             "conceptTitle": "Appeler à différents endroits",
             "conceptText": "Une boucle refait tout à la suite. Une fonction, elle, s'appelle où tu veux : entre deux appels, tu peux faire autre chose.",
             "example": [
               {
-                "t": "aide()",
-                "d": 0
-              },
-              {
-                "t": "avancer(3)",
+                "t": "nova.activer()",
                 "d": 0
               },
               {
                 "t": "aide()",
+                "d": 0
+              },
+              {
+                "t": "aide()",
+                "d": 0
+              },
+              {
+                "t": "avancer(4)",
                 "d": 0
               }
             ],
-            "learned": "Tu as réutilisé la même fonction à trois endroits, même après un virage.",
+            "learned": "Tu as appelé la même fonction deux fois, et Nova a couvert tes arrières !",
             "hints": [
-              "Autour de chaque cristal : un piège, le cristal, un piège.",
-              "La fonction : sauter(), avancer(1), sauter().",
-              "aide(), avancer(3), aide(), gauche(), aide()."
+              "Le même morceau revient deux fois : un pas, un saut par-dessus le piège, un pas.",
+              "Range avancer(1), sauter(), avancer(1) dans la fonction aide et appelle-la deux fois.",
+              "nova.activer(), puis la fonction, aide(), aide(), avancer(4)."
             ],
             "checks": [
+              "Active Nova",
               "Crée la fonction aide",
               "Appelle-la",
-              "Ramasse les cristaux et sors"
+              "Rejoins la sortie"
             ],
-            "sector": "Lune Écho · Le champ de cristaux"
+            "sector": "Lune Écho · Nova se réveille"
           },
           "en": {
             "concept": "Reuse",
-            "name": "The crystal field",
-            "intro": "Three crystals, each guarded by two traps. Can you see the pattern?",
-            "mission": "Grab the three crystals. They are guarded the same way, but the path between them changes.",
+            "name": "Nova wakes up",
+            "intro": "On Echo, Bip isn't alone anymore: Nova, a small flying agent, waits next to him. Switch her on!",
+            "mission": "Jump over both traps and reach the exit. A drone patrols the end of the corridor: switch Nova on, she will take it out.",
             "conceptTitle": "Calling from different places",
-            "conceptText": "A loop repeats everything in a row. A function is called wherever you like: you can do something else between two calls.",
+            "conceptText": "A loop does everything in a row. A function can be called wherever you like: between two calls, you can do something else.",
             "example": [
               {
-                "t": "helper()",
-                "d": 0
-              },
-              {
-                "t": "forward(3)",
+                "t": "nova.activate()",
                 "d": 0
               },
               {
                 "t": "helper()",
+                "d": 0
+              },
+              {
+                "t": "helper()",
+                "d": 0
+              },
+              {
+                "t": "forward(4)",
                 "d": 0
               }
             ],
-            "learned": "You reused the same function in three places, even after a turn.",
+            "learned": "You called the same function twice, and Nova had your back!",
             "hints": [
-              "Around each crystal: a trap, the crystal, a trap.",
-              "The function: jump(), forward(1), jump().",
-              "helper(), forward(3), helper(), left(), helper()."
+              "The same piece comes back twice: a step, a jump over the trap, a step.",
+              "Put forward(1), jump(), forward(1) in the helper function and call it twice.",
+              "nova.activate(), then the function, helper(), helper(), forward(4)."
             ],
             "checks": [
+              "Switch Nova on",
               "Create the helper function",
               "Call it",
-              "Grab the crystals and get out"
+              "Reach the exit"
             ],
-            "sector": "Echo Moon · The crystal field"
+            "sector": "Echo Moon · Nova wakes up"
           }
         }
       }
     },
     {
       "slug": "e-escaliers",
-      "optimalBlocks": 9,
+      "optimalBlocks": 7,
       "maxBlocks": 10,
       "definition": {
         "map": [
-          "       E",
-          "      .c",
-          "  ..... ",
-          " .c     ",
-          "..      "
+          ".............",
+          "............E",
+          "............."
         ],
         "start": [
-          0,
-          4
+          2,
+          1
+        ],
+        "agents": [
+          {
+            "at": [
+              1,
+              1
+            ]
+          }
+        ],
+        "drones": [
+          {
+            "from": [
+              6,
+              0
+            ],
+            "to": [
+              6,
+              2
+            ]
+          },
+          {
+            "from": [
+              12,
+              0
+            ],
+            "to": [
+              12,
+              2
+            ]
+          }
         ],
         "palette": [
           "move",
           "left",
           "right",
+          "jump",
           "repeat",
           "func",
-          "call"
+          "call",
+          "nova"
         ],
         "conds": [],
         "worlds": [
-          {}
+          {
+            "trapsAt": [
+              [
+                4,
+                1
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                10,
+                1
+              ]
+            ]
+          },
+          {
+            "trapsAt": [
+              [
+                4,
+                1
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                10,
+                1
+              ]
+            ],
+            "phase": 1
+          },
+          {
+            "trapsAt": [
+              [
+                4,
+                1
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                10,
+                1
+              ]
+            ],
+            "phase": 2
+          },
+          {
+            "trapsAt": [
+              [
+                4,
+                1
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                10,
+                1
+              ]
+            ],
+            "phase": 3
+          }
         ]
       },
       "content": {
@@ -444,115 +503,145 @@
         "i18n": {
           "fr": {
             "concept": "Fonction et boucle",
-            "name": "Les deux escaliers",
-            "intro": "Deux escaliers pareils, séparés par un long couloir. Écho, écho…",
-            "mission": "Grimpe les deux escaliers. Une boucle peut se ranger dans une fonction.",
-            "conceptTitle": "Une boucle dans une fonction",
-            "conceptText": "Une fonction peut contenir tous les blocs que tu connais : des boucles, des conditions…",
+            "name": "Le couloir des drones",
+            "intro": "Trois pièges, deux drones : la fonction et la boucle font équipe.",
+            "mission": "Le même saut revient trois fois : appelle ta fonction dans une boucle. N'oublie pas Nova, deux drones gardent le couloir.",
+            "conceptTitle": "Appeler une fonction dans une boucle",
+            "conceptText": "Une boucle peut appeler une fonction : « répéter 3 fois : aide() » refait trois fois tout ce que la fonction contient.",
             "example": [
               {
                 "t": "fonction aide :",
                 "d": 0
               },
               {
-                "t": "répéter 2 fois :",
+                "t": "avancer(1)",
                 "d": 1
               },
               {
-                "t": "avancer(1)",
-                "d": 2
+                "t": "sauter()",
+                "d": 1
               },
               {
-                "t": "…",
-                "d": 2
+                "t": "répéter 3 fois :",
+                "d": 0
               },
               {
                 "t": "aide()",
-                "d": 0
+                "d": 1
               }
             ],
-            "learned": "Boucle dans une fonction : tu construis des briques de plus en plus grandes.",
+            "learned": "Boucle et fonction ensemble : un programme très court pour un long couloir.",
             "hints": [
-              "Un escalier, c'est deux fois la même marche.",
-              "Dans la fonction : répéter 2 fois avancer(1), gauche(), avancer(1), droite().",
-              "Puis aide(), avancer(3), aide()."
+              "Un morceau : un pas, puis un saut par-dessus le piège.",
+              "Range avancer(1) et sauter() dans aide, puis appelle-la dans « répéter 3 fois ».",
+              "nova.activer(), la fonction, répéter 3 fois aide(), avancer(1)."
             ],
             "checks": [
               "Crée la fonction aide",
               "Appelle-la",
               "Utilise une boucle",
-              "Ramasse les cristaux et sors"
+              "Rejoins la sortie"
             ],
-            "sector": "Lune Écho · Les deux escaliers"
+            "sector": "Lune Écho · Le couloir des drones"
           },
           "en": {
             "concept": "Function and loop",
-            "name": "The two staircases",
-            "intro": "Two identical staircases, with a long corridor between them. Echo, echo…",
-            "mission": "Climb both staircases. A loop can live inside a function.",
-            "conceptTitle": "A loop inside a function",
-            "conceptText": "A function can hold every block you know: loops, conditions…",
+            "name": "The drone corridor",
+            "intro": "Three traps, two drones: the function and the loop team up.",
+            "mission": "The same jump comes back three times: call your function in a loop. Don't forget Nova, two drones guard the corridor.",
+            "conceptTitle": "Calling a function in a loop",
+            "conceptText": "A loop can call a function: \"repeat 3 times: helper()\" does everything in the function three times.",
             "example": [
               {
                 "t": "function helper:",
                 "d": 0
               },
               {
-                "t": "repeat 2 times:",
+                "t": "forward(1)",
                 "d": 1
               },
               {
-                "t": "forward(1)",
-                "d": 2
+                "t": "jump()",
+                "d": 1
               },
               {
-                "t": "…",
-                "d": 2
+                "t": "repeat 3 times:",
+                "d": 0
               },
               {
                 "t": "helper()",
-                "d": 0
+                "d": 1
               }
             ],
-            "learned": "A loop inside a function: you are building bigger and bigger bricks.",
+            "learned": "Loop and function together: a very short program for a long corridor.",
             "hints": [
-              "A staircase is the same step twice.",
-              "In the function: repeat 2 times forward(1), left(), forward(1), right().",
-              "Then helper(), forward(3), helper()."
+              "One piece: a step, then a jump over the trap.",
+              "Put forward(1) and jump() in helper, then call it inside \"repeat 3 times\".",
+              "nova.activate(), the function, repeat 3 times helper(), forward(1)."
             ],
             "checks": [
               "Create the helper function",
               "Call it",
               "Use a loop",
-              "Grab the crystals and get out"
+              "Reach the exit"
             ],
-            "sector": "Echo Moon · The two staircases"
+            "sector": "Echo Moon · The drone corridor"
           }
         }
       }
     },
     {
       "slug": "e-capteur",
-      "optimalBlocks": 10,
-      "maxBlocks": 11,
+      "optimalBlocks": 7,
+      "maxBlocks": 10,
       "definition": {
         "map": [
-          "    ..E",
-          "    .  ",
-          ".....  "
+          ".............",
+          "............E",
+          "............."
         ],
         "start": [
-          0,
-          2
+          2,
+          1
+        ],
+        "agents": [
+          {
+            "at": [
+              1,
+              1
+            ]
+          },
+          {
+            "at": [
+              0,
+              1
+            ]
+          }
+        ],
+        "drones": [
+          {
+            "from": [
+              9,
+              0
+            ],
+            "to": [
+              9,
+              2
+            ],
+            "kind": "tank"
+          }
         ],
         "palette": [
           "move",
           "left",
           "right",
           "jump",
+          "repeat",
           "cond",
           "func",
-          "call"
+          "call",
+          "nova",
+          "zoe"
         ],
         "conds": [
           "trapA"
@@ -561,11 +650,11 @@
           {
             "trapsAt": [
               [
-                1,
-                2
+                3,
+                1
               ],
               [
-                4,
+                7,
                 1
               ]
             ]
@@ -573,30 +662,36 @@
           {
             "trapsAt": [
               [
-                3,
-                2
+                5,
+                1
               ],
               [
-                5,
-                0
+                9,
+                1
+              ],
+              [
+                11,
+                1
               ]
-            ]
+            ],
+            "phase": 1
           },
           {
             "trapsAt": [
               [
-                1,
-                2
-              ],
-              [
                 3,
-                2
+                1
               ],
               [
                 5,
-                0
+                1
+              ],
+              [
+                11,
+                1
               ]
-            ]
+            ],
+            "phase": 2
           }
         ]
       },
@@ -632,8 +727,8 @@
           "fr": {
             "concept": "Fonction prudente",
             "name": "Les pièges changeants",
-            "intro": "Les pièges changent de place à chaque essai. Il me faut un réflexe !",
-            "mission": "Traverse à tous les coups : la fonction regarde devant, puis choisit comment faire deux cases.",
+            "intro": "Voici Zoé, la deuxième agente ! Ici, les pièges changent à chaque essai, et un blindé rôde.",
+            "mission": "Les pièges ne sont jamais au même endroit : ta fonction doit regarder avant d'avancer. Le blindé encaisse 2 tirs.",
             "conceptTitle": "Une décision dans une fonction",
             "conceptText": "Range un « si » dans la fonction : à chaque appel, Bip regarde de nouveau et décide.",
             "example": [
@@ -660,9 +755,9 @@
             ],
             "learned": "Ta fonction prend une décision à chaque appel : Bip a un réflexe.",
             "hints": [
-              "sauter() fait avancer de 2 cases, comme avancer(2).",
-              "Dans la fonction : si piège devant, sauter(), sinon avancer(2).",
-              "aide(), aide(), gauche(), aide(), droite(), aide()."
+              "Chaque appel fait avancer Bip de 2 cases : en sautant s'il y a un piège, en marchant sinon.",
+              "Dans aide : si piège devant, sauter(), sinon avancer(2). Appelle-la 5 fois.",
+              "nova.activer(), la fonction, répéter 5 fois aide(). Zoé peut aider aussi."
             ],
             "checks": [
               "Crée la fonction aide",
@@ -675,10 +770,10 @@
           "en": {
             "concept": "A careful function",
             "name": "The shifting traps",
-            "intro": "The traps move every time. I need a reflex!",
-            "mission": "Get across every time: the function looks ahead, then chooses how to cover two squares.",
+            "intro": "Meet Zoé, the second agent! Here, the traps move at every try, and a tank is prowling.",
+            "mission": "The traps are never in the same place: your function must look before moving. The tank takes 2 shots.",
             "conceptTitle": "A decision inside a function",
-            "conceptText": "Put an “if” in the function: at every call, Bip looks again and decides.",
+            "conceptText": "Put an \"if\" in the function: at every call, Bip looks again and decides.",
             "example": [
               {
                 "t": "function helper:",
@@ -701,11 +796,11 @@
                 "d": 2
               }
             ],
-            "learned": "Your function makes a decision at every call: Bip has a reflex.",
+            "learned": "Your function makes a decision at every call: Bip has reflexes.",
             "hints": [
-              "jump() moves 2 squares, just like forward(2).",
-              "In the function: if trap ahead, jump(), else forward(2).",
-              "helper(), helper(), left(), helper(), right(), helper()."
+              "Every call moves Bip 2 squares: jumping if there is a trap, walking otherwise.",
+              "In helper: if trap ahead, jump(), else forward(2). Call it 5 times.",
+              "nova.activate(), the function, repeat 5 times helper(). Zoé can help too."
             ],
             "checks": [
               "Create the helper function",
@@ -720,24 +815,49 @@
     },
     {
       "slug": "e-detour",
-      "optimalBlocks": 14,
+      "optimalBlocks": 12,
       "maxBlocks": 15,
       "definition": {
         "map": [
-          " c c  c  ",
-          " . .  .  ",
-          "........E"
+          "    c c c  ",
+          "..........E",
+          "          .",
+          "          ."
         ],
         "start": [
-          0,
-          2
+          2,
+          1
+        ],
+        "agents": [
+          {
+            "at": [
+              1,
+              1
+            ]
+          }
+        ],
+        "drones": [
+          {
+            "from": [
+              10,
+              3
+            ],
+            "to": [
+              10,
+              3
+            ],
+            "kind": "sentry",
+            "dir": 3
+          }
         ],
         "palette": [
           "move",
           "left",
           "right",
+          "repeat",
           "func",
-          "call"
+          "call",
+          "nova"
         ],
         "conds": [],
         "worlds": [
@@ -769,9 +889,9 @@
         "i18n": {
           "fr": {
             "concept": "Revenir au départ",
-            "name": "Les trois puits",
-            "intro": "Trois cristaux au fond de trois puits. Il faut y aller… et en revenir !",
-            "mission": "Va chercher chaque cristal et reviens dans le couloir, prêt à repartir vers la droite.",
+            "name": "Les trois niches",
+            "intro": "Trois cristaux dans trois niches, et une sentinelle qui surveille la sortie.",
+            "mission": "Ramasse les 3 cristaux puis sors. Ta fonction va chercher un cristal et ramène Bip là où il était, tourné vers la droite.",
             "conceptTitle": "Une fonction qui remet tout en place",
             "conceptText": "Une bonne fonction laisse Bip dans la même position qu'au début : on peut alors l'appeler n'importe où sans surprise.",
             "example": [
@@ -794,24 +914,24 @@
             ],
             "learned": "Ta fonction finit comme elle a commencé : c'est ce qui la rend facile à réutiliser.",
             "hints": [
-              "Dans un puits : tourne, avance de 2, demi-tour, reviens, tourne.",
-              "Demi-tour : gauche(), gauche(). Pour finir face à droite : encore gauche().",
-              "avancer(1), aide(), avancer(2), aide(), avancer(3), aide(), avancer(2)."
+              "Dans aide : tourne vers la niche, entre, fais demi-tour, ressors et regarde de nouveau à droite.",
+              "aide : gauche(), avancer(1), gauche(), gauche(), avancer(1), gauche().",
+              "nova.activer(), la fonction, répéter 3 fois [avancer(2), aide()], avancer(2)."
             ],
             "checks": [
               "Crée la fonction aide",
               "Appelle-la",
               "Ramasse les cristaux et sors"
             ],
-            "sector": "Lune Écho · Les trois puits"
+            "sector": "Lune Écho · Les trois niches"
           },
           "en": {
             "concept": "Back to the start",
-            "name": "The three wells",
-            "intro": "Three crystals at the bottom of three wells. I have to go there… and come back!",
-            "mission": "Fetch each crystal and come back to the corridor, ready to go right again.",
+            "name": "The three nooks",
+            "intro": "Three crystals in three nooks, and a sentry watching the exit.",
+            "mission": "Grab the 3 crystals, then get out. Your function fetches a crystal and brings Bip back where he was, facing right.",
             "conceptTitle": "A function that puts things back",
-            "conceptText": "A good function leaves Bip the way it found it: you can then call it anywhere without surprises.",
+            "conceptText": "A good function leaves Bip in the same position as at the start: then you can call it anywhere without surprises.",
             "example": [
               {
                 "t": "function helper:",
@@ -832,16 +952,16 @@
             ],
             "learned": "Your function ends the way it started: that is what makes it easy to reuse.",
             "hints": [
-              "In a well: turn, go forward 2, turn around, come back, turn.",
-              "Turn around: left(), left(). To end facing right: left() again.",
-              "forward(1), helper(), forward(2), helper(), forward(3), helper(), forward(2)."
+              "In helper: turn to the nook, go in, turn around, come out and face right again.",
+              "helper: left(), forward(1), left(), left(), forward(1), left().",
+              "nova.activate(), the function, repeat 3 times [forward(2), helper()], forward(2)."
             ],
             "checks": [
               "Create the helper function",
               "Call it",
               "Grab the crystals and get out"
             ],
-            "sector": "Echo Moon · The three wells"
+            "sector": "Echo Moon · The three nooks"
           }
         }
       }
@@ -902,81 +1022,6 @@
             }
           }
         ],
-        "guide": [
-          {
-            "add": "funcx",
-            "at": [
-              0
-            ]
-          },
-          {
-            "add": "movex",
-            "at": [
-              0,
-              "body",
-              0
-            ]
-          },
-          {
-            "add": "left",
-            "at": [
-              0,
-              "body",
-              1
-            ]
-          },
-          {
-            "add": "move",
-            "at": [
-              0,
-              "body",
-              2
-            ]
-          },
-          {
-            "add": "right",
-            "at": [
-              0,
-              "body",
-              3
-            ]
-          },
-          {
-            "add": "callx",
-            "at": [
-              1
-            ]
-          },
-          {
-            "set": "n",
-            "value": 3,
-            "at": [
-              1
-            ]
-          },
-          {
-            "add": "callx",
-            "at": [
-              2
-            ]
-          },
-          {
-            "add": "callx",
-            "at": [
-              3
-            ]
-          },
-          {
-            "set": "n",
-            "value": 2,
-            "at": [
-              3
-            ]
-          },
-          {
-            "run": true
-          }
-        ],
         "i18n": {
           "fr": {
             "concept": "Le paramètre",
@@ -1015,20 +1060,7 @@
               "Sers-toi de x dans la fonction",
               "Rejoins la sortie"
             ],
-            "sector": "Lune Écho · Les marches inégales",
-            "guide": [
-              "Touche « fonction aide(x) » : x sera la longueur de chaque marche",
-              "Dans la fonction : touche « avancer(x) », Bip avance de la valeur de x",
-              "",
-              "",
-              "",
-              "Touche « aide(n) » : le nombre que tu donnes devient x",
-              "Appuie sur + jusqu'à 3 : la 1re marche mesure 3 cases",
-              "",
-              "",
-              "",
-              ""
-            ]
+            "sector": "Lune Écho · Les marches inégales"
           },
           "en": {
             "concept": "The parameter",
@@ -1067,50 +1099,135 @@
               "Use x in the function",
               "Reach the exit"
             ],
-            "sector": "Echo Moon · The uneven steps",
-            "guide": [
-              "Tap “function helper(x)”: x will be the length of each step",
-              "Inside the function: tap “forward(x)”, Bip moves by the value of x",
-              "",
-              "",
-              "",
-              "Tap “helper(n)”: the number you give becomes x",
-              "Press + until 3: the 1st step is 3 squares long",
-              "",
-              "",
-              "",
-              ""
-            ]
+            "sector": "Echo Moon · The uneven steps"
           }
         }
       }
     },
     {
       "slug": "e-profondeurs",
-      "optimalBlocks": 11,
-      "maxBlocks": 13,
+      "optimalBlocks": 7,
+      "maxBlocks": 10,
       "definition": {
         "map": [
-          "  c    ",
-          "  . c  ",
-          "c . .  ",
-          "......E"
+          ".............",
+          "............E",
+          "............."
         ],
         "start": [
-          0,
-          3
+          2,
+          1
+        ],
+        "agents": [
+          {
+            "at": [
+              1,
+              1
+            ]
+          },
+          {
+            "at": [
+              0,
+              1
+            ]
+          }
+        ],
+        "drones": [
+          {
+            "from": [
+              6,
+              0
+            ],
+            "to": [
+              6,
+              2
+            ]
+          },
+          {
+            "from": [
+              8,
+              0
+            ],
+            "to": [
+              8,
+              2
+            ]
+          },
+          {
+            "from": [
+              11,
+              0
+            ],
+            "to": [
+              11,
+              2
+            ]
+          }
         ],
         "palette": [
           "move",
           "left",
           "right",
+          "jump",
           "funcx",
           "callx",
-          "movex"
+          "movex",
+          "nova",
+          "zoe"
         ],
         "conds": [],
         "worlds": [
-          {}
+          {
+            "trapsAt": [
+              [
+                4,
+                1
+              ],
+              [
+                9,
+                1
+              ]
+            ]
+          },
+          {
+            "trapsAt": [
+              [
+                4,
+                1
+              ],
+              [
+                9,
+                1
+              ]
+            ],
+            "phase": 1
+          },
+          {
+            "trapsAt": [
+              [
+                4,
+                1
+              ],
+              [
+                9,
+                1
+              ]
+            ],
+            "phase": 2
+          },
+          {
+            "trapsAt": [
+              [
+                4,
+                1
+              ],
+              [
+                9,
+                1
+              ]
+            ],
+            "phase": 3
+          }
         ]
       },
       "content": {
@@ -1138,11 +1255,11 @@
         "i18n": {
           "fr": {
             "concept": "Réutiliser x",
-            "name": "Les puits profonds",
-            "intro": "Les trois puits sont de retour, mais ils ont bougé : aucun n'a la même profondeur !",
-            "mission": "Va chercher les trois cristaux avec une seule fonction. Donne-lui la profondeur du puits.",
+            "name": "Le grand couloir",
+            "intro": "Trois drones, deux pièges : x va servir deux fois dans chaque appel.",
+            "mission": "Avance de x, saute le piège, avance encore de x : une seule fonction, appelée avec 1 puis avec 2. Ton escorte s'occupe des drones.",
             "conceptTitle": "x sert autant de fois que tu veux",
-            "conceptText": "Dans la fonction, x garde sa valeur pendant tout l'appel : avancer(x) pour y aller, avancer(x) pour revenir. À l'appel suivant, x reçoit un autre nombre.",
+            "conceptText": "Dans la fonction, x garde sa valeur pendant tout l'appel : avancer(x) avant le saut, avancer(x) après. À l'appel suivant, x reçoit un autre nombre.",
             "example": [
               {
                 "t": "fonction aide(x) :",
@@ -1153,7 +1270,7 @@
                 "d": 1
               },
               {
-                "t": "# demi-tour",
+                "t": "sauter()",
                 "d": 1
               },
               {
@@ -1161,26 +1278,26 @@
                 "d": 1
               }
             ],
-            "learned": "Tu donnes le nombre une fois, et la fonction s'en sert à l'aller comme au retour.",
+            "learned": "Tu donnes le nombre une fois, et la fonction s'en sert avant et après le saut.",
             "hints": [
-              "Un puits : tourner, descendre de x, demi-tour, revenir de x, regarder à droite.",
-              "Les puits sont tous à 2 cases l'un de l'autre : avancer(2) peut aussi entrer dans la fonction.",
-              "Dans aide(x) : gauche(), avancer(x), gauche(), gauche(), avancer(x), gauche(), avancer(2). Puis aide(1), aide(3), aide(2)."
+              "Avant le premier piège, il y a 1 case ; avant le second, 2 cases.",
+              "aide(x) : avancer(x), sauter(), avancer(x).",
+              "nova.activer(), la fonction, aide(1), aide(2)."
             ],
             "checks": [
               "Crée la fonction aide(x)",
               "Appelle-la avec un nombre",
-              "Ramasse les cristaux et sors"
+              "Rejoins la sortie"
             ],
-            "sector": "Lune Écho · Les puits profonds"
+            "sector": "Lune Écho · Le grand couloir"
           },
           "en": {
             "concept": "Reusing x",
-            "name": "The deep wells",
-            "intro": "The three wells are back, but they have moved: no two have the same depth!",
-            "mission": "Fetch the three crystals with a single function. Give it the depth of the well.",
+            "name": "The long corridor",
+            "intro": "Three drones, two traps: x will be used twice in every call.",
+            "mission": "Move x, jump the trap, move x again: one function, called with 1 then with 2. Your escort takes care of the drones.",
             "conceptTitle": "Use x as often as you like",
-            "conceptText": "In the function, x keeps its value for the whole call: forward(x) to get there, forward(x) to come back. On the next call, x gets another number.",
+            "conceptText": "Inside the function, x keeps its value for the whole call: forward(x) before the jump, forward(x) after. At the next call, x gets another number.",
             "example": [
               {
                 "t": "function helper(x):",
@@ -1191,7 +1308,7 @@
                 "d": 1
               },
               {
-                "t": "# turn around",
+                "t": "jump()",
                 "d": 1
               },
               {
@@ -1199,111 +1316,115 @@
                 "d": 1
               }
             ],
-            "learned": "You give the number once, and the function uses it on the way there and on the way back.",
+            "learned": "You give the number once, and the function uses it before and after the jump.",
             "hints": [
-              "A well: turn, go x forward, turn around, come back x, face right.",
-              "The wells are all 2 squares apart: forward(2) can go in the function too.",
-              "In helper(x): left(), forward(x), left(), left(), forward(x), left(), forward(2). Then helper(1), helper(3), helper(2)."
+              "Before the first trap there is 1 square; before the second, 2 squares.",
+              "helper(x): forward(x), jump(), forward(x).",
+              "nova.activate(), the function, helper(1), helper(2)."
             ],
             "checks": [
               "Create the helper(x) function",
               "Call it with a number",
-              "Grab the crystals and get out"
+              "Reach the exit"
             ],
-            "sector": "Echo Moon · The deep wells"
+            "sector": "Echo Moon · The long corridor"
           }
         }
       }
     },
     {
       "slug": "e-coeur",
-      "optimalBlocks": 12,
-      "maxBlocks": 13,
+      "optimalBlocks": 8,
+      "maxBlocks": 12,
       "definition": {
         "map": [
-          "      c...E",
-          "      .    ",
-          "      .    ",
-          "      .    ",
-          "......c    "
+          "............",
+          ".##..##.....",
+          "...........E",
+          ".##..##.....",
+          "............"
         ],
         "start": [
-          0,
-          4
+          2,
+          2
+        ],
+        "agents": [
+          {
+            "at": [
+              1,
+              2
+            ]
+          },
+          {
+            "at": [
+              0,
+              2
+            ]
+          }
+        ],
+        "drones": [
+          {
+            "from": [
+              4,
+              0
+            ],
+            "to": [
+              4,
+              4
+            ]
+          },
+          {
+            "from": [
+              8,
+              0
+            ],
+            "to": [
+              8,
+              4
+            ],
+            "kind": "tank"
+          },
+          {
+            "from": [
+              10,
+              0
+            ],
+            "to": [
+              10,
+              0
+            ],
+            "kind": "sentry",
+            "dir": 1
+          }
         ],
         "palette": [
           "move",
           "left",
           "right",
-          "jump",
+          "wait",
+          "zap",
           "repeat",
+          "loopwhile",
           "cond",
           "func",
-          "call"
+          "call",
+          "nova",
+          "zoe"
         ],
         "conds": [
-          "trapA"
+          "droneA",
+          "notArr"
         ],
         "worlds": [
+          {},
           {
-            "trapsAt": [
-              [
-                1,
-                4
-              ],
-              [
-                6,
-                3
-              ],
-              [
-                9,
-                0
-              ]
-            ]
+            "phase": 1
           },
           {
-            "trapsAt": [
-              [
-                3,
-                4
-              ],
-              [
-                6,
-                1
-              ],
-              [
-                7,
-                0
-              ]
-            ]
+            "phase": 2
           },
           {
-            "trapsAt": [
-              [
-                1,
-                4
-              ],
-              [
-                5,
-                4
-              ],
-              [
-                6,
-                3
-              ],
-              [
-                6,
-                1
-              ],
-              [
-                7,
-                0
-              ],
-              [
-                9,
-                0
-              ]
-            ]
+            "phase": 3
           }
         ]
       },
@@ -1326,12 +1447,6 @@
           {
             "rule": {
               "type": "has",
-              "block": "repeat"
-            }
-          },
-          {
-            "rule": {
-              "type": "has",
               "block": "cond"
             }
           },
@@ -1339,19 +1454,32 @@
             "rule": {
               "type": "won"
             }
+          },
+          {
+            "rule": {
+              "type": "allDown"
+            }
           }
         ],
         "i18n": {
           "fr": {
             "concept": "Grand final",
             "name": "Le cœur d'Écho",
-            "intro": "Le cœur de la lune est tout près. Fonction, boucles, conditions : on sort tout !",
-            "mission": "Rejoins le cœur d'Écho à tous les coups, avec 13 blocs au maximum.",
+            "intro": "Le cœur d'Écho est gardé : un drone, un blindé et une sentinelle. Nova et Zoé sont prêtes.",
+            "mission": "Rejoins le cœur d'Écho à tous les coups. Ta fonction fait un pas prudent : si un ennemi est en vue, Bip attend, sinon il avance.",
             "conceptTitle": "Assembler ses briques",
-            "conceptText": "Une fonction qui décide, des boucles qui l'appellent : le programme reste court, même quand le chemin est long.",
+            "conceptText": "Une fonction qui décide, une boucle qui l'appelle, une escorte qui protège : le programme reste court, même face à trois ennemis.",
             "example": [
               {
-                "t": "répéter 3 fois :",
+                "t": "nova.activer()",
+                "d": 0
+              },
+              {
+                "t": "zoé.activer()",
+                "d": 0
+              },
+              {
+                "t": "tant que pas arrivé :",
                 "d": 0
               },
               {
@@ -1359,31 +1487,39 @@
                 "d": 1
               }
             ],
-            "learned": "Fonction, boucles et conditions ensemble : la Lune Écho répète ton nom !",
+            "learned": "Fonction, boucle, condition et escorte : la Lune Écho répète ton nom !",
             "hints": [
-              "Reprends la fonction prudente des pièges changeants.",
-              "Le premier couloir fait 6 cases : 3 appels.",
-              "Répéter 3 fois aide(), gauche(), répéter 2 fois aide(), droite(), répéter 2 fois aide()."
+              "Active Nova et Zoé : elles tirent sur tout ennemi à 2 cases autour d'elles.",
+              "Dans aide : si drone en vue, attendre(1), sinon avancer(1).",
+              "nova.activer(), zoé.activer(), la fonction, tant que pas arrivé : aide()."
             ],
             "checks": [
               "Crée la fonction aide",
               "Appelle-la",
-              "Utilise une boucle",
               "Utilise une condition",
-              "Sors à tous les coups"
+              "Rejoins le cœur d'Écho",
+              "Bonus : neutralise tous les ennemis"
             ],
             "sector": "Lune Écho · Le cœur d'Écho"
           },
           "en": {
             "concept": "Grand finale",
-            "name": "The heart of Echo",
-            "intro": "The heart of the moon is close. Function, loops, conditions: use everything!",
-            "mission": "Reach the heart of Echo every time, with 13 blocks at most.",
+            "name": "Echo's heart",
+            "intro": "Echo's heart is guarded: a drone, a tank and a sentry. Nova and Zoé are ready.",
+            "mission": "Reach Echo's heart every time. Your function takes a careful step: if an enemy is in sight, Bip waits, otherwise he moves.",
             "conceptTitle": "Putting your bricks together",
-            "conceptText": "A function that decides, loops that call it: the program stays short even when the path is long.",
+            "conceptText": "A function that decides, a loop that calls it, an escort that protects: the program stays short, even against three enemies.",
             "example": [
               {
-                "t": "repeat 3 times:",
+                "t": "nova.activate()",
+                "d": 0
+              },
+              {
+                "t": "zoe.activate()",
+                "d": 0
+              },
+              {
+                "t": "while not arrived:",
                 "d": 0
               },
               {
@@ -1391,20 +1527,20 @@
                 "d": 1
               }
             ],
-            "learned": "Function, loops and conditions together: the Echo Moon repeats your name!",
+            "learned": "Function, loop, condition and escort: Echo Moon echoes your name!",
             "hints": [
-              "Reuse the careful function from the shifting traps.",
-              "The first corridor is 6 squares long: 3 calls.",
-              "Repeat 3 times helper(), left(), repeat 2 times helper(), right(), repeat 2 times helper()."
+              "Switch Nova and Zoé on: they zap any enemy up to 2 squares around them.",
+              "In helper: if a drone is in sight, wait(1), otherwise forward(1).",
+              "nova.activate(), zoe.activate(), the function, while not arrived: helper()."
             ],
             "checks": [
               "Create the helper function",
               "Call it",
-              "Use a loop",
               "Use a condition",
-              "Get out every time"
+              "Reach Echo's heart",
+              "Bonus: take out every enemy"
             ],
-            "sector": "Echo Moon · The heart of Echo"
+            "sector": "Echo Moon · Echo's heart"
           }
         }
       }

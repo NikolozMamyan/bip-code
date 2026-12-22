@@ -210,6 +210,8 @@ export function blockText(b: Block): Msg {
     case 'loopwhile': return msg('code.while', { cond: msg(`code.cond.${b.c}`, { n: b.n ?? 0 }) })
     case 'calc': return msg('code.calc', { op: b.op ?? '+', n: b.n ?? 1 })
     case 'setr': return msg('code.setr', { v: b.v ?? 0 })
+    case 'nova':
+    case 'zoe': return msg(`code.${b.k}`)
     default: return msg(`code.${b.k}`)
   }
 }

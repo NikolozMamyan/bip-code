@@ -15,7 +15,7 @@ for (const c of fixtures.cases as unknown as Case[]) {
       worlds.forEach((w, j) => {
         const r = simulate(c.definition, p.program, w)
         const path = new Map<number, string>()
-        r.frames.forEach((f) => path.set(f.t, `${f.x},${f.y},${f.dir}`))
+        r.frames.forEach((f) => path.set(f.t, `${f.x},${f.y},${f.dir}${(f.agents ?? []).map((g) => `,${g.x},${g.y},${g.dir},${g.ko ? 1 : 0}`).join('')}`))
         const text = [...path].map(([t, s]) => `${t}:${s}`).join(';')
         const reason = r.ok ? '' : r.msg?.key.split('.').pop() ?? ''
         assert.deepEqual([r.ok, reason, r.frames.at(-1)!.t, createHash('md5').update(text).digest('hex')], p.runs[j], `programme ${i}, tirage ${j}`)

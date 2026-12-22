@@ -6,8 +6,8 @@ import { tokens, toPython } from '../src/game/python'
 import type { BlockKind, CondKey, Program } from '../src/game/types'
 
 const ALL = {
-  palette: ['move', 'left', 'right', 'jump', 'open', 'setvar', 'repeat', 'loopwhile', 'cond', 'read', 'activate', 'wait', 'zap', 'func', 'call', 'list', 'readlist', 'append', 'reverse', 'item', 'foreach', 'movex', 'openx', 'scan', 'calc', 'setr', 'addr', 'inc', 'keep', 'mover', 'funcx', 'callx', 'ret', 'getr'] as BlockKind[],
-  conds: ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA', 'fitX', 'gtN', 'ltN', 'eqN', 'gtR', 'ltR'] as CondKey[],
+  palette: ['move', 'left', 'right', 'jump', 'open', 'setvar', 'repeat', 'loopwhile', 'cond', 'read', 'activate', 'wait', 'zap', 'shield', 'nova', 'zoe', 'func', 'call', 'list', 'readlist', 'append', 'reverse', 'item', 'foreach', 'movex', 'openx', 'scan', 'calc', 'setr', 'addr', 'inc', 'keep', 'mover', 'funcx', 'callx', 'ret', 'getr'] as BlockKind[],
+  conds: ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA', 'cometA', 'fitX', 'gtN', 'ltN', 'eqN', 'gtR', 'ltR'] as CondKey[],
 }
 const text = (p: Program) => toPython(p).map((l) => '    '.repeat(l.depth) + l.text).join('\n')
 const parse = (s: string) => parsePython(s, ALL)

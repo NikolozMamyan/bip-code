@@ -1,5 +1,5 @@
 import { useTrans } from '../i18n/useTrans'
-import { beamCells, cellType, dronePos, turretState } from './engine'
+import { AGENTS, beamCells, cellType, dronePos, turretState, watchCells } from './engine'
 import type { Frame, LevelDefinition, World } from './types'
 
 /** Le plateau en texte, pour les lecteurs d'écran : un tableau à parcourir case par case, avec ce que l'on voit à l'image. */
@@ -9,7 +9,11 @@ export function BoardText({ def, world, frame }: { def: LevelDefinition; world: 
   const bip = { x: frame?.x ?? def.start[0], y: frame?.y ?? def.start[1], dir: t(`board.dir.${frame?.dir ?? def.dir ?? 0}`) }
   const turrets = (def.turrets ?? []).map((tu) => ({ ...tu, state: turretState(tu, time, world) }))
   const beams = new Map(turrets.filter((tu) => tu.state !== '-').flatMap((tu) => beamCells(def, world, tu, frame?.door ?? false).map(([x, y]) => [`${x},${y}`, tu.state] as const)))
-  const drones = new Set((def.drones ?? []).filter((_, i) => !frame?.zapped.includes(i)).map((d) => dronePos(d, time, world).join()))
+  const targets = (world.cometsAt ?? def.cometsAt ?? []).filter(([x, y]) => !frame?.cleared?.includes(`${x},${y}`))
+  const alive = (def.drones ?? []).filter((_, i) => !frame?.zapped.includes(i))
+  const enemies = new Map(alive.map((d) => [dronePos(d, time, world).join(), d.kind === 'tank' ? 'board.tank' : d.kind === 'sentry' ? 'board.sentry' : 'board.drone']))
+  const watched = new Set(alive.filter((d) => d.kind === 'sentry').flatMap((d) => watchCells(def, world, d, frame?.door ?? false).map((c) => c.join())))
+  const agents = frame?.agents ?? (def.agents ?? []).map((a) => ({ x: a.at[0], y: a.at[1], on: false, ko: false }))
 
   const ground = (x: number, y: number): string => {
     const type = cellType(def, world, x, y)
@@ -30,7 +34,10 @@ export function BoardText({ def, world, frame }: { def: LevelDefinition; world: 
     const beam = beams.get(`${x},${y}`)
     return [
       x === bip.x && y === bip.y && t('board.bipHere', { dir: bip.dir }),
-      drones.has(`${x},${y}`) && t('board.drone'),
+      targets.some((c) => c[0] === x && c[1] === y) && t('board.comet'),
+      ...agents.map((a, i) => a.x === x && a.y === y && t(a.ko ? 'board.agentKo' : a.on ? 'board.agent' : 'board.agentOff', { name: AGENTS[i] })),
+      enemies.has(`${x},${y}`) && t(enemies.get(`${x},${y}`) ?? 'board.drone'),
+      watched.has(`${x},${y}`) && t('board.watch'),
       beam && t(beam === '*' ? 'board.beam' : 'board.beamSoon'),
       ground(x, y),
     ].filter(Boolean).join(', ')

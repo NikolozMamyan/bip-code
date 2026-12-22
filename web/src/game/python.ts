@@ -15,6 +15,7 @@ export const COND: Record<CondKey, string> = {
   wallA: 'ahead() == "wall"',
   laserA: 'beam_ahead()',
   droneA: 'drone_in_sight()',
+  cometA: 'comet_coming()',
   fitX: 'fits_door(x)',
   gtN: 'x > 3',
   ltN: 'x < 3',
@@ -40,8 +41,11 @@ function line(b: Block): string {
     case 'activate': return 'activate()'
     case 'wait': return `wait(${b.n ?? 1})`
     case 'zap': return 'zap()'
+    case 'shield': return 'shield()'
     case 'func': return 'def helper():'
     case 'call': return 'helper()'
+    case 'nova': return 'nova.activate()'
+    case 'zoe': return 'zoe.activate()'
     case 'funcx': return 'def helper(x):'
     case 'callx': return `helper(${b.n ?? 1})`
     case 'ret': return 'return x'

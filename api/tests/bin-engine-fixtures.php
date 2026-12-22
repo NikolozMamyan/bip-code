@@ -198,9 +198,56 @@ $levels['cible-parametre'] = [[
     [$fx($move(1), $cx(2)), $cx(2)], [$fx($b('cond', ['c' => 'gtN', 'n' => 0, 'then' => [$move(1), $b('calc', ['op' => '-', 'n' => 1]), $get], 'other' => []]), $ret), $cx(4)],
 ]];
 
+// Comètes et bouclier, toujours après le reste : Bip arrêté sur une cible reçoit une comète à l'action suivante, sauf bouclier()
+[$sh, $coming] = [$b('shield'), static fn (array $then, array $other = []) => ['k' => 'cond', 'c' => 'cometA', 'then' => $then, 'other' => $other]];
+$levels['cible-comete'] = [[
+    'map' => ['R...c..E', '.##..#..'], 'start' => [0, 0], 'cometsAt' => [[2, 0], [4, 0]],
+    'palette' => ['move', 'left', 'right', 'jump', 'wait', 'shield', 'zap', 'repeat', 'loopwhile', 'cond', 'func', 'call'],
+    'conds' => ['cometA', 'notArr', 'droneA', 'trapA'],
+    'worlds' => [[], ['cometsAt' => [[1, 0], [2, 0], [5, 0]]], ['cometsAt' => [], 'trapsAt' => [[5, 0]]], ['cometsAt' => [[0, 0], [3, 0]], 'phase' => 1]],
+    'drones' => [['from' => [7, 1], 'to' => [3, 1]]],
+], [
+    [$move(7)], [$move(2), $sh, $move(1), $sh, $move(4)], [$sh, $sh, $sh], [$b('wait', ['n' => 3])], [$move(1), $b('jump')], [$move(2), $b('left')],
+    [$b('loopwhile', ['c' => 'notArr', 'body' => [$coming([$sh], [$move(1)])]])],
+    [$b('repeat', ['n' => 8, 'body' => [$coming([$sh]), $move(1)]])],
+    [$b('func', ['body' => [$coming([$sh], [$move(1)])]]), $b('repeat', ['n' => 9, 'body' => [$call]])],
+    [$coming([$move(1)], [$sh]), $move(7)], [$b('wait', ['n' => 2]), $sh, $move(1), $sh, $move(6)],
+]];
+
+// Escorte, toujours à la fin : Nova et Zoé marchent dans les pas de Bip et obéissent aux ordres ; drone, blindé (2 tirs), sentinelle (voit 3 cases)
+$on = static fn (string $k) => ['k' => $k];
+$levels['cible-escorte'] = [[
+    'map' => ['..........', '.#........', '..........', '....##....', '..........', '.........E'], 'start' => [2, 0],
+    'agents' => [['at' => [1, 0]], ['at' => [0, 0]]],
+    'drones' => [['from' => [5, 0], 'to' => [5, 2]], ['from' => [3, 2], 'to' => [8, 2], 'kind' => 'tank'], ['from' => [9, 1], 'to' => [9, 1], 'kind' => 'sentry', 'dir' => 2], ['from' => [0, 4], 'to' => [6, 4]]],
+    'palette' => ['move', 'left', 'right', 'wait', 'zap', 'jump', 'repeat', 'loopwhile', 'cond', 'func', 'call', 'nova', 'zoe'],
+    'conds' => ['droneA', 'notArr', 'wallA'],
+    'worlds' => [[], ['phase' => 1], ['phase' => 2]],
+], [
+    [$on('nova'), $on('zoe'), $move(7), $b('right'), $move(5)],
+    [$move(7)], [$move(9)], [$move(3), $on('nova'), $move(4)],
+    [$on('nova'), $b('repeat', ['n' => 6, 'body' => [$move(1), $b('wait', ['n' => 1])]])],
+    [$on('nova'), $on('zoe'), $b('wait', ['n' => 9]), $b('right'), $move(5), $b('left'), $move(7)],
+    [$b('right'), $move(2), $on('zoe'), $on('nova'), $b('loopwhile', ['c' => 'notArr', 'body' => [['k' => 'cond', 'c' => 'droneA', 'then' => [$b('zap')], 'other' => [$move(1)]]]])],
+    [$on('nova'), $b('right'), $move(2), $b('left'), $b('left'), $move(2), $b('right'), $move(1), $b('wait', ['n' => 4])],
+    [$on('zoe'), $on('zoe'), $b('jump'), $move(2)],
+    [$b('right'), $move(1), $b('left'), $move(7)], [$b('right'), $move(1), $b('left'), $move(4), $on('nova'), $move(3)],
+    [$on('nova'), $on('zoe'), $b('right'), $move(1), $b('left'), $move(5), $b('wait', ['n' => 3]), $move(2)],
+]];
+$levels['cible-escorte-solo'] = [[
+    'map' => ['......', '.##...', '.....E'], 'start' => [1, 0], 'agents' => [['at' => [0, 0], 'dir' => 0]],
+    'drones' => [['from' => [3, 0], 'to' => [3, 2], 'kind' => 'tank'], ['from' => [5, 0], 'to' => [5, 0], 'kind' => 'sentry', 'dir' => 1]],
+    'palette' => ['move', 'left', 'right', 'wait', 'zap', 'repeat', 'cond', 'nova', 'zoe'],
+    'conds' => ['droneA', 'notArr'],
+    'worlds' => [[], ['phase' => 2]],
+], [
+    [$on('zoe')], [$on('nova'), $move(4), $b('right'), $move(2)],
+    [$b('zap'), $b('zap'), $move(4)], [$on('nova'), $b('wait', ['n' => 6]), $move(4), $b('right'), $move(2)],
+]];
+
 $cases = [];
 foreach ($levels as $name => [$definition, $programs]) {
-    for ($i = 0; $i < (['mix' => 160, 'cible-liste' => 200, 'cible-calcul' => 300, 'cible-parametre' => 300][$name] ?? 14); ++$i) {
+    for ($i = 0; $i < (['mix' => 160, 'cible-liste' => 200, 'cible-calcul' => 300, 'cible-parametre' => 300, 'cible-comete' => 300, 'cible-escorte' => 400, 'cible-escorte-solo' => 150][$name] ?? 14); ++$i) {
         $programs[] = $random($definition['palette'], $definition['conds'] ?: ['notArr'], 1);
     }
     unset($definition['starter']);

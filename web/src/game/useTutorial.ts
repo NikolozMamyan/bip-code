@@ -102,7 +102,7 @@ function advance(r: RunState, p: Pending | null, stops?: Set<string>): RunState 
 }
 
 /** Échecs pour lesquels Bip a une question dédiée (sinon : question générale). */
-const COACH_FAILS = ['wall', 'doorClosed', 'void', 'pit', 'trap', 'infinite', 'jumpWall', 'noDoor', 'noVar', 'wrongCode', 'missingCrystals', 'notOnExit', 'emptyMsg', 'tooManyMsg', 'laser', 'drone', 'noGear', 'noDrone', 'noFunc', 'noList', 'noX', 'badIndex', 'wrongKey', 'noResult', 'tooBig', 'needArg', 'extraArg', 'noReturn', 'strayReturn']
+const COACH_FAILS = ['wall', 'doorClosed', 'void', 'pit', 'trap', 'infinite', 'jumpWall', 'noDoor', 'noVar', 'wrongCode', 'missingCrystals', 'notOnExit', 'emptyMsg', 'tooManyMsg', 'laser', 'drone', 'comet', 'noGear', 'noDrone', 'noFunc', 'noList', 'noX', 'badIndex', 'wrongKey', 'noResult', 'tooBig', 'needArg', 'extraArg', 'noReturn', 'strayReturn', 'noAgent', 'sentry']
 /** Mondes où Bip a ses propres réactions (le tutoriel garde les phrases générales). */
 const WORLD_OPENERS: TrackId[] = ['world1', 'world2', 'echo', 'cargo', 'zenith', 'dedale']
 const pick = (n: number) => Math.floor(Math.random() * n)
@@ -123,11 +123,19 @@ const vibrate = (pattern: number | number[]) => {
 
 /** Son de l'image courante de l'animation. */
 function frameSound(f: Frame, prev: Frame | undefined) {
-  if (f.fx === 'hit') return play(f.say?.key === 'sim.say.caught' ? 'caught' : 'laser')
+  if (f.fx === 'hit') return play(f.say?.key === 'sim.say.caught' ? 'caught' : f.say?.key === 'sim.say.comet' ? 'comet' : 'laser')
+  if (f.fx === 'shield') {
+    play('shield')
+    if (f.say?.key === 'sim.say.shielded') play('comet')
+    return
+  }
   if (f.fx === 'activate') return play('engine')
   if (f.fx === 'launch') return play('launch')
   if (f.fx === 'land') return play('land')
   if (f.fx === 'zap') return play('zap')
+  // Escorte : un tir d'agent, ou un agent mis KO
+  if (f.shots?.length) play('zap')
+  if (prev && f.agents?.some((a, i) => a.ko && !prev.agents?.[i]?.ko)) play('caught')
   if (f.fx === 'bump') return play('bump')
   if (f.fx === 'fall') return play('fall')
   if (f.fx === 'jump') return play('jump')
@@ -589,7 +597,11 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
   const logLines = frame ? run.log.slice(0, frame.logLen).slice(-60) : []
   // La réussite compte tout de suite, sans attendre la progression relue du serveur
   const won = !!stars[slug] || run.outcome === 'win'
-  const checks = level ? level.content.checks.map((c) => ({ t: c.t, ok: checkRule(c.rule, prog, won) })) : []
+  // Objectif bonus : la dernière exécution gagnée a aussi neutralisé tous les ennemis
+  const last = run.outcome === 'win' ? run.frames?.at(-1) : undefined
+  const foes = def ? worldDef(def, def.worlds[worldIndex] ?? {}).drones ?? [] : []
+  const allDown = !!last && foes.length > 0 && last.zapped.length === foes.length
+  const checks = level ? level.content.checks.map((c) => ({ t: c.t, ok: checkRule(c.rule, prog, won, allDown) })) : []
   // Bip « fantôme » à la fin du programme actuel, avec la flèche du virage
   let ghost: { x: number; y: number; from: number; to: number } | null = null
   if (turnPreview && def && !run.frames) {

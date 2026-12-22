@@ -12,7 +12,7 @@ final class ProgramValidator
 {
     public const MAX_NODES = 60;
     public const MAX_DEPTH = 5;
-    public const CONDITIONS = ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA', 'fitX', 'gtN', 'ltN', 'eqN', 'gtR', 'ltR'];
+    public const CONDITIONS = ['sigG', 'sigR', 'trapA', 'clearA', 'notArr', 'wallA', 'laserA', 'droneA', 'cometA', 'fitX', 'gtN', 'ltN', 'eqN', 'gtR', 'ltR'];
     /** Conditions qui comparent x à un nombre écrit dans le bloc (n). */
     private const WITH_NUMBER = ['gtN', 'ltN', 'eqN'];
     /** Conditions permises dans un « tant que », en plus de notArr, si la mission les propose. */

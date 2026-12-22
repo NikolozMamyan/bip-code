@@ -8,6 +8,10 @@ import type { Block, CellType, CheckRule, Drone, Frame, Fx, LevelDefinition, Pro
  *
  * Temps du monde : chaque action de Bip (un pas, un virage, attendre…) dure une unité.
  * Après chaque unité, les drones avancent d'une case et les tourelles passent à la lettre suivante de leur motif.
+ * Comètes : quand Bip s'arrête sur une cible (`cometsAt`), une comète tombe sur lui à l'action suivante ; seul bouclier() la renvoie, et la cible s'éteint.
+ * Escorte : Nova et Zoé marchent dans les pas de Bip, une case par unité de temps. Ordres (sans durée) : suivre, attaquer
+ * (tire sur l'ennemi le plus proche à AGENT_RANGE cases autour, diagonales comprises, sinon suit), rester. Un ennemi qui les touche les met KO ; seul Bip touché fait perdre.
+ * Ennemis : drone (1 tir), blindé (2 tirs), sentinelle (immobile, voit ZAP_RANGE cases devant elle).
  */
 
 export const DIRS: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]]
@@ -17,6 +21,11 @@ const MAX_VALUE = 999
 const DEFAULT_PATTERN = '-~*'
 /** Portée de l'éclair de zapper() (et du détecteur « drone en vue »). */
 export const ZAP_RANGE = 3
+/** Un agent activé tire sur un ennemi à AGENT_RANGE cases autour de lui au plus (diagonales comprises). */
+export const AGENT_RANGE = 2
+/** Noms des agents, dans l'ordre de definition.agents */
+export const AGENTS = ['Nova', 'Zoé'] as const
+interface Agent { x: number; y: number; dir: number; rot: number; on: boolean; ko: boolean; p: number; px: number; py: number }
 
 export function nodes(list: Program, out: Block[] = []): Block[] {
   for (const b of list) {
@@ -80,6 +89,20 @@ export function beamCells(def: LevelDefinition, w: World, tu: Turret, doorOpen: 
 }
 
 /** Position d'un drone au temps t (aller-retour entre `from` et `to`). */
+/** Cases vues par une sentinelle : ZAP_RANGE cases devant elle ; murs et portes fermées arrêtent la vue. */
+export function watchCells(def: LevelDefinition, w: World, d: Drone, door: boolean): [number, number][] {
+  const out: [number, number][] = []
+  const [dx, dy] = DIRS[d.dir ?? 0]
+  for (let k = 1; k <= ZAP_RANGE; k++) {
+    const x = d.from[0] + dx * k
+    const y = d.from[1] + dy * k
+    const c = cellType(def, w, x, y)
+    if (isSolid(c) || (c === 'door' && !door)) break
+    out.push([x, y])
+  }
+  return out
+}
+
 export function dronePos(d: Drone, t: number, w: World): [number, number] {
   const [fx, fy] = d.from
   const [tx, ty] = d.to
@@ -114,8 +137,8 @@ const boolMsg = (b: boolean) => msg(b ? 'common.true' : 'common.false')
 export function worldDef(def: LevelDefinition, w: World): LevelDefinition {
   // L'API renvoie un tirage vide sous la forme [] : [].map est une fonction, pas une carte
   const map = Array.isArray(w.map) ? w.map : undefined
-  if (!map && !w.start && w.dir === undefined) return def
-  return { ...def, map: map ?? def.map, start: w.start ?? def.start, dir: w.dir ?? def.dir }
+  if (!map && !w.start && w.dir === undefined && !w.drones && !w.agents) return def
+  return { ...def, map: map ?? def.map, start: w.start ?? def.start, dir: w.dir ?? def.dir, drones: w.drones ?? def.drones, agents: w.agents ?? def.agents }
 }
 
 /** Coût d'exécution : nombre d'actions de Bip, additionné sur tous les tirages. */
@@ -130,8 +153,13 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
   const s = {
     x: def.start[0], y: def.start[1], dir: startDir, rot: startDir * 90, door: false,
     got: {} as Record<string, true>, vars: {} as Record<string, number>, list: null as number[] | null, loops: {} as Record<string, string | number>,
-    t: 0, power: false, launched: false, zapped: [] as number[], boom: null as [number, number] | null,
+    t: 0, power: false, launched: false, zapped: [] as number[], boom: null as [number, number] | null, shield: false, armed: false, cleared: [] as string[],
+    hurt: [] as number[], shots: [] as { from: number; at: [number, number] }[],
+    agents: (def.agents ?? []).map((a, i, all): Agent => ({ x: a.at[0], y: a.at[1], dir: a.dir ?? 0, rot: (a.dir ?? 0) * 90, on: false, ko: false, p: all.length - 1 - i, px: a.at[0], py: a.at[1] })),
   }
+  // Les pas de Bip, que l'escorte suit : d'abord les cases des agents (Zoé, Nova), puis celle de Bip
+  const trail: [number, number][] = [...s.agents].reverse().map((a): [number, number] => [a.x, a.y])
+  trail.push([s.x, s.y])
   const frames: Frame[] = []
   const log: Msg[] = []
   const total = def.map.join('').split('c').length - 1
@@ -140,13 +168,21 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
   const message = w.list ?? def.list ?? []
   const turrets = def.turrets ?? []
   const drones = def.drones ?? []
+  const targets = w.cometsAt ?? def.cometsAt ?? []
+  const onTarget = () => targets.some(([x, y]) => x === s.x && y === s.y) && !s.cleared.includes(`${s.x},${s.y}`)
+  s.armed = onTarget()
 
   const snap = (active: string | null, fx: Fx = '', say: Msg | null = null) => {
     frames.push({
-      x: s.x, y: s.y, dir: s.dir, rot: s.rot, door: s.door, got: { ...s.got }, vars: { ...s.vars }, list: s.list && [...s.list], loops: { ...s.loops },
-      logLen: log.length, active, fx, say, t: s.t, power: s.power, launched: s.launched, zapped: [...s.zapped], boom: s.boom,
+      x: s.x, y: s.y, dir: s.dir, rot: s.rot,
+      ...(s.agents.length > 0 && { agents: s.agents.map(({ x, y, dir, rot, on, ko }) => ({ x, y, dir, rot, on, ko })) }),
+      ...(s.hurt.length > 0 && { hurt: [...s.hurt] }),
+      ...(s.shots.length > 0 && { shots: s.shots }),
+      door: s.door, got: { ...s.got }, vars: { ...s.vars }, list: s.list && [...s.list], loops: { ...s.loops },
+      logLen: log.length, active, fx, say, t: s.t, cleared: [...s.cleared], power: s.power, launched: s.launched, zapped: [...s.zapped], boom: s.boom,
     })
     s.boom = null
+    s.shots = []
   }
   const stop = (ok: boolean, m: Msg | null): never => {
     throw new SimEnd(ok, m)
@@ -181,10 +217,90 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
       && drones.some((d, i) => !s.zapped.includes(i) && same(dronePos(d, s.t, w), px, py) && same(dronePos(d, s.t - 1, w), s.x, s.y))
     if (droneAt(s.x, s.y) >= 0 || crossed) { snap(id, 'hit', say('caught')); fail('drone') }
   }
+  /** Une sentinelle encore active voit-elle cette case ? */
+  const seen = (x: number, y: number) => drones.some((d, i) => d.kind === 'sentry' && !s.zapped.includes(i) && watchCells(def, w, d, s.door).some((c) => same(c, x, y)))
+  /** Un tir (de Bip ou d'un agent) : le blindé encaisse un premier coup, tout le reste tombe. */
+  function strike(i: number) {
+    if (drones[i].kind === 'tank' && !s.hurt.includes(i)) { s.hurt.push(i); log.push(msg('sim.log.hurt')); return false }
+    s.zapped.push(i)
+    return true
+  }
+  /** Ennemi le plus proche autour d'un agent (anneau après anneau, à AGENT_RANGE cases au plus, ligne par ligne) : direction et case. */
+  function enemyAround(a: Agent): { i: number; d: number; at: [number, number] } | null {
+    for (let r = 1; r <= AGENT_RANGE; r++) {
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue
+          const i = droneAt(a.x + dx, a.y + dy)
+          if (i >= 0) return { i, d: Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 0 : 2) : dy > 0 ? 1 : 3, at: [a.x + dx, a.y + dy] }
+        }
+      }
+    }
+    return null
+  }
+  const turn = (a: Agent, d: number) => {
+    a.rot += ((((d - a.dir) % 4) + 6) % 4 - 2) * 90
+    a.dir = d
+  }
+  /** L'escorte activée agit, dans l'ordre (Nova puis Zoé) : jusqu'à 2 pas dans les pas de Bip (pour rattraper un saut), puis un tir si un ennemi est à portée. */
+  function escort() {
+    if (!s.agents.length) return
+    const [lx, ly] = trail[trail.length - 1]
+    if (!same([lx, ly], s.x, s.y)) {
+      // un saut : la case sautée compte aussi dans le chemin de Bip
+      if ((s.x === lx && Math.abs(s.y - ly) === 2) || (s.y === ly && Math.abs(s.x - lx) === 2)) trail.push([(s.x + lx) / 2, (s.y + ly) / 2])
+      trail.push([s.x, s.y])
+    }
+    let rank = 0
+    s.agents.forEach((a, i) => {
+      a.px = a.x
+      a.py = a.y
+      if (a.ko || !a.on) return
+      rank++
+      const goal = Math.min(a.p + 2, trail.length - 1 - rank)
+      if (a.p < goal) {
+        a.p = goal
+        const [x, y] = trail[a.p]
+        turn(a, x > a.x ? 0 : x < a.x ? 2 : y > a.y ? 1 : y < a.y ? 3 : a.dir)
+        a.x = x
+        a.y = y
+      }
+      const e = enemyAround(a)
+      if (!e) return
+      turn(a, e.d)
+      const down = strike(e.i)
+      s.shots.push({ from: i, at: e.at })
+      log.push(msg(down ? 'sim.log.agentZap' : 'sim.log.agentHurt', { name: AGENTS[i] }))
+    })
+  }
+  /** Ennemis contre escorte : un agent activé touché (ou croisé, ou vu par une sentinelle) est KO ; éteint, les ennemis l'ignorent. */
+  function escortHit() {
+    s.agents.forEach((a, i) => {
+      if (a.ko || !a.on) return
+      const moved = a.px !== a.x || a.py !== a.y
+      const crossed = moved && drones.some((d, j) => !s.zapped.includes(j) && same(dronePos(d, s.t, w), a.px, a.py) && same(dronePos(d, s.t - 1, w), a.x, a.y))
+      if (droneAt(a.x, a.y) >= 0 || crossed || seen(a.x, a.y)) {
+        a.ko = true
+        log.push(msg('sim.log.agentKo', { name: AGENTS[i] }))
+      }
+    })
+  }
+  /** Bip s'est arrêté sur une cible : la comète tombe pendant cette action ; seul le bouclier la renvoie, et la cible s'éteint. */
+  function comet(id: string) {
+    if (s.armed) {
+      if (!s.shield) { snap(id, 'hit', say('comet')); fail('comet') }
+      s.cleared.push(`${s.x},${s.y}`)
+    }
+    s.armed = onTarget()
+  }
   /** Une unité de temps passe : le monde bouge, puis on vérifie que Bip est encore entier. */
   function pass(id: string, px?: number, py?: number) {
     s.t++
+    escort()
     danger(id, px, py)
+    if (seen(s.x, s.y)) { snap(id, 'hit', say('spotted')); fail('sentry') }
+    escortHit()
+    comet(id)
   }
 
   function enter(id: string, x: number, y: number, fx: Fx) {
@@ -239,6 +355,7 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
       case 'wallA': { const f = front(); return isSolid(f) || (f === 'door' && !s.door) }
       case 'laserA': return inBeam(...ahead(), (st) => st !== '-')
       case 'droneA': return droneInSight() !== null
+      case 'cometA': return s.armed
       case 'fitX': return front() === 'door' && s.vars.x === doorCode
       case 'gtN': return needX(b.id) > (b.n ?? 0)
       case 'ltN': return needX(b.id) < (b.n ?? 0)
@@ -448,11 +565,22 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
         log.push(msg('code.zap'))
         const target = droneInSight()
         if (!target) { snap(b.id, 'bump', say('zapMiss')); return fail('noDrone') }
-        s.zapped.push(target.i)
+        const down = strike(target.i)
         s.boom = target.at
-        log.push(msg('sim.log.zapped'))
+        if (down) log.push(msg('sim.log.zapped'))
         pass(b.id)
-        snap(b.id, 'zap', say('zapped'))
+        snap(b.id, 'zap', say(down ? 'zapped' : 'hurt'))
+        break
+      }
+      case 'shield': {
+        log.push(msg('code.shield'))
+        const before = s.cleared.length
+        s.shield = true
+        pass(b.id)
+        s.shield = false
+        const blocked = s.cleared.length > before
+        if (blocked) log.push(msg('sim.log.shielded'))
+        snap(b.id, 'shield', say(blocked ? 'shielded' : 'shieldUp'))
         break
       }
       case 'repeat': {
@@ -477,6 +605,18 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
         log.push(msg('code.call'))
         invoke(b, null)
         break
+      // Activer un agent ne prend pas de temps : dès le pas suivant, il suit Bip et tire tout seul
+      case 'nova':
+      case 'zoe': {
+        const i = b.k === 'nova' ? 0 : 1
+        const name = AGENTS[i]
+        log.push(msg(`code.${b.k}`))
+        if (i >= s.agents.length) { snap(b.id, 'bump', say('noAgent', { name })); fail('noAgent', { name }) }
+        const a = s.agents[i]
+        snap(b.id, '', say(a.ko ? 'agentKo' : a.on ? 'agentAlready' : 'agentOn', { name }))
+        a.on = true
+        break
+      }
       case 'callx':
         log.push(msg('code.callx', { n: b.n ?? 1 }))
         invoke(b, b.n ?? 1)
@@ -538,7 +678,7 @@ export function simulate(base: LevelDefinition, prog: Program, w: World): SimRes
 }
 
 /** Objectifs du carnet de mission, décrits en JSON par l'API. */
-export function checkRule(rule: CheckRule, prog: Program, won: boolean): boolean {
+export function checkRule(rule: CheckRule, prog: Program, won: boolean, allDown = false): boolean {
   switch (rule.type) {
     case 'has':
       return has(prog, rule.block)
@@ -550,6 +690,8 @@ export function checkRule(rule: CheckRule, prog: Program, won: boolean): boolean
       return nodes(prog).some((b) => b.k === rule.loop && (b.body ?? []).length >= (rule.minLength ?? 1) && rule.contains.every((k) => has(b.body ?? [], k)))
     case 'won':
       return won
+    case 'allDown':
+      return allDown
     case 'maxBlocks': {
       const n = countBlocks(prog)
       return n > 0 && n <= rule.max

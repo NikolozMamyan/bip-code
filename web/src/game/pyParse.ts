@@ -15,9 +15,9 @@ interface Rules { palette: BlockKind[]; conds: CondKey[] }
 
 /** Appels sans argument (open_door accepte aussi « code »). */
 const CALLS: Record<string, BlockKind> = {
-  turn_left: 'left', turn_right: 'right', jump: 'jump', open_door: 'open', activate: 'activate', zap: 'zap', helper: 'call', forward: 'move', wait: 'wait',
+  turn_left: 'left', turn_right: 'right', jump: 'jump', open_door: 'open', activate: 'activate', zap: 'zap', shield: 'shield', helper: 'call', forward: 'move', wait: 'wait',
 }
-const WORDS = [...Object.keys(CALLS), 'read_terminal', 'code', 'numbers', 'read_list', 'fits_door', 'distance', 'result', 'def', 'for', 'while', 'if', 'else', 'elif', 'pass', 'return']
+const WORDS = [...Object.keys(CALLS), 'nova', 'zoe', 'read_terminal', 'code', 'numbers', 'read_list', 'fits_door', 'distance', 'result', 'def', 'for', 'while', 'if', 'else', 'elif', 'pass', 'return']
 const X_BLOCKS: BlockKind[] = ['scan', 'calc']
 const R_BLOCKS: BlockKind[] = ['setr', 'keep', 'addr', 'inc', 'getr']
 const MAX_LINES = 200
@@ -192,6 +192,14 @@ export function parsePython(source: string, rules: Rules): PyResult {
       const i = /^numbers\s*\[(.*)\]$/.exec(set[2])
       if (!i) throw new Stop(line.n, 'itemShape')
       return make(line, 'item', { v: int(line, i[1], 0, MAX_LIST) })
+    }
+    // Activer un agent de l'escorte : nova.activate(), zoe.activate()
+    const agent = /^(nova|zoe)\s*\.\s*(\w*)\s*\((.*)\)$/.exec(s)
+    if (agent) {
+      const [, name, method, arg] = agent
+      if (method !== 'activate') throw new Stop(line.n, 'agentOrder', { name })
+      if (arg.trim()) throw new Stop(line.n, 'noArg', { name: `${name}.activate` })
+      return make(line, name === 'nova' ? 'nova' : 'zoe')
     }
     const method = /^numbers\s*\.\s*(append|reverse)\s*\((.*)\)$/.exec(s)
     if (method) {
