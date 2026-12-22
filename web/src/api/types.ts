@@ -297,6 +297,11 @@ export interface AdminInsights {
   founderInterest: number
 }
 
+/** Écran admin « Missions » : chaque mission, qui la joue et combien d'essais */
+export interface AdminMissionPlayer { name: string; registered: boolean; won: boolean; stars: number; runs: number; fails: number; last: string }
+export interface AdminMission { slug: string; num: string; name: string; guide: boolean | null; playing: number; won: number; players: AdminMissionPlayer[] }
+export interface AdminMissions { tracks: { track: string; name: string; levels: AdminMission[] }[] }
+
 export interface AdminFlags {
   flags: { name: Feature; enabled: boolean; ready: boolean }[]
   log: { admin: string | null; action: string; target: string; detail: string | null; at: string }[]

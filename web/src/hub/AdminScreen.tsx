@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import type { AdminStats, FunnelCounts, VisitorStatus } from '../api/types'
 import { useTrans } from '../i18n/useTrans'
 import { AdminGame } from './AdminGame'
+import { AdminMissions } from './AdminMissions'
 import { HubTop } from './HubTop'
 import { Tabs } from './ui'
 import { useTab } from './useTab'
@@ -15,7 +16,7 @@ const pct = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)} %` :
 /** Audience (admins) : visiteurs par source et ce qu'ils deviennent — prospect → joueur → inscrit. */
 export function AdminScreen() {
   const { t, locale } = useTrans()
-  const [tab, setTab] = useTab<'audience' | 'game'>('admin', 'audience')
+  const [tab, setTab] = useTab<'audience' | 'game' | 'missions'>('admin', 'audience')
   const [days, setDays] = useState(30)
   const [filter, setFilter] = useState<VisitorStatus | 'all'>('all')
   const [copied, setCopied] = useState('')
@@ -49,7 +50,7 @@ export function AdminScreen() {
         </button>
       </HubTop>
       <div className="hub-scroll">
-        <Tabs value={tab} onChange={setTab} tabs={[{ id: 'audience', icon: 'chart', label: t('admin.tabAudience') }, { id: 'game', icon: 'flag', label: t('admin.tabGame') }]} />
+        <Tabs value={tab} onChange={setTab} tabs={[{ id: 'audience', icon: 'chart', label: t('admin.tabAudience') }, { id: 'game', icon: 'flag', label: t('admin.tabGame') }, { id: 'missions', icon: 'maps', label: t('admin.tabMissions') }]} />
         <div className="adm-chips" role="group" aria-label={t('admin.period')}>
           {PERIODS.map((d) => (
             <button key={d} className={`tap adm-chip${d === days ? ' on' : ''}`} onClick={() => setDays(d)}>
@@ -62,6 +63,7 @@ export function AdminScreen() {
         {!data && !isError && <div className="screen-center"><span className="loader" role="img" aria-label={t('common.loading')} /></div>}
 
         {tab === 'game' && <AdminGame days={days} />}
+        {tab === 'missions' && <AdminMissions days={days} />}
         {tab === 'audience' && data && (
           <>
             <div className="adm-funnel">

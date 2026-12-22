@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\AdminAction;
+use App\Entity\Level;
 use App\Entity\MonthlyEvent;
 use App\Entity\PremiumInterest;
 use App\Entity\User;
@@ -35,6 +36,32 @@ final class AdminGameController extends AbstractController
             'failures' => $insights->failures($days),
             'founderInterest' => $em->getRepository(PremiumInterest::class)->count([]),
         ]);
+    }
+
+    /** Toutes les missions, monde par monde, avec qui les joue, combien d'essais, et l'état de leur main guide. */
+    #[Route('/missions', methods: ['GET'])]
+    public function missions(InsightService $insights, Request $request, #[MapQueryParameter] int $days = 30): JsonResponse
+    {
+        return $this->json(['tracks' => $insights->board($days, $request->getLocale())]);
+    }
+
+    /** Coupe ou rallume la main guide d'une mission (les joueurs la voient changer sous 5 minutes, durée du cache des niveaux). */
+    #[Route('/missions/{slug}/guide', methods: ['PATCH'])]
+    public function setGuide(string $slug, Request $request, EntityManagerInterface $em, #[CurrentUser] User $admin): JsonResponse
+    {
+        $enabled = $request->toArray()['enabled'] ?? null;
+        $level = $em->getRepository(Level::class)->findOneBy(['slug' => $slug]);
+        if ($level === null) {
+            throw new ApiException(404, 'not_found', 'error.not_found');
+        }
+        if (!\is_bool($enabled) || !$level->hasGuide()) {
+            throw new ApiException(422, 'validation_failed', 'error.validation_failed');
+        }
+        $level->setGuideOff(!$enabled);
+        $em->persist(new AdminAction($admin, 'guide', $slug, $enabled ? 'on' : 'off'));
+        $em->flush();
+
+        return $this->json(['slug' => $slug, 'guide' => $enabled]);
     }
 
     #[Route('/events', methods: ['GET'])]

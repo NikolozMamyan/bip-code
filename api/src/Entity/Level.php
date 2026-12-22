@@ -42,6 +42,10 @@ class Level
     #[ORM\Column(type: Types::JSON)]
     private array $content;
 
+    /** Main guide coupée par un admin (réglage gardé par app:content:load) */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $guideOff = false;
+
     public function __construct(string $slug)
     {
         $this->slug = $slug;
@@ -65,6 +69,9 @@ class Level
     public function getMaxBlocks(): ?int { return $this->maxBlocks; }
     public function getDefinition(): array { return $this->definition; }
     public function getContent(): array { return $this->content; }
+    public function hasGuide(): bool { return isset($this->content['guide']); }
+    public function isGuideOff(): bool { return $this->guideOff; }
+    public function setGuideOff(bool $off): void { $this->guideOff = $off; }
 
     /**
      * Contenu affiché au joueur dans une langue : champs communs (num, color, règles des objectifs)
@@ -72,7 +79,7 @@ class Level
      */
     public function localizedContent(string $locale): array
     {
-        return self::localize($this->content, $locale);
+        return self::localize($this->guideOff ? array_diff_key($this->content, ['guide' => true]) : $this->content, $locale);
     }
 
     public static function localize(array $raw, string $locale): array

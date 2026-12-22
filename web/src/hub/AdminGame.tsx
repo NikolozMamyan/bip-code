@@ -30,6 +30,7 @@ export function AdminGame({ days }: { days: number }) {
     if (a.action === 'creation') return `${t('admin.creation')} ${a.target} → ${t(`creator.status.${a.detail}`)}`
     if (a.action === 'school' || a.action === 'teacher') return `${t(`admin.log.${a.action}`)} n° ${a.target}${a.detail ? ` · ${a.detail}` : ''}`
     if (a.action === 'contest') return `${t('admin.contest.title')} n° ${a.target} · ${a.detail === 'on' || a.detail === 'off' ? t(a.detail === 'on' ? 'admin.event.save' : 'admin.event.remove') : `${t('contest.winner')} ${a.detail}`}`
+    if (a.action === 'guide') return `${t('admin.board.guide')} ${a.target} → ${t(a.detail === 'on' ? 'admin.board.guideOn' : 'admin.board.guideOff')}`
     const name = a.action === 'monthly_event' ? `${t('admin.event.title')} ${a.target}` : t(`admin.flag.${a.target}`)
     return `${name} → ${t(a.detail === 'on' ? 'admin.on' : 'admin.off')}`
   }

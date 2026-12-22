@@ -94,4 +94,57 @@ final class AdminTest extends ApiTestCase
         self::assertSame(5, (int) $this->db->fetchOne('SELECT COUNT(*) FROM puzzle'), '3 défis + 1 réussie + 1 série');
         self::assertSame(1, (int) $this->db->fetchOne('SELECT COUNT(*) FROM puzzle_result'));
     }
+    public function testMissionBoardListsPlayersAndTries(): void
+    {
+        $stuck = $this->guest();
+        $event = static fn (string $name, string $ref) => ['id' => Uuid::v4()->toRfc4122(), 'name' => $name, 'mode' => 'adventure', 'ref' => $ref];
+        $this->api('POST', '/events', ['sessionId' => Uuid::v4()->toRfc4122(), 'events' => [
+            $event('level_started', 'tuto-virage'), $event('program_executed', 'tuto-virage'), $event('program_failed', 'tuto-virage'),
+            $event('program_executed', 'tuto-virage'), $event('program_failed', 'tuto-virage'), $event('program_executed', 'tuto-virage'),
+        ]], $stuck);
+        $winner = $this->guest();
+        $this->win($winner, 'tuto-pas', 'move:4');
+        $admin = $this->guest();
+        $this->win($admin, 'tuto-pas', 'move:4');
+        $this->db->executeStatement('UPDATE `user` SET admin = 1 ORDER BY id DESC LIMIT 1');
+
+        [$status, $data] = $this->api('GET', '/admin/missions', token: $admin);
+        self::assertSame(200, $status, json_encode($data));
+        self::assertSame(['tutorial', 'world1'], [$data['tracks'][0]['track'], $data['tracks'][1]['track']], 'ordre du catalogue');
+        $levels = array_column($data['tracks'][0]['levels'], null, 'slug');
+        self::assertCount(8, $levels);
+        self::assertSame([0, 1], [$levels['tuto-pas']['playing'], $levels['tuto-pas']['won']], 'l\'admin n\'est pas compté');
+        self::assertSame([true, 3], [$levels['tuto-pas']['players'][0]['won'], $levels['tuto-pas']['players'][0]['stars']]);
+        self::assertSame([1, 0], [$levels['tuto-virage']['playing'], $levels['tuto-virage']['won']]);
+        self::assertSame([3, 2, false], [$levels['tuto-virage']['players'][0]['runs'], $levels['tuto-virage']['players'][0]['fails'], $levels['tuto-virage']['players'][0]['registered']]);
+        self::assertTrue($levels['tuto-saut']['guide']);
+    }
+
+    public function testGuideCanBeSwitchedOffPerMission(): void
+    {
+        $t = $this->guest();
+        self::assertSame(403, $this->api('PATCH', '/admin/missions/tuto-saut/guide', ['enabled' => false], $t)[0]);
+        $this->db->executeStatement('UPDATE `user` SET admin = 1');
+        $guide = function () use ($t): ?array {
+            $levels = array_column($this->api('GET', '/levels?track=tutorial', token: $t)[1]['levels'], null, 'slug');
+
+            return $levels['tuto-saut']['content']['guide'] ?? null;
+        };
+        self::assertNotNull($guide());
+
+        [$status, $data] = $this->api('PATCH', '/admin/missions/tuto-saut/guide', ['enabled' => false], $t);
+        self::assertSame([200, ['slug' => 'tuto-saut', 'guide' => false]], [$status, $data]);
+        self::assertNull($guide(), 'les joueurs ne reçoivent plus la main guide');
+        self::assertSame(['guide', 'tuto-saut', 'off'], [$this->db->fetchOne('SELECT action FROM admin_action ORDER BY id DESC'), $this->db->fetchOne('SELECT target FROM admin_action ORDER BY id DESC'), $this->db->fetchOne('SELECT detail FROM admin_action ORDER BY id DESC')]);
+
+        // Recharger les niveaux garde le réglage
+        $this->command(['command' => 'app:content:load']);
+        self::assertNull($guide());
+        $this->api('PATCH', '/admin/missions/tuto-saut/guide', ['enabled' => true], $t);
+        self::assertNotNull($guide());
+
+        self::assertSame(422, $this->api('PATCH', '/admin/missions/w1-coeur/guide', ['enabled' => false], $t)[0], 'mission sans main guide');
+        self::assertSame(422, $this->api('PATCH', '/admin/missions/tuto-saut/guide', ['enabled' => 'non'], $t)[0]);
+        self::assertSame(404, $this->api('PATCH', '/admin/missions/inconnue/guide', ['enabled' => true], $t)[0]);
+    }
 }

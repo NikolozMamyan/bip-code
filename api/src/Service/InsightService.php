@@ -10,7 +10,7 @@ final class InsightService
     /** Jours de retour observés après l'arrivée. */
     public const DAYS = [1, 3, 7, 14, 30];
 
-    public function __construct(private readonly Connection $db, private readonly GameClock $clock) {}
+    public function __construct(private readonly Connection $db, private readonly GameClock $clock, private readonly GameCatalog $catalog) {}
 
     /**
      * Rétention par semaine d'arrivée : part des joueurs revenus jouer exactement N jours après leur création.
@@ -136,6 +136,75 @@ final class InsightService
             WHERE e.name = 'program_failed' AND e.created_at >= ? AND e.detail IS NOT NULL AND COALESCE(u.admin, 0) = 0
             GROUP BY e.detail ORDER BY total DESC LIMIT 12
             SQL, [$this->since($days)]));
+    }
+
+    /**
+     * Toutes les missions de l'aventure, monde par monde, avec les joueurs actifs sur la période :
+     * d'abord ceux qui ne l'ont pas encore réussie, puis les autres. Essais = programmes lancés, échecs = programmes ratés
+     * (événements gardés 400 jours) ; une réussite vient de level_progress, gardée pour toujours.
+     *
+     * @return list<array{track: string, name: string, levels: list<array<string, mixed>>}>
+     */
+    public function board(int $days, string $locale): array
+    {
+        $since = $this->since($days);
+        $players = [];
+        foreach ($this->db->fetchAllAssociative(<<<'SQL'
+            SELECT e.ref, u.id, u.display_name AS name, u.guest,
+                   SUM(e.name = 'program_executed') AS runs, SUM(e.name = 'program_failed') AS fails, MAX(e.created_at) AS last
+            FROM game_event e JOIN `user` u ON u.id = e.user_id
+            WHERE e.mode = 'adventure' AND e.ref IS NOT NULL AND e.name IN ('level_started', 'program_executed', 'program_failed')
+              AND e.created_at >= ? AND u.admin = 0
+            GROUP BY e.ref, u.id, u.display_name, u.guest
+            SQL, [$since]) as $r) {
+            $players[$r['ref']][$r['id']] = [
+                'name' => $r['name'], 'registered' => !$r['guest'], 'won' => false, 'stars' => 0,
+                'runs' => (int) $r['runs'], 'fails' => (int) $r['fails'], 'last' => (string) $r['last'],
+            ];
+        }
+        foreach ($this->db->fetchAllAssociative(<<<'SQL'
+            SELECT l.slug AS ref, u.id, u.display_name AS name, u.guest, p.stars, p.updated_at AS last
+            FROM level_progress p JOIN level l ON l.id = p.level_id JOIN `user` u ON u.id = p.user_id WHERE u.admin = 0
+            SQL) as $r) {
+            $p = $players[$r['ref']][$r['id']] ?? null;
+            if ($p === null && $r['last'] < $since) {
+                continue;
+            }
+            $p ??= ['name' => $r['name'], 'registered' => !$r['guest'], 'runs' => 0, 'fails' => 0, 'last' => ''];
+            $players[$r['ref']][$r['id']] = ['won' => true, 'stars' => (int) $r['stars'], 'last' => max($p['last'], (string) $r['last'])] + $p;
+        }
+
+        $levels = [];
+        foreach ($this->db->fetchAllAssociative('SELECT slug, track, content, guide_off FROM level ORDER BY track, position') as $l) {
+            $content = json_decode((string) $l['content'], true);
+            $list = array_values($players[$l['slug']] ?? []);
+            usort($list, static fn (array $a, array $b) => [$a['won'], $b['last']] <=> [$b['won'], $a['last']]);
+            $won = \count(array_filter($list, static fn (array $p) => $p['won']));
+            $levels[$l['track']][] = [
+                'slug' => $l['slug'],
+                'num' => $content['num'] ?? '',
+                'name' => GameCatalog::texts($content, $locale)['name'] ?? $l['slug'],
+                // null : mission sans main guide
+                'guide' => isset($content['guide']) ? !$l['guide_off'] : null,
+                'playing' => \count($list) - $won,
+                'won' => $won,
+                'players' => $list,
+            ];
+        }
+
+        $out = [];
+        foreach ($this->catalog->get('worlds')['worlds'] as $w) {
+            if (isset($levels[$w['id']])) {
+                $out[] = ['track' => $w['id'], 'name' => GameCatalog::texts($w, $locale)['name'] ?? $w['id'], 'levels' => $levels[$w['id']]];
+                unset($levels[$w['id']]);
+            }
+        }
+        // Parcours absent du catalogue (anciens niveaux) : montré à la fin sous son identifiant
+        foreach ($levels as $track => $list) {
+            $out[] = ['track' => $track, 'name' => $track, 'levels' => $list];
+        }
+
+        return $out;
     }
 
     /** Premier événement enregistré : avant cette date, les compteurs de missions sont absents et non nuls. */
