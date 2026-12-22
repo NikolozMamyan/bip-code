@@ -1,13 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { api } from '../api/client'
-import type { DuelEvent, DuelFrame, DuelSnap, Versus } from '../api/types'
+import type { DuelBlock, DuelEvent, DuelFrame, DuelSnap, Versus } from '../api/types'
 import { BlockIcon } from '../components/Icons'
 import { BLOCKS, CAT_COLOR, SPEEDS } from '../game/blocks'
 import { DIRS } from '../game/engine'
 import { toPython } from '../game/python'
 import { play, type Sfx } from '../game/sfx'
-import type { Block, BlockKind } from '../game/types'
+import type { BlockKind } from '../game/types'
 import { useFitScale } from '../game/useFitScale'
 import { useTrans } from '../i18n/useTrans'
 import { BipAvatar } from './BipAvatar'
@@ -26,7 +26,7 @@ export function VersusScreen({ code }: { code: string }) {
   const { data: v, isError, error } = useVersus(code)
   const again = useCreateVersus()
   const act = useMutation({
-    mutationFn: (a: { join: true } | { block: Block } | { forfeit: true }) =>
+    mutationFn: (a: { join: true } | { block: DuelBlock } | { forfeit: true }) =>
       api<Versus>(`/versus/${encodeURIComponent(code)}/${'join' in a ? 'join' : 'forfeit' in a ? 'forfeit' : 'moves'}`, { method: 'POST', body: 'block' in a ? { block: a.block } : undefined }),
     onSuccess: (r) => {
       client.setQueriesData({ queryKey: ['versus', code] }, r)
@@ -367,7 +367,7 @@ function DuelBip({ seat, snap, frame, avatar, transition }: { seat: 0 | 1; snap:
 function MyCode({ v }: { v: Versus }) {
   const { t } = useTrans()
   if (v.seat === null) return null
-  const lines = toPython(v.moves.filter((m) => m.p === v.seat).map((m) => m.b))
+  const lines = toPython(v.moves.filter((m) => m.p === v.seat).flatMap(({ b: { t, ...b } }) => (t ? [b, { id: `${b.id}t`, k: t }] : [b])))
   if (!lines.length) return null
   return (
     <details className="vs-mycode">
@@ -377,16 +377,30 @@ function MyCode({ v }: { v: Versus }) {
   )
 }
 
-/** Mes blocs, comme des cartes à jouer : avancer de 1 à 3, tourner, zapper. Grisés quand ce n'est pas mon tour. */
-function Controls({ max, mine, disabled, onPlay }: { max: number; mine: boolean; disabled: boolean; onPlay: (b: Block) => void }) {
+const THEN = [['left', '↺'], [null, '↑'], ['right', '↻']] as const
+
+/** Mes blocs, comme des cartes à jouer : avancer de 1 à 3 (et tourner à l'arrivée si on veut), tourner, zapper. Grisés quand ce n'est pas mon tour. */
+function Controls({ max, mine, disabled, onPlay }: { max: number; mine: boolean; disabled: boolean; onPlay: (b: DuelBlock) => void }) {
   const { t } = useTrans()
+  const [then, setThen] = useState<'left' | 'right' | null>(null)
   const cards: { k: BlockKind; n?: number }[] = [...Array.from({ length: max }, (_, i) => ({ k: 'move' as const, n: i + 1 })), { k: 'left' }, { k: 'right' }, { k: 'zap' }]
+  const label = (c: { k: BlockKind; n?: number }) => t(`blocks.${c.k}.label`).replace('(n)', `(${c.n})`) + (c.k === 'move' && then ? ` + ${t(`blocks.${then}.label`)}` : '')
   return (
     <section className={`vs-cards${mine ? ' mine' : ''}`} aria-label={t('versus.pick')}>
+      <div className="vs-then" role="radiogroup" aria-label={t('versus.then')}>
+        <span>{t('versus.then')}</span>
+        {THEN.map(([k, arrow]) => (
+          <button key={k ?? 'none'} role="radio" aria-checked={then === k} className={`tap${then === k ? ' on' : ''}`} disabled={disabled} onClick={() => { play('tap'); setThen(k) }}>
+            <i aria-hidden="true">{arrow}</i>{t(`versus.then_${k ?? 'none'}`)}
+          </button>
+        ))}
+      </div>
       {cards.map((c) => (
-        <button key={`${c.k}${c.n ?? ''}`} className={`tap vs-card k-${c.k}`} disabled={disabled} style={{ '--k': CAT_COLOR[BLOCKS[c.k].cat] } as CSSProperties} onClick={() => onPlay({ id: 'new', k: c.k, ...(c.n && { n: c.n }) })} aria-label={t(`blocks.${c.k}.label`).replace('(n)', `(${c.n})`)}>
+        <button key={`${c.k}${c.n ?? ''}`} className={`tap vs-card k-${c.k}`} disabled={disabled} style={{ '--k': CAT_COLOR[BLOCKS[c.k].cat] } as CSSProperties}
+          onClick={() => { onPlay({ id: 'new', k: c.k, ...(c.n && { n: c.n }), ...(c.k === 'move' && then && { t: then }) }); setThen(null) }} aria-label={label(c)}>
           <BlockIcon def={BLOCKS[c.k]} size={26} strokeWidth={2.4} />
           {c.n && <b>×{c.n}</b>}
+          {c.k === 'move' && then && <em className="vs-card-then" aria-hidden="true">{then === 'left' ? '↺' : '↻'}</em>}
           <span className="mono">{t(`blocks.${c.k}.label`).replace('(n)', `(${c.n})`)}</span>
         </button>
       ))}

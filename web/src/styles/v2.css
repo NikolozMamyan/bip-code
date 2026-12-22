@@ -791,3 +791,12 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .ps-hint small { color: #C9C4EE; }
 .vs-robot { margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: rgba(255, 255, 255, .14); color: #E2DCFF; font-size: 11px; font-weight: 700; vertical-align: middle; }
 .vs-bot-btn { justify-content: center; }
+/* Duel : virage facultatif à l'arrivée d'un « avancer » */
+.vs-then { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #C9C4EE; }
+.vs-then > span { margin-right: auto; font-weight: 700; }
+.vs-then button { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid #3A3577; border-radius: 99px; background: rgba(255, 255, 255, .06); color: #E2DCFF; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.vs-then button i { font-style: normal; font-size: 14px; }
+.vs-then button.on { background: #5FD3FF; border-color: #5FD3FF; color: #10194A; }
+.vs-then button:disabled { opacity: .45; cursor: default; }
+.vs-card-then { position: absolute; top: 2px; left: 6px; font-style: normal; font-size: 15px; font-weight: 900; }
+@media (max-width: 380px) { .vs-then > span { display: none; } .vs-then { justify-content: space-between; } }

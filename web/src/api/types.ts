@@ -367,7 +367,9 @@ export interface DuelSummary {
 }
 
 /** Duel coup par coup : un bloc par tour, chacun son Bip sur la même carte. */
-export interface VersusMove { p: 0 | 1; b: Block }
+/** Bloc du duel : avancer peut finir par un virage (t) */
+export type DuelBlock = Block & { t?: 'left' | 'right' }
+export interface VersusMove { p: 0 | 1; b: DuelBlock }
 /** Image du plateau : Bips [x, y, direction, vies], porteur de chaque cristal (null : sur la carte), drones [x, y] (null : zappé). */
 export interface DuelSnap { b: [[number, number, number, number], [number, number, number, number]]; g: (0 | 1 | null)[]; dr: ([number, number] | null)[] }
 /** Une image d'un coup : effet, joueur qui joue, case visée, Bip touché (v), Bip renvoyé à sa base (tp). */
@@ -390,7 +392,7 @@ export interface Versus {
   map: { id: string; name: string; color: string; grid: string[]; bases: [number, number, number][]; gems: [number, number][] }
   state: DuelSnap
   /** les deux derniers coups, image par image, pour les animer */
-  replay: { n: number; p: 0 | 1; b: Block; frames: DuelFrame[]; events: DuelEvent[] }[]
+  replay: { n: number; p: 0 | 1; b: DuelBlock; frames: DuelFrame[]; events: DuelEvent[] }[]
   lives: number
   zapRange: number
   maxMove: number

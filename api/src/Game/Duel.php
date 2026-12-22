@@ -103,6 +103,7 @@ final class Duel
                 $snap('turn');
                 break;
             case 'move':
+                $sent = false;
                 for ($i = 0; $i < $block['n']; ++$i) {
                     [$dx, $dy] = self::DIRS[$s['bips'][$p]['d']];
                     $x = $s['bips'][$p]['x'] + $dx;
@@ -121,9 +122,15 @@ final class Duel
                         $events[] = ['drone', $p];
                         $snap('drone', ['v' => $p]);
                         $home($p);
+                        $sent = true;
                         break;
                     }
                     $snap($pick($p) ? 'gem' : 'step');
+                }
+                // Virage facultatif à l'arrivée (pas si un drone l'a renvoyé à sa base)
+                if (!$sent && \in_array($block['t'] ?? null, ['left', 'right'], true)) {
+                    $s['bips'][$p]['d'] = ($s['bips'][$p]['d'] + ($block['t'] === 'right' ? 1 : 3)) % 4;
+                    $snap('turn');
                 }
                 break;
             case 'zap':
@@ -175,13 +182,13 @@ final class Duel
                 break;
         }
 
-        // Les drones avancent d'une case (aller-retour) ; un drone zappé revient à son départ
+        // Les drones avancent d'une case (aller-retour) ; un drone zappé revient sur sa ligne, le plus loin possible des Bip
         if ($s['drones']) {
             foreach ($map['drones'] as $i => $def) {
                 $d = &$s['drones'][$i];
                 if ($d['off'] > 0) {
                     if (--$d['off'] === 0) {
-                        [$d['x'], $d['y'], $d['s']] = [$def['from'][0], $def['from'][1], 1];
+                        $d = self::respawn($def, $s) + $d;
                     }
                 } else {
                     $end = $d['s'] > 0 ? $def['to'] : $def['from'];
@@ -256,6 +263,36 @@ final class Duel
             'g' => $s['gems'],
             'dr' => array_map(static fn (array $d) => $d['off'] > 0 ? null : [$d['x'], $d['y']], $s['drones']),
         ];
+    }
+
+    /** Retour d'un drone zappé : sur sa ligne, à la case la plus loin des Bip, et il part dans le sens qui s'en éloigne ; aucune case libre, il attend un coup de plus. */
+    private static function respawn(array $def, array $s): array
+    {
+        $far = static function (int $x, int $y) use ($s): int {
+            $min = PHP_INT_MAX;
+            foreach ($s['bips'] as $b) {
+                $min = min($min, abs($b['x'] - $x) + abs($b['y'] - $y));
+            }
+
+            return $min;
+        };
+        [$x, $y] = $def['from'];
+        $best = null;
+        while (true) {
+            if ($far($x, $y) > 0 && ($best === null || $far($x, $y) > $far(...$best))) {
+                $best = [$x, $y];
+            }
+            if ($x === $def['to'][0] && $y === $def['to'][1]) {
+                break;
+            }
+            $x += $def['to'][0] <=> $x;
+            $y += $def['to'][1] <=> $y;
+        }
+        if ($best === null) {
+            return ['off' => 1];
+        }
+
+        return ['x' => $best[0], 'y' => $best[1], 's' => $far(...$def['to']) >= $far(...$def['from']) ? 1 : -1, 'off' => 0];
     }
 
     private static function open(array $map, int $x, int $y): bool

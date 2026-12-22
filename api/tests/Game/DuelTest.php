@@ -149,4 +149,26 @@ final class DuelTest extends TestCase
         self::assertTrue(Duel::inSight(self::MAP, $s, 1));
         self::assertSame(['k' => 'zap'], Duel::botMove(self::MAP, $s, 1, 10));
     }
+
+    public function testAMoveCanEndWithATurn(): void
+    {
+        [$s] = Duel::play(self::MAP, Duel::start(self::MAP), 0, ['k' => 'move', 'n' => 2, 't' => 'right']);
+        self::assertSame(['x' => 0, 'y' => 2, 'd' => 0], array_intersect_key($s['bips'][0], ['x' => 1, 'y' => 1, 'd' => 1]));
+        [$s] = Duel::play(self::MAP, $s, 0, ['k' => 'move', 'n' => 1, 't' => 'left']);
+        self::assertSame(['x' => 1, 'y' => 2, 'd' => 3], array_intersect_key($s['bips'][0], ['x' => 1, 'y' => 1, 'd' => 1]));
+    }
+
+    public function testAZappedDroneComesBackFarFromTheBips(): void
+    {
+        $map = ['drones' => [['from' => [0, 3], 'to' => [0, 0]]]] + self::MAP;
+        $s = Duel::start($map);
+        $s['drones'][0] = ['x' => 0, 'y' => 2, 's' => 1, 'off' => 0];
+        [$s] = Duel::play($map, $s, 0, ['k' => 'zap']);
+        self::assertNull(Duel::snapshot($s)['dr'][0]);
+        foreach ([1, 0, 1] as $p) {
+            [$s] = Duel::play($map, $s, $p, ['k' => 'left']);
+        }
+        self::assertSame([0, 0], Duel::snapshot($s)['dr'][0], 'pas à son départ, collé au Bip, mais au bout de sa ligne');
+        self::assertSame(3, $s['bips'][0]['lives']);
+    }
 }

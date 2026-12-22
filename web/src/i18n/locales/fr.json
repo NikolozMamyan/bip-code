@@ -1687,7 +1687,11 @@
     "bot": "Entraîne-toi contre Bip-Bot",
     "botShort": "Bip-Bot",
     "botMeanwhile": "En attendant, joue contre Bip-Bot",
-    "robot": "robot"
+    "robot": "robot",
+    "then": "Puis :",
+    "then_left": "gauche",
+    "then_none": "tout droit",
+    "then_right": "droite"
   },
   "arena": {
     "short": "Arène",

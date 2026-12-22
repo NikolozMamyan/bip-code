@@ -332,10 +332,13 @@ final class VersusService
     {
         $k = $input['k'] ?? null;
         $n = $input['n'] ?? 1;
-        if (!\is_string($k) || !\in_array($k, Duel::BLOCKS, true) || !\is_int($n) || $n < 1 || $n > ($k === 'move' ? Duel::MAX_MOVE : 1)) {
+        $turn = $input['t'] ?? null;
+        if (!\is_string($k) || !\in_array($k, Duel::BLOCKS, true) || !\is_int($n) || $n < 1 || $n > ($k === 'move' ? Duel::MAX_MOVE : 1)
+            || ($turn !== null && ($k !== 'move' || !\in_array($turn, ['left', 'right'], true)))) {
             throw new ApiException(422, 'versus_invalid', 'error.versus_invalid');
         }
 
-        return ['id' => "v$index", 'k' => $k] + ($k === 'move' ? ['n' => $n] : []);
+        // Avancer, puis tourner si on veut (t : left ou right)
+        return ['id' => "v$index", 'k' => $k] + ($k === 'move' ? ['n' => $n] + ($turn ? ['t' => $turn] : []) : []);
     }
 }
