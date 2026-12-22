@@ -64,8 +64,7 @@
     "verifyNotice": "Confirm your address with the link sent by email.",
     "verifyResend": "Send the link again",
     "verifySent": "Link sent! Check your inbox.",
-    "newsOptIn": "Bip's tips and reminders by email (4 a week at most)",
-    "alertsOptIn": "Game alerts by email: challenge, your turn, friend, help (one of each a day at most)"
+    "mailOptIn": "Tips and alerts by email"
   },
   "game": {
     "stars": "/ {max} stars",

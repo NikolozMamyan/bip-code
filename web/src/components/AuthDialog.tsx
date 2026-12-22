@@ -27,7 +27,7 @@ export function AuthDialog({ mode: initialMode, onClose, onMerged }: Props) {
   const [pending, setPending] = useState(false)
   const [clear, setClear] = useState(false)
   const [forgot, setForgot] = useState(false)
-  const [news, setNews] = useState(false)
+  const [news, setNews] = useState(true)
   const dialogRef = useRef<HTMLDialogElement>(null)
   useReturnFocus()
   const isGuest = !!user?.guest

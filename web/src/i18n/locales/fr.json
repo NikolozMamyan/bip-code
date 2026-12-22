@@ -64,8 +64,7 @@
     "verifyNotice": "Confirme ton adresse avec le lien reçu par e-mail.",
     "verifyResend": "Renvoyer le lien",
     "verifySent": "Lien envoyé ! Regarde ta boîte e-mail.",
-    "newsOptIn": "Astuces et rappels de Bip par e-mail (4 par semaine au plus)",
-    "alertsOptIn": "Alertes de jeu par e-mail : défi, tour de jeu, ami, aide (une de chaque par jour au plus)"
+    "mailOptIn": "Astuces et alertes par e-mail"
   },
   "game": {
     "stars": "/ {max} étoiles",

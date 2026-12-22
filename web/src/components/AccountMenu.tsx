@@ -101,12 +101,12 @@ export function AccountMenu({ onAuth, compact = false }: { onAuth: (mode: AuthMo
                   <button className="menu-item" onClick={() => { setOpen(false); onAuth('login') }}>{t('account.haveAccount')}</button>
                 </>
               )}
-              {!user.guest && (['newsOptIn', 'alertsOptIn'] as const).map((k) => (
-                <label key={k} className="menu-item check-row">
-                  <input type="checkbox" checked={!!user[k]} onChange={(e) => updateMailOptIn({ [k]: e.target.checked }).catch(fail)} />
-                  <span>{t(`account.${k}`)}</span>
+              {!user.guest && (
+                <label className="menu-item check-row">
+                  <input type="checkbox" checked={!!(user.newsOptIn || user.alertsOptIn)} onChange={(e) => updateMailOptIn({ newsOptIn: e.target.checked, alertsOptIn: e.target.checked }).catch(fail)} />
+                  <span>{t('account.mailOptIn')}</span>
                 </label>
-              ))}
+              )}
               {error && <p className="form-error">{error}</p>}
               {user.admin && <button className="menu-item" onClick={() => { setOpen(false); goTo('admin') }}>{t('admin.title')}</button>}
               <button className="menu-item" onClick={() => go('rename')}>{t('account.rename')}</button>
