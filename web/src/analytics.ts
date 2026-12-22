@@ -42,8 +42,11 @@ let lastSent: string | null = null
 
 const clip = (v: string | null, n: number) => (v ? v.trim().toLowerCase().slice(0, n) : undefined)
 
-/** À appeler au chargement, avant toute modification de l'adresse : lit la source puis nettoie l'URL. */
-export function captureAttribution() {
+/**
+ * À appeler au chargement, avant toute modification de l'adresse : lit la source puis nettoie l'URL.
+ * @param page page de contenu d'arrivée, notée comme campagne si le lien n'en donne pas
+ */
+export function captureAttribution(page?: string) {
   const url = new URL(window.location.href)
   const p = url.searchParams
   let host = ''
@@ -59,7 +62,7 @@ export function captureAttribution() {
   attribution = {
     source: clip(tagged, 40) ?? (p.has('invite') ? 'invitation' : site ?? (host ? host.slice(0, 40) : p.has('fbclid') ? 'facebook' : p.has('ttclid') ? 'tiktok' : shared ? `lien-${shared}` : 'direct')),
     medium: clip(p.get('utm_medium'), 40),
-    campaign: clip(p.get('utm_campaign'), 80),
+    campaign: clip(p.get('utm_campaign'), 80) ?? page,
     referrer: host ? host.slice(0, 120) : undefined,
   }
   try {

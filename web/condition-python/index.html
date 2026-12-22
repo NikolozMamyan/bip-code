@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <!-- @head -->
+    <title>if, else et elif en Python : les conditions en jeu | Bip·Code</title>
+    <meta name="description" content="Comprendre if, else et elif en Python avec un mini-jeu : un feu, deux ponts, un seul programme. Comparaisons, exemples clairs et erreurs à éviter." />
+    <link rel="canonical" href="https://playbipcode.com/condition-python/" />
+    <meta property="og:url" content="https://playbipcode.com/condition-python/" />
+    <meta property="og:title" content="if, else et elif en Python : les conditions en jeu" />
+    <meta property="og:description" content="Comprendre if, else et elif en Python avec un mini-jeu : un feu, deux ponts, un seul programme. Comparaisons, exemples clairs et erreurs à éviter." />
+    <meta property="og:image" content="https://playbipcode.com/og/condition-python.jpg" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "if, else et elif en Python : les conditions en jeu", "description": "Comprendre if, else et elif en Python avec un mini-jeu : un feu, deux ponts, un seul programme. Comparaisons, exemples clairs et erreurs à éviter.", "url": "https://playbipcode.com/condition-python/", "image": "https://playbipcode.com/og/condition-python.jpg", "inLanguage": "fr", "isAccessibleForFree": true, "learningResourceType": "Article", "dateModified": "2026-12-22", "publisher": {"@type": "Organization", "name": "Bip·Code", "url": "https://playbipcode.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Bip·Code", "item": "https://playbipcode.com/"}, {"@type": "ListItem", "position": 2, "name": "if, else et elif en Python : les conditions en jeu", "item": "https://playbipcode.com/condition-python/"}]}]}</script>
+  </head>
+  <body class="p-condition">
+    <!-- @header -->
+    <main>
+      <div class="hero">
+        <div class="hero-in">
+          <div class="hero-text">
+            <h1>if, else en Python : <em>à toi de décider</em></h1>
+            <p>Un piège apparaît parfois, parfois non. Écris un seul programme qui s'en sort toujours.</p>
+            <img class="hero-bip" src="/art/bip-pirate.svg" alt="" width="230" height="230" />
+          </div>
+          <div class="mg" id="jeu" data-game="condition-python" aria-label="Mini-jeu Bip·Code" role="region"><p class="mg-wait">Le mini-jeu se prépare… Il a besoin de JavaScript.</p></div>
+        </div>
+      </div>
+      <section class="color">
+        <div class="in">
+          <h2>Une question, deux chemins</h2>
+          <p>Après <code>if</code>, Python pose une question dont la réponse est vrai ou faux. Il suit une branche et ignore l'autre.</p>
+          <svg class="fork" viewBox="0 0 850 310" role="img" aria-label="Au feu vert, la bille prend la branche if ; au feu rouge, la branche else">
+            <path d="M60 150H330C420 150 420 60 510 60H790M330 150C420 150 420 240 510 240H790" fill="none" stroke="#0F0D2E" stroke-width="34" stroke-linecap="round" />
+            <path class="yes" d="M60 150H330C420 150 420 60 510 60H790" fill="none" stroke="#B6F36B" stroke-width="12" stroke-linecap="round" />
+            <path class="no" d="M330 150C420 150 420 240 510 240H790" fill="none" stroke="#FF9A7E" stroke-width="12" stroke-linecap="round" />
+            <circle cx="330" cy="150" r="42" fill="#0F0D2E" /><circle class="lamp" cx="330" cy="150" r="25" fill="#57E389" />
+            <circle class="ball" r="17" fill="#fff" stroke="#0F0D2E" stroke-width="6" />
+            <g fill="#fff" font-family="JetBrains Mono, monospace" font-weight="700" font-size="30"><text x="540" y="28">if : à gauche</text><text x="540" y="300">else : à droite</text></g>
+          </svg>
+          <pre class="code"><code><em>if</em> signal == "green":
+    turn_left()
+<em>else</em>:
+    turn_right()
+<i># pas décalé : dans les deux cas</i>
+forward(<u>2</u>)</code></pre>
+        </div>
+      </section>
+      <section class="paper">
+        <div class="in duo">
+          <div class="text">
+            <h2>Plus de deux choix ? elif</h2>
+            <p><code>elif</code> veut dire « sinon, si ». Python lit de haut en bas et s'arrête à la première réponse vraie.</p>
+            <p>L'ordre compte : si tu testes <code>points >= 50</code> en premier, 95 points donneront « Bien » et jamais « Champion ».</p>
+          </div>
+          <pre class="code"><code>points = <u>72</u>
+<em>if</em> points >= <u>90</u>:
+    print("Champion")
+<em>elif</em> points >= <u>50</u>:
+    print("Bien")
+<em>else</em>:
+    print("Réessaie")
+<i># affiche : Bien</i></code></pre>
+        </div>
+      </section>
+      <section class="paper">
+        <div class="in">
+          <h2>Les six comparaisons</h2>
+          <div class="scroll"><table>
+            <thead><tr><th scope="col">En Python</th><th scope="col">Question posée</th><th scope="col">Exemple</th><th scope="col">Réponse</th></tr></thead>
+            <tbody>
+              <tr><td><code>==</code></td><td>Est-ce égal ?</td><td><code>3 == 3</code></td><td>vrai</td></tr>
+              <tr><td><code>!=</code></td><td>Est-ce différent ?</td><td><code>3 != 3</code></td><td>faux</td></tr>
+              <tr><td><code>&gt;</code></td><td>Est-ce plus grand ?</td><td><code>5 &gt; 5</code></td><td>faux</td></tr>
+              <tr><td><code>&gt;=</code></td><td>Plus grand ou égal ?</td><td><code>5 &gt;= 5</code></td><td>vrai</td></tr>
+              <tr><td><code>&lt;</code></td><td>Est-ce plus petit ?</td><td><code>2 &lt; 7</code></td><td>vrai</td></tr>
+              <tr><td><code>&lt;=</code></td><td>Plus petit ou égal ?</td><td><code>8 &lt;= 7</code></td><td>faux</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </section>
+      <section class="paper">
+        <div class="in">
+          <h2>Les pièges classiques</h2>
+          <div class="oops">
+          <div><pre class="code bad"><code><em>if</em> age = <u>12</u>:</code></pre><pre class="code good"><code><em>if</em> age == <u>12</u>:</code></pre><p><strong>Un seul égal.</strong> <code>=</code> range une valeur, <code>==</code> pose la question.</p></div>
+          <div><pre class="code bad"><code><em>if</em> age > <u>12</u>:
+    print("ok")
+<em>else</em> age &lt;= <u>12</u>:
+    print("non")</code></pre><pre class="code good"><code><em>if</em> age > <u>12</u>:
+    print("ok")
+<em>else</em>:
+    print("non")</code></pre><p><strong>Une condition après else.</strong> <code>else</code> prend tout le reste, il ne pose pas de question. Pour en poser une autre, utilise <code>elif</code>.</p></div>
+        </div>
+        </div>
+      </section>
+      <section class="paper">
+        <div class="in faq">
+          <h2>Questions fréquentes</h2>
+          <details><summary>Le else est-il obligatoire ?</summary><p>Non. Sans <code>else</code>, si la réponse est fausse, Python passe simplement à la suite.</p></details>
+          <details><summary>Comment tester deux choses à la fois ?</summary><p>Avec <code>and</code> (les deux doivent être vraies) ou <code>or</code> (une seule suffit) : <code>if vies &gt; 0 and temps &gt; 0:</code></p></details>
+          <details><summary>Peut-on mettre un if dans un if ?</summary><p>Oui, en décalant de 4 espaces de plus. Plusieurs missions du jeu s'y entraînent.</p></details>
+          <details><summary>Et pour répéter une décision ?</summary><p>Place ton <code>if</code> dans une <a href="/boucle-python/">boucle for ou while</a>.</p></details>
+        </div>
+      </section>
+    </main>
+    <!-- @footer -->
+  </body>
+</html>

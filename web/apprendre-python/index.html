@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <!-- @head -->
+    <title>Apprendre Python en jouant, gratuitement | Bip·Code</title>
+    <meta name="description" content="Apprends Python en jouant : écris tes premières lignes, vois le robot Bip les exécuter et progresse des blocs au vrai code. Gratuit, sans rien installer." />
+    <link rel="canonical" href="https://playbipcode.com/apprendre-python/" />
+    <meta property="og:url" content="https://playbipcode.com/apprendre-python/" />
+    <meta property="og:title" content="Apprendre Python en jouant, gratuitement" />
+    <meta property="og:description" content="Apprends Python en jouant : écris tes premières lignes, vois le robot Bip les exécuter et progresse des blocs au vrai code. Gratuit, sans rien installer." />
+    <meta property="og:image" content="https://playbipcode.com/og/apprendre-python.jpg" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Apprendre Python en jouant, gratuitement", "description": "Apprends Python en jouant : écris tes premières lignes, vois le robot Bip les exécuter et progresse des blocs au vrai code. Gratuit, sans rien installer.", "url": "https://playbipcode.com/apprendre-python/", "image": "https://playbipcode.com/og/apprendre-python.jpg", "inLanguage": "fr", "isAccessibleForFree": true, "learningResourceType": "Article", "dateModified": "2026-12-22", "publisher": {"@type": "Organization", "name": "Bip·Code", "url": "https://playbipcode.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Bip·Code", "item": "https://playbipcode.com/"}, {"@type": "ListItem", "position": 2, "name": "Apprendre Python en jouant, gratuitement", "item": "https://playbipcode.com/apprendre-python/"}]}]}</script>
+  </head>
+  <body class="p-python">
+    <!-- @header -->
+    <main>
+      <div class="hero">
+        <div class="hero-in">
+          <div class="hero-text">
+            <h1>Apprends Python <em>en jouant</em></h1>
+            <p>Tape une ligne, lance, regarde Bip obéir. Voici ton premier programme, à finir toi-même.</p>
+            <img class="hero-bip" src="/art/bip-wizard.svg" alt="" width="230" height="230" />
+          </div>
+          <div class="mg" id="jeu" data-game="apprendre-python" aria-label="Mini-jeu Bip·Code" role="region"><p class="mg-wait">Le mini-jeu se prépare… Il a besoin de JavaScript.</p></div>
+        </div>
+      </div>
+      <section class="paper">
+        <div class="in">
+          <h2>Chaque bloc cache une ligne de Python</h2>
+          <p>Dans Bip·Code, tu commences avec des blocs. À tout moment, tu peux voir le même programme en Python, puis l'écrire toi-même.</p>
+          <ul class="flips">
+            <li class="k-move"><b>avancer 3</b><code>forward(3)</code></li>
+            <li class="k-move"><b>gauche</b><code>turn_left()</code></li>
+            <li class="k-jump"><b>sauter</b><code>jump()</code></li>
+            <li class="k-repeat"><b>répéter 4 fois</b><code>for i in range(4):</code></li>
+            <li class="k-cond"><b>si feu vert</b><code>if signal == "green":</code></li>
+            <li class="k-repeat"><b>fonction aide</b><code>def helper():</code></li>
+          </ul>
+        </div>
+      </section>
+      <section class="color">
+        <div class="in duo">
+          <div class="text">
+            <h2>Qu'est-ce qui est du vrai Python ?</h2>
+            <p>La structure : <code>for</code>, <code>while</code>, <code>if</code>, <code>else</code>, <code>def</code>, les variables, les listes, les deux-points et les 4 espaces. Tout cela s'écrit pareil partout.</p>
+            <p>Les ordres comme <code>forward()</code> ou <code>zap()</code> sont des fonctions créées pour le jeu. Un vrai projet fonctionne de la même façon : on appelle des fonctions écrites pour lui.</p>
+          </div>
+          <pre class="code"><code><i># Python, comme partout</i>
+<em>for</em> i <em>in</em> range(<u>3</u>):
+    <i># fonction du jeu</i>
+    forward(<u>1</u>)
+
+<i># et sur ton ordinateur :</i>
+<em>for</em> i <em>in</em> range(<u>3</u>):
+    print("Bonjour !")</code></pre>
+        </div>
+      </section>
+      <section class="paper">
+        <div class="in duo">
+          <div class="text">
+            <h2>Dans quel ordre apprendre ?</h2>
+            <p>Une idée à la fois, et chacune sert à la suivante. C'est aussi l'ordre du jeu.</p>
+            <p><a class="btn" href="/" data-play>Commencer la première mission</a></p>
+          </div>
+          <ol class="list">
+            <li><h3>La séquence</h3><p>Des ordres, exécutés de haut en bas.</p></li>
+            <li><h3>Les variables</h3><p>Garder une valeur sous un nom : <code>code = 42</code></p></li>
+            <li><h3><a href="/condition-python/">Les conditions</a></h3><p>Choisir avec <code>if</code> et <code>else</code>.</p></li>
+            <li><h3><a href="/boucle-python/">Les boucles</a></h3><p>Répéter sans recopier, avec <code>for</code> et <code>while</code>.</p></li>
+            <li><h3>Les fonctions</h3><p>Donner un nom à un morceau de code pour le réutiliser.</p></li>
+            <li><h3>Les listes</h3><p>Ranger plusieurs valeurs, puis les parcourir.</p></li>
+          </ol>
+        </div>
+      </section>
+      <section class="paper">
+        <div class="in faq">
+          <h2>Questions fréquentes</h2>
+          <details><summary>Peut-on apprendre Python sans rien installer ?</summary><p>Oui, pour les bases. Le jeu tourne dans le navigateur. Plus tard, pour tes propres projets, tu installeras Python depuis python.org.</p></details>
+          <details><summary>Le jeu exécute-t-il n'importe quel code Python ?</summary><p>Non. Il comprend les instructions utiles aux missions et explique clairement ce qu'il ne reconnaît pas. C'est un terrain d'entraînement, pas un éditeur complet.</p></details>
+          <details><summary>Que faire après le jeu ?</summary><p>Lancer un petit projet à toi : un nombre à deviner, un quiz, un dessin avec le module turtle. Tu connaîtras déjà les boucles, les conditions et les fonctions.</p></details>
+          <details><summary>Je viens de Scratch, par où commencer ?</summary><p>Par la page <a href="/apres-scratch/">passer de Scratch à Python</a> : elle met les blocs et le code côte à côte.</p></details>
+        </div>
+      </section>
+    </main>
+    <!-- @footer -->
+  </body>
+</html>

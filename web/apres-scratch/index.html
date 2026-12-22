@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <!-- @head -->
+    <title>Après Scratch : passer à Python en douceur | Bip·Code</title>
+    <meta name="description" content="Tu connais Scratch et tu veux coder en Python ? Tableau de correspondance entre blocs et code, différences à connaître et mini-jeu pour réparer un programme." />
+    <link rel="canonical" href="https://playbipcode.com/apres-scratch/" />
+    <meta property="og:url" content="https://playbipcode.com/apres-scratch/" />
+    <meta property="og:title" content="Après Scratch : passer à Python en douceur" />
+    <meta property="og:description" content="Tu connais Scratch et tu veux coder en Python ? Tableau de correspondance entre blocs et code, différences à connaître et mini-jeu pour réparer un programme." />
+    <meta property="og:image" content="https://playbipcode.com/og/apres-scratch.jpg" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Après Scratch : passer à Python en douceur", "description": "Tu connais Scratch et tu veux coder en Python ? Tableau de correspondance entre blocs et code, différences à connaître et mini-jeu pour réparer un programme.", "url": "https://playbipcode.com/apres-scratch/", "image": "https://playbipcode.com/og/apres-scratch.jpg", "inLanguage": "fr", "isAccessibleForFree": true, "learningResourceType": "Article", "dateModified": "2026-12-22", "publisher": {"@type": "Organization", "name": "Bip·Code", "url": "https://playbipcode.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Bip·Code", "item": "https://playbipcode.com/"}, {"@type": "ListItem", "position": 2, "name": "Après Scratch : passer à Python en douceur", "item": "https://playbipcode.com/apres-scratch/"}]}]}</script>
+  </head>
+  <body class="p-scratch">
+    <!-- @header -->
+    <main>
+      <div class="hero">
+        <div class="hero-in">
+          <div class="hero-text">
+            <h1>Après Scratch, <em>passe à Python</em></h1>
+            <p>Tu sais déjà penser comme un programmeur. Répare ces blocs et regarde le code changer en direct.</p>
+            <img class="hero-bip" src="/art/bip-cat.svg" alt="" width="230" height="230" />
+          </div>
+          <div class="mg" id="jeu" data-game="apres-scratch" aria-label="Mini-jeu Bip·Code" role="region"><p class="mg-wait">Le mini-jeu se prépare… Il a besoin de JavaScript.</p></div>
+        </div>
+      </div>
+      <section class="paper">
+        <div class="in">
+          <h2>Tes blocs, traduits en Python</h2>
+          <p>Les idées sont les mêmes. Seule l'écriture change.</p>
+          <div class="scroll"><table>
+            <thead><tr><th scope="col">Dans Scratch</th><th scope="col">En Python</th></tr></thead>
+            <tbody>
+              <tr><td><span class="chip" style="--k:#FFBF5E">quand le drapeau est cliqué</span></td><td><code><i># rien : le programme démarre en haut</i></code></td></tr>
+              <tr><td><span class="chip" style="--k:#7FB2FF">avancer de 10 pas</span></td><td><code>forward(<u>10</u>)</code></td></tr>
+              <tr><td><span class="chip" style="--k:#FFBF5E">répéter 10 fois</span></td><td><code><em>for</em> i <em>in</em> range(<u>10</u>):</code></td></tr>
+              <tr><td><span class="chip" style="--k:#FFBF5E">répéter indéfiniment</span></td><td><code><em>while</em> <em>True</em>:</code></td></tr>
+              <tr><td><span class="chip" style="--k:#FFBF5E">si … alors, sinon</span></td><td><code><em>if</em> … : &nbsp;<em>else</em>:</code></td></tr>
+              <tr><td><span class="chip" style="--k:#FF9A4D">mettre score à 0</span></td><td><code>score = <u>0</u></code></td></tr>
+              <tr><td><span class="chip" style="--k:#FF9A4D">ajouter 1 à score</span></td><td><code>score = score + <u>1</u></code></td></tr>
+              <tr><td><span class="chip" style="--k:#C39BFF">dire Bonjour</span></td><td><code>print("Bonjour")</code></td></tr>
+              <tr><td><span class="chip" style="--k:#FF8FA8">définir mon bloc</span></td><td><code><em>def</em> mon_bloc():</code></td></tr>
+            </tbody>
+          </table></div>
+          <p style="margin-top:18px"><code>forward()</code> est une fonction du jeu. Le module <code>turtle</code>, fourni avec Python, en propose une aussi pour dessiner.</p>
+        </div>
+      </section>
+      <section class="color">
+        <div class="in duo">
+          <h2>Ce qui change vraiment</h2>
+          <ul class="list">
+            <li><h3>L'emboîtement devient un décalage</h3><p>Le bloc « répéter » entoure les autres. En Python, ce sont 4 espaces au début de la ligne qui disent « je suis dedans ».</p></li>
+            <li><h3>La ponctuation compte</h3><p>Des parenthèses, des deux-points, des guillemets. Python te dit à quelle ligne regarder quand il en manque.</p></li>
+            <li><h3>Les mots sont en anglais</h3><p>Une dizaine suffit pour commencer : for, while, if, else, def, print…</p></li>
+          </ul>
+        </div>
+      </section>
+      <section class="paper">
+        <div class="in duo">
+          <div class="text">
+            <h2>Une marche entre les deux</h2>
+            <p>Bip·Code garde les blocs et montre le Python correspondant. Tu avances avec ce que tu connais, puis tu passes au clavier quand tu te sens prêt.</p>
+            <p>Continue avec <a href="/boucle-python/">la boucle for</a>, <a href="/condition-python/">if et else</a>, ou <a href="/apprendre-python/">écris directement du Python</a>.</p>
+          </div>
+          <pre class="code"><code><i># une marche d'escalier, trois fois</i>
+<em>for</em> i <em>in</em> range(<u>3</u>):
+    forward(<u>1</u>)
+    turn_left()
+    forward(<u>1</u>)
+    turn_right()</code></pre>
+        </div>
+      </section>
+      <section class="paper">
+        <div class="in faq">
+          <h2>Questions fréquentes</h2>
+          <details><summary>Quand passer de Scratch à Python ?</summary><p>Quand les boucles, les conditions et les variables te semblent naturelles, et que tu as envie d'autre chose. Il n'y a pas d'âge ni d'examen.</p></details>
+          <details><summary>Faut-il abandonner Scratch ?</summary><p>Non. Il reste excellent pour créer vite un jeu ou une animation. Les deux se complètent.</p></details>
+          <details><summary>Python est-il beaucoup plus difficile ?</summary><p>La logique est la même. Le plus dur, au début, ce sont les fautes de frappe. Les messages d'erreur aident, et on s'y habitue vite.</p></details>
+          <details><summary>Bip·Code est-il lié à Scratch ?</summary><p>Non. Scratch est un projet de la Scratch Foundation. Bip·Code est un jeu indépendant.</p></details>
+        </div>
+      </section>
+    </main>
+    <!-- @footer -->
+  </body>
+</html>

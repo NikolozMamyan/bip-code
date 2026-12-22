@@ -18,7 +18,11 @@
     "preparing": "Getting ready…",
     "haveAccount": "I already have an account",
     "note": "No account needed: you can create one later.",
-    "startError": "Couldn't start the game."
+    "startError": "Couldn't start the game.",
+    "pages": "Learn more (in French)",
+    "pageGame": "The game (French)",
+    "pagePython": "Learn Python (French)",
+    "pageTeachers": "For teachers (French)"
   },
   "auth": {
     "titleLogin": "Log in",

@@ -18,7 +18,11 @@
     "preparing": "Préparation…",
     "haveAccount": "J'ai déjà un compte",
     "note": "Sans compte : tu pourras en créer un plus tard.",
-    "startError": "Impossible de démarrer la partie."
+    "startError": "Impossible de démarrer la partie.",
+    "pages": "Découvrir",
+    "pageGame": "Le jeu",
+    "pagePython": "Apprendre Python",
+    "pageTeachers": "Pour les profs"
   },
   "auth": {
     "titleLogin": "Se connecter",

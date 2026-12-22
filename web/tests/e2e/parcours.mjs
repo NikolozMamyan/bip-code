@@ -776,3 +776,32 @@ test('collection partagée, puis concours jusqu\'au gagnant', async () => {
   await author.click('.ui-tab', t('contest.tab'))
   await author.see('.contest .v2-list', t('contest.winner'))
 })
+
+test('page de contenu : mini-jeu en blocs, puis partie lancée sans second clic', async () => {
+  const p = await visitor('/boucle-python/', { width: 390, height: 844 })
+  await p.click('.mg-palette button', 'répéter')
+  await p.click('[data-n="1"]')
+  await p.click('.mg-palette button', 'sauter')
+  await p.click('.mg-run')
+  await p.click('.mg-win .btn', 'Niveau suivant')
+  await p.click('.mg-palette button', 'répéter')
+  for (let i = 0; i < 2; i++) await p.click('[data-n="1"]')
+  for (const b of ['avancer', 'gauche', 'avancer', 'droite']) await p.click('.mg-palette button', b)
+  await p.click('.mg-run')
+  // Sur téléphone, le plateau revient à l'écran tout seul quand Bip démarre
+  await until('voir le plateau', () => p.eval(() => { const r = document.querySelector('.mg-board').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }))
+  await p.click('.mg-win .btn', 'Continuer dans le jeu')
+  await p.see('.account-chip')
+  assert.equal(await p.has('.welcome'), false)
+  assert.match(sql('SELECT campaign, user_id IS NOT NULL AS joueur FROM visit'), /page-boucle-python\s+1/)
+})
+
+test('page de contenu : mini-jeu en Python, erreur expliquée puis réussite', async () => {
+  const p = await visitor('/apprendre-python/')
+  await p.fill('.mg textarea', 'foward(3)')
+  await p.click('.mg-run')
+  await p.see('.mg-say', 'Tu voulais dire forward')
+  await p.fill('.mg textarea', 'forward(3)\nturn_left()\nforward(2)')
+  await p.click('.mg-run')
+  await p.see('.mg-win .btn', 'Niveau suivant')
+})

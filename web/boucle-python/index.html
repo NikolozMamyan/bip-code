@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <!-- @head -->
+    <title>Boucle for en Python : comprendre en jouant | Bip·Code</title>
+    <meta name="description" content="La boucle for en Python expliquée simplement : range(), indentation, erreurs fréquentes et différence avec while. Avec un mini-jeu pour essayer tout de suite." />
+    <link rel="canonical" href="https://playbipcode.com/boucle-python/" />
+    <meta property="og:url" content="https://playbipcode.com/boucle-python/" />
+    <meta property="og:title" content="Boucle for en Python : comprendre en jouant" />
+    <meta property="og:description" content="La boucle for en Python expliquée simplement : range(), indentation, erreurs fréquentes et différence avec while. Avec un mini-jeu pour essayer tout de suite." />
+    <meta property="og:image" content="https://playbipcode.com/og/boucle-python.jpg" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Boucle for en Python : comprendre en jouant", "description": "La boucle for en Python expliquée simplement : range(), indentation, erreurs fréquentes et différence avec while. Avec un mini-jeu pour essayer tout de suite.", "url": "https://playbipcode.com/boucle-python/", "image": "https://playbipcode.com/og/boucle-python.jpg", "inLanguage": "fr", "isAccessibleForFree": true, "learningResourceType": "Article", "dateModified": "2026-12-22", "publisher": {"@type": "Organization", "name": "Bip·Code", "url": "https://playbipcode.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Bip·Code", "item": "https://playbipcode.com/"}, {"@type": "ListItem", "position": 2, "name": "Boucle for en Python : comprendre en jouant", "item": "https://playbipcode.com/boucle-python/"}]}]}</script>
+  </head>
+  <body class="p-boucle">
+    <!-- @header -->
+    <main>
+      <div class="hero">
+        <div class="hero-in">
+          <div class="hero-text">
+            <h1>La boucle for en Python, <em>sans recopier</em></h1>
+            <p>Tu écris trois fois la même chose ? Une boucle le fait à ta place. Fais sauter Bip pour comprendre.</p>
+            <img class="hero-bip" src="/art/bip-dj.svg" alt="" width="230" height="230" />
+          </div>
+          <div class="mg" id="jeu" data-game="boucle-python" aria-label="Mini-jeu Bip·Code" role="region"><p class="mg-wait">Le mini-jeu se prépare… Il a besoin de JavaScript.</p></div>
+        </div>
+      </div>
+      <section class="paper">
+        <div class="in duo">
+          <div class="text">
+            <h2>Écris une fois, répète trois fois</h2>
+            <p>Une boucle <code>for</code> répète les lignes décalées en dessous d'elle. Le nombre dans <code>range()</code> dit combien de fois.</p>
+            <p>Si demain il y a 100 pièges, tu changes un seul nombre.</p>
+          </div>
+          <div>
+            <pre class="code bad"><code>jump()
+jump()
+jump()</code></pre>
+            <pre class="code good"><code><em>for</em> i <em>in</em> range(<u>3</u>):
+    jump()</code></pre>
+          </div>
+        </div>
+      </section>
+      <section class="color">
+        <div class="in">
+          <h2><code>range(5)</code> commence à 0 et s'arrête avant 5</h2>
+          <p>À chaque tour, <code>i</code> prend la valeur suivante : 0, 1, 2, 3, 4. Cela fait bien cinq tours, mais 5 n'est jamais atteint.</p>
+          <div class="tape" role="img" aria-label="Bip saute sur les cases 0, 1, 2, 3 et 4, puis s'arrête avant la case 5"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><img src="/art/bip-happy.svg" alt="" width="126" height="126" /></div>
+          <div class="duo">
+            <pre class="code"><code><em>for</em> i <em>in</em> range(<u>5</u>):
+    print(i)
+<i># 0 1 2 3 4, un par ligne</i></code></pre>
+            <pre class="code"><code><em>for</em> i <em>in</em> range(<u>1</u>, <u>6</u>):
+    print(i)
+<i># 1 2 3 4 5, un par ligne</i></code></pre>
+          </div>
+        </div>
+      </section>
+      <section class="paper">
+        <div class="in">
+          <h2>Trois erreurs que tout le monde fait</h2>
+          <div class="oops">
+          <div><pre class="code bad"><code><em>for</em> i <em>in</em> range(<u>3</u>)
+    jump()</code></pre><pre class="code good"><code><em>for</em> i <em>in</em> range(<u>3</u>):
+    jump()</code></pre><p><strong>Les deux-points oubliés.</strong> Ils annoncent « voici ce que je répète ». Sans eux, Python affiche une <code>SyntaxError</code>.</p></div>
+          <div><pre class="code bad"><code><em>for</em> i <em>in</em> range(<u>3</u>):
+jump()</code></pre><pre class="code good"><code><em>for</em> i <em>in</em> range(<u>3</u>):
+    jump()</code></pre><p><strong>La ligne pas décalée.</strong> Les 4 espaces disent à Python ce qui est dans la boucle.</p></div>
+          <div><pre class="code bad"><code><em>for</em> i <em>in</em> range(<u>3</u>):
+    jump()
+    zap()</code></pre><pre class="code good"><code><em>for</em> i <em>in</em> range(<u>3</u>):
+    jump()
+zap()</code></pre><p><strong>Une ligne de trop dedans.</strong> À gauche, Bip tire trois fois. À droite, une seule fois, quand la boucle est finie.</p></div>
+        </div>
+        </div>
+      </section>
+      <section class="paper">
+        <div class="in duo">
+          <div class="text">
+            <h2>for ou while ?</h2>
+            <p><strong>for</strong> quand tu sais combien de fois répéter, ou quand tu parcours une liste.</p>
+            <p><strong>while</strong> quand tu répètes tant que quelque chose est vrai, sans connaître le nombre de tours.</p>
+            <p>Avec <code>while</code>, vérifie que la condition finit par devenir fausse. Sinon, la boucle ne s'arrête jamais.</p>
+          </div>
+          <div>
+            <pre class="code"><code><em>for</em> fruit <em>in</em> ["pomme", "kiwi"]:
+    print(fruit)</code></pre>
+            <pre class="code"><code>vies = <u>3</u>
+<em>while</em> vies > <u>0</u>:
+    print(vies)
+    vies = vies - <u>1</u></code></pre>
+          </div>
+        </div>
+      </section>
+      <section class="paper">
+        <div class="in faq">
+          <h2>Questions fréquentes</h2>
+          <details><summary>Que veut dire le i dans une boucle for ?</summary><p>C'est une variable qui change à chaque tour. Tu peux lui donner un autre nom, comme <code>tour</code> ou <code>ligne</code>.</p></details>
+          <details><summary>Comment compter de 2 en 2 ?</summary><p>Avec un troisième nombre, le pas : <code>range(0, 10, 2)</code> donne 0, 2, 4, 6, 8.</p></details>
+          <details><summary>Comment arrêter une boucle avant la fin ?</summary><p>L'instruction <code>break</code> sort de la boucle immédiatement.</p></details>
+          <details><summary>Et après les boucles ?</summary><p>Les <a href="/condition-python/">conditions if et else</a> : une boucle qui sait décider devient vraiment puissante.</p></details>
+        </div>
+      </section>
+    </main>
+    <!-- @footer -->
+  </body>
+</html>

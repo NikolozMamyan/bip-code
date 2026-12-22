@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { AuthDialog } from '../components/AuthDialog'
@@ -7,13 +7,33 @@ import { LanguageSwitch } from '../components/LanguageSwitch'
 import { pendingInvite } from '../hub/invite'
 import { useTrans } from '../i18n/useTrans'
 
+/** « Jouer » touché sur une page de contenu (landing/main.ts). */
+const PLAY_KEY = 'bipcode.play'
+function playAsked(): boolean {
+  try {
+    return sessionStorage.getItem(PLAY_KEY) !== null
+  } catch {
+    return false
+  }
+}
+function takePlay(): boolean {
+  const asked = playAsked()
+  if (asked) sessionStorage.removeItem(PLAY_KEY)
+  return asked
+}
+
 /** Écran d'accueil : on joue tout de suite, le compte est facultatif. */
 export function Welcome() {
   const { playAsGuest } = useAuth()
   const { t } = useTrans()
   const [dialog, setDialog] = useState(false)
-  const [pending, setPending] = useState(false)
+  const [pending, setPending] = useState(playAsked)
   const [error, setError] = useState('')
+
+  function failed(e: unknown) {
+    setError(e instanceof ApiError ? e.message : t('welcome.startError'))
+    setPending(false)
+  }
 
   async function play() {
     setPending(true)
@@ -21,10 +41,16 @@ export function Welcome() {
     try {
       await playAsGuest()
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : t('welcome.startError'))
-      setPending(false)
+      failed(e)
     }
   }
+
+  // La partie demandée commence sans second clic
+  useEffect(() => {
+    if (!takePlay()) return
+    playAsGuest().catch(failed)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, à l'arrivée
+  }, [])
 
   const invited = !!pendingInvite()
   // Arrivé par le lien d'un duel, d'une création ou d'une collection : on joue sans compte, l'adresse ouvre ensuite la bonne mission
@@ -60,6 +86,11 @@ export function Welcome() {
         <button className="hov btn-sec welcome-login" onClick={() => setDialog(true)}>{t('welcome.haveAccount')}</button>
         {error && <p className="form-error" role="alert">{error}</p>}
         <p className="welcome-note">{t('welcome.note')}</p>
+        <nav className="welcome-pages" aria-label={t('welcome.pages')}>
+          <a href="/jeu-de-programmation/" hrefLang="fr">{t('welcome.pageGame')}</a>
+          <a href="/apprendre-python/" hrefLang="fr">{t('welcome.pagePython')}</a>
+          <a href="/profs/" hrefLang="fr">{t('welcome.pageTeachers')}</a>
+        </nav>
       </div>
       {dialog && <AuthDialog mode="login" onClose={() => setDialog(false)} />}
     </main>
