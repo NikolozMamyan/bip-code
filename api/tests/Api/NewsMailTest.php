@@ -334,7 +334,7 @@ final class NewsMailTest extends ApiTestCase
         foreach (['fr', 'en'] as $lang) {
             $this->command(['command' => 'app:mail:preview', '--out' => $dir, '--locale' => $lang]);
             $files = glob("$dir/*-$lang.html");
-            self::assertCount(22, $files);
+            self::assertCount(24, $files);
             foreach ($files as $file) {
                 $html = (string) file_get_contents($file);
                 self::assertDoesNotMatchRegularExpression('~mail\.[a-z]+[\w.]*|%[a-z]+%~', strip_tags($html), "$file : texte ou valeur manquante");

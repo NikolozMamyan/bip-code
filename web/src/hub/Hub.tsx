@@ -35,6 +35,7 @@ const DailyScreen = soon(() => import('./DailyScreen').then((m) => ({ default: m
 const InfiniteScreen = soon(() => import('./InfiniteScreen').then((m) => ({ default: m.InfiniteScreen })))
 const ArenaScreen = soon(() => import('./ArenaScreen').then((m) => ({ default: m.ArenaScreen })))
 const DuelScreen = lazy(() => import('./DuelScreen').then((m) => ({ default: m.DuelScreen })))
+const VersusScreen = lazy(() => import('./VersusScreen').then((m) => ({ default: m.VersusScreen })))
 const CreatorScreen = soon(() => import('./CreatorScreen').then((m) => ({ default: m.CreatorScreen })))
 const CollectionScreen = lazy(() => import('./CollectionScreen').then((m) => ({ default: m.CollectionScreen })))
 const LabScreen = soon(() => import('./LabScreen').then((m) => ({ default: m.LabScreen })))
@@ -46,7 +47,7 @@ const ClassScreen = lazy(() => import('./ClassScreen').then((m) => ({ default: m
 
 /** Teinte du ciel, celle de l'icône de l'écran à l'accueil. */
 const TINTS: Partial<Record<Screen, string>> = {
-  daily: '#FFD25E', arena: '#FF8A73', duel: '#FF8A73', creator: '#FF8FD0', collection: '#FF8FD0', lab: '#B6F36B', ship: '#5FD3FF', review: '#3FD9C0',
+  daily: '#FFD25E', arena: '#FF8A73', duel: '#FF8A73', versus: '#FF8A73', creator: '#FF8FD0', collection: '#FF8FD0', lab: '#B6F36B', ship: '#5FD3FF', review: '#3FD9C0',
   profile: '#5FD3FF', certificates: '#FFD25E', community: '#FF8FD0', infinite: '#B9A6FF',
 }
 
@@ -91,6 +92,7 @@ export function Hub() {
       <Suspense fallback={<div className="screen-center"><span className="loader" role="img" aria-label={t('common.loading')} /></div>}>
       {screen === 'arena' && <ArenaScreen />}
       {screen === 'duel' && <DuelScreen key={param} code={param} />}
+      {screen === 'versus' && <VersusScreen key={param} code={param} />}
       {screen === 'creator' && <CreatorScreen param={param} />}
       {screen === 'collection' && <CollectionScreen key={param} code={param} />}
       {screen === 'lab' && <LabScreen code={param} />}

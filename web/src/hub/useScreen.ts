@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { play } from '../game/sfx'
 
 /** Écrans de l'app, gardés dans l'adresse (#profile, #puzzle/CODE…) : le bouton « retour » du téléphone fonctionne. */
-const SCREENS = ['home', 'play', 'profile', 'certificates', 'community', 'admin', 'infinite', 'daily', 'puzzle', 'arena', 'duel', 'creator', 'collection', 'lab', 'ship', 'offers', 'class', 'certificate', 'portfolio', 'map', 'review', 'verify', 'reset', 'forgot', 'unsubscribe'] as const
+const SCREENS = ['home', 'play', 'profile', 'certificates', 'community', 'admin', 'infinite', 'daily', 'puzzle', 'arena', 'duel', 'versus', 'creator', 'collection', 'lab', 'ship', 'offers', 'class', 'certificate', 'portfolio', 'map', 'review', 'verify', 'reset', 'forgot', 'unsubscribe'] as const
 export type Screen = (typeof SCREENS)[number]
 
 const read = () => window.location.hash.slice(1)

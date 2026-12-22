@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
+import type { ChallengeFrom, VersusSummary } from '../api/types'
 import { useAdventure } from '../game/useAdventure'
 import { useTrans } from '../i18n/useTrans'
 import { BipAvatar } from './BipAvatar'
 import { HubTop } from './HubTop'
-import { useBoard, useCreateDuel, useDuels, useFriends } from './useArena'
+import { useBoard, useChallengeFrom, useCreateDuel, useCreateVersus, useDuels, useFriends, useVersusList } from './useArena'
 import { goTo } from './useScreen'
 import { Empty, Icon, IconButton, Tabs } from './ui'
 import { useTab } from './useTab'
@@ -11,27 +12,92 @@ import { useTab } from './useTab'
 const BOARDS = ['weekly', 'stars', 'infinite', 'perfect'] as const
 const MAX = 5
 
-/** Arène : duels par lien, tournois privés, classements et amis. Tout est asynchrone, sans messagerie. */
+/** Arène : duels coup par coup, duels par lien, tournois privés, classements et amis. Sans messagerie. */
+/** Onglet « Défi » (programme le plus court) masqué pour le moment ; ses liens restent valables. */
+const SHOW_CHALLENGE = false
+
 export function ArenaScreen() {
   const { t } = useTrans()
-  const [tab, setTab] = useTab<'duel' | 'history' | 'rank' | 'friends'>('arena', 'duel')
+  const [tab, setTab] = useTab<'versus' | 'duel' | 'history' | 'rank' | 'friends'>('arena', 'versus')
+  const matches = useVersusList()
   const { list } = useFriends()
   return (
     <div className="hub arena">
       <HubTop title={t('arena.title')} info={t(tab === 'friends' ? 'arena.friendsHint' : 'arena.intro')} />
       <div className="hub-scroll">
         <Tabs value={tab} onChange={setTab} tabs={[
-          { id: 'duel', icon: 'arena', label: t('arena.tabDuel') },
+          { id: 'versus', icon: 'arena', label: t('versus.tab'), count: matches.data?.matches.filter((m) => m.myTurn || m.invited).length || undefined },
+          ...(SHOW_CHALLENGE ? [{ id: 'duel' as const, icon: 'short' as const, label: t('arena.tabDuel') }] : []),
           { id: 'history', icon: 'history', label: t('arena.history') },
           { id: 'rank', icon: 'trophy', label: t('arena.tabRank') },
           { id: 'friends', icon: 'friends', label: t('arena.friends'), count: list.data?.received.length },
         ]} />
-        {tab === 'duel' && <NewDuel />}
+        {(tab === 'versus' || (tab === 'duel' && !SHOW_CHALLENGE)) && <VersusTab />}
+        {tab === 'duel' && SHOW_CHALLENGE && <NewDuel />}
         {tab === 'history' && <History />}
         {tab === 'rank' && <Rankings />}
         {tab === 'friends' && <FriendList />}
       </div>
     </div>
+  )
+}
+
+/** Duels coup par coup : le gros bouton pour en lancer un, puis les miens (à moi de jouer d'abord). */
+function VersusTab() {
+  const { t } = useTrans()
+  const create = useCreateVersus()
+  const { data: list, isError, error } = useVersusList()
+  const data = list?.matches
+  const label = (m: VersusSummary) => (m.result ? t(`versus.result.${m.result}`) : m.invited ? t('versus.listInvited') : m.status === 'open' ? t('versus.listWaiting') : m.myTurn ? t('versus.yourTurn') : t('versus.listTheirTurn'))
+  return (
+    <>
+      <section className="vs-hero">
+        <div className="vs-hero-bips" aria-hidden="true">
+          <span className="vs-hero-bip l"><BipAvatar avatar="sky" size={64} /></span>
+          <span className="vs-badge">VS</span>
+          <span className="vs-hero-bip r"><BipAvatar avatar="pink" size={64} /></span>
+        </div>
+        <h2>{t('versus.heroTitle')}</h2>
+        <p>{t('versus.heroText')}</p>
+        <button className="hov btn-run vs-big" disabled={create.isPending} onClick={() => create.mutate(undefined)}><Icon name="arena" size={22} />{t('versus.create')}</button>
+        <button className="hov tap btn-sec vs-bot-btn" disabled={create.isPending} onClick={() => create.mutate({ bot: true })}>🤖 {t('versus.bot')}</button>
+        {create.isError && <p className="form-error" role="alert">{create.error.message}</p>}
+      </section>
+      {isError && <p className="form-error">{error.message}</p>}
+      {data && data.length > 0 && (
+        <ul className="v2-list vs-list">
+          {data.map((m) => (
+            <li key={m.code} className={m.myTurn || m.invited ? 'vs-go' : m.result ? `vs-${m.result}` : undefined}>
+              <button className="tap" onClick={() => goTo('versus', m.code)}>
+                {m.opponent ? <BipAvatar avatar={m.opponent.avatar} size={30} /> : <Icon name="arena" size={22} />}
+                <b>{m.opponent?.displayName ?? t('versus.nobody')}<small>{m.map}</small></b>
+                <span className="v2-reward">{label(m)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {list && <WhoCanChallenge value={list.challengeFrom} />}
+    </>
+  )
+}
+
+const WHO: ChallengeFrom[] = ['everyone', 'friends', 'nobody']
+
+/** Qui peut me défier par mon nom (classement, amis) ; le lien d'un duel marche toujours. */
+function WhoCanChallenge({ value }: { value: ChallengeFrom }) {
+  const { t } = useTrans()
+  const change = useChallengeFrom()
+  const now = change.isPending ? change.variables : value
+  return (
+    <section className="ui-group vs-who">
+      <h2 className="ui-h">{t('versus.who')}</h2>
+      <div className="adm-chips" role="group" aria-label={t('versus.who')}>
+        {WHO.map((w) => <button key={w} className={`tap adm-chip${now === w ? ' on' : ''}`} aria-pressed={now === w} onClick={() => change.mutate(w)}>{t(`versus.whoOpt.${w}`)}</button>)}
+      </div>
+      <small className="ui-date">{t('versus.whoHint')}</small>
+      {change.isError && <p className="form-error" role="alert">{change.error.message}</p>}
+    </section>
   )
 }
 
@@ -98,6 +164,7 @@ function Rankings() {
   const [board, setBoard] = useState<(typeof BOARDS)[number]>('weekly')
   const [friends, setFriends] = useState(false)
   const { data, isError, error } = useBoard(board, friends)
+  const challenge = useCreateVersus()
   const outside = data?.me && !data.entries.some((e) => e.me)
   return (
     <>
@@ -110,6 +177,7 @@ function Rankings() {
       {isError && <p className="form-error">{error.message}</p>}
       {!data && !isError && <span className="loader" role="img" aria-label={t('common.loading')} />}
       {data && !data.entries.length && <Empty icon="trophy" text={t('arena.boardEmpty')} />}
+      {challenge.isError && <p className="form-error" role="alert">{challenge.error.message}</p>}
       {data && data.entries.length > 0 && (
         <ol className="lb">
           {[...data.entries, ...(outside ? [data.me!] : [])].map((e, i) => (
@@ -118,6 +186,7 @@ function Rankings() {
               <span className="lb-av"><BipAvatar avatar={e.avatar} size={32} /></span>
               <span className="lb-who"><b>{e.me ? t('hub.you', { name: e.displayName }) : e.displayName}</b></span>
               <span className="lb-stars">{t(`arena.score.${board}`, { count: e.score })}</span>
+              {e.challenge && <button className="hov tap vs-defy" disabled={challenge.isPending} onClick={() => challenge.mutate({ opponent: e.id })} aria-label={t('versus.defyName', { name: e.displayName })}><Icon name="arena" size={16} />{t('versus.defy')}</button>}
             </li>
           ))}
         </ol>
@@ -129,6 +198,7 @@ function Rankings() {
 function FriendList() {
   const { t } = useTrans()
   const { list, change } = useFriends()
+  const challenge = useCreateVersus()
   const [code, setCode] = useState('')
   const [sent, setSent] = useState(false)
   const add = (e: FormEvent) => {
@@ -164,11 +234,13 @@ function FriendList() {
         <ul className="v2-list">
           {d.friends.map((f) => (
             <li key={f.id} className="arena-friend"><BipAvatar avatar={f.avatar} size={30} /><b>{f.displayName}</b>
+              <button className="hov tap vs-defy" disabled={challenge.isPending} onClick={() => challenge.mutate({ opponent: f.id })} aria-label={t('versus.defyName', { name: f.displayName })}><Icon name="arena" size={16} />{t('versus.defy')}</button>
               <IconButton icon="trash" label={t('arena.removeFriend')} disabled={change.isPending} onClick={() => change.mutate({ remove: f.id })} />
             </li>
           ))}
         </ul>
       )}
+      {challenge.isError && <p className="form-error" role="alert">{challenge.error.message}</p>}
       {!!d?.sent && <p className="ui-date">{t('arena.waiting', { count: d.sent })}</p>}
     </>
   )

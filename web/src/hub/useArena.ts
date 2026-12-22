@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api/client'
-import type { AdminContest, Board, CollectionSummary, Contest, Creation, Duel, DuelSummary, Friends } from '../api/types'
+import type { AdminContest, Board, CollectionSummary, Contest, Creation, Duel, DuelSummary, Friends, ChallengeFrom, Versus, VersusSummary } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { useTrans } from '../i18n/useTrans'
 import { goTo } from './useScreen'
@@ -8,6 +8,7 @@ import { goTo } from './useScreen'
 export type Mission = { level: string } | { puzzle: string }
 
 export const duelLink = (code: string) => `${window.location.origin}/#duel/${code}`
+export const versusLink = (code: string) => `${window.location.origin}/#versus/${code}`
 export const collectionLink = (code: string) => `${window.location.origin}/#collection/${code}`
 export const puzzleLink = (code: string) => `${window.location.origin}/#puzzle/${code}`
 
@@ -30,6 +31,50 @@ export function useCreateDuel() {
     onSuccess: (d) => {
       client.invalidateQueries({ queryKey: ['duels'] })
       goTo('duel', d.code)
+    },
+  })
+}
+
+/** Duel coup par coup, rafraîchi toutes les 2 s si l'adversaire est là (ou attendu), toutes les 6 s sinon ; plus du tout une fois fini. */
+export function useVersus(code: string) {
+  const { user } = useAuth()
+  const { locale } = useTrans()
+  return useQuery({
+    queryKey: ['versus', code, user?.id, locale],
+    queryFn: () => api<Versus>(`/versus/${encodeURIComponent(code)}`),
+    enabled: !!code,
+    refetchInterval: (q) => {
+      const v = q.state.data
+      if (!v || v.status === 'done') return false
+      return v.status === 'open' || v.players.some((p) => p && !p.me && p.online) ? 2000 : 6000
+    },
+  })
+}
+
+/** Mes duels coup par coup (défis reçus, puis ceux où c'est à moi de jouer) et qui peut me défier. */
+export function useVersusList(enabled = true) {
+  const { user } = useAuth()
+  const { locale } = useTrans()
+  return useQuery({ queryKey: ['versus-list', user?.id, locale], queryFn: () => api<{ matches: VersusSummary[]; challengeFrom: ChallengeFrom }>('/versus'), enabled, refetchInterval: 30000 })
+}
+
+export function useChallengeFrom() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (challengeFrom: ChallengeFrom) => api('/versus/settings', { method: 'POST', body: { challengeFrom } }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['versus-list'] }),
+  })
+}
+
+/** Lance un duel : par lien (sans adversaire), contre un joueur nommé (classement, amis), ou en revanche d'un duel fini. */
+export function useCreateVersus() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (to?: { opponent: number } | { rematch: string } | { bot: true }) =>
+      to && 'rematch' in to ? api<Versus>(`/versus/${encodeURIComponent(to.rematch)}/rematch`, { method: 'POST' }) : api<Versus>('/versus', { method: 'POST', body: to }),
+    onSuccess: (v) => {
+      client.invalidateQueries({ queryKey: ['versus-list'] })
+      goTo('versus', v.code)
     },
   })
 }

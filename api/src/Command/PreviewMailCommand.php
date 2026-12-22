@@ -16,7 +16,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 final class PreviewMailCommand extends Command
 {
     private const ACCOUNT = ['verify', 'reset', 'changed', 'deleted'];
-    private const NEWS = ['welcome', 'stuck', 'reminder1', 'reminder2', 'gift', 'reminder3', 'reminder4', 'reminder5', 'almost', 'streak', 'daily', 'expedition', 'weekend', 'bug', 'news', 'duel', 'recap', 'world'];
+    private const NEWS = ['welcome', 'stuck', 'reminder1', 'reminder2', 'gift', 'reminder3', 'reminder4', 'reminder5', 'almost', 'streak', 'daily', 'expedition', 'weekend', 'bug', 'news', 'duel', 'versus', 'turn', 'recap', 'world'];
 
     public function __construct(
         private readonly NewsMail $news,
@@ -72,7 +72,7 @@ final class PreviewMailCommand extends Command
                 'hint' => $fr ? 'Commence par ranger le premier chiffre dans une variable.' : 'Start by storing the first digit in a variable.',
                 'hint2' => null, 'idea' => $fr ? ['Une variable, c\'est une boîte', 'Elle a un nom (son étiquette) et garde une valeur. Ton programme peut la relire plus tard, autant de fois qu\'il veut.'] : ['A variable is a box', 'It has a name (its label) and keeps a value. Your program can read it again later, as often as it likes.']],
             'stuck' => ['fails' => 4, 'reason' => 'wrongCode'],
-            'rival' => 'Noé', 'duel' => 'EXEMPLE',
+            'rival' => 'Noé', 'duel' => 'EXEMPLE', 'versus' => $this->news->versusMap('EXEMPLE', 'heart', $lang),
             'expedition' => ['name' => $fr ? 'Le signal perdu' : 'The lost signal', 'story' => $fr ? 'Un vieux satellite répète le même message. Aide Bip à le capter.' : 'An old satellite keeps repeating the same message. Help Bip pick it up.',
                 'objectives' => [['tag' => 'any', 'current' => 2, 'target' => 5], ['tag' => 'loop', 'current' => 1, 'target' => 3], ['tag' => 'daily', 'current' => 0, 'target' => 1]]],
         ];

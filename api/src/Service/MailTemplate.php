@@ -132,7 +132,7 @@ final class MailTemplate
 
     private static function cell(string $c): string
     {
-        return match ($c) { 'R' => '🤖', 'E' => '🏁', 'c' => '💎', '.' => '⬜', default => '⬛' };
+        return match ($c) { 'R' => '🤖', 'E' => '🏁', 'c' => '💎', 'x' => '👾', '.' => '⬜', default => '⬛' };
     }
 
     private static function e(string $s): string

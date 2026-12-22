@@ -105,13 +105,17 @@ final class SocialService
             $params['monday'] = $this->clock->startOf(GameClock::monday($this->clock->today()))->format('Y-m-d H:i:s');
         }
         $only = '';
+        $mates = array_map(intval(...), $db->fetchFirstColumn('SELECT IF(requester_id = :me, addressee_id, requester_id) FROM friendship WHERE accepted = 1 AND (requester_id = :me OR addressee_id = :me)', ['me' => $me->getId()]));
         if ($friends) {
-            $params['ids'] = [$me->getId(), ...$db->fetchFirstColumn('SELECT IF(requester_id = :me, addressee_id, requester_id) FROM friendship WHERE accepted = 1 AND (requester_id = :me OR addressee_id = :me)', ['me' => $me->getId()])];
+            $params['ids'] = [$me->getId(), ...$mates];
             $types['ids'] = ArrayParameterType::INTEGER;
             $only = 'AND u.id IN (:ids)';
         }
-        $ranked = "SELECT u.id, u.display_name, u.avatar, u.guest, s.score, RANK() OVER (ORDER BY s.score DESC) AS place FROM ($sql) s JOIN `user` u ON u.id = s.user_id WHERE u.admin = 0 AND s.score > 0 $only";
+        $ranked = "SELECT u.id, u.display_name, u.avatar, u.guest, u.challenge_from, s.score, RANK() OVER (ORDER BY s.score DESC) AS place FROM ($sql) s JOIN `user` u ON u.id = s.user_id WHERE u.admin = 0 AND s.score > 0 $only";
+        // « Défier » (duel coup par coup) : seulement si son réglage le permet
         $entry = static fn (array $r) => [
+            'id' => (int) $r['id'],
+            'challenge' => (int) $r['id'] !== $me->getId() && ($r['challenge_from'] === 'everyone' || ($r['challenge_from'] === 'friends' && \in_array((int) $r['id'], $mates, true))),
             'rank' => (int) $r['place'],
             'displayName' => $r['display_name'],
             'avatar' => $r['avatar'],

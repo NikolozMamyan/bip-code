@@ -2,12 +2,14 @@ import { useState, type CSSProperties } from 'react'
 import { useTrans } from '../i18n/useTrans'
 import type { Progression, WorldInfo } from '../api/types'
 import { WorldArt } from '../components/WorldArt'
+import { BipAvatar } from './BipAvatar'
+import { useVersusList } from './useArena'
 import { useDaily, useReview } from './useProfile'
 import { goTo, type Screen } from './useScreen'
 import { play } from '../game/sfx'
 import { Icon } from './ui'
 
-const MODES = [['daily', 'daily'], ['infinite', 'infinite'], ['arena', 'arena'], ['creator', 'creator'], ['lab', 'lab'], ['ship', 'home'], ['review', 'review']] as const
+const MODES = [['daily', 'daily'], ['infinite', 'infinite'], ['creator', 'creator'], ['lab', 'lab'], ['ship', 'home'], ['review', 'review']] as const
 
 /** Les modes de jeu : une icône et un mot chacun, sur une carte plus ou moins large selon sa place dans le jeu (largeurs dans v2.css).
  * La carte de la galaxie montre le monde en cours, le défi du jour ses étapes, la révision le nombre de missions à revoir.
@@ -19,6 +21,10 @@ export function HomeModes({ features, missing, world }: { features: Record<strin
   const { data: review } = useReview(!locked && !!features?.review)
   const left = data?.challenges.filter((c) => !c.done).length ?? 0
   const toReview = review?.items.length ?? 0
+  const arena = !!features?.arena
+  const { data: matches } = useVersusList(!locked && arena)
+  const myTurns = matches?.matches.filter((m) => m.myTurn || m.invited).length ?? 0
+  const invited = matches?.matches.some((m) => m.invited)
   const open = (id: Screen) => (locked ? play('locked') : goTo(id))
   return (
     <>
@@ -29,6 +35,18 @@ export function HomeModes({ features, missing, world }: { features: Record<strin
         <b>{t('map.short')}{world && !locked && <small>{world.name}</small>}</b>
         {world && <span className="mode-world" style={{ '--c': world.color } as CSSProperties}><WorldArt id={world.id} live={!locked} /></span>}
       </button>
+      {arena && (
+        <button className="tap mode m-arena" title={t('arena.homeText')} aria-disabled={locked} onClick={() => open('arena')}>
+          <span className="arena-card-bips" aria-hidden="true">
+            <span className="l"><BipAvatar avatar="sky" size={50} /></span>
+            <i>VS</i>
+            <span className="r"><BipAvatar avatar="pink" size={50} /></span>
+          </span>
+          <b>{t('versus.homeTitle')}<small>{t('versus.homeText')}</small></b>
+          {!locked && <span className="arena-card-go">{t(invited ? 'versus.homeInvited' : myTurns ? 'versus.homePlay' : 'versus.homeCta')}</span>}
+          {!locked && myTurns > 0 && <i className="mode-dot" role="img" aria-label={t('versus.yourTurns', { count: myTurns })}>{myTurns}</i>}
+        </button>
+      )}
       {MODES.filter(([, flag]) => features?.[flag]).map(([id]) => (
         <button key={id} className={`tap mode m-${id}`} title={id === 'daily' ? undefined : t(`${id}.homeText`)} aria-disabled={locked} onClick={() => open(id)}>
           <span className="mode-ico"><Icon name={id === 'review' ? 'repeat' : id} size={28} /></span>

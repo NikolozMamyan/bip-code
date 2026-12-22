@@ -1,5 +1,5 @@
 import type { IconName } from '../hub/ui'
-import type { LevelContent, LevelDefinition, Program } from '../game/types'
+import type { Block, LevelContent, LevelDefinition, Program } from '../game/types'
 
 export interface User {
   id: string
@@ -241,6 +241,9 @@ export interface Profile {
 }
 
 export interface LeaderboardEntry {
+  id: number
+  /** on peut lui proposer un duel (son réglage le permet) */
+  challenge: boolean
   rank: number
   displayName: string
   avatar: string
@@ -251,6 +254,37 @@ export interface LeaderboardEntry {
   badges: number
   me: boolean
 }
+
+/** Fiche publique d'un joueur (communauté). */
+export interface PlayerCard {
+  id: number
+  displayName: string
+  avatar: string
+  guest: boolean
+  me: boolean
+  since: string
+  playerLevel: number
+  stars: number
+  levelsDone: number
+  perfectLevels: number
+  rank: number | null
+  streak: { current: number; best: number }
+  badges: string[]
+  duels: { wins: number; losses: number; draws: number }
+  friend: 'none' | 'pending' | 'friend'
+  challenge: boolean
+  /** il peut m'aider sur la mission où je bloque */
+  help: { level: string; title: string } | null
+}
+
+export interface HelpHint { level: string; title: string; block: Block; helper: string }
+
+type Who = { displayName: string; avatar: string }
+/** Alertes de l'accueil : aide demandée (friendId : sa demande d'ami à accepter) ou reçue, défis de duel sans réponse. */
+export type Alert =
+  | { kind: 'helpAsked'; id: number; from: Who; title: string; friendId: number | null }
+  | { kind: 'helpGiven'; id: number; from: Who; title: string; block: Block }
+  | { kind: 'duelPostponed' | 'duelWaiting'; code: string; from: Who | null }
 
 export interface Leaderboard {
   players: LeaderboardEntry[]
@@ -332,12 +366,61 @@ export interface DuelSummary {
   createdAt: string
 }
 
+/** Duel coup par coup : un bloc par tour, chacun son Bip sur la même carte. */
+export interface VersusMove { p: 0 | 1; b: Block }
+/** Image du plateau : Bips [x, y, direction, vies], porteur de chaque cristal (null : sur la carte), drones [x, y] (null : zappé). */
+export interface DuelSnap { b: [[number, number, number, number], [number, number, number, number]]; g: (0 | 1 | null)[]; dr: ([number, number] | null)[] }
+/** Une image d'un coup : effet, joueur qui joue, case visée, Bip touché (v), Bip renvoyé à sa base (tp). */
+export interface DuelFrame extends DuelSnap { fx: 'turn' | 'step' | 'bump' | 'gem' | 'drone' | 'home' | 'zap' | 'boom' | 'hit' | 'tick' | ''; who: 0 | 1; at?: [number, number]; v?: 0 | 1; tp?: 0 | 1 }
+export type DuelEvent = ['gem' | 'bump' | 'drone' | 'miss' | 'zapDrone' | 'hit' | 'steal', 0 | 1]
+/** bot : Bip-Bot, adversaire robot présenté comme tel */
+export interface VersusPlayer { displayName: string; avatar: string; me: boolean; online: boolean; bot: boolean }
+export type VersusEnding = 'ko' | 'gems' | 'limit' | 'forfeit' | 'timeout' | 'cancel' | 'declined'
+export type ChallengeFrom = 'everyone' | 'friends' | 'nobody'
+export interface Versus {
+  code: string
+  status: 'open' | 'playing' | 'done'
+  /** ma place (0 : j'ai lancé le duel et je joue en premier), null si je regarde sans jouer */
+  seat: 0 | 1 | null
+  turn: 0 | 1
+  /** 0 ou 1 : ce joueur a gagné ; 2 : match nul */
+  winner: 0 | 1 | 2 | null
+  ending: VersusEnding | null
+  /** grille (« # » mur, « G » cristal), bases [x, y, direction] des joueurs 0 et 1, places des cristaux */
+  map: { id: string; name: string; color: string; grid: string[]; bases: [number, number, number][]; gems: [number, number][] }
+  state: DuelSnap
+  /** les deux derniers coups, image par image, pour les animer */
+  replay: { n: number; p: 0 | 1; b: Block; frames: DuelFrame[]; events: DuelEvent[] }[]
+  lives: number
+  zapRange: number
+  maxMove: number
+  maxTurns: number
+  players: [VersusPlayer | null, VersusPlayer | null]
+  moves: VersusMove[]
+  deadline: string | null
+  createdAt: string
+}
+export interface VersusSummary {
+  code: string
+  status: Versus['status']
+  map: string
+  color: string
+  opponent: { displayName: string; avatar: string; bot: boolean } | null
+  myTurn: boolean
+  /** on me défie : à accepter ou refuser */
+  invited: boolean
+  result: 'win' | 'lose' | 'draw' | 'declined' | null
+  moves: number
+  updatedAt: string
+}
+
 export interface Solution { displayName: string; avatar: string; blocks: number; cost: number; program: Program; me: boolean }
 
 export interface Friend { id: number; displayName: string; avatar: string }
 export interface Friends { code: string; friends: Friend[]; received: Friend[]; sent: number }
 
-export interface BoardEntry { rank: number; displayName: string; avatar: string; guest: boolean; score: number; me: boolean }
+/** `challenge` : on peut le défier en duel coup par coup (son réglage le permet). */
+export interface BoardEntry { id: number; challenge: boolean; rank: number; displayName: string; avatar: string; guest: boolean; score: number; me: boolean }
 export interface Board { entries: BoardEntry[]; me: BoardEntry | null }
 
 export interface Creation {

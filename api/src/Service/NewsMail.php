@@ -15,7 +15,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * E-mails d'animation, seulement aux joueurs qui ont coché la case (`user.news_opt_in_at`). Lancé toutes les heures par `app:mail:send`.
  *
- * Événements : `world` (monde terminé), `duel` (quelqu'un relève son défi), `news` (nouvelle écrite par un admin), `recap` (dimanche, s'il a joué dans la semaine).
+ * Événements : `world` (monde terminé), `duel` (quelqu'un relève son défi), `news` (nouvelle écrite par un admin), `recap` (dimanche, s'il a joué dans la semaine),
+ * `versus` (un joueur le défie en duel coup par coup) et `turn` (l'adversaire a joué et il n'est pas revenu voir) : ces deux-là partent dès
+ * le passage suivant, de 8 h à 21 h, sans attendre son heure habituelle.
  * Envies de revenir : `welcome` (lendemain de l'inscription), `streak` (dernier jour pour garder sa série), `almost` (1 ou 2 missions
  * avant la fin d'un monde), `stuck` (mission ratée au moins 3 fois : ce qui a bloqué, l'idée à retenir, un indice), `reminder1` à `reminder5` (absence),
  * `gift` (à la place du troisième rappel, tant que le costume de retour n'est pas gagné), et des rendez-vous : `expedition` (lundi), `daily` (mercredi),
@@ -40,6 +42,9 @@ final class NewsMail
     private const DEFAULT_HOUR = 17;
     /** Sur les 300 e-mails par jour de l'offre gratuite Brevo, on garde de la place pour les mots de passe oubliés et les inscriptions. */
     private const PER_DAY_ALL = 220;
+    /** Duel coup par coup : on laisse 20 minutes aux joueurs en ligne avant d'écrire, et un défi vieux de 3 jours n'est plus envoyé. */
+    private const ARENA_QUIET = '-20 minutes';
+    private const ARENA_MAX = '-3 days';
 
     /** @var array<string, Level[]> */
     private array $tracks = [];
@@ -71,7 +76,7 @@ final class NewsMail
         $sent = [];
         $rows = $db->fetchAllAssociative(<<<'SQL'
             SELECT u.id, u.news_per_week AS max, COUNT(m.id) AS week, MAX(m.sent_at) AS last,
-                   MAX(IF(m.kind IN ('world', 'duel', 'news', 'recap'), NULL, m.sent_at)) AS last_nudge
+                   MAX(IF(m.kind IN ('world', 'duel', 'news', 'recap', 'versus', 'turn'), NULL, m.sent_at)) AS last_nudge
             FROM `user` u LEFT JOIN mail_log m ON m.user_id = u.id AND m.sent_at > ?
             WHERE u.news_opt_in_at IS NOT NULL AND u.email IS NOT NULL AND u.guest = 0
             GROUP BY u.id, u.news_per_week ORDER BY last IS NOT NULL, last
@@ -84,8 +89,10 @@ final class NewsMail
                 continue;
             }
             $user = $this->users->find($row['id']);
-            if ($user !== null && ($anyHour || $this->isHisHour($user, $now))) {
-                $mail = $this->due($user, $now, $row['last_nudge'] === null || $row['last_nudge'] <= $at('-44 hours'));
+            if ($user !== null) {
+                $mail = $anyHour || $this->isHisHour($user, $now)
+                    ? $this->due($user, $now, $row['last_nudge'] === null || $row['last_nudge'] <= $at('-44 hours'))
+                    : ($this->isDaytime($now) ? $this->arenaMail($user, $now) : null);
                 if ($mail !== null && $this->deliver($user, $now, ...$mail)) {
                     $sent[$mail[0]] = ($sent[$mail[0]] ?? 0) + 1;
                     --$left;
@@ -138,7 +145,7 @@ final class NewsMail
     public function compose(string $kind, string $lang, array $d): array
     {
         $params = ['%name%' => $d['name'], '%world%' => $d['world']['name'] ?? '', '%mission%' => $d['mission']['name'] ?? '', '%streak%' => $d['streak'] ?? 0,
-            '%rival%' => $d['rival'] ?? '', '%expedition%' => $d['expedition']['name'] ?? '', '%left%' => ($d['total'] ?? 0) - ($d['done'] ?? 0), '%missions%' => $d['stats'][0] ?? 0];
+            '%rival%' => $d['rival'] ?? '', '%map%' => $d['versus']['map'] ?? '', '%expedition%' => $d['expedition']['name'] ?? '', '%left%' => ($d['total'] ?? 0) - ($d['done'] ?? 0), '%missions%' => $d['stats'][0] ?? 0];
         $t = fn (string $key, array $p = []) => $this->translator->trans("mail.$key", $p + $params, null, $lang);
         if (isset($d['post'])) {
             $text = $d['post']['texts'][$lang];
@@ -153,6 +160,8 @@ final class NewsMail
         [$screen, $hero, $blocks] = match ($kind) {
             'world' => ['map', 'win-'.$d['world']['id'], [$mission === null ? null : $this->nextWorld($mission, $d, $t)]],
             'duel' => ['duel/'.$d['duel'], 'duel', []],
+            'versus' => ['versus/'.$d['versus']['code'], 'duel', [['board', $t('versus.board'), $d['versus']['rows']]]],
+            'turn' => ['versus/'.$d['versus']['code'], 'duel', [['board', $t('turn.board'), $d['versus']['rows']]]],
             'recap' => [$play, 'recap', [['stats', array_values(array_filter([[$d['stats'][0], $t('stat.missions'), '#B6F36B'], [$d['stats'][1], $t('stat.stars'), '#FFD25E'], [$d['streak'], $t('stat.streak'), '#FF9A4D']], static fn (array $s) => $s[0] > 0))], $days, $mission]],
             'welcome' => [$play, 'hello', [$mission, $list([['daily', '🎯'], ['skins', '🎨'], ['python', '🐍']])]],
             'streak' => ['daily', 'streak', [$days]],
@@ -268,6 +277,11 @@ final class NewsMail
             return ['world', $finished['id'], ['next' => $data['world'] ?? null, 'world' => $finished] + $data];
         }
 
+        $arena = $this->arenaMail($user, $now);
+        if ($arena !== null) {
+            return $arena;
+        }
+
         $db = $this->em->getConnection();
         $rival = $db->fetchAssociative(<<<'SQL'
             SELECT p.id, d.code, u.display_name AS name FROM duel d
@@ -339,6 +353,65 @@ final class NewsMail
         }
 
         return null;
+    }
+
+    /**
+     * Duel coup par coup qui attend ce joueur : défi reçu, ou son tour après un coup de l'adversaire qu'il n'a pas encore vu.
+     * Un e-mail par défi et par coup au plus (le rythme général en laisse passer un par jour).
+     *
+     * @return array{0: string, 1: string, 2: array}|null
+     */
+    private function arenaMail(User $user, \DateTimeImmutable $now): ?array
+    {
+        if (!$this->flags->isOn('arena')) {
+            return null;
+        }
+        // Dates de la base : dans le fuseau du serveur
+        $now = $now->setTimezone(new \DateTimeZone(date_default_timezone_get()));
+        $rows = $this->em->getConnection()->fetchAllAssociative(<<<'SQL'
+            SELECT v.code, v.map, v.status, JSON_LENGTH(v.moves) AS n, IF(v.player_a_id = :u, b.display_name, a.display_name) AS rival
+            FROM versus v JOIN `user` a ON a.id = v.player_a_id JOIN `user` b ON b.id = v.player_b_id
+            WHERE ((v.status = 'open' AND v.player_b_id = :u)
+                OR (v.status = 'playing' AND v.player_a_id = :u AND JSON_LENGTH(v.moves) % 2 = 0 AND (v.seen_a IS NULL OR v.seen_a < v.updated_at))
+                OR (v.status = 'playing' AND v.player_b_id = :u AND JSON_LENGTH(v.moves) % 2 = 1 AND (v.seen_b IS NULL OR v.seen_b < v.updated_at)))
+              AND a.bot = 0 AND b.bot = 0 AND v.updated_at > :since AND v.updated_at < :quiet
+            ORDER BY v.updated_at DESC LIMIT 5
+            SQL, ['u' => $user->getId(), 'since' => max($user->getNewsOptInAt(), $now->modify(self::ARENA_MAX))->format('Y-m-d H:i:s'), 'quiet' => $now->modify(self::ARENA_QUIET)->format('Y-m-d H:i:s')]);
+        foreach ($rows as $r) {
+            [$kind, $ref] = $r['status'] === 'open' ? ['versus', $r['code']] : ['turn', $r['code'].':'.$r['n']];
+            if (!$this->logged($user, $kind, $ref)) {
+                return [$kind, $ref, ['name' => $user->getDisplayName(), 'avatar' => $user->getAvatar(), 'rival' => $r['rival'], 'versus' => $this->versusMap($r['code'], $r['map'], $user->getLocale() ?? 'fr')]];
+            }
+        }
+
+        return null;
+    }
+
+    /** Nom de la carte et son dessin pour l'e-mail : Bip (R) au départ, les drones (x) à leur première case. */
+    public function versusMap(string $code, string $id, string $lang): array
+    {
+        foreach ($this->catalog->get('versus')['maps'] as $m) {
+            if ($m['id'] === $id) {
+                $rows = str_replace('G', 'c', $m['grid']);
+                foreach ($m['drones'] ?? [] as $d) {
+                    $rows[$d['from'][1]][$d['from'][0]] = 'x';
+                }
+                foreach ($m['bases'] as [$x, $y]) {
+                    $rows[$y][$x] = 'R';
+                }
+
+                return ['code' => $code, 'map' => GameCatalog::texts($m, $lang)['name'] ?? $id, 'rows' => $rows];
+            }
+        }
+
+        return ['code' => $code, 'map' => $id, 'rows' => []];
+    }
+
+    private function isDaytime(\DateTimeImmutable $now): bool
+    {
+        $hour = (int) $now->setTimezone(new \DateTimeZone(GameClock::TIMEZONE))->format('G');
+
+        return $hour >= self::FIRST_HOUR && $hour < self::LAST_HOUR;
     }
 
     /** L'heure où il réussit le plus de missions depuis deux mois (Paris), et tout le reste de la journée si ce passage est manqué. */

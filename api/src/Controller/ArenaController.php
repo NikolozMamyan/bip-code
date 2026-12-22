@@ -8,6 +8,7 @@ use App\Service\AccountService;
 use App\Service\DuelService;
 use App\Service\FeatureFlags;
 use App\Service\SocialService;
+use App\Service\VersusService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,7 +18,7 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
-/** Arène : duels par lien, tournois privés, amis et classements. */
+/** Arène : duels coup par coup, duels par lien, tournois privés, amis et classements. */
 #[Route('/api', format: 'json')]
 final class ArenaController extends AbstractController
 {
@@ -26,6 +27,7 @@ final class ArenaController extends AbstractController
         private readonly SocialService $social,
         private readonly FeatureFlags $flags,
         private readonly RateLimiterFactoryInterface $socialLimiter,
+        private readonly VersusService $versus,
     ) {}
 
     #[Route('/duels', methods: ['GET'])]
@@ -74,6 +76,89 @@ final class ArenaController extends AbstractController
         $this->flags->require('arena');
 
         return $this->json(['solutions' => $this->duels->solutions($this->duels->find($code), $puzzle, $me)]);
+    }
+
+    #[Route('/versus', methods: ['GET'])]
+    public function versusList(Request $request, #[CurrentUser] User $me): JsonResponse
+    {
+        $this->flags->require('arena');
+
+        return $this->json(['matches' => $this->versus->list($me, $request->getLocale()), 'challengeFrom' => $me->getChallengeFrom()]);
+    }
+
+    #[Route('/versus/settings', methods: ['POST'])]
+    public function versusSettings(Request $request, #[CurrentUser] User $me): Response
+    {
+        $this->flags->require('arena');
+        $this->versus->setChallengeFrom($me, $request->toArray()['challengeFrom'] ?? null);
+
+        return new Response(null, 204);
+    }
+
+    #[Route('/versus', methods: ['POST'])]
+    public function versusCreate(Request $request, #[CurrentUser] User $me): JsonResponse
+    {
+        $this->flags->require('arena');
+        $this->limit($me);
+        $body = $request->getContent() ? $request->toArray() : [];
+        $map = $body['map'] ?? null;
+        $v = match (true) {
+            ($body['bot'] ?? false) === true => $this->versus->againstBot($me),
+            \is_int($body['opponent'] ?? null) => $this->versus->challenge($me, $body['opponent']),
+            default => $this->versus->create($me, \is_string($map) ? $map : null),
+        };
+
+        return $this->json($this->versus->present($v, $me, $request->getLocale()), 201);
+    }
+
+    #[Route('/versus/{code}', methods: ['GET'])]
+    public function versusShow(string $code, Request $request, #[CurrentUser] User $me): JsonResponse
+    {
+        $this->flags->require('arena');
+        $v = $this->versus->find($code);
+        $this->versus->touch($v, $me);
+
+        return $this->json($this->versus->present($v, $me, $request->getLocale()));
+    }
+
+    #[Route('/versus/{code}/join', methods: ['POST'])]
+    public function versusJoin(string $code, Request $request, #[CurrentUser] User $me): JsonResponse
+    {
+        $this->flags->require('arena');
+        $v = $this->versus->find($code);
+        $this->versus->join($v, $me);
+
+        return $this->json($this->versus->present($v, $me, $request->getLocale()));
+    }
+
+    #[Route('/versus/{code}/moves', methods: ['POST'])]
+    public function versusPlay(string $code, Request $request, #[CurrentUser] User $me): JsonResponse
+    {
+        $this->flags->require('arena');
+        $v = $this->versus->find($code);
+        $block = $request->toArray()['block'] ?? null;
+        $this->versus->play($v, $me, \is_array($block) ? $block : []);
+
+        return $this->json($this->versus->present($v, $me, $request->getLocale()));
+    }
+
+    #[Route('/versus/{code}/rematch', methods: ['POST'])]
+    public function versusRematch(string $code, Request $request, #[CurrentUser] User $me): JsonResponse
+    {
+        $this->flags->require('arena');
+        $this->limit($me);
+
+        return $this->json($this->versus->present($this->versus->rematch($this->versus->find($code), $me), $me, $request->getLocale()), 201);
+    }
+
+    #[Route('/versus/{code}/forfeit', methods: ['POST'])]
+    public function versusForfeit(string $code, Request $request, #[CurrentUser] User $me): JsonResponse
+    {
+        $this->flags->require('arena');
+        $v = $this->versus->find($code);
+        $this->versus->forfeit($v, $me);
+
+        return $this->json($this->versus->present($v, $me, $request->getLocale()));
     }
 
     #[Route('/friends', methods: ['GET'])]

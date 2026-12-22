@@ -119,7 +119,7 @@ final class AccountService
         ['xp_event', 'user_id'], ['user_badge', 'user_id'], ['player_activity', 'user_id'], ['puzzle_result', 'user_id'],
         ['survival_run', 'user_id'], ['game_event', 'user_id'], ['visit', 'user_id'], ['puzzle', 'owner_id'],
         ['duel', 'owner_id'], ['duel_player', 'user_id'], ['friendship', 'requester_id'], ['friendship', 'addressee_id'], ['puzzle_report', 'user_id'],
-        ['ship_layout', 'user_id'], ['project', 'user_id'], ['certificate_share', 'user_id'], ['portfolio', 'user_id'], ['puzzle_collection', 'owner_id'], ['contest_entry', 'user_id'], ['premium_interest', 'user_id'], ['entitlement', 'user_id'], ['class_student', 'user_id'], ['mail_log', 'user_id'],
+        ['ship_layout', 'user_id'], ['project', 'user_id'], ['certificate_share', 'user_id'], ['portfolio', 'user_id'], ['puzzle_collection', 'owner_id'], ['contest_entry', 'user_id'], ['premium_interest', 'user_id'], ['entitlement', 'user_id'], ['class_student', 'user_id'], ['mail_log', 'user_id'], ['versus', 'player_a_id'], ['versus', 'player_b_id'], ['help_request', 'asker_id'], ['help_request', 'helper_id'],
     ];
 
     private function merge(User $guest, User $account): int

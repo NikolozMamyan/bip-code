@@ -41,6 +41,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private bool $guest = true;
 
+    /** Bip-Bot : adversaire robot de l'arène, présenté comme tel ; ne se connecte jamais */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $bot = false;
+
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
@@ -78,6 +82,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::SMALLINT, options: ['default' => 2])]
     private int $newsPerWeek = 2;
 
+    /** Qui peut le défier en duel coup par coup : everyone, friends ou nobody. */
+    #[ORM\Column(length: 10, options: ['default' => 'everyone'])]
+    private string $challengeFrom = 'everyone';
+
     /** Langue du jeu à la dernière visite : celle des e-mails envoyés hors d'une requête. */
     #[ORM\Column(length: 2, nullable: true)]
     private ?string $locale = null;
@@ -107,6 +115,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setInvitedBy(?User $user): void { $this->invitedBy = $user; }
     public function isGuest(): bool { return $this->guest; }
     public function isAdmin(): bool { return $this->admin; }
+    public function isBot(): bool { return $this->bot; }
+    public function markBot(): void { $this->bot = true; }
     public function setAdmin(bool $admin): void { $this->admin = $admin; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function getRegisteredAt(): ?\DateTimeImmutable { return $this->registeredAt; }
@@ -140,6 +150,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
         $this->newsOptInAt = $on ? ($this->newsOptInAt ?? new \DateTimeImmutable()) : null;
     }
+    public function getChallengeFrom(): string { return $this->challengeFrom; }
+    public function setChallengeFrom(string $who): void { $this->challengeFrom = $who; }
     public function getLocale(): ?string { return $this->locale; }
     public function setLocale(string $locale): void { $this->locale = $locale; }
     /** Le mot de passe doit déjà être haché. */

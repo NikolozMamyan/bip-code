@@ -10,10 +10,16 @@ use App\Repository\LevelRepository;
 use App\Repository\UserRepository;
 use App\Service\AccountService;
 use App\Service\ActivityService;
+use App\Exception\ApiException;
 use App\Service\BadgeService;
+use App\Service\HelpService;
+use App\Service\VersusService;
 use App\Service\XpService;
+use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
@@ -29,6 +35,8 @@ final class ProfileController extends AbstractController
         private readonly LevelProgressRepository $progress,
         private readonly XpService $xp,
         private readonly ActivityService $activity,
+        private readonly VersusService $versus,
+        private readonly HelpService $help,
     ) {}
 
     #[Route('/me/profile', methods: ['GET'])]
@@ -95,6 +103,8 @@ final class ProfileController extends AbstractController
                 continue;
             }
             $players[] = [
+                'id' => $u->getId(),
+                'challenge' => $this->versus->canBeChallenged($me, $u),
                 'rank' => $rank,
                 'displayName' => $u->getDisplayName(),
                 'avatar' => $u->getAvatar(),
@@ -118,5 +128,66 @@ final class ProfileController extends AbstractController
             ],
             'total' => $this->progress->countPlayers(),
         ]);
+    }
+
+    /** Fiche publique d'un joueur : pseudo, apparence, niveau, étoiles, badges, duels. Jamais d'e-mail ni de donnée personnelle. */
+    #[Route('/community/players/{id<\d+>}', methods: ['GET'])]
+    public function player(int $id, #[CurrentUser] User $me, UserRepository $users, Connection $db, Request $request): JsonResponse
+    {
+        $u = $users->find($id);
+        if ($u === null || $u->isAdmin() || $u->isBot()) {
+            throw new ApiException(404, 'not_found', 'error.not_found');
+        }
+        $mine = $this->progress->findForUser($u);
+        $stars = array_sum(array_map(static fn (LevelProgress $p) => $p->getStars(), $mine));
+        $duels = $db->fetchAssociative("SELECT
+                COALESCE(SUM(winner = IF(player_a_id = :u, 0, 1)), 0) AS wins,
+                COALESCE(SUM(winner = IF(player_a_id = :u, 1, 0)), 0) AS losses,
+                COALESCE(SUM(winner = 2), 0) AS draws
+            FROM versus v WHERE status = 'done' AND winner IS NOT NULL AND (player_a_id = :u OR player_b_id = :u)
+                AND NOT EXISTS (SELECT 1 FROM `user` b WHERE b.bot = 1 AND b.id IN (v.player_a_id, v.player_b_id))", ['u' => $u->getId()]);
+        $friend = $db->fetchOne('SELECT accepted FROM friendship WHERE (requester_id = :a AND addressee_id = :b) OR (requester_id = :b AND addressee_id = :a)', ['a' => $me->getId(), 'b' => $u->getId()]);
+
+        return $this->json([
+            'id' => $u->getId(),
+            'displayName' => $u->getDisplayName(),
+            'avatar' => $u->getAvatar(),
+            'guest' => $u->isGuest(),
+            'me' => $u->getId() === $me->getId(),
+            'since' => $u->getCreatedAt()->format(\DATE_ATOM),
+            'playerLevel' => $this->xp->playerLevel($this->xp->total($u)),
+            'stars' => $stars,
+            'levelsDone' => \count($mine),
+            'perfectLevels' => \count(array_filter($mine, static fn (LevelProgress $p) => $p->getStars() === 3)),
+            'rank' => $stars > 0 ? $this->progress->countAhead($stars) + 1 : null,
+            'streak' => array_intersect_key($this->activity->streak($u), ['current' => 1, 'best' => 1]),
+            'badges' => $this->badges->earnedIds($u, $mine),
+            'duels' => array_map('intval', $duels),
+            'friend' => $friend === false ? 'none' : ((int) $friend === 1 ? 'friend' : 'pending'),
+            'challenge' => $this->versus->canBeChallenged($me, $u),
+            'help' => $this->help->offer($me, $u, $request->getLocale()),
+        ]);
+    }
+
+    /** Demander de l'aide à ce joueur : on reçoit tout de suite le premier bloc de son programme. */
+    #[Route('/community/players/{id<\d+>}/help', methods: ['POST'])]
+    public function askHelp(int $id, #[CurrentUser] User $me, Request $request): JsonResponse
+    {
+        return $this->json($this->help->ask($me, $id, $request->getLocale()), 201);
+    }
+
+    /** Alertes de l'accueil : aide demandée ou reçue, défis de duel sans réponse. */
+    #[Route('/me/alerts', methods: ['GET'])]
+    public function alerts(#[CurrentUser] User $me, Request $request): JsonResponse
+    {
+        return $this->json(['alerts' => $this->help->alerts($me, $request->getLocale())]);
+    }
+
+    #[Route('/me/alerts/help/{id<\d+>}', methods: ['POST'])]
+    public function closeHelpAlert(int $id, #[CurrentUser] User $me): Response
+    {
+        $this->help->seen($me, $id);
+
+        return new Response(null, 204);
     }
 }

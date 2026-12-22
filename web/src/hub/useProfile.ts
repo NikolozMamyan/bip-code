@@ -1,7 +1,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { api } from '../api/client'
-import type { DailyChallenge, Leaderboard, Profile, Progression, Review } from '../api/types'
+import type { Alert, DailyChallenge, Leaderboard, PlayerCard, Profile, Progression, Review } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { useAdventure } from '../game/useAdventure'
 import { useTrans } from '../i18n/useTrans'
@@ -51,4 +51,15 @@ export function useLevelNames() {
     Object.values(allLevels).forEach((levels) => levels?.forEach((l) => { names[l.slug] = l.content.name }))
     return names
   }, [allLevels])
+}
+
+/** Fiche publique d'un joueur, chargée à l'ouverture. */
+export function usePlayer(id: number | null) {
+  return useQuery({ queryKey: ['player', id], queryFn: () => api<PlayerCard>(`/community/players/${id}`), enabled: id !== null, staleTime: 30_000 })
+}
+
+/** Alertes de l'accueil (aide, défis sans réponse). */
+export function useAlerts(enabled: boolean) {
+  const { user } = useAuth()
+  return useQuery({ queryKey: ['alerts', user?.id], queryFn: () => api<{ alerts: Alert[] }>('/me/alerts'), enabled, staleTime: 30_000, select: (d) => d.alerts })
 }

@@ -19,6 +19,7 @@ import { useAdventure } from '../game/useAdventure'
 import { resumePoint } from '../game/tracks'
 import { InviteDialog } from './InviteDialog'
 import { NewsInvite } from './NewsInvite'
+import { HomeAlerts } from './HomeAlerts'
 import { HomeBip } from './HomeBip'
 import { useEffect, useState, type CSSProperties } from 'react'
 
@@ -99,6 +100,7 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
         </button>
 
         {!!s?.levelsDone && <NewsInvite />}
+        <HomeAlerts enabled={!!s?.levelsDone} />
 
         {s && (
           <div className="home-modes">
