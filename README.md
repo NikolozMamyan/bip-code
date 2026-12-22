@@ -1,7 +1,8 @@
 # Bip·Code
 
-Jeu pour apprendre à programmer. Cette version contient le **tutoriel** (4 niveaux : variables, conditions, boucles, défi)
-qui précède le jeu principal.
+Jeu pour apprendre à programmer, en ligne sur https://playbipcode.com : un tutoriel et deux mondes, 24 niveaux.
+
+Reprendre le projet : [CLAUDE.md](CLAUDE.md) (règles et pièges), puis [docs/](docs/) (produit, architecture, décisions, déploiement, état).
 
 | Dossier     | Contenu                                                              |
 |-------------|----------------------------------------------------------------------|
@@ -58,7 +59,7 @@ Jetons opaques, pas de cookie : identique pour le web et Flutter.
 
 | Parcours | Fichier | Niveaux |
 |---|---|---|
-| Tutoriel | `api/content/tutorial.json` | 4 |
+| Tutoriel | `api/content/tutorial.json` | 6 |
 | Station Orbite | `api/content/world1.json` | 10 (débloqué quand le tutoriel est fini : `definition.requires`) |
 | Fonderie Orbitale | `api/content/world2.json` | 8 (débloquée quand la station est finie) |
 
@@ -123,11 +124,15 @@ Toutes les erreurs ont la même forme :
 | POST | `/api/auth/refresh` | — | `{refreshToken}` | 200 `{user, tokens}` · 401 `invalid_refresh_token` |
 | POST | `/api/auth/logout` | — | `{refreshToken}` | 204 |
 | GET | `/api/me` | oui | — | `{user}` |
-| PATCH | `/api/me` | oui | `{displayName}` | `{user}` |
+| PATCH | `/api/me` | oui | `{displayName?, avatar?}` | `{user}` |
 | DELETE | `/api/me` | oui | `{password}` (comptes inscrits) | 204 |
+| GET | `/api/me/profile` | oui | — | `{user, stats, badges, invite, avatars}` |
+| GET | `/api/community/leaderboard` | oui | — | `{players, me, total}` |
+| POST | `/api/track` | facultative | `{visitorId, source, device, …}` | 204 (mesure d'audience) |
+| GET | `/api/admin/stats?days=30` | admin | — | `{days, totals, sources, daily, visitors}` |
 | GET | `/api/me/progress?track=tutorial` | oui | — | `{progress[], totalStars, tutorialCompletedAt}` |
 | GET | `/api/levels?track=tutorial` | — | — | `{track, levels[]}` |
-| POST | `/api/levels/{slug}/completions` | oui | `{program}` | `{stars, blockCount, firstCompletion, newBest, trackCompleted, totalStars}` |
+| POST | `/api/levels/{slug}/completions` | oui | `{program}` | `{stars, blockCount, firstCompletion, newBest, trackCompleted, totalStars, newBadges}` |
 
 Codes d'erreur métier : `invalid_credentials`, `email_taken`, `already_registered`, `invalid_token`,
 `invalid_refresh_token`, `level_locked`, `invalid_program`, `too_many_blocks`, `simulation_failed`,
@@ -145,7 +150,7 @@ Un programme est une liste de blocs (format partagé web / Flutter / serveur) :
 ]
 ```
 
-`k` ∈ `move` (`n` 1–9), `left`, `right`, `jump`, `open`, `setvar` (`v` 0–999), `repeat` (`n`, `body`),
+`k` ∈ `move` (`n` 1–9), `left`, `right`, `jump`, `wait` (`n` 1–9), `open`, `read`, `activate`, `zap`, `setvar` (`v` 0–999), `repeat` (`n`, `body`),
 `loopwhile` (`c: "notArr"`, `body`), `cond` (`c`, `then`, `other`).
 
 Le client anime l'exécution avec son propre simulateur, puis envoie le programme gagnant. **Le serveur le rejoue**
@@ -159,7 +164,7 @@ Les niveaux sont décrits dans `api/content/tutorial.json` (carte, blocs autoris
 objectifs déclaratifs) et servis par `/api/levels`. Modifier le fichier puis relancer `app:content:load`
 (sans risque : la progression des joueurs est conservée). L'app Flutter n'aura pas de contenu en dur.
 
-Déblocage : un niveau s'ouvre quand le précédent est réussi (vérifié aussi par le serveur).
+Déblocage : un niveau s'ouvre quand le précédent, ou un niveau plus loin du même parcours, est réussi (vérifié aussi par le serveur).
 
 ## Déploiement (hébergement mutualisé o2switch)
 
@@ -172,5 +177,7 @@ Première installation, sur le serveur :
 3. `cp ~/bip-code/deploy/env.prod.example ~/bip-code/api/.env.local` puis le remplir (secret, base).
 
 À chaque mise en ligne :
-1. Sur le poste de dev : `cd web && npm run build`, puis envoyer `web/dist/` dans `~/bip-code/web/dist/` (scp).
-2. Sur le serveur : `bash ~/bip-code/deploy/deploy.sh` (git pull, composer, migrations, niveaux, cache, copie du front).
+1. Sur le poste de dev : `git push`.
+2. Sur le serveur : `bash ~/bip-code/deploy/deploy.sh` (git pull, composer, migrations, niveaux, cache, build et copie du front).
+
+Points de vigilance et retour arrière : [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
