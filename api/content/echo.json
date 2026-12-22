@@ -51,6 +51,76 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "func",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              0,
+              "body",
+              0
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              0,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              0,
+              "body",
+              1
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              0,
+              "body",
+              2
+            ]
+          },
+          {
+            "add": "right",
+            "at": [
+              0,
+              "body",
+              3
+            ]
+          },
+          {
+            "add": "call",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "call",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "call",
+            "at": [
+              3
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Fonctions",
@@ -92,7 +162,19 @@
               "Appelle-la",
               "Arrive à la sortie"
             ],
-            "sector": "Lune Écho · Le premier écho"
+            "sector": "Lune Écho · Le premier écho",
+            "guide": [
+              "Touche « fonction aide » : tu y ranges un morceau de chemin, une seule fois",
+              "Dans la fonction, une marche de l'escalier : touche « avancer(n) »",
+              "",
+              "",
+              "",
+              "",
+              "Après la fonction : touche « aide() » pour l'appeler, Bip fait tout ce qu'elle contient",
+              "Appelle-la encore : touche « aide() »",
+              "Et une 3e fois : touche « aide() »",
+              "Lance ! Chaque appel refait le même morceau de chemin"
+            ]
           },
           "en": {
             "concept": "Functions",
@@ -134,7 +216,19 @@
               "Call it",
               "Reach the exit"
             ],
-            "sector": "Echo Moon · The first echo"
+            "sector": "Echo Moon · The first echo",
+            "guide": [
+              "Tap “function helper”: you store a piece of path in it, just once",
+              "Inside the function, one step of the stairs: tap “forward(n)”",
+              "",
+              "",
+              "",
+              "",
+              "After the function: tap “helper()” to call it, Bip does everything inside",
+              "Call it again: tap “helper()”",
+              "And a 3rd time: tap “helper()”",
+              "Run it! Each call walks the same piece of path again"
+            ]
           }
         }
       }
@@ -808,6 +902,81 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "funcx",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "movex",
+            "at": [
+              0,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              0,
+              "body",
+              1
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              0,
+              "body",
+              2
+            ]
+          },
+          {
+            "add": "right",
+            "at": [
+              0,
+              "body",
+              3
+            ]
+          },
+          {
+            "add": "callx",
+            "at": [
+              1
+            ]
+          },
+          {
+            "set": "n",
+            "value": 3,
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "callx",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "callx",
+            "at": [
+              3
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              3
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Le paramètre",
@@ -846,7 +1015,20 @@
               "Sers-toi de x dans la fonction",
               "Rejoins la sortie"
             ],
-            "sector": "Lune Écho · Les marches inégales"
+            "sector": "Lune Écho · Les marches inégales",
+            "guide": [
+              "Touche « fonction aide(x) » : x sera la longueur de chaque marche",
+              "Dans la fonction : touche « avancer(x) », Bip avance de la valeur de x",
+              "",
+              "",
+              "",
+              "Touche « aide(n) » : le nombre que tu donnes devient x",
+              "Appuie sur + jusqu'à 3 : la 1re marche mesure 3 cases",
+              "",
+              "",
+              "",
+              ""
+            ]
           },
           "en": {
             "concept": "The parameter",
@@ -885,7 +1067,20 @@
               "Use x in the function",
               "Reach the exit"
             ],
-            "sector": "Echo Moon · The uneven steps"
+            "sector": "Echo Moon · The uneven steps",
+            "guide": [
+              "Tap “function helper(x)”: x will be the length of each step",
+              "Inside the function: tap “forward(x)”, Bip moves by the value of x",
+              "",
+              "",
+              "",
+              "Tap “helper(n)”: the number you give becomes x",
+              "Press + until 3: the 1st step is 3 squares long",
+              "",
+              "",
+              "",
+              ""
+            ]
           }
         }
       }

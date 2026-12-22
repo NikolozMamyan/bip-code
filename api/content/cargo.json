@@ -52,6 +52,66 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "list",
+            "at": [
+              0
+            ]
+          },
+          {
+            "set": "l",
+            "value": [
+              3,
+              1,
+              4
+            ],
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "foreach",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "movex",
+            "at": [
+              1,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              1,
+              "body",
+              1
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              1,
+              "body",
+              2
+            ]
+          },
+          {
+            "add": "right",
+            "at": [
+              1,
+              "body",
+              3
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Listes",
@@ -85,7 +145,17 @@
               "Parcours-la avec une boucle",
               "Ramasse les cristaux et sors"
             ],
-            "sector": "Comète Cargo · La première liste"
+            "sector": "Comète Cargo · La première liste",
+            "guide": [
+              "Touche « nombres = [ ] » : une liste range plusieurs nombres",
+              "",
+              "Touche « pour x dans nombres » : la boucle prend chaque nombre à son tour",
+              "Dans la boucle : touche « avancer(x) », Bip avance du nombre en cours",
+              "",
+              "",
+              "",
+              ""
+            ]
           },
           "en": {
             "concept": "Lists",
@@ -119,7 +189,17 @@
               "Go through it with a loop",
               "Grab the crystals and get out"
             ],
-            "sector": "Cargo Comet · The first list"
+            "sector": "Cargo Comet · The first list",
+            "guide": [
+              "Tap “numbers = [ ]”: a list stores several numbers",
+              "",
+              "Tap “for x in numbers”: the loop takes each number in turn",
+              "Inside the loop: tap “forward(x)”, Bip moves by the current number",
+              "",
+              "",
+              "",
+              ""
+            ]
           }
         }
       }
@@ -257,6 +337,39 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "readlist",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "foreach",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "movex",
+            "at": [
+              1,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "jump",
+            "at": [
+              1,
+              "body",
+              1
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Parcourir",
@@ -290,7 +403,14 @@
               "Parcours la liste",
               "Sors avec tous les messages"
             ],
-            "sector": "Comète Cargo · Le message du cargo"
+            "sector": "Comète Cargo · Le message du cargo",
+            "guide": [
+              "Touche « nombres = lire_liste() » : Bip lit la liste du terminal",
+              "Touche « pour x dans nombres » : un tour de boucle par nombre",
+              "",
+              "",
+              ""
+            ]
           },
           "en": {
             "concept": "Going through",
@@ -324,7 +444,14 @@
               "Go through the list",
               "Get out with every message"
             ],
-            "sector": "Cargo Comet · The cargo message"
+            "sector": "Cargo Comet · The cargo message",
+            "guide": [
+              "Tap “numbers = read_list()”: Bip reads the list on the terminal",
+              "Tap “for x in numbers”: one loop turn per number",
+              "",
+              "",
+              ""
+            ]
           }
         }
       }
@@ -425,6 +552,54 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "readlist",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "item",
+            "at": [
+              1
+            ]
+          },
+          {
+            "set": "v",
+            "value": 2,
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "movex",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              3
+            ]
+          },
+          {
+            "add": "item",
+            "at": [
+              4
+            ]
+          },
+          {
+            "add": "movex",
+            "at": [
+              5
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Accéder",
@@ -458,7 +633,17 @@
               "Prends une case de la liste",
               "Sors avec tous les messages"
             ],
-            "sector": "Comète Cargo · La bonne case"
+            "sector": "Comète Cargo · La bonne case",
+            "guide": [
+              "",
+              "Touche « x = nombres[n] » : prends un seul nombre, par sa place (on compte à partir de 0)",
+              "Appuie sur + jusqu'à 2 : le 3e nombre de la liste",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
           },
           "en": {
             "concept": "Accessing",
@@ -492,7 +677,17 @@
               "Pick a slot of the list",
               "Get out with every message"
             ],
-            "sector": "Cargo Comet · The right slot"
+            "sector": "Cargo Comet · The right slot",
+            "guide": [
+              "",
+              "Tap “x = numbers[n]”: take a single number by its position (counting from 0)",
+              "Press + until 2: the 3rd number in the list",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
           }
         }
       }
@@ -613,6 +808,77 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "readlist",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "append",
+            "at": [
+              1
+            ]
+          },
+          {
+            "set": "n",
+            "value": 4,
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "foreach",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "movex",
+            "at": [
+              2,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "right",
+            "at": [
+              2,
+              "body",
+              1
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              2,
+              "body",
+              2
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              2,
+              "body",
+              2
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              2,
+              "body",
+              3
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Ajouter",
@@ -651,7 +917,19 @@
               "Parcours la liste",
               "Sors avec tous les messages"
             ],
-            "sector": "Comète Cargo · Le nombre manquant"
+            "sector": "Comète Cargo · Le nombre manquant",
+            "guide": [
+              "",
+              "Touche « nombres.ajouter(n) » : ajoute le nombre manquant au bout de la liste",
+              "Appuie sur + jusqu'à 4 : le nombre manquant",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
           },
           "en": {
             "concept": "Adding",
@@ -690,7 +968,19 @@
               "Go through the list",
               "Get out with every message"
             ],
-            "sector": "Cargo Comet · The missing number"
+            "sector": "Cargo Comet · The missing number",
+            "guide": [
+              "",
+              "Tap “numbers.append(n)”: add the missing number at the end of the list",
+              "Press + until 4: the missing number",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
           }
         }
       }
@@ -835,6 +1125,45 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "readlist",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "reverse",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "foreach",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "movex",
+            "at": [
+              2,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "jump",
+            "at": [
+              2,
+              "body",
+              1
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Transformer",
@@ -869,7 +1198,15 @@
               "Parcours la liste",
               "Sors avec tous les messages"
             ],
-            "sector": "Comète Cargo · Le message à l'envers"
+            "sector": "Comète Cargo · Le message à l'envers",
+            "guide": [
+              "",
+              "Le message est à l'envers : touche « nombres.inverser() »",
+              "",
+              "",
+              "",
+              ""
+            ]
           },
           "en": {
             "concept": "Transforming",
@@ -904,7 +1241,15 @@
               "Go through the list",
               "Get out with every message"
             ],
-            "sector": "Cargo Comet · The backwards message"
+            "sector": "Cargo Comet · The backwards message",
+            "guide": [
+              "",
+              "The message is backwards: tap “numbers.reverse()”",
+              "",
+              "",
+              "",
+              ""
+            ]
           }
         }
       }
@@ -987,6 +1332,67 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "move",
+            "at": [
+              0
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "readlist",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "foreach",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "cond",
+            "at": [
+              2,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "openx",
+            "at": [
+              2,
+              "body",
+              0,
+              "then",
+              0
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              3
+            ]
+          },
+          {
+            "set": "n",
+            "value": 4,
+            "at": [
+              3
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Rechercher",
@@ -1021,7 +1427,18 @@
               "Teste chaque clé",
               "Sors avec tous les trousseaux"
             ],
-            "sector": "Comète Cargo · La bonne clé"
+            "sector": "Comète Cargo · La bonne clé",
+            "guide": [
+              "",
+              "",
+              "",
+              "",
+              "Dans la boucle : touche « si … sinon », Bip essaie chaque clé",
+              "Si x ouvre la porte : touche « ouvrir_porte(x) »",
+              "",
+              "",
+              ""
+            ]
           },
           "en": {
             "concept": "Searching",
@@ -1056,7 +1473,18 @@
               "Test each key",
               "Get out with every bunch of keys"
             ],
-            "sector": "Cargo Comet · The right key"
+            "sector": "Cargo Comet · The right key",
+            "guide": [
+              "",
+              "",
+              "",
+              "",
+              "Inside the loop: tap “if … else”, Bip tries each key",
+              "If x opens the door: tap “open_door(x)”",
+              "",
+              "",
+              ""
+            ]
           }
         }
       }

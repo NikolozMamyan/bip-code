@@ -218,7 +218,9 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
       // Révision : sans l'ancienne solution sous les yeux ; « annuler » la fait revenir
       if (asked.review && opening[asked.slug]?.length) {
         old = { [asked.slug]: { past: [opening[asked.slug]], future: [] } }
-        opening[asked.slug] = EMPTY
+        // Mission à réparer : on repart du programme cassé
+        if (allLevels[wanted.track]?.[wanted.index]?.definition.starter) delete opening[asked.slug]
+        else opening[asked.slug] = EMPTY
       }
     }
     setProgs(opening)
@@ -229,7 +231,13 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
 
   const level = levels[L] as Level | undefined
   const slug = level?.slug ?? ''
-  const prog = progs[slug] ?? EMPTY
+  // Missions « Répare le programme » : tant que le joueur n'y a pas touché, le programme cassé (identifiants stables)
+  const starters = useMemo(() => {
+    const all: Record<string, Program> = {}
+    Object.values(allLevels).forEach((ls) => ls?.forEach((l) => { if (l.definition.starter) all[l.slug] = withIds(l.definition.starter) }))
+    return all
+  }, [allLevels])
+  const prog = progs[slug] ?? starters[slug] ?? EMPTY
   const target = targets[slug] ?? null
   const worldIndex = worlds[slug] ?? 0
 
@@ -314,7 +322,7 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
   useEffect(() => { if (run.outcome === 'win') triedRef.current = false }, [run.outcome])
 
   // Joueur inactif : Bip relance la réflexion (15 s, puis toutes les 30 s), puis finit par s'endormir
-  const progLen = countBlocks(progs[slug] ?? EMPTY)
+  const progLen = countBlocks(prog)
   const [sleepy, setSleepy] = useState(false)
   useEffect(() => {
     if (status !== 'ready' || run.frames || run.outcome) return

@@ -1,0 +1,10 @@
+{
+  "tuto-pas": [{"k":"move","n":4}],
+  "tuto-virage": [{"k":"move","n":4},{"k":"left"},{"k":"move","n":2}],
+  "tuto-variables": [{"k":"setvar","v":42},{"k":"move","n":3},{"k":"open"},{"k":"move","n":4}],
+  "tuto-conditions": [{"k":"move","n":2},{"k":"cond","c":"sigG","then":[{"k":"left"}],"other":[{"k":"right"}]},{"k":"move","n":2}],
+  "tuto-boucles": [{"k":"repeat","n":4,"body":[{"k":"move","n":1},{"k":"left"},{"k":"move","n":1},{"k":"right"}]},{"k":"move","n":1}],
+  "tuto-saut": [{"k":"move","n":1},{"k":"jump"},{"k":"move","n":1},{"k":"jump"},{"k":"move","n":2}],
+  "tuto-tantque": [{"k":"move","n":2},{"k":"right"},{"k":"loopwhile","c":"notArr","body":[{"k":"move","n":1}]}],
+  "tuto-defi": [{"k":"loopwhile","c":"notArr","body":[{"k":"cond","c":"trapA","then":[{"k":"jump"}],"other":[{"k":"move","n":1}]}]}]
+}

@@ -1,0 +1,4 @@
+{
+  "w1-reparer": [{"k":"repeat","n":5,"body":[{"k":"move","n":1},{"k":"left"},{"k":"move","n":1},{"k":"right"}]},{"k":"move","n":1}],
+  "f-reparer": [{"k":"loopwhile","c":"notArr","body":[{"k":"cond","c":"droneA","then":[{"k":"zap"}],"other":[{"k":"move","n":1}]}]}]
+}

@@ -88,6 +88,41 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "scan",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "movex",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "scan",
+            "at": [
+              3
+            ]
+          },
+          {
+            "add": "movex",
+            "at": [
+              4
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Mesurer",
@@ -117,7 +152,15 @@
               "Avance de x cases",
               "Rejoins la sortie"
             ],
-            "sector": "Observatoire Zénith · Le télémètre"
+            "sector": "Observatoire Zénith · Le télémètre",
+            "guide": [
+              "Touche « x = distance() » : Bip mesure le nombre de cases devant lui",
+              "Touche « avancer(x) » : Bip avance de la distance mesurée",
+              "",
+              "Après le virage, mesure à nouveau : touche « x = distance() »",
+              "",
+              ""
+            ]
           },
           "en": {
             "concept": "Measuring",
@@ -147,7 +190,15 @@
               "Move x squares",
               "Reach the exit"
             ],
-            "sector": "Zenith Observatory · The range finder"
+            "sector": "Zenith Observatory · The range finder",
+            "guide": [
+              "Tap “x = distance()”: Bip measures the squares in front of him",
+              "Tap “forward(x)”: Bip moves the measured distance",
+              "",
+              "After the turn, measure again: tap “x = distance()”",
+              "",
+              ""
+            ]
           }
         }
       }
@@ -238,6 +289,54 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "scan",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "calc",
+            "at": [
+              1
+            ]
+          },
+          {
+            "set": "op",
+            "value": "-",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "movex",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              3
+            ]
+          },
+          {
+            "add": "scan",
+            "at": [
+              4
+            ]
+          },
+          {
+            "add": "movex",
+            "at": [
+              5
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Soustraire",
@@ -271,7 +370,17 @@
               "Change x avec un calcul",
               "Rejoins la sortie"
             ],
-            "sector": "Observatoire Zénith · Une case de moins"
+            "sector": "Observatoire Zénith · Une case de moins",
+            "guide": [
+              "",
+              "Touche « x = x + n » : on va enlever une case à x",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
           },
           "en": {
             "concept": "Subtracting",
@@ -305,7 +414,17 @@
               "Change x with a calculation",
               "Reach the exit"
             ],
-            "sector": "Zenith Observatory · One square less"
+            "sector": "Zenith Observatory · One square less",
+            "guide": [
+              "",
+              "Tap “x = x + n”: we are going to take one square off x",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
           }
         }
       }
@@ -742,6 +861,59 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "scan",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "cond",
+            "at": [
+              1
+            ]
+          },
+          {
+            "set": "c",
+            "value": "ltN",
+            "at": [
+              1
+            ]
+          },
+          {
+            "set": "n",
+            "value": 3,
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              1,
+              "then",
+              0
+            ]
+          },
+          {
+            "add": "scan",
+            "at": [
+              1,
+              "then",
+              1
+            ]
+          },
+          {
+            "add": "movex",
+            "at": [
+              2
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Comparer",
@@ -775,7 +947,17 @@
               "Compare x à un nombre",
               "Rejoins la sortie"
             ],
-            "sector": "Observatoire Zénith · Assez long ?"
+            "sector": "Observatoire Zénith · Assez long ?",
+            "guide": [
+              "",
+              "Touche « si … sinon » : on va comparer x à un nombre",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
           },
           "en": {
             "concept": "Comparing",
@@ -809,7 +991,17 @@
               "Compare x with a number",
               "Reach the exit"
             ],
-            "sector": "Zenith Observatory · Long enough?"
+            "sector": "Zenith Observatory · Long enough?",
+            "guide": [
+              "",
+              "Tap “if … else”: we are going to compare x with a number",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
           }
         }
       }
@@ -1109,6 +1301,80 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "setr",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "repeat",
+            "at": [
+              1
+            ]
+          },
+          {
+            "set": "n",
+            "value": 3,
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "scan",
+            "at": [
+              1,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "movex",
+            "at": [
+              1,
+              "body",
+              1
+            ]
+          },
+          {
+            "add": "addr",
+            "at": [
+              1,
+              "body",
+              2
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              1,
+              "body",
+              3
+            ]
+          },
+          {
+            "add": "mover",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              3
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              4
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Additionner",
@@ -1143,7 +1409,20 @@
               "Utilise une boucle",
               "Rejoins la sortie"
             ],
-            "sector": "Observatoire Zénith · Le total"
+            "sector": "Observatoire Zénith · Le total",
+            "guide": [
+              "Touche « resultat = n » : resultat gardera le total, il commence à 0",
+              "",
+              "",
+              "",
+              "",
+              "Touche « resultat = resultat + x » : la mesure s'ajoute au total",
+              "",
+              "Après la boucle : touche « avancer(resultat) », Bip avance du total",
+              "",
+              "",
+              ""
+            ]
           },
           "en": {
             "concept": "Adding up",
@@ -1178,7 +1457,20 @@
               "Use a loop",
               "Reach the exit"
             ],
-            "sector": "Zenith Observatory · The total"
+            "sector": "Zenith Observatory · The total",
+            "guide": [
+              "Tap “result = n”: result will keep the total, it starts at 0",
+              "",
+              "",
+              "",
+              "",
+              "Tap “result = result + x”: the measure is added to the total",
+              "",
+              "After the loop: tap “forward(result)”, Bip moves by the total",
+              "",
+              "",
+              ""
+            ]
           }
         }
       }
@@ -1290,6 +1582,93 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "funcx",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "calc",
+            "at": [
+              0,
+              "body",
+              0
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              0,
+              "body",
+              0
+            ]
+          },
+          {
+            "set": "op",
+            "value": "//",
+            "at": [
+              0,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "ret",
+            "at": [
+              0,
+              "body",
+              1
+            ]
+          },
+          {
+            "add": "scan",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "getr",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "mover",
+            "at": [
+              3
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              4
+            ]
+          },
+          {
+            "add": "movex",
+            "at": [
+              5
+            ]
+          },
+          {
+            "add": "right",
+            "at": [
+              6
+            ]
+          },
+          {
+            "add": "mover",
+            "at": [
+              7
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "La valeur de retour",
@@ -1328,7 +1707,22 @@
               "Garde la réponse dans resultat",
               "Rejoins la sortie"
             ],
-            "sector": "Observatoire Zénith · La machine à moitiés"
+            "sector": "Observatoire Zénith · La machine à moitiés",
+            "guide": [
+              "",
+              "",
+              "",
+              "",
+              "Touche « renvoyer x » : la fonction donne sa réponse",
+              "",
+              "Touche « resultat = aide(x) » : la réponse de la fonction est rangée dans resultat",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
           },
           "en": {
             "concept": "The return value",
@@ -1367,7 +1761,22 @@
               "Keep the answer in result",
               "Reach the exit"
             ],
-            "sector": "Zenith Observatory · The halving machine"
+            "sector": "Zenith Observatory · The halving machine",
+            "guide": [
+              "",
+              "",
+              "",
+              "",
+              "Tap “return x”: the function gives back its answer",
+              "",
+              "Tap “result = helper(x)”: the function's answer is stored in result",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
           }
         }
       }

@@ -452,6 +452,68 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "read",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              1
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "open",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              3
+            ]
+          },
+          {
+            "set": "n",
+            "value": 3,
+            "at": [
+              3
+            ]
+          },
+          {
+            "add": "right",
+            "at": [
+              4
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              5
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              5
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "en": {
             "concept": "Variables",
@@ -485,6 +547,18 @@
               "Read the code with read_terminal()",
               "Open the door",
               "Succeed with every code"
+            ],
+            "guide": [
+              "The code changes on every try: tap “code = read_terminal()” so Bip reads it himself",
+              "",
+              "Press + until 2: the door is 2 squares away",
+              "Tap “open_door()”: Bip uses the code he just read",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
             ]
           },
           "fr": {
@@ -519,6 +593,18 @@
               "Lis le code avec lire_terminal()",
               "Ouvre la porte",
               "Réussis avec tous les codes"
+            ],
+            "guide": [
+              "Le code change à chaque essai : touche « code = lire_terminal() », Bip le lira lui-même",
+              "",
+              "Appuie sur + jusqu'à 2 : la porte est à 2 cases",
+              "Touche « ouvrir_porte() » : Bip utilise le code qu'il vient de lire",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
             ]
           }
         }
@@ -735,6 +821,45 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "loopwhile",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "cond",
+            "at": [
+              0,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              0,
+              "body",
+              0,
+              "then",
+              0
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              0,
+              "body",
+              0,
+              "other",
+              0
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "en": {
             "concept": "Algorithm",
@@ -777,6 +902,13 @@
               "Inside the loop, test for a wall ahead",
               "Collect the 3 crystals and get out",
               "5 blocks maximum"
+            ],
+            "guide": [
+              "Tap “while …”: Bip will walk until the exit",
+              "Inside the loop: tap “if … else”, Bip will check for a wall",
+              "A wall ahead? Tap “left()” to turn",
+              "Otherwise: tap “forward(n)”",
+              "Run it! Bip follows the spiral by himself"
             ]
           },
           "fr": {
@@ -820,6 +952,13 @@
               "Dans la boucle, teste s'il y a un mur devant",
               "Ramasse les 3 cristaux et sors",
               "5 blocs maximum"
+            ],
+            "guide": [
+              "Touche « tant que … » : Bip marchera jusqu'à la sortie",
+              "Dans la boucle : touche « si … sinon », Bip regardera s'il y a un mur",
+              "Un mur devant ? Touche « gauche() » pour tourner",
+              "Sinon : touche « avancer(n) »",
+              "Lance ! Bip suit la spirale tout seul"
             ]
           }
         }
@@ -1330,6 +1469,162 @@
       }
     },
     {
+      "slug": "w1-reparer",
+      "optimalBlocks": 6,
+      "maxBlocks": 6,
+      "definition": {
+        "map": [
+          "     .E",
+          "    .. ",
+          "   .c  ",
+          "  ..   ",
+          " .c    ",
+          "R.     "
+        ],
+        "start": [
+          0,
+          5
+        ],
+        "palette": [
+          "move",
+          "left",
+          "right",
+          "repeat"
+        ],
+        "conds": [],
+        "worlds": [
+          {}
+        ],
+        "starter": [
+          {
+            "k": "repeat",
+            "n": 4,
+            "body": [
+              {
+                "k": "move",
+                "n": 1
+              },
+              {
+                "k": "left"
+              },
+              {
+                "k": "move",
+                "n": 1
+              },
+              {
+                "k": "right"
+              }
+            ]
+          },
+          {
+            "k": "move",
+            "n": 1
+          }
+        ]
+      },
+      "content": {
+        "num": "10",
+        "color": "#B9A6FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "repeat"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          },
+          {
+            "rule": {
+              "type": "maxBlocks",
+              "max": 6
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Déboguer",
+            "name": "L'escalier en panne",
+            "sector": "Station Orbite · Atelier de réparation",
+            "intro": "Un robot de la station a écrit ce programme pour moi… mais je n'arrive jamais en haut ! Tu peux le réparer ?",
+            "mission": "Le programme est déjà écrit, mais il contient une erreur. Lance-le, regarde où Bip s'arrête, puis corrige-le.",
+            "conceptTitle": "Déboguer, c'est chercher l'erreur",
+            "conceptText": "Un bug, c'est une erreur dans un programme. Pour le trouver : lance le programme, regarde où Bip se trompe, puis change seulement ce qui ne va pas.",
+            "example": [
+              {
+                "t": "répéter ? fois :",
+                "d": 0
+              },
+              {
+                "t": "avancer(1)",
+                "d": 1
+              },
+              {
+                "t": "gauche()",
+                "d": 1
+              },
+              {
+                "t": "…",
+                "d": 1
+              }
+            ],
+            "learned": "Tu as trouvé et corrigé un bug : observer, comprendre, puis changer le minimum. C'est le métier de tous les programmeurs !",
+            "hints": [
+              "Lance le programme : Bip s'arrête avant la sortie. Combien de marches a-t-il montées ?",
+              "Compte les marches de l'escalier : il y en a 5.",
+              "Solution : répéter 5 fois au lieu de 4."
+            ],
+            "checks": [
+              "Garde la boucle répéter",
+              "Rejoins la sortie avec les 2 cristaux",
+              "6 blocs maximum"
+            ]
+          },
+          "en": {
+            "concept": "Debugging",
+            "name": "The broken staircase",
+            "sector": "Orbit Station · Repair shop",
+            "intro": "A station robot wrote this program for me… but I never reach the top! Can you fix it?",
+            "mission": "The program is already written, but there is a mistake in it. Run it, watch where Bip stops, then fix it.",
+            "conceptTitle": "Debugging means hunting for the mistake",
+            "conceptText": "A bug is a mistake in a program. To find it: run the program, watch where Bip goes wrong, then change only what is wrong.",
+            "example": [
+              {
+                "t": "repeat ? times:",
+                "d": 0
+              },
+              {
+                "t": "forward(1)",
+                "d": 1
+              },
+              {
+                "t": "left()",
+                "d": 1
+              },
+              {
+                "t": "…",
+                "d": 1
+              }
+            ],
+            "learned": "You found and fixed a bug: watch, understand, then change as little as possible. Every programmer does exactly that!",
+            "hints": [
+              "Run the program: Bip stops before the exit. How many steps did he climb?",
+              "Count the steps of the staircase: there are 5.",
+              "Solution: repeat 5 times instead of 4."
+            ],
+            "checks": [
+              "Keep the repeat loop",
+              "Reach the exit with the 2 crystals",
+              "6 blocks maximum"
+            ]
+          }
+        }
+      }
+    },
+    {
       "slug": "w1-coeur",
       "optimalBlocks": 9,
       "maxBlocks": 10,
@@ -1406,7 +1701,7 @@
         "doorCode": 71
       },
       "content": {
-        "num": "10",
+        "num": "11",
         "color": "#FFD25E",
         "checks": [
           {

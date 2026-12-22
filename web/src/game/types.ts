@@ -106,6 +106,22 @@ export interface LevelContent {
   learned: string
   hints: string[]
   checks: { t: string; rule: CheckRule }[]
+  /** main guide du niveau, une étape après l'autre */
+  guide?: GuideStep[]
+}
+
+/**
+ * Un geste de la main guide. `at` repère un bloc : son rang dans le programme, puis branche et rang dans cette branche…
+ * ([2, 'body', 0] : premier bloc dans le 3e bloc). `add` : y ajouter ce bloc ; `set` : y régler le nombre (n), la valeur (v),
+ * la condition (c), le signe (op) ou la liste (l) à `value` ; `run` : lancer. `t` vide : phrase par défaut.
+ */
+export interface GuideStep {
+  t: string
+  at?: (number | Branch)[]
+  add?: BlockKind
+  set?: 'n' | 'v' | 'c' | 'op' | 'l'
+  value?: number | CondKey | CalcOp | number[]
+  run?: boolean
 }
 
 export type CellType = 'void' | 'wall' | 'term' | 'exit' | 'door' | 'crystal' | 'signal' | 'pit' | 'trap' | 'floor'

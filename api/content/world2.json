@@ -42,6 +42,49 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "move",
+            "at": [
+              0
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "activate",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "right",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              3
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              3
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Cause et effet",
@@ -74,6 +117,15 @@
             "checks": [
               "Utilise activer()",
               "Rejoins la sortie de l'autre plateforme"
+            ],
+            "guide": [
+              "",
+              "Appuie sur + jusqu'à 2 : la roue dentée est au bout du quai",
+              "Bip est face à la roue : touche « activer() », la fusée arrive",
+              "Touche « droite() » pour te tourner vers la fusée",
+              "",
+              "Appuie sur + jusqu'à 2 pour monter dans la fusée",
+              ""
             ]
           },
           "en": {
@@ -107,6 +159,15 @@
             "checks": [
               "Use activate()",
               "Reach the exit on the other platform"
+            ],
+            "guide": [
+              "",
+              "Press + until 2: the cogwheel is at the end of the platform",
+              "Bip faces the wheel: tap “activate()”, the rocket comes",
+              "Tap “right()” to turn toward the rocket",
+              "",
+              "Press + until 2 to board the rocket",
+              ""
             ]
           }
         }
@@ -165,6 +226,43 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "move",
+            "at": [
+              0
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "wait",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              2
+            ]
+          },
+          {
+            "set": "n",
+            "value": 4,
+            "at": [
+              2
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Le bon moment",
@@ -198,6 +296,14 @@
               "Utilise attendre()",
               "Traverse sans te faire toucher",
               "3 blocs maximum"
+            ],
+            "guide": [
+              "",
+              "Appuie sur + jusqu'à 2 : juste avant le rayon",
+              "Touche « attendre(n) » : Bip reste sur place pendant que le rayon s'éteint",
+              "",
+              "Appuie sur + jusqu'à 4 : 4 cases jusqu'à la sortie",
+              "Lance ! Regarde le rayon s'éteindre au bon moment"
             ]
           },
           "en": {
@@ -232,6 +338,14 @@
               "Use wait()",
               "Get across without being hit",
               "3 blocks maximum"
+            ],
+            "guide": [
+              "",
+              "Press + until 2: just before the beam",
+              "Tap “wait(n)”: Bip stays put while the beam switches off",
+              "",
+              "Press + until 4: 4 squares to the exit",
+              "Run it! Watch the beam switch off just in time"
             ]
           }
         }
@@ -285,6 +399,43 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "move",
+            "at": [
+              0
+            ]
+          },
+          {
+            "set": "n",
+            "value": 4,
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "zap",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              2
+            ]
+          },
+          {
+            "set": "n",
+            "value": 5,
+            "at": [
+              2
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Viser juste",
@@ -317,6 +468,14 @@
             "checks": [
               "Utilise zapper()",
               "Neutralise le drone et sors"
+            ],
+            "guide": [
+              "",
+              "Appuie sur + jusqu'à 4 : le drone sera à portée",
+              "Touche « zapper() » : l'éclair neutralise le drone devant Bip",
+              "",
+              "Appuie sur + jusqu'à 5 : 5 cases jusqu'à la sortie",
+              ""
             ]
           },
           "en": {
@@ -350,6 +509,14 @@
             "checks": [
               "Use zap()",
               "Knock out the drone and get out"
+            ],
+            "guide": [
+              "",
+              "Press + until 4: the drone will be in range",
+              "Tap “zap()”: the lightning knocks out the drone ahead",
+              "",
+              "Press + until 5: 5 squares to the exit",
+              ""
             ]
           }
         }
@@ -437,6 +604,45 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "loopwhile",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "cond",
+            "at": [
+              0,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "wait",
+            "at": [
+              0,
+              "body",
+              0,
+              "then",
+              0
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              0,
+              "body",
+              0,
+              "other",
+              0
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Capteur + boucle",
@@ -478,6 +684,13 @@
               "Si rayon devant → attendre, sinon → avancer",
               "Mets ta condition dans une boucle tant que",
               "Traverse à tous les coups"
+            ],
+            "guide": [
+              "Le rythme des lasers change : touche « tant que … »",
+              "Dans la boucle : touche « si … sinon », Bip regardera le rayon à chaque pas",
+              "Un rayon devant ? Touche « attendre(n) »",
+              "Sinon la voie est libre : touche « avancer(n) »",
+              "Lance ! Les lasers changent de rythme, mais Bip regarde à chaque pas"
             ]
           },
           "en": {
@@ -520,6 +733,13 @@
               "If beam ahead → wait, else → move",
               "Put your condition in a while loop",
               "Get across every time"
+            ],
+            "guide": [
+              "The laser rhythm changes: tap “while …”",
+              "Inside the loop: tap “if … else”, Bip will check the beam at every step",
+              "A beam ahead? Tap “wait(n)”",
+              "Otherwise the way is clear: tap “forward(n)”",
+              "Run it! The lasers change rhythm, but Bip looks at every step"
             ]
           }
         }
@@ -611,6 +831,45 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "loopwhile",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "cond",
+            "at": [
+              0,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "zap",
+            "at": [
+              0,
+              "body",
+              0,
+              "then",
+              0
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              0,
+              "body",
+              0,
+              "other",
+              0
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Surveiller",
@@ -652,6 +911,13 @@
               "Si drone en vue → zapper, sinon → avancer",
               "Mets ta condition dans une boucle tant que",
               "Traverse à tous les coups"
+            ],
+            "guide": [
+              "Les drones bougent : touche « tant que … »",
+              "Dans la boucle : touche « si … sinon », Bip cherchera un drone à chaque pas",
+              "Un drone en vue ? Touche « zapper() »",
+              "Sinon : touche « avancer(n) »",
+              ""
             ]
           },
           "en": {
@@ -694,6 +960,13 @@
               "If drone in sight → zap, else → move",
               "Put your condition in a while loop",
               "Get across every time"
+            ],
+            "guide": [
+              "The drones move: tap “while …”",
+              "Inside the loop: tap “if … else”, Bip will look for a drone at every step",
+              "A drone in sight? Tap “zap()”",
+              "Otherwise: tap “forward(n)”",
+              ""
             ]
           }
         }
@@ -1038,6 +1311,192 @@
       }
     },
     {
+      "slug": "f-reparer",
+      "optimalBlocks": 4,
+      "maxBlocks": 5,
+      "definition": {
+        "map": [
+          "R...........E"
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "palette": [
+          "move",
+          "zap",
+          "loopwhile",
+          "cond"
+        ],
+        "conds": [
+          "droneA"
+        ],
+        "worlds": [
+          {
+            "phase": 0
+          },
+          {
+            "phase": 1
+          },
+          {
+            "phase": 2
+          }
+        ],
+        "drones": [
+          {
+            "from": [
+              4,
+              0
+            ],
+            "to": [
+              6,
+              0
+            ]
+          },
+          {
+            "from": [
+              9,
+              0
+            ],
+            "to": [
+              11,
+              0
+            ]
+          }
+        ],
+        "starter": [
+          {
+            "k": "loopwhile",
+            "c": "notArr",
+            "body": [
+              {
+                "k": "cond",
+                "c": "droneA",
+                "then": [
+                  {
+                    "k": "move",
+                    "n": 1
+                  }
+                ],
+                "other": [
+                  {
+                    "k": "zap"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "08",
+        "color": "#B9A6FF",
+        "checks": [
+          {
+            "rule": {
+              "type": "condBranches",
+              "options": [
+                {
+                  "c": "droneA",
+                  "then": "zap",
+                  "other": "move"
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Déboguer",
+            "name": "Le détecteur inversé",
+            "sector": "Fonderie Orbitale · Atelier de réparation",
+            "intro": "Mon programme anti-drones fait n'importe quoi : je tire dans le vide et je fonce sur les drones ! Quelqu'un a dû tout mélanger…",
+            "mission": "Le programme contient une erreur. Lance-le, observe ce que fait Bip, puis corrige-le pour qu'il traverse à tous les coups.",
+            "conceptTitle": "Le bon bloc dans la bonne branche",
+            "conceptText": "Dans un si … sinon, les blocs sous « si » s'exécutent quand la condition est vraie, ceux sous « sinon » quand elle est fausse. Les inverser, c'est un bug classique !",
+            "example": [
+              {
+                "t": "tant que non arrivé :",
+                "d": 0
+              },
+              {
+                "t": "si drone en vue :",
+                "d": 1
+              },
+              {
+                "t": "?",
+                "d": 2
+              },
+              {
+                "t": "sinon :",
+                "d": 1
+              },
+              {
+                "t": "?",
+                "d": 2
+              }
+            ],
+            "learned": "Bien vu : les deux branches étaient inversées. Un si … sinon fait exactement ce qu'on lui dit, même quand c'est absurde !",
+            "hints": [
+              "Lance le programme : Bip zappe alors qu'aucun drone n'est en vue.",
+              "Quand un drone est en vue, Bip doit zapper ; sinon, il doit avancer. Ici, c'est l'inverse.",
+              "Solution : zapper() sous « si », avancer(1) sous « sinon ». Astuce : glisse un bloc par sa poignée ⠿ pour le changer de place."
+            ],
+            "checks": [
+              "Si drone en vue → zapper, sinon → avancer",
+              "Traverse à tous les coups"
+            ]
+          },
+          "en": {
+            "concept": "Debugging",
+            "name": "The reversed sensor",
+            "sector": "Orbital Foundry · Repair shop",
+            "intro": "My anti-drone program is going haywire: I zap thin air and run straight into the drones! Someone must have mixed everything up…",
+            "mission": "The program has a mistake in it. Run it, watch what Bip does, then fix it so he gets across every time.",
+            "conceptTitle": "The right block in the right branch",
+            "conceptText": "In an if … else, the blocks under “if” run when the condition is true, the ones under “else” when it is false. Swapping them is a classic bug!",
+            "example": [
+              {
+                "t": "while not arrived:",
+                "d": 0
+              },
+              {
+                "t": "if drone in sight:",
+                "d": 1
+              },
+              {
+                "t": "?",
+                "d": 2
+              },
+              {
+                "t": "else:",
+                "d": 1
+              },
+              {
+                "t": "?",
+                "d": 2
+              }
+            ],
+            "learned": "Well spotted: the two branches were swapped. An if … else does exactly what it is told, even when it makes no sense!",
+            "hints": [
+              "Run the program: Bip zaps when no drone is in sight.",
+              "When a drone is in sight, Bip must zap; otherwise he must move. Here it is the other way round.",
+              "Solution: zap() under “if”, forward(1) under “else”. Tip: drag a block by its ⠿ handle to move it."
+            ],
+            "checks": [
+              "Drone in sight → zap, otherwise → forward",
+              "Get across every time"
+            ]
+          }
+        }
+      }
+    },
+    {
       "slug": "f-decollage",
       "optimalBlocks": 12,
       "maxBlocks": 14,
@@ -1106,7 +1565,7 @@
         ]
       },
       "content": {
-        "num": "08",
+        "num": "09",
         "color": "#FF9A7E",
         "checks": [
           {

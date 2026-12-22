@@ -143,7 +143,7 @@ final class ProgressionTest extends ApiTestCase
         [$status, $c] = $this->api('GET', '/config');
         self::assertSame(200, $status);
         self::assertSame(['tutorial', 'world1', 'world2'], \array_slice(array_column($c['worlds'], 'id'), 0, 3));
-        self::assertSame(6, $c['worlds'][0]['missions']);
+        self::assertSame(8, $c['worlds'][0]['missions']);
         self::assertSame('Tutoriel', $c['worlds'][0]['name']);
         self::assertArrayNotHasKey('i18n', $c['worlds'][0]);
     }

@@ -37,7 +37,7 @@ function scrollParent(el: HTMLElement | null): HTMLElement | null {
 export function Palette({ palette, busy, onAdd, onHelp, onHover, className = 'palette' }: { palette: BlockKind[]; busy: boolean; onAdd: (k: BlockKind) => void; onHelp?: () => void; onHover?: (k: BlockKind | null) => void; className?: string }) {
   const { t } = useTrans()
   return (
-    <div className={className}>
+    <div className={`${className}${palette.length > 6 ? ' dense' : ''}`}>
       {palette.map((k) => {
         const d = BLOCKS[k]
         return (
@@ -172,6 +172,14 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
     e.preventDefault()
   }
 
+  // Après un changement du programme, l'emplacement choisi (« prochain bloc ici ») reste à l'écran
+  const shownProg = useRef(prog)
+  useEffect(() => {
+    if (shownProg.current === prog) return
+    shownProg.current = prog
+    requestAnimationFrame(() => revealInScroller(listRef.current?.querySelector('.slot.on')))
+  }, [prog])
+
   // Garde la ligne en cours d'exécution (ou fautive) visible, utile sur petit écran
   useEffect(() => {
     if (activeId) revealInScroller(rowRefs.current.get(activeId))
@@ -180,15 +188,17 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
     if (errId) requestAnimationFrame(() => revealInScroller(rowRefs.current.get(errId)))
   }, [errId])
 
-  const slot = (rails: string[], tg: Target, label: string) => {
+  // Branche déjà remplie et pas choisie : l'emplacement se réduit à une fine ligne « + » (la liste reste lisible)
+  const slot = (rails: string[], tg: Target, label: string, filled = false) => {
     const on = target ? tg !== null && target.id === tg.id && target.br === tg.br : tg === null
+    const mini = filled && !on
     return (
       <div key={`slot-${tg ? `${tg.id}-${tg.br}` : 'root'}`} className={`row${over === dropKey({ target: tg }) ? ' drop-in' : ''}`} data-drop={dropKey({ target: tg })}>
         <span className="ln" />
         <div className="row-body">
           <Rails colors={rails} />
-          <button className={`slot${on ? ' on' : ''}`} data-slot={tg?.br ?? 'end'} onClick={() => actions.setTarget(tg)} aria-disabled={busy} aria-pressed={on}>
-            {on ? t('program.slotHere') : label}<span className="sr-only">{tm(placeText(prog, tg))}</span>
+          <button className={`slot${on ? ' on' : ''}${mini ? ' mini' : ''}`} title={mini ? label : undefined} data-slot={tg?.br ?? 'end'} data-target={tg ? `${tg.id}-${tg.br}` : 'end'} onClick={() => actions.setTarget(tg)} aria-disabled={busy} aria-pressed={on}>
+            {on ? t('program.slotHere') : mini ? '+' : label}<span className="sr-only">{tm(placeText(prog, tg))}</span>
           </button>
         </div>
       </div>
@@ -300,7 +310,7 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
       const inner = [...rails, CAT_COLOR[def.cat]]
       const branch = (br: Branch, label: string) => {
         renderList(b[br] ?? [], inner, out)
-        out.push(slot(inner, { id: b.id, br }, label))
+        out.push(slot(inner, { id: b.id, br }, label, (b[br]?.length ?? 0) > 0))
       }
       if (b.k === 'repeat' || b.k === 'loopwhile' || b.k === 'foreach') branch('body', t('program.slotLoop'))
       if (b.k === 'func' || b.k === 'funcx') branch('body', t('program.slotFunc'))

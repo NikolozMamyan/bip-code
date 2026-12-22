@@ -17,12 +17,12 @@
       "i18n": {
         "fr": {
           "name": "Tutoriel",
-          "tag": "6 missions pour apprendre les bases",
+          "tag": "8 missions pour apprendre les bases",
           "brand": "Tutoriel · apprends les bases",
           "locked": "",
           "start": "Commencer",
           "doneTitle": "Tutoriel terminé !",
-          "doneText": "La station Orbite t'attend : 10 nouvelles missions !",
+          "doneText": "La station Orbite t'attend : 11 nouvelles missions !",
           "partName": "Tableau de bord",
           "story": [
             "Bip… bip… Mon vaisseau est en panne, et ses pièces sont éparpillées dans toute la galaxie !",
@@ -36,12 +36,12 @@
         },
         "en": {
           "name": "Tutorial",
-          "tag": "6 missions to learn the basics",
+          "tag": "8 missions to learn the basics",
           "brand": "Tutorial · learn the basics",
           "locked": "",
           "start": "Start",
           "doneTitle": "Tutorial complete!",
-          "doneText": "Orbit Station awaits you: 10 new missions!",
+          "doneText": "Orbit Station awaits you: 11 new missions!",
           "partName": "Dashboard",
           "story": [
             "Beep… beep… My ship broke down, and its parts are scattered all over the galaxy!",
@@ -73,12 +73,12 @@
       "i18n": {
         "fr": {
           "name": "Station Orbite",
-          "tag": "10 missions · algorithmes et labyrinthes",
-          "brand": "Station Orbite · 10 missions",
+          "tag": "11 missions · algorithmes et labyrinthes",
+          "brand": "Station Orbite · 11 missions",
           "locked": "Termine le tutoriel pour débloquer la station.",
           "start": "Aller à la station Orbite",
           "doneTitle": "Station sauvée !",
-          "doneText": "La Fonderie Orbitale t'attend : 8 missions avec des machines, des tourelles et des drones !",
+          "doneText": "La Fonderie Orbitale t'attend : 9 missions avec des machines, des tourelles et des drones !",
           "partName": "Panneaux solaires",
           "story": [
             "La station Orbite est dans le noir. Ses couloirs sont devenus un vrai labyrinthe.",
@@ -92,12 +92,12 @@
         },
         "en": {
           "name": "Orbit Station",
-          "tag": "10 missions · algorithms and mazes",
-          "brand": "Orbit Station · 10 missions",
+          "tag": "11 missions · algorithms and mazes",
+          "brand": "Orbit Station · 11 missions",
           "locked": "Finish the tutorial to unlock the station.",
           "start": "Go to Orbit Station",
           "doneTitle": "Station saved!",
-          "doneText": "The Orbital Foundry awaits: 8 missions with machines, turrets and drones!",
+          "doneText": "The Orbital Foundry awaits: 9 missions with machines, turrets and drones!",
           "partName": "Solar panels",
           "story": [
             "Orbit Station has gone dark. Its corridors have turned into a real maze.",
@@ -128,8 +128,8 @@
       "i18n": {
         "fr": {
           "name": "Fonderie Orbitale",
-          "tag": "8 missions · machines, tourelles et drones",
-          "brand": "Fonderie Orbitale · 8 missions",
+          "tag": "9 missions · machines, tourelles et drones",
+          "brand": "Fonderie Orbitale · 9 missions",
           "locked": "Termine la station Orbite pour débloquer la Fonderie.",
           "start": "Aller à la Fonderie",
           "doneTitle": "Fonderie sauvée !",
@@ -147,8 +147,8 @@
         },
         "en": {
           "name": "Orbital Foundry",
-          "tag": "8 missions · machines, turrets and drones",
-          "brand": "Orbital Foundry · 8 missions",
+          "tag": "9 missions · machines, turrets and drones",
+          "brand": "Orbital Foundry · 9 missions",
           "locked": "Finish Orbit Station to unlock the Foundry.",
           "start": "Go to the Foundry",
           "doneTitle": "Foundry saved!",

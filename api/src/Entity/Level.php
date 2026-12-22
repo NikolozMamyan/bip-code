@@ -79,12 +79,20 @@ class Level
     {
         $i18n = $raw['i18n'] ?? [];
         $texts = $i18n[$locale] ?? $i18n['en'] ?? [];
-        $content = array_diff_key($raw, ['i18n' => true]) + array_diff_key($texts, ['checks' => true]);
+        $content = array_diff_key($raw, ['i18n' => true]) + array_diff_key($texts, ['checks' => true, 'guide' => true]);
         $content['checks'] = array_map(
             static fn (array $check, int $i) => ['t' => $texts['checks'][$i] ?? '', 'rule' => $check['rule']],
             $raw['checks'] ?? [],
             array_keys($raw['checks'] ?? []),
         );
+        // Main guide : les gestes sont communs, la phrase de chaque étape vient de la langue
+        if (isset($raw['guide'])) {
+            $content['guide'] = array_map(
+                static fn (array $step, int $i) => ['t' => $texts['guide'][$i] ?? ''] + $step,
+                $raw['guide'],
+                array_keys($raw['guide']),
+            );
+        }
 
         return $content;
     }

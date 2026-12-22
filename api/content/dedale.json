@@ -119,6 +119,81 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "readlist",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "setr",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "foreach",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "cond",
+            "at": [
+              2,
+              "body",
+              0
+            ]
+          },
+          {
+            "set": "n",
+            "value": 7,
+            "at": [
+              2,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "inc",
+            "at": [
+              2,
+              "body",
+              0,
+              "then",
+              0
+            ]
+          },
+          {
+            "add": "mover",
+            "at": [
+              3
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              4
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              5
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              5
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Compter",
@@ -157,7 +232,20 @@
               "Avance du résultat",
               "Rejoins la sortie"
             ],
-            "sector": "Nébuleuse Dédale · Les balises 7"
+            "sector": "Nébuleuse Dédale · Les balises 7",
+            "guide": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "Si x vaut 7 : touche « resultat = resultat + 1 », une balise de plus",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
           },
           "en": {
             "concept": "Counting",
@@ -196,7 +284,20 @@
               "Move by the result",
               "Reach the exit"
             ],
-            "sector": "Labyrinth Nebula · The 7 beacons"
+            "sector": "Labyrinth Nebula · The 7 beacons",
+            "guide": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "If x is 7: tap “result = result + 1”, one more beacon",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
           }
         }
       }
@@ -314,6 +415,72 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "readlist",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "setr",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "foreach",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "cond",
+            "at": [
+              2,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "keep",
+            "at": [
+              2,
+              "body",
+              0,
+              "then",
+              0
+            ]
+          },
+          {
+            "add": "mover",
+            "at": [
+              3
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              4
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              5
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              5
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Maximum",
@@ -344,7 +511,19 @@
               "Avance du résultat",
               "Rejoins la sortie"
             ],
-            "sector": "Nébuleuse Dédale · Le plus grand"
+            "sector": "Nébuleuse Dédale · Le plus grand",
+            "guide": [
+              "",
+              "",
+              "",
+              "",
+              "Si x est plus grand : touche « resultat = x », c'est le nouveau record",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
           },
           "en": {
             "concept": "Maximum",
@@ -375,7 +554,19 @@
               "Move by the result",
               "Reach the exit"
             ],
-            "sector": "Labyrinth Nebula · The biggest"
+            "sector": "Labyrinth Nebula · The biggest",
+            "guide": [
+              "",
+              "",
+              "",
+              "",
+              "If x is bigger: tap “result = x”, it is the new record",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
           }
         }
       }

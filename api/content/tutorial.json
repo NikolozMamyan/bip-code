@@ -37,6 +37,24 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "move",
+            "at": [
+              0
+            ]
+          },
+          {
+            "set": "n",
+            "value": 4,
+            "at": [
+              0
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Premiers pas",
@@ -61,6 +79,11 @@
             "checks": [
               "Ajoute le bloc avancer()",
               "Rejoins la plateforme de sortie"
+            ],
+            "guide": [
+              "",
+              "Appuie sur + jusqu'à 4 : Bip doit avancer de 4 cases",
+              "Bravo ! Maintenant, lance ton programme"
             ]
           },
           "en": {
@@ -86,6 +109,11 @@
             "checks": [
               "Add the forward() block",
               "Reach the exit platform"
+            ],
+            "guide": [
+              "",
+              "Press + until 4: Bip must move 4 squares",
+              "Well done! Now run your program"
             ]
           }
         }
@@ -131,6 +159,43 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "move",
+            "at": [
+              0
+            ]
+          },
+          {
+            "set": "n",
+            "value": 4,
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              2
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              2
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "fr": {
             "concept": "Séquence",
@@ -163,6 +228,14 @@
             "checks": [
               "Utilise gauche()",
               "Ramasse le cristal et rejoins la sortie"
+            ],
+            "guide": [
+              "Bip regarde à droite : touche « avancer(n) » pour aller jusqu'au coin",
+              "Appuie sur + jusqu'à 4 : le coin est à 4 cases",
+              "Au coin, la sortie est en haut : touche « gauche() » pour tourner",
+              "Touche encore « avancer(n) » pour monter",
+              "Appuie sur + jusqu'à 2 : 2 cases jusqu'à la sortie",
+              ""
             ]
           },
           "en": {
@@ -196,6 +269,14 @@
             "checks": [
               "Use left()",
               "Pick up the crystal and reach the exit"
+            ],
+            "guide": [
+              "Bip faces right: tap “forward(n)” to reach the corner",
+              "Press + until 4: the corner is 4 squares away",
+              "At the corner, the exit is up: tap “left()” to turn",
+              "Tap “forward(n)” again to go up",
+              "Press + until 2: 2 squares to the exit",
+              ""
             ]
           }
         }
@@ -256,6 +337,56 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "setvar",
+            "at": [
+              0
+            ]
+          },
+          {
+            "set": "v",
+            "value": 42,
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              1
+            ]
+          },
+          {
+            "set": "n",
+            "value": 3,
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "open",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              3
+            ]
+          },
+          {
+            "set": "n",
+            "value": 4,
+            "at": [
+              3
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "en": {
             "concept": "Variables",
@@ -290,6 +421,16 @@
               "Store the number shown on the terminal in it",
               "Walk up to the door, then call open_door()",
               "Reach the exit platform"
+            ],
+            "guide": [
+              "Tap “code = …”: Bip stores the code in a variable",
+              "Tap this box and type 42, the code shown above the door",
+              "Tap “forward(n)” to walk up to the door",
+              "Press + until 3: the door is 3 squares away",
+              "Tap “open_door()”: Bip types the code stored in the variable",
+              "",
+              "Press + until 4: 4 squares to the exit",
+              ""
             ]
           },
           "fr": {
@@ -325,6 +466,16 @@
               "Range dedans le nombre affiché sur le terminal",
               "Avance jusqu'à la porte puis appelle ouvrir_porte()",
               "Rejoins la plateforme de sortie"
+            ],
+            "guide": [
+              "Touche « code = … » : Bip range le code dans une variable",
+              "Touche cette case et écris 42, le code affiché au-dessus de la porte",
+              "Touche « avancer(n) » pour aller jusqu'à la porte",
+              "Appuie sur + jusqu'à 3 : la porte est à 3 cases",
+              "Touche « ouvrir_porte() » : Bip tape le code rangé dans la variable",
+              "",
+              "Appuie sur + jusqu'à 4 : 4 cases jusqu'à la sortie",
+              ""
             ]
           }
         }
@@ -406,6 +557,59 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "move",
+            "at": [
+              0
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "cond",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              1,
+              "then",
+              0
+            ]
+          },
+          {
+            "add": "right",
+            "at": [
+              1,
+              "other",
+              0
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              2
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              2
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "en": {
             "concept": "Conditions",
@@ -444,6 +648,16 @@
               "Add an if … else block",
               "Green light: go up. Otherwise: go down",
               "Succeed with both the green AND the red light"
+            ],
+            "guide": [
+              "Tap “forward(n)” to walk up to the light",
+              "Press + until 2: the light is 2 squares away",
+              "Bip reaches the light: tap “if … else” so he can choose",
+              "If the light is green, the top bridge is safe: tap “left()”",
+              "Otherwise it is the bottom bridge: tap “right()”",
+              "After the choice: tap “forward(n)” to cross the bridge",
+              "Press + until 2: 2 squares to the exit",
+              "Run it! The light changes on each try: Bip chooses by himself"
             ]
           },
           "fr": {
@@ -483,6 +697,16 @@
               "Ajoute un bloc si … sinon",
               "Feu vert : monte. Sinon : descends",
               "Réussis avec le feu vert ET le feu rouge"
+            ],
+            "guide": [
+              "Touche « avancer(n) » pour aller jusqu'au feu",
+              "Appuie sur + jusqu'à 2 : le feu est à 2 cases",
+              "Bip arrive au feu : touche « si … sinon » pour qu'il choisisse",
+              "Si le feu est vert, le pont du haut est sûr : touche « gauche() »",
+              "Sinon, c'est le pont du bas : touche « droite() »",
+              "Après le choix : touche « avancer(n) » pour traverser le pont",
+              "Appuie sur + jusqu'à 2 : 2 cases jusqu'à la sortie",
+              "Lance ! Le feu change à chaque essai : Bip choisit tout seul"
             ]
           }
         }
@@ -548,6 +772,55 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "repeat",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              0,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "left",
+            "at": [
+              0,
+              "body",
+              1
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              0,
+              "body",
+              2
+            ]
+          },
+          {
+            "add": "right",
+            "at": [
+              0,
+              "body",
+              3
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              1
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "en": {
             "concept": "Loops",
@@ -586,6 +859,15 @@
               "Put the pattern of one step inside the loop",
               "Collect the 4 crystals and get out",
               "6 blocks maximum"
+            ],
+            "guide": [
+              "Tap “repeat n times”: the loop repeats what you put inside",
+              "One step is 4 blocks. First, tap “forward(n)”",
+              "Then tap “left()”",
+              "“forward(n)” again",
+              "And “right()”: the step is done",
+              "After the loop: tap “forward(n)” to reach the exit",
+              "Run it! The loop climbs the step 4 times"
             ]
           },
           "fr": {
@@ -625,6 +907,394 @@
               "Mets le motif d'une marche dans la boucle",
               "Ramasse les 4 cristaux et sors",
               "6 blocs maximum"
+            ],
+            "guide": [
+              "Touche « répéter n fois » : la boucle répète ce que tu mets dedans",
+              "Une marche, c'est 4 blocs. D'abord, touche « avancer(n) »",
+              "Puis touche « gauche() »",
+              "Encore « avancer(n) »",
+              "Et « droite() » : la marche est finie",
+              "Après la boucle : touche « avancer(n) » pour atteindre la sortie",
+              "Lance ! La boucle refait la marche 4 fois"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "tuto-saut",
+      "optimalBlocks": 5,
+      "maxBlocks": null,
+      "definition": {
+        "map": [
+          "###########",
+          "#R..c...cE#",
+          "###########"
+        ],
+        "start": [
+          1,
+          1
+        ],
+        "palette": [
+          "move",
+          "jump"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "traps": [
+              3,
+              6
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "06",
+        "color": "#FFB65E",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "jump"
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "guide": [
+          {
+            "add": "move",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "jump",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "jump",
+            "at": [
+              3
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              4
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              4
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Sauter",
+            "name": "Les dalles piégées",
+            "sector": "Secteur 04 · Le hangar",
+            "intro": "Attention, des pièges au sol ! Je sais sauter par-dessus une case : apprends-moi quand le faire.",
+            "mission": "Traverse le hangar en sautant par-dessus les 2 pièges, et ramasse les 2 cristaux au passage.",
+            "conceptTitle": "sauter() franchit une case",
+            "conceptText": "sauter() fait passer Bip par-dessus la case devant lui et le pose 2 cases plus loin. Saute juste devant le piège : trop tôt, Bip atterrit dedans !",
+            "example": [
+              {
+                "t": "avancer(1)",
+                "d": 0
+              },
+              {
+                "t": "sauter()",
+                "d": 0
+              }
+            ],
+            "learned": "Tu sais placer un saut au bon moment : dans un programme, le bon ordre compte.",
+            "hints": [
+              "Saute quand le piège est juste devant Bip, pas avant.",
+              "Après chaque saut, compte les cases jusqu'au piège suivant.",
+              "Solution : avancer(1) → sauter() → avancer(1) → sauter() → avancer(2)."
+            ],
+            "checks": [
+              "Utilise sauter()",
+              "Ramasse les 2 cristaux et rejoins la sortie"
+            ],
+            "guide": [
+              "Touche « avancer(n) » : Bip avance d'une case, juste devant le piège",
+              "Le piège est juste devant : touche « sauter() » pour passer par-dessus",
+              "Touche encore « avancer(n) » : te voilà devant le 2e piège",
+              "Touche « sauter() » pour franchir le 2e piège",
+              "Touche « avancer(n) » pour finir le chemin",
+              "Appuie sur + jusqu'à 2 : il reste 2 cases jusqu'à la sortie",
+              ""
+            ]
+          },
+          "en": {
+            "concept": "Jumping",
+            "name": "The trapped tiles",
+            "sector": "Sector 04 · The hangar",
+            "intro": "Watch out, traps on the floor! I can jump over one square: teach me when to do it.",
+            "mission": "Cross the hangar by jumping over the 2 traps, and pick up the 2 crystals on the way.",
+            "conceptTitle": "jump() clears one square",
+            "conceptText": "jump() takes Bip over the square in front of him and lands him 2 squares further. Jump right in front of the trap: too early, and Bip lands in it!",
+            "example": [
+              {
+                "t": "forward(1)",
+                "d": 0
+              },
+              {
+                "t": "jump()",
+                "d": 0
+              }
+            ],
+            "learned": "You can place a jump at the right moment: in a program, order matters.",
+            "hints": [
+              "Jump when the trap is right in front of Bip, not before.",
+              "After each jump, count the squares to the next trap.",
+              "Solution: forward(1) → jump() → forward(1) → jump() → forward(2)."
+            ],
+            "checks": [
+              "Use jump()",
+              "Pick up the 2 crystals and reach the exit"
+            ],
+            "guide": [
+              "Tap “forward(n)”: Bip moves one square, right in front of the trap",
+              "The trap is right ahead: tap “jump()” to get over it",
+              "Tap “forward(n)” again: now you face the 2nd trap",
+              "Tap “jump()” to clear the 2nd trap",
+              "Tap “forward(n)” to finish the path",
+              "Press + until 2: 2 squares left to the exit",
+              ""
+            ]
+          }
+        }
+      }
+    },
+    {
+      "slug": "tuto-tantque",
+      "optimalBlocks": 4,
+      "maxBlocks": null,
+      "definition": {
+        "map": [
+          "R..",
+          "  .",
+          "  c",
+          "  E"
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "palette": [
+          "move",
+          "right",
+          "loopwhile"
+        ],
+        "conds": [],
+        "worlds": [
+          {
+            "map": [
+              "R..",
+              "  .",
+              "  c",
+              "  E"
+            ]
+          },
+          {
+            "map": [
+              "R..",
+              "  .",
+              "  .",
+              "  c",
+              "  .",
+              "  E"
+            ]
+          },
+          {
+            "map": [
+              "R..",
+              "  .",
+              "  c",
+              "  .",
+              "  .",
+              "  .",
+              "  .",
+              "  E"
+            ]
+          }
+        ]
+      },
+      "content": {
+        "num": "07",
+        "color": "#57E389",
+        "checks": [
+          {
+            "rule": {
+              "type": "has",
+              "block": "loopwhile"
+            }
+          },
+          {
+            "rule": {
+              "type": "loopBody",
+              "loop": "loopwhile",
+              "contains": [
+                "move"
+              ]
+            }
+          },
+          {
+            "rule": {
+              "type": "won"
+            }
+          }
+        ],
+        "guide": [
+          {
+            "add": "move",
+            "at": [
+              0
+            ]
+          },
+          {
+            "set": "n",
+            "value": 2,
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "right",
+            "at": [
+              1
+            ]
+          },
+          {
+            "add": "loopwhile",
+            "at": [
+              2
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              2,
+              "body",
+              0
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
+        "i18n": {
+          "fr": {
+            "concept": "Boucle « tant que »",
+            "name": "Le puits mystère",
+            "sector": "Secteur 04 · Les puits",
+            "intro": "Ce puits n'a jamais la même profondeur ! Impossible de compter les cases à l'avance… il me faut une boucle qui s'arrête toute seule.",
+            "mission": "Descends jusqu'à la sortie. La profondeur du puits change à chaque essai : ton programme doit marcher dans les 3 cas.",
+            "conceptTitle": "tant que répète jusqu'au bout",
+            "conceptText": "répéter n fois a besoin d'un nombre. tant que non arrivé répète ses blocs sans savoir combien de fois : la boucle s'arrête dès que Bip est sur la sortie.",
+            "example": [
+              {
+                "t": "avancer(2)",
+                "d": 0
+              },
+              {
+                "t": "droite()",
+                "d": 0
+              },
+              {
+                "t": "tant que non arrivé :",
+                "d": 0
+              },
+              {
+                "t": "avancer(1)",
+                "d": 1
+              }
+            ],
+            "learned": "Quand on ne sait pas combien de fois répéter, tant que s'en charge : la boucle s'arrête toute seule.",
+            "hints": [
+              "Le début ne change jamais : 2 cases, puis tourner vers le bas.",
+              "Ensuite la profondeur change : avancer(n) ne marchera pas dans les 3 puits.",
+              "Solution : avancer(2) → droite() → tant que non arrivé : [ avancer(1) ]."
+            ],
+            "checks": [
+              "Utilise tant que non arrivé",
+              "Mets avancer dans la boucle",
+              "Réussis dans les 3 puits"
+            ],
+            "guide": [
+              "Touche « avancer(n) » : le début du chemin ne change jamais",
+              "Appuie sur + jusqu'à 2 : 2 cases jusqu'au bord du puits",
+              "Touche « droite() » pour regarder vers le bas",
+              "La profondeur change à chaque fois : touche « tant que … »",
+              "Dans la boucle : touche « avancer(n) », une case à chaque tour",
+              "Lance ! Bip s'arrête tout seul sur la sortie, quel que soit le puits"
+            ]
+          },
+          "en": {
+            "concept": "“While” loop",
+            "name": "The mystery shaft",
+            "sector": "Sector 04 · The shafts",
+            "intro": "This shaft is never the same depth! No way to count the squares in advance… I need a loop that stops by itself.",
+            "mission": "Go down to the exit. The depth of the shaft changes on every try: your program must work in all 3 cases.",
+            "conceptTitle": "while repeats until it is done",
+            "conceptText": "repeat n times needs a number. while not arrived repeats its blocks without knowing how many times: the loop stops as soon as Bip is on the exit.",
+            "example": [
+              {
+                "t": "forward(2)",
+                "d": 0
+              },
+              {
+                "t": "right()",
+                "d": 0
+              },
+              {
+                "t": "while not arrived:",
+                "d": 0
+              },
+              {
+                "t": "forward(1)",
+                "d": 1
+              }
+            ],
+            "learned": "When you don't know how many times to repeat, while takes care of it: the loop stops by itself.",
+            "hints": [
+              "The start never changes: 2 squares, then turn to face down.",
+              "Then the depth changes: forward(n) will not work in all 3 shafts.",
+              "Solution: forward(2) → right() → while not arrived: [ forward(1) ]."
+            ],
+            "checks": [
+              "Use while not arrived",
+              "Put forward inside the loop",
+              "Succeed in all 3 shafts"
+            ],
+            "guide": [
+              "Tap “forward(n)”: the start of the path never changes",
+              "Press + until 2: 2 squares to the edge of the shaft",
+              "Tap “right()” to face down",
+              "The depth changes every time: tap “while …”",
+              "Inside the loop: tap “forward(n)”, one square each time round",
+              "Run it! Bip stops by himself on the exit, whatever the shaft"
             ]
           }
         }
@@ -698,7 +1368,7 @@
         ]
       },
       "content": {
-        "num": "06",
+        "num": "08",
         "color": "#5FD3FF",
         "checks": [
           {
@@ -728,11 +1398,50 @@
             }
           }
         ],
+        "guide": [
+          {
+            "add": "loopwhile",
+            "at": [
+              0
+            ]
+          },
+          {
+            "add": "cond",
+            "at": [
+              0,
+              "body",
+              0
+            ]
+          },
+          {
+            "add": "jump",
+            "at": [
+              0,
+              "body",
+              0,
+              "then",
+              0
+            ]
+          },
+          {
+            "add": "move",
+            "at": [
+              0,
+              "body",
+              0,
+              "other",
+              0
+            ]
+          },
+          {
+            "run": true
+          }
+        ],
         "i18n": {
           "en": {
             "concept": "Challenge",
             "name": "The trapped corridor",
-            "sector": "Sector 04 · Final challenge",
+            "sector": "Sector 05 · Final challenge",
             "intro": "Traps everywhere, and they move every game! Teach me to look ahead.",
             "mission": "Cross the trapped corridor. The traps move on every try: your program has to work in every case, with 6 blocks maximum.",
             "conceptTitle": "Loop + condition = autonomy",
@@ -770,12 +1479,19 @@
               "Inside the loop, add an if about the tile ahead",
               "jump() over the traps",
               "Succeed with every trap layout"
+            ],
+            "guide": [
+              "The traps move around: tap “while …”",
+              "Inside the loop: tap “if … else”, Bip will look ahead at every step",
+              "A trap in front of Bip? Tap “jump()”",
+              "Otherwise the way is clear: tap “forward(n)”",
+              "Run it! The traps move around, but Bip looks at every step"
             ]
           },
           "fr": {
             "concept": "Défi",
             "name": "Le couloir piégé",
-            "sector": "Secteur 04 · Défi final",
+            "sector": "Secteur 05 · Défi final",
             "intro": "Des pièges partout, et ils changent de place à chaque partie ! Apprends-moi à regarder devant moi.",
             "mission": "Traverse le couloir piégé. Les pièges bougent à chaque essai : ton programme doit marcher dans tous les cas, avec 6 blocs maximum.",
             "conceptTitle": "Boucle + condition = autonomie",
@@ -813,6 +1529,13 @@
               "Dans la boucle, ajoute un si sur la case devant",
               "sauter() par-dessus les pièges",
               "Réussis avec tous les tirages de pièges"
+            ],
+            "guide": [
+              "Les pièges changent de place : touche « tant que … »",
+              "Dans la boucle : touche « si … sinon », Bip regardera devant lui à chaque pas",
+              "Un piège devant Bip ? Touche « sauter() »",
+              "Sinon la voie est libre : touche « avancer(n) »",
+              "Lance ! Les pièges changent de place, mais Bip regarde à chaque pas"
             ]
           }
         }
