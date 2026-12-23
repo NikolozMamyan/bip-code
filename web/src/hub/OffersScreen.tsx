@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import type { Offer, Offers } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import type { AuthMode } from '../components/AuthDialog'
+import { LegalLinks } from '../components/LegalLinks'
 import { logEvent } from '../events'
 import { useTrans } from '../i18n/useTrans'
 import { BipAvatar } from './BipAvatar'
@@ -114,7 +115,7 @@ export function OffersScreen({ session, onAuth }: { session: string; onAuth: (m:
           </div>
         )}
         {leave.isError && <p className="form-error" role="alert">{leave.error.message}</p>}
-        {data?.onSale && <p className="offer-foot">{t('offers.secure')}</p>}
+        {data?.onSale && <p className="offer-foot">{t('offers.secure')} {t('offers.terms')}</p>}
         {data && <p className="offer-foot">{t('offers.allFree')}</p>}
         {!!data?.founders.length && (
           <section className="v2-panel offer-wall">
@@ -122,6 +123,7 @@ export function OffersScreen({ session, onAuth }: { session: string; onAuth: (m:
             <ul>{data.founders.map((n, i) => <li key={i}>{n}</li>)}</ul>
           </section>
         )}
+        <LegalLinks />
       </div>
     </div>
   )

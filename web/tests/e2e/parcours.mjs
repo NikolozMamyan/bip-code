@@ -891,6 +891,24 @@ test('page de contenu : mini-jeu en blocs, puis partie lancée sans second clic'
   assert.match(sql('SELECT campaign, user_id IS NOT NULL AS joueur FROM visit'), /page-boucle-python\s+1/)
 })
 
+test('textes légaux : ouverts depuis l\'accueil et l\'inscription, visites refusées puis acceptées', async () => {
+  const p = await visitor('/', { width: 375, height: 740 })
+  for (const page of ['mentions-legales', 'conditions', 'confidentialite']) await p.see(`.welcome .legal-links a[href="/${page}/"]`)
+  await p.click('.welcome-login')
+  await p.click('.auth-card button', t('auth.tabRegister'))
+  await p.see('.auth-legal .legal-links')
+  for (const page of ['mentions-legales', 'conditions', 'confidentialite']) {
+    await p.open(`/${page}/`)
+    await p.see('.legal h2')
+    assert.equal(await p.eval(() => document.documentElement.scrollWidth <= innerWidth), true, `${page} tient dans la largeur`)
+  }
+  const refused = () => p.eval(() => localStorage.getItem('bipcode.nomeasure') === '1' && !localStorage.getItem('bipcode.visitor'))
+  await p.click('[data-measure]', 'Ne plus compter mes visites')
+  assert.equal(await refused(), true)
+  await p.click('[data-measure]', 'Compter de nouveau mes visites')
+  assert.equal(await refused(), false)
+})
+
 test('page de contenu : mini-jeu en Python, erreur expliquée puis réussite', async () => {
   const p = await visitor('/apprendre-python/')
   await p.fill('.mg textarea', 'foward(3)')

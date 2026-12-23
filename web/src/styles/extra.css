@@ -67,6 +67,10 @@
 .welcome-login { width: 100%; justify-content: center; }
 .welcome-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 6px; }
 .welcome-pages a { color: #C9C4EE; font-size: 13px; padding: 6px 0; }
+.legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; }
+.legal-links a { color: #C9C4EE; font-size: 13px; padding: 6px 0; }
+.auth-legal p { margin: 0; font-size: 13px; line-height: 1.5; color: #C9C4EE; }
+.auth-legal .legal-links { justify-content: flex-start; }
 .welcome-note { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: #948DCB; }
 
 /* ---------- Notification ---------- */

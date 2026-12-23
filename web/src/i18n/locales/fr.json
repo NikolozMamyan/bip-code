@@ -24,6 +24,12 @@
     "pagePython": "Apprendre Python",
     "pageTeachers": "Pour les profs"
   },
+  "legal": {
+    "title": "Textes légaux",
+    "mentions-legales": "Mentions légales",
+    "conditions": "Conditions",
+    "confidentialite": "Confidentialité"
+  },
   "auth": {
     "titleLogin": "Se connecter",
     "titleSave": "Garder ma partie",
@@ -36,6 +42,7 @@
     "email": "E-mail",
     "password": "Mot de passe",
     "passwordHint": "8 caractères minimum",
+    "legal": "Avant 15 ans, demande l'accord d'un parent. En créant un compte, tu acceptes les conditions.",
     "submitLogin": "Se connecter",
     "submitSave": "Garder ma partie",
     "submitRegister": "Créer mon compte",
@@ -2006,6 +2013,7 @@
     "payMonth": "ou {price} par mois",
     "renewNote": "Se renouvelle tout seul, s'arrête quand on veut.",
     "secure": "Paiement par carte, réservé aux adultes, sur la page sécurisée de Stripe.",
+    "terms": "Payer vaut accord avec les conditions de vente. 14 jours pour changer d'avis.",
     "keep": "Crée un compte gratuit pour garder ton achat sur tous tes appareils.",
     "homeSub": "À montrer à tes parents"
   },

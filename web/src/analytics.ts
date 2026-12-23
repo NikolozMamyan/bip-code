@@ -93,6 +93,32 @@ function visitorId(): string | null {
   }
 }
 
+/** Refus de la mesure d'audience (page Confidentialité), gardé dans ce navigateur. */
+const OFF_KEY = 'bipcode.nomeasure'
+
+export function isMeasured(): boolean {
+  try {
+    return localStorage.getItem(OFF_KEY) === null
+  } catch {
+    return false
+  }
+}
+
+/** @return false si le navigateur refuse d'enregistrer le choix */
+export function setMeasured(on: boolean): boolean {
+  try {
+    if (on) {
+      localStorage.removeItem(OFF_KEY)
+    } else {
+      localStorage.setItem(OFF_KEY, '1')
+      localStorage.removeItem(VISITOR_KEY)
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
 const GESTURES = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel'] as const
 const PING_MS = 60_000
 let human = false
@@ -101,7 +127,7 @@ let tracked: Promise<unknown> = Promise.resolve()
 
 /** Signal de présence, sans jeton : il ne doit jamais renouveler ni fermer la session du joueur. */
 function ping(id: string) {
-  if (document.visibilityState !== 'visible') return
+  if (document.visibilityState !== 'visible' || !isMeasured()) return
   tracked.then(() => fetch('/api/track/ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitorId: id, human }) })).catch(() => {})
 }
 
@@ -122,7 +148,7 @@ function watchPresence(id: string) {
 
 /** Envoie la visite (une fois par compte connu) ; le serveur rattache le compte courant au visiteur. */
 export function trackVisit(userId: string | null) {
-  if (navigator.webdriver) return
+  if (navigator.webdriver || !isMeasured()) return
   const key = userId ?? '-'
   const id = visitorId()
   if (!id || key === lastSent) return

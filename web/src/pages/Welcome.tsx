@@ -3,6 +3,7 @@ import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { AuthDialog } from '../components/AuthDialog'
 import { Sky } from '../components/Sky'
+import { LegalLinks } from '../components/LegalLinks'
 import { LanguageSwitch } from '../components/LanguageSwitch'
 import { pendingInvite } from '../hub/invite'
 import { useTrans } from '../i18n/useTrans'
@@ -91,6 +92,7 @@ export function Welcome() {
           <a href="/apprendre-python/" hrefLang="fr">{t('welcome.pagePython')}</a>
           <a href="/profs/" hrefLang="fr">{t('welcome.pageTeachers')}</a>
         </nav>
+        <LegalLinks />
       </div>
       {dialog && <AuthDialog mode="login" onClose={() => setDialog(false)} />}
     </main>

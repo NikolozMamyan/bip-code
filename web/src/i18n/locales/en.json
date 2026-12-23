@@ -24,6 +24,12 @@
     "pagePython": "Learn Python (French)",
     "pageTeachers": "For teachers (French)"
   },
+  "legal": {
+    "title": "Legal texts",
+    "mentions-legales": "Legal notice (French)",
+    "conditions": "Terms (French)",
+    "confidentialite": "Privacy (French)"
+  },
   "auth": {
     "titleLogin": "Log in",
     "titleSave": "Keep my game",
@@ -36,6 +42,7 @@
     "email": "Email",
     "password": "Password",
     "passwordHint": "At least 8 characters",
+    "legal": "Under 15? Ask a parent first. By creating an account, you accept the terms.",
     "submitLogin": "Log in",
     "submitSave": "Keep my game",
     "submitRegister": "Create my account",
@@ -2006,6 +2013,7 @@
     "payMonth": "or {price} per month",
     "renewNote": "Renews by itself, stop whenever you like.",
     "secure": "Card payment, adults only, on Stripe's secure page.",
+    "terms": "By paying, you accept the terms of sale. 14 days to change your mind.",
     "keep": "Create a free account to keep your purchase on all your devices.",
     "homeSub": "To show your parents"
   },

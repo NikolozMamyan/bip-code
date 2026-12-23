@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import { LegalLinks } from './LegalLinks'
 import { useTrans } from '../i18n/useTrans'
 import { ForgotForm } from './ForgotForm'
 import { useReturnFocus } from './focus'
@@ -113,6 +114,7 @@ export function AuthDialog({ mode: initialMode, onClose, onMerged }: Props) {
             <span>{t('auth.newsOptIn')}</span>
           </label>
         )}
+        {mode === 'register' && <div className="auth-legal"><p>{t('auth.legal')}</p><LegalLinks /></div>}
         {mode === 'login' && <button type="button" className="link-btn auth-forgot" onClick={() => { setForgot(true); setError(null) }}>{t('auth.forgot')}</button>}
 
         {generalError && <p className="form-error" role="alert">{generalError}</p>}
