@@ -9,9 +9,13 @@ import type { Block, BlockKind, CalcOp, CondKey, Program } from './types'
  */
 
 export interface PyError { line: number; msg: Msg }
-export type PyResult = { ok: true; prog: Program } | { ok: false; error: PyError }
+/** Noms choisis par le joueur pour les boîtes et la fonction du jeu (« total » pour « result »…). */
+export type PyNames = Partial<Record<Role, string>>
+type Role = 'helper' | 'numbers' | 'code' | 'x' | 'result'
+export type PyResult = { ok: true; prog: Program; names: PyNames } | { ok: false; error: PyError }
 
-interface Rules { palette: BlockKind[]; conds: CondKey[] }
+/** `free` : le joueur choisit ses noms de variables et de fonction (parcours « Vrai Python »). */
+interface Rules { palette: BlockKind[]; conds: CondKey[]; free?: boolean }
 
 /** Appels sans argument (open_door accepte aussi « code »). */
 const CALLS: Record<string, BlockKind> = {
@@ -63,6 +67,39 @@ function closest(word: string): string | null {
 const squash = (s: string) => s.replace(/\s+/g, '').replaceAll("'", '"')
 const CONDS = Object.entries(COND).map(([key, text]) => ({ key: key as CondKey, text, flat: squash(text) }))
 
+const RESERVED = new Set([...WORDS, 'range', 'in', 'not', 'and', 'or', 'arrived', 'ahead', 'signal', 'beam_ahead', 'drone_in_sight', 'comet_coming', 'True', 'False', 'None', 'print', 'numbers', 'result', 'helper', 'x'])
+const NAME = '([A-Za-z_]\\w*)'
+/** Ce qui donne son rôle à un nom : la première ligne qui le crée. */
+const BIRTHS: [RegExp, Role][] = [
+  [new RegExp(`^def\\s+${NAME}\\s*\\(`), 'helper'],
+  [new RegExp(`^def\\s+\\w+\\s*\\(\\s*${NAME}\\s*\\)`), 'x'],
+  [new RegExp(`^for\\s+\\w+\\s+in\\s+${NAME}\\s*:`), 'numbers'],
+  [new RegExp(`^for\\s+${NAME}\\s+in\\s+(?!range\\b)\\w+\\s*:`), 'x'],
+  [new RegExp(`^${NAME}\\s*=\\s*(?:\\[|read_list\\b)`), 'numbers'],
+  [new RegExp(`^${NAME}\\s*=\\s*read_terminal\\b`), 'code'],
+  [new RegExp(`^${NAME}\\s*=\\s*(?:distance\\s*\\(|\\w+\\s*\\[)`), 'x'],
+]
+
+/** Remplace les noms du joueur par ceux du jeu, hors des textes entre guillemets. */
+export const swapNames = (text: string, map: Record<string, string>) =>
+  text.replace(/"[^"]*"|'[^']*'|[A-Za-z_]\w*/g, (w) => (Object.hasOwn(map, w) ? map[w] : w))
+
+/** Trouve le rôle de chaque nom inventé. Une mission n'a qu'une boîte de chaque sorte. */
+function findNames(lines: { n: number; text: string }[], palette: BlockKind[]): PyNames {
+  const names: PyNames = {}
+  const claim = (n: number, name: string, role: Role) => {
+    if (Object.values(names).includes(name)) return
+    if (name !== role && RESERVED.has(name)) throw new Stop(n, 'reserved', { name })
+    if (names[role]) throw new Stop(n, 'oneName', { name, used: names[role] })
+    names[role] = name
+  }
+  for (const { n, text } of lines) for (const [re, role] of BIRTHS) { const m = re.exec(text); if (m) claim(n, m[1], role) }
+  // « total = 0 » : un compteur si la mission en a un, sinon un code
+  const number: Role | null = palette.includes('setr') ? 'result' : palette.includes('setvar') ? 'code' : null
+  if (number) for (const { n, text } of lines) { const m = /^([A-Za-z_]\w*)\s*=\s*\w+$/.exec(text); if (m && !/=\s*(?:read_|distance)/.test(text)) claim(n, m[1], number) }
+  return names
+}
+
 export function parsePython(source: string, rules: Rules): PyResult {
   const lines: Line[] = []
   source.split(/\r?\n/).forEach((raw, i) => {
@@ -70,6 +107,7 @@ export function parsePython(source: string, rules: Rules): PyResult {
     if (text.trim()) lines.push({ n: i + 1, indent: text.length - text.trimStart().length, text: text.trim() })
   })
   let at = 0
+  let names: PyNames = {}
 
   const make = (line: Line, k: BlockKind, extra: Partial<Block> = {}): Block => {
     if (!rules.palette.includes(k)) throw new Stop(line.n, 'unavailable', { code: line.text.slice(0, 40) })
@@ -90,7 +128,7 @@ export function parsePython(source: string, rules: Rules): PyResult {
     if (key && cmp[2] !== 'result' && allowed.includes(key)) return { c: key, n: int(line, cmp[2], 0, 9) }
     const c = CONDS.find((x) => x.flat === squash(raw).replace(/^\((.*)\)$/, '$1') || x.flat === squash(raw))
     if (!c || !allowed.includes(c.key)) {
-      throw new Stop(line.n, 'condition', { options: CONDS.filter((x) => allowed.includes(x.key)).map((x) => x.text).join('  |  ') })
+      throw new Stop(line.n, 'condition', { options: CONDS.filter((x) => allowed.includes(x.key)).map((x) => swapNames(x.text, names)).join('  |  ') })
     }
     return { c: c.key }
   }
@@ -208,7 +246,7 @@ export function parsePython(source: string, rules: Rules): PyResult {
       return make(line, 'reverse')
     }
     if (set) {
-      if (set[1] !== 'code') throw new Stop(line.n, 'variable', { name: set[1] })
+      if (set[1] !== 'code') throw new Stop(line.n, rules.free ? 'unknown' : 'variable', { name: set[1], code: s.slice(0, 40) })
       if (/^read_terminal\s*\(\s*\)$/.test(set[2])) return make(line, 'read')
       return make(line, 'setvar', { v: int(line, set[2], 0, 999) })
     }
@@ -226,6 +264,8 @@ export function parsePython(source: string, rules: Rules): PyResult {
       }
       if (k === 'move' || k === 'wait') return make(line, k, { n: arg.trim() ? int(line, arg, 1, 9) : 1 })
       if (k) {
+        // Nom de boîte mal écrit, dans une mission où le joueur choisit ses noms
+        if (rules.free && k === 'open' && /^[A-Za-z_]\w*$/.test(arg.trim()) && arg.trim() !== 'code') throw new Stop(line.n, 'noName', { name: arg.trim() })
         if (arg.trim() && !(k === 'open' && arg.trim() === 'code')) throw new Stop(line.n, 'noArg', { name })
         return make(line, k)
       }
@@ -255,7 +295,12 @@ export function parsePython(source: string, rules: Rules): PyResult {
   try {
     if (lines.length > MAX_LINES) throw new Stop(MAX_LINES, 'tooLong')
     if (lines[0]?.indent) throw new Stop(lines[0].n, 'indent')
-    return { ok: true, prog: block(0) }
+    if (rules.free) {
+      names = findNames(lines, rules.palette)
+      const map = Object.fromEntries(Object.entries(names).map(([role, name]) => [name, role]))
+      for (const l of lines) l.text = swapNames(l.text, map)
+    }
+    return { ok: true, prog: block(0), names }
   } catch (e) {
     if (e instanceof Stop) return { ok: false, error: e.error }
     throw e

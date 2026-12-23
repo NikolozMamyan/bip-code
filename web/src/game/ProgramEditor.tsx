@@ -6,7 +6,7 @@ import { BLOCKS, CAT_COLOR } from './blocks'
 import { blockText, lineMap, lineText, placeText, stepDest, WITH_NUMBER, type DropDest } from './program'
 import { NumInput } from './NumInput'
 import { revealInScroller } from './scroll'
-import { PythonEditor } from './PythonEditor'
+import { PythonEditor, type Written } from './PythonEditor'
 import type { Block, BlockKind, Branch, CondKey, Program, Target } from './types'
 
 export interface ProgramActions {
@@ -73,6 +73,8 @@ interface ListProps {
   palette: BlockKind[]
   conds: CondKey[]
   breakpoints: Set<string>
+  /** mission à écrire en Python : pas de vue en blocs */
+  written?: Written
 }
 
 /** Blocs dont le nombre se règle avec − et +. */
@@ -89,7 +91,7 @@ function Rails({ colors }: { colors: string[] }) {
 }
 
 /** Le programme, ligne par ligne, avec les emplacements « + insérer ici ». */
-export function ProgramList({ prog, target, activeId, busy, actions, emptyText, trail, errId, palette, conds, breakpoints }: ListProps) {
+export function ProgramList({ prog, target, activeId, busy, actions, emptyText, trail, errId, palette, conds, breakpoints, written }: ListProps) {
   const { t, tm } = useTrans()
   const lines = lineMap(prog)
   const rowRefs = useRef(new Map<string, HTMLDivElement>())
@@ -341,11 +343,11 @@ export function ProgramList({ prog, target, activeId, busy, actions, emptyText, 
     </div>
   )
 
-  if (py) {
+  if (py || written) {
     return (
       <div className="prog prog-py">
-        {switcher}
-        <PythonEditor prog={prog} palette={palette} conds={conds} busy={busy} activeId={activeId} trail={trail} errId={errId}
+        {!written && switcher}
+        <PythonEditor written={written} prog={prog} palette={palette} conds={conds} busy={busy} activeId={activeId} trail={trail} errId={errId}
           breakpoints={breakpoints} onChange={actions.replace} onBreakpoint={actions.toggleBreakpoint} />
       </div>
     )

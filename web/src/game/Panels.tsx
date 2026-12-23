@@ -147,7 +147,7 @@ export function BlockCount({ g, className = 'pill pill-count' }: { g: Tutorial; 
   return (
     <span className={className} style={{ color: g.over ? '#FF7E67' : '#C9C4EE' }}>
       <Icon name="blocks" size={14} />
-      {g.maxBlocks !== null ? t('game.blocksMax', { count: g.count, max: g.maxBlocks }) : t('game.blocks', { count: g.count })}
+      {g.maxBlocks !== null ? t(g.written ? 'game.linesMax' : 'game.blocksMax', { count: g.count, max: g.maxBlocks }) : t(g.written ? 'game.lines' : 'game.blocks', { count: g.count })}
     </span>
   )
 }

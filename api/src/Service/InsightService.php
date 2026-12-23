@@ -124,7 +124,7 @@ final class InsightService
         }
         foreach ($this->db->fetchAllKeyValue(<<<SQL
             SELECT IF(e.mode = 'arena', 'level', e.mode), COUNT(DISTINCT e.user_id) FROM game_event e JOIN `user` u ON u.id = e.user_id
-            WHERE e.name = 'level_started' AND e.created_at >= ? AND {$this->counted} AND e.mode IN ('adventure', 'daily', 'infinite', 'arena', 'creator', 'lab')
+            WHERE e.name = 'level_started' AND e.created_at >= ? AND {$this->counted} AND e.mode IN ('adventure', 'daily', 'infinite', 'arena', 'creator', 'lab', 'course')
             GROUP BY e.mode
             SQL, $since) as $mode => $opened) {
             $rows[$mode] = ['mode' => $mode, 'opened' => (int) $opened] + ($rows[$mode] ?? ['players' => 0, 'wins' => 0, 'again' => 0, 'registered' => 0]);

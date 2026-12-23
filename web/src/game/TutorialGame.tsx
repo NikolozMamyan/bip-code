@@ -31,7 +31,8 @@ export function TutorialGame({ session, startAt }: { session?: PuzzleSession; st
   const intro = useBlockIntro(g.def)
   const { story, close: closeStory } = useWorldStory(g.worldInfo, g.status === 'ready' && !session && g.L === 0 && !g.stars[g.slug])
   const [help, setHelp] = useState(false)
-  const introItems = help ? intro.items : intro.unseen
+  // Mission à écrire : le concept explique la ligne nouvelle, pas la présentation des blocs
+  const introItems = g.written ? [] : help ? intro.items : intro.unseen
   const showIntro = g.status === 'ready' && !story && introItems.length > 0 && (help || (!g.busy && !g.run.outcome))
   const closeIntro = () => {
     intro.markSeen()

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../api/client'
-import type { SurvivalState } from '../api/types'
+import type { Course, SurvivalState } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { logEvent } from '../events'
 import { Modal } from '../components/Modal'
@@ -19,7 +19,7 @@ export function PuzzleScreen({ code, from }: { code: string; from: string }) {
   const collection = from.startsWith('c-') ? from.slice(2) : ''
   const review = from === 'review'
   const duel = collection || review ? '' : from
-  const { t } = useTrans()
+  const { t, locale } = useTrans()
   const client = useQueryClient()
   const { user } = useAuth()
   const { data, isError, error, refetch } = usePuzzle(code)
@@ -39,16 +39,25 @@ export function PuzzleScreen({ code, from }: { code: string; from: string }) {
 
   const daily = puzzle?.source === 'daily'
   const infinite = puzzle?.source === 'infinite' && !duel
+  const course = puzzle?.course
   useEffect(() => { if (daily) logEvent('daily_challenge_started', { mode: 'daily', ref: code }) }, [daily, code])
 
   const { mutate: openNext, isPending } = next
   const { mutate: endRun } = end
+  /** Mission suivante du parcours ; si l'offre ne l'ouvre pas, retour à la liste, qui l'explique. */
+  const nextMission = useCallback(async (code: string | null) => {
+    const list = code && await client.fetchQuery({ queryKey: ['courses', user?.id, locale], queryFn: () => api<{ courses: Course[] }>('/courses').then((r) => r.courses) }).catch(() => null)
+    const open = list && list.some((c) => c.missions.some((m) => m.code === code && m.open))
+    if (open) goTo('puzzle', code, true)
+    else goTo('course', '', true)
+  }, [client, user?.id, locale])
   const session = useMemo<PuzzleSession | undefined>(() => puzzle && {
     puzzle,
-    title: daily ? t('daily.title') : infinite ? t(`infinite.modes.${puzzle.mode}.name`) : duel ? t('arena.duel') : t('creator.by', { name: puzzle.author ?? t('arena.unknown') }),
-    nextLabel: duel ? t('arena.backToDuel') : collection ? t('collection.back') : review ? t('review.back') : daily ? t('daily.backToList') : !infinite ? t('creator.backToList') : isPending ? t('common.loading') : t('infinite.next'),
+    title: course ? `${course.name} · ${course.num}/${course.total}` : daily ? t('daily.title') : infinite ? t(`infinite.modes.${puzzle.mode}.name`) : duel ? t('arena.duel') : t('creator.by', { name: puzzle.author ?? t('arena.unknown') }),
+    nextLabel: course ? t(course.next ? 'overlay.next' : 'course.back') : duel ? t('arena.backToDuel') : collection ? t('collection.back') : review ? t('review.back') : daily ? t('daily.backToList') : !infinite ? t('creator.backToList') : isPending ? t('common.loading') : t('infinite.next'),
     onNext: () => {
-      if (duel) goTo('duel', duel, true)
+      if (course) nextMission(course.next)
+      else if (duel) goTo('duel', duel, true)
       else if (collection) {
         client.invalidateQueries({ queryKey: ['collection', collection] })
         goTo('collection', collection, true)
@@ -62,7 +71,7 @@ export function PuzzleScreen({ code, from }: { code: string; from: string }) {
       else if (survival) openNext('survival-next')
       else openNext({ mode: puzzle.mode ?? 'classic', family: puzzle.mode === 'training' ? puzzle.family : null })
     },
-    onBack: () => (duel ? goTo('duel', duel) : collection ? goTo('collection', collection) : goTo(review ? 'review' : daily ? 'daily' : infinite ? 'infinite' : 'creator')),
+    onBack: () => (course ? goTo('course') : duel ? goTo('duel', duel) : collection ? goTo('collection', collection) : goTo(review ? 'review' : daily ? 'daily' : infinite ? 'infinite' : 'creator')),
     ...(puzzle.source === 'creator' && puzzle.author !== user?.displayName && {
       onReport: () => api(`/puzzles/${code}/report`, { method: 'POST', body: { reason: 'other' } }),
     }),
@@ -75,7 +84,7 @@ export function PuzzleScreen({ code, from }: { code: string; from: string }) {
         if (!left) endRun()
       },
     }),
-  }, [puzzle, user?.displayName, code, daily, infinite, duel, collection, review, client, survival, hearts, isPending, openNext, endRun, t])
+  }, [puzzle, user?.displayName, code, daily, infinite, course, nextMission, duel, collection, review, client, survival, hearts, isPending, openNext, endRun, t])
 
   if (isError || !code) {
     return (

@@ -137,6 +137,7 @@ Toutes les erreurs ont la même forme :
 | POST | `/api/family/code` | compte | – | crée ou change le code famille |
 | POST | `/api/family/join` | joueur | `{code, alias}` | l'enfant rejoint son parent |
 | DELETE | `/api/family/members/{id}` | parent ou enfant | – | arrête le suivi |
+| GET | `/api/courses` | joueur | – | parcours « Vrai Python » et saisons, avancement ; missions jouées par `/api/puzzles/{code}` |
 | POST | `/api/offers/{id}/checkout` | joueur | – | `{url}` de la page de paiement Stripe |
 | POST | `/api/offers/confirm` | joueur | `{session}` | vérifie le paiement au retour |
 | POST | `/api/offers/portal` | joueur | – | `{url}` pour gérer ou résilier |

@@ -92,6 +92,9 @@ export function toPython(prog: Program): PyLine[] {
   return out
 }
 
+/** Le programme en un seul texte. */
+export const textOf = (prog: Program) => toPython(prog).map((l) => '    '.repeat(l.depth) + l.text).join('\n')
+
 /** Coloration simple : mots-clés, fonctions, nombres, textes. */
 export function tokens(text: string): { t: string; c: string }[] {
   const re = /("[^"]*")|(\b\d+\b)|\b(def|for|in|range|if|else|while|not|pass|return)\b|([a-z_]+)(?=\()|([^"\d]+?(?=\b(?:def|for|in|range|if|else|while|not|pass|return)\b|"|\b\d|[a-z_]+\()|[^"\d]+$)/g

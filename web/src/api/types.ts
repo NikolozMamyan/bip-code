@@ -104,7 +104,7 @@ export interface Review {
   done: number
 }
 
-export type Feature = 'daily' | 'expeditions' | 'infinite' | 'arena' | 'lab' | 'creator' | 'home' | 'review' | 'founder_interest' | 'payments' | 'parents' | 'education' | 'emails'
+export type Feature = 'daily' | 'expeditions' | 'infinite' | 'arena' | 'lab' | 'creator' | 'home' | 'review' | 'founder_interest' | 'payments' | 'parents' | 'education' | 'courses' | 'emails'
 
 export interface GameConfig {
   features: Record<Feature, boolean>
@@ -113,11 +113,13 @@ export interface GameConfig {
 
 /** Mission hors parcours : même forme qu'un niveau, `slug` est son code. */
 export interface Puzzle extends Level {
-  source: 'infinite' | 'daily' | 'level' | 'creator' | 'lab'
+  source: 'infinite' | 'daily' | 'level' | 'creator' | 'lab' | 'course'
   mode: string | null
   family: string | null
   difficulty: number
   author?: string | null
+  /** mission d'un parcours : la suivante, s'il en reste une */
+  course?: { id: string; name: string; num: number; total: number; next: string | null }
   result: { stars: number; blocks: number; cost: number; program: Program; completions: number } | null
 }
 
@@ -508,6 +510,20 @@ export interface Offers {
 }
 /** `soon` : promis mais pas encore prêt, montré à part */
 export interface Offer { id: string; plan: string; price: number; currency: string; period: 'month' | 'year' | 'once' | null; name: string; items: string[]; soon: string[] }
+
+/** Parcours de l'offre Famille. `access` : le joueur a l'offre ; `open` : mission jouable maintenant. */
+export interface Course {
+  id: string
+  color: string
+  written: boolean
+  free: number
+  avatar: string | null
+  access: boolean
+  name: string
+  text: string
+  done: string
+  missions: { code: string; name: string; concept: string; stars: number; paid: boolean; open: boolean }[]
+}
 
 export interface FamilyChild {
   /** 0 : le compte du parent lui-même */

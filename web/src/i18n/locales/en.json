@@ -79,6 +79,10 @@
     "draw": "Draw {n} / {total} · changes every try",
     "blocks_one": "{count} block",
     "blocks_other": "{count} blocks",
+    "lines_one": "{count} instruction",
+    "lines_other": "{count} instructions",
+    "linesMax": "{count} / {max} instructions",
+    "tooManyLines": "Your program uses {count} instructions, the maximum is {max}. Spot what repeats and put it in a loop.",
     "blocksMax": "{count} / {max} blocks",
     "run": "Run",
     "continue": "Continue",
@@ -138,6 +142,10 @@
     "starsAria_other": "{count} stars out of 3",
     "newBadges_one": "New badge!",
     "newBadges_other": "{count} new badges!",
+    "linePerfect_one": "{count} instruction · perfect solution!",
+    "linePerfect_other": "{count} instructions · perfect solution!",
+    "lineOptimal_one": "{count} instruction · the ideal solution uses {optimal}",
+    "lineOptimal_other": "{count} instructions · the ideal solution uses {optimal}",
     "statPerfect_one": "{count} block · perfect solution!",
     "statPerfect_other": "{count} blocks · perfect solution!",
     "statOptimal_one": "{count} block · the ideal solution uses {optimal}",
@@ -631,6 +639,7 @@
     "modesLocked_other": "Finish {count} missions to open these modes"
   },
   "colors": {
+    "comet": "Comet",
     "lime": "Lime",
     "sky": "Sky",
     "coral": "Coral",
@@ -659,6 +668,7 @@
     "mecha": "Mecha"
   },
   "tints": {
+    "comet": {"base": "purple", "ice": "ice", "solar": "solar"},
     "cat": { "base": "cream", "tabby": "tabby", "night": "night" },
     "astro": { "base": "white", "orange": "orange", "comet": "comet" },
     "dj": { "base": "red", "laser": "laser", "acid": "acid" },
@@ -678,6 +688,7 @@
     "hero": { "base": "red", "jade": "jade", "midnight": "midnight" }
   },
   "badges": {
+    "comets": {"name": "Night of the Comets", "desc": "Complete the 6 missions of season 1."},
     "first_win": {
       "name": "First step",
       "desc": "Complete your very first level."
@@ -1336,6 +1347,7 @@
       "payments": "Payments",
       "parents": "Parent area",
       "education": "Education",
+      "courses": "Real Python and seasons",
       "review": "Review",
       "emails": "Engagement emails"
     },
@@ -1416,6 +1428,7 @@
     }
   },
   "xp": {
+    "course": "Course",
     "adventure": "Mission",
     "record": "Record",
     "daily": "Daily challenge",
@@ -1533,6 +1546,12 @@
     "monthlyDone": "Event completed!"
   },
   "py": {
+    "signs": "Characters to insert",
+    "indentKey": "Shift by 4 spaces",
+    "restart": "Back to the starting code",
+    "failTitle": "Writing mistake, line {n}",
+    "reserved": "“{name}” already has another role here. Pick another name.",
+    "oneName": "In this mission, “{used}” already plays that role. Use it instead of “{name}”.",
     "line": "Line {n}:",
     "ok": "Code is correct",
     "kept": "Meanwhile, Bip keeps your last correct version.",
@@ -1548,6 +1567,7 @@
     "forShape": "A loop is written: for i in range(4):",
     "variable": "I don't know the variable “{name}”. Depending on the mission, you can use code, numbers, x or result.",
     "readAlone": "Store the result in a box: code = read_terminal()",
+    "noName": "“{name}” does not exist yet. Check its spelling, or create it higher up with =.",
     "noArg": "{name}() is written with nothing between the parentheses.",
     "parens": "Add parentheses: {name}()",
     "didYouMean": "I do not know “{word}”. Did you mean {near}?",
@@ -1940,6 +1960,21 @@
     "byBadge": "“{name}” badge",
     "byLevel": "Level {n}",
     "byWorld": "Finish {world}"
+  },
+  "course": {
+    "title": "Real Python and seasons",
+    "homeSub": "Real code, and season 1",
+    "start": "Start",
+    "go": "Continue",
+    "back": "Back to courses",
+    "free": "Free",
+    "family": "Family",
+    "progress": "{done} missions out of {total} completed",
+    "gift": "To win: the {name} costume",
+    "giftWon": "{name} costume won! It is in your profile.",
+    "offer_one": "The first mission is free. The rest is in the Family offer.",
+    "offer_other": "The first {count} missions are free. The rest is in the Family offer.",
+    "seeOffer": "See the offer with a parent"
   },
   "offers": {
     "title": "Offers",

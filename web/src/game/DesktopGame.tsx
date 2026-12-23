@@ -168,19 +168,20 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
 
           <div className="panels">
             <MemoryCard g={g} />
-            <ConsoleCard g={g} />
+            {!g.written && <ConsoleCard g={g} />}
           </div>
         </section>
 
         <aside className="program" aria-label={t('program.aria')}>
           <div className="program-head">
             <span className="program-title">{t('program.title')}</span>
-            <UndoRedo g={g} />
-            <ClearButton g={g} />
+            {!g.written && <><UndoRedo g={g} /><ClearButton g={g} /></>}
           </div>
-          <div className="palette-wrap">
-            <Palette palette={def.palette} busy={g.busy} onAdd={g.actions.add} onHelp={onHelp} onHover={g.hoverTurn} />
-          </div>
+          {!g.written && (
+            <div className="palette-wrap">
+              <Palette palette={def.palette} busy={g.busy} onAdd={g.actions.add} onHelp={onHelp} onHover={g.hoverTurn} />
+            </div>
+          )}
           {g.target && (
             <div className="target-info">
               <span>{t('program.targetPrefix')} <b>{tm(g.targetLabel)}</b></span>
@@ -188,7 +189,7 @@ export function DesktopGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: 
             </div>
           )}
           <div className="prog-scroll">
-            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('program.emptyText')} trail={g.trail} errId={g.errId} palette={def.palette} conds={def.conds} breakpoints={g.breakpoints} />
+            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={g.busy} actions={g.actions} emptyText={t('program.emptyText')} trail={g.trail} errId={g.errId} palette={def.palette} conds={def.conds} breakpoints={g.breakpoints} written={g.written} />
           </div>
         </aside>
       </main>

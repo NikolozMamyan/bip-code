@@ -13,6 +13,8 @@ export interface WinInfo {
   /** actions faites par Bip, tous tirages compris */
   actions: number
   best: number
+  /** Mission écrite en Python : on compte des instructions, pas des blocs. */
+  written: boolean
   shareName: string
   /** mission sur laquelle défier un ami (null : impossible) */
   challenge: Mission | null
@@ -27,7 +29,7 @@ export function WinDetails({ info, saving }: { info: WinInfo; saving: boolean })
     { k: 'objectives', icon: 'flag', v: info.objectives },
     { k: 'actions', icon: 'steps', v: info.actions },
     ...(info.scenarios > 1 ? [{ k: 'scenarios', icon: 'maps' as const, v: `${info.scenarios}/${info.scenarios}` }] : []),
-    { k: 'best', icon: 'trophy', v: t('overlay.blocks', { count: info.best }) },
+    { k: 'best', icon: 'trophy', v: info.written ? info.best : t('overlay.blocks', { count: info.best }) },
   ]
 
   return (
@@ -64,7 +66,7 @@ export function WinLinks({ info, stars, blockCount }: { info: WinInfo; stars: nu
   const [shared, setShared] = useState(false)
   const duel = useCreateDuel()
   const share = async () => {
-    const text = t('overlay.shareText', { name: info.shareName, stars: '⭐'.repeat(stars), blocks: t('overlay.blocks', { count: blockCount }) })
+    const text = t('overlay.shareText', { name: info.shareName, stars: '⭐'.repeat(stars), blocks: t(info.written ? 'game.lines' : 'overlay.blocks', { count: blockCount }) })
     if ((await shareText(text, window.location.origin)) === 'copied') {
       setShared(true)
       setTimeout(() => setShared(false), 2000)

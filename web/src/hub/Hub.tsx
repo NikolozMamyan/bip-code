@@ -41,6 +41,7 @@ const CollectionScreen = lazy(() => import('./CollectionScreen').then((m) => ({ 
 const LabScreen = soon(() => import('./LabScreen').then((m) => ({ default: m.LabScreen })))
 const ShipScreen = lazy(() => import('./ShipScreen').then((m) => ({ default: m.ShipScreen })))
 const OffersScreen = lazy(() => import('./OffersScreen').then((m) => ({ default: m.OffersScreen })))
+const CourseScreen = lazy(() => import('./CourseScreen').then((m) => ({ default: m.CourseScreen })))
 const ParentsScreen = lazy(() => import('./ParentsScreen').then((m) => ({ default: m.ParentsScreen })))
 const MapScreen = soon(() => import('./MapScreen').then((m) => ({ default: m.MapScreen })))
 const ReviewScreen = soon(() => import('./ReviewScreen').then((m) => ({ default: m.ReviewScreen })))
@@ -99,6 +100,7 @@ export function Hub() {
       {screen === 'lab' && <LabScreen code={param} />}
       {screen === 'ship' && <ShipScreen />}
       {screen === 'offers' && <OffersScreen session={param} onAuth={setAuthMode} />}
+      {screen === 'course' && <CourseScreen />}
       {screen === 'parents' && <ParentsScreen onAuth={setAuthMode} />}
       {screen === 'class' && <ClassScreen key={param} code={param} />}
       {screen === 'map' && <MapScreen param={param} />}

@@ -18,6 +18,7 @@ const MOVES: Record<string, SkinMove> = {
   party: { act: 'jump', glyph: 'confetti', flow: 'burst', sound: 'win', trail: 'confetti' },
   neon: { act: 'glitch', glyph: 'bolt', flow: 'burst', sound: 'zap', trail: 'bolt', ring: true },
   hero: { act: 'fly', glyph: 'bolt', flow: 'burst', sound: 'jump', trail: 'bolt' },
+  comet: { act: 'fly', glyph: 'star', flow: 'rain', sound: 'comet', trail: 'star', ring: true },
   dragon: { act: 'roar', glyph: 'flame', flow: 'breath', sound: 'comet', trail: 'flame' },
   samurai: { act: 'dash', glyph: 'petal', flow: 'rain', sound: 'whoosh', trail: 'petal', slash: true },
   diver: { act: 'swim', glyph: 'bubble', flow: 'rise', sound: 'think', trail: 'bubble' },

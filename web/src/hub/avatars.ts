@@ -73,6 +73,11 @@ export const COSTUMES: Record<string, Record<string, Tint>> = {
     jade: { eye: '#FFFFFF', head: '#F2FFF7', face: '#102B24', body: '#7A4BD6', feet: '#1F9E68', a: '#23B878', b: '#127A4C', c: '#FFD25E' },
     midnight: { eye: '#FFE08A', head: '#4A4A5C', face: '#0A0A12', body: '#33333F', feet: '#1A1A22', a: '#23232D', b: '#101016', c: '#FFC93C' },
   },
+  comet: {
+    '': { eye: '#FFE08A', head: '#F6EEFF', face: '#1E1140', body: '#7A4BD6', feet: '#4A2A96', a: '#FF7BD0', b: '#8B5CF6', c: '#FFD25E' },
+    ice: { eye: '#9BE7FF', head: '#EFFAFF', face: '#0B2242', body: '#3F8CFF', feet: '#1D4FA8', a: '#5FD3FF', b: '#2F6FC4', c: '#FFFFFF' },
+    solar: { eye: '#FFD25E', head: '#FFF4E6', face: '#33110F', body: '#F0702E', feet: '#9C3412', a: '#FFB547', b: '#E8483E', c: '#FFE9A3' },
+  },
   dragon: {
     '': { eye: '#FFD25E', head: '#5CC96B', face: '#0E2A1B', body: '#46B058', feet: '#2B7F42', a: '#FFE3A3', b: '#2F8F49', c: '#FF9142' },
     lava: { eye: '#FFE08A', head: '#E8503E', face: '#2E0B10', body: '#CF3B31', feet: '#8A1F22', a: '#FFCB7A', b: '#9C2326', c: '#FFB547' },

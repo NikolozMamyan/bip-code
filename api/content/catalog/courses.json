@@ -1,0 +1,2588 @@
+{
+  "courses": [
+    {
+      "id": "python",
+      "color": "#FFD25E",
+      "plan": "family",
+      "free": 2,
+      "written": true,
+      "avatar": null,
+      "i18n": {
+        "fr": {
+          "name": "Vrai Python",
+          "text": "Écris ton code toi-même, comme les pros.",
+          "done": "Tu sais écrire du vrai Python !"
+        },
+        "en": {
+          "name": "Real Python",
+          "text": "Write the code yourself, like the pros.",
+          "done": "You can write real Python!"
+        }
+      },
+      "missions": [
+        {
+          "code": "PYTHON01",
+          "optimalBlocks": 3,
+          "maxBlocks": null,
+          "definition": {
+            "conds": [],
+            "worlds": [
+              {}
+            ],
+            "map": [
+              "    E",
+              "    .",
+              "..c.."
+            ],
+            "start": [
+              0,
+              2
+            ],
+            "palette": [
+              "move",
+              "left",
+              "right"
+            ]
+          },
+          "reference": [
+            {
+              "k": "move",
+              "n": 4
+            },
+            {
+              "k": "left"
+            },
+            {
+              "k": "move",
+              "n": 2
+            }
+          ],
+          "content": {
+            "num": "01",
+            "color": "#FFD25E",
+            "scene": "tutorial",
+            "checks": [
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "move"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "left"
+                }
+              },
+              {
+                "rule": {
+                  "type": "won"
+                }
+              }
+            ],
+            "i18n": {
+              "fr": {
+                "concept": "Écrire",
+                "name": "Tes premières lignes",
+                "sector": "Python",
+                "intro": "Plus de blocs ! Ici, tu écris ton code toi-même, comme les pros.",
+                "mission": "Mène Bip à la sortie. Une instruction par ligne. Les lignes qui commencent par # sont des commentaires : Bip ne les lit pas.",
+                "conceptTitle": "Une ligne, une instruction",
+                "conceptText": "Python lit de haut en bas. Un nom, des parenthèses, et dedans un nombre si besoin.",
+                "example": [
+                  {
+                    "t": "forward(2)",
+                    "d": 0
+                  },
+                  {
+                    "t": "turn_left()",
+                    "d": 0
+                  }
+                ],
+                "learned": "Tu as écrit ton premier programme Python, sans un seul bloc.",
+                "hints": [
+                  "Compte les cases avant le virage : il y en a 4.",
+                  "Pour tourner : turn_left(), avec ses parenthèses vides.",
+                  "Il manque deux lignes après forward(4) : le virage, puis forward(2)."
+                ],
+                "checks": [
+                  "Avancer avec forward()",
+                  "Tourner avec turn_left()",
+                  "Atteindre la sortie"
+                ],
+                "code": "# Bip avance d'une case.\n# Change le nombre, puis ajoute tes lignes.\nforward(1)\n"
+              },
+              "en": {
+                "concept": "Writing",
+                "name": "Your first lines",
+                "sector": "Python",
+                "intro": "No more blocks! Here you write the code yourself, like the pros.",
+                "mission": "Take Bip to the exit. One instruction per line. Lines starting with # are comments: Bip does not read them.",
+                "conceptTitle": "One line, one instruction",
+                "conceptText": "Python reads from top to bottom. A name, parentheses, and a number inside if needed.",
+                "example": [
+                  {
+                    "t": "forward(2)",
+                    "d": 0
+                  },
+                  {
+                    "t": "turn_left()",
+                    "d": 0
+                  }
+                ],
+                "learned": "You wrote your first Python program, without a single block.",
+                "hints": [
+                  "Count the tiles before the turn: there are 4.",
+                  "To turn: turn_left(), with its empty parentheses.",
+                  "Two lines are missing after forward(4): the turn, then forward(2)."
+                ],
+                "checks": [
+                  "Move with forward()",
+                  "Turn with turn_left()",
+                  "Reach the exit"
+                ],
+                "code": "# Bip moves one tile.\n# Change the number, then add your lines.\nforward(1)\n"
+              }
+            }
+          }
+        },
+        {
+          "code": "PYTHON02",
+          "optimalBlocks": 5,
+          "maxBlocks": null,
+          "definition": {
+            "conds": [],
+            "worlds": [
+              {}
+            ],
+            "map": [
+              "      E",
+              "    ..c",
+              "  ..c  ",
+              "..c    "
+            ],
+            "start": [
+              0,
+              3
+            ],
+            "palette": [
+              "move",
+              "left",
+              "right",
+              "repeat"
+            ]
+          },
+          "reference": [
+            {
+              "k": "repeat",
+              "n": 3,
+              "body": [
+                {
+                  "k": "move",
+                  "n": 2
+                },
+                {
+                  "k": "left"
+                },
+                {
+                  "k": "move",
+                  "n": 1
+                },
+                {
+                  "k": "right"
+                }
+              ]
+            }
+          ],
+          "content": {
+            "num": "02",
+            "color": "#FFD25E",
+            "scene": "tutorial",
+            "checks": [
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "repeat"
+                }
+              },
+              {
+                "rule": {
+                  "type": "won"
+                }
+              }
+            ],
+            "i18n": {
+              "fr": {
+                "concept": "Corriger",
+                "name": "Trois fautes de frappe",
+                "sector": "Python",
+                "intro": "Aïe, ce code est plein de fautes ! Python s'arrête à la première. À toi de les réparer.",
+                "mission": "Ce programme monte un escalier de 3 marches, mais il contient 3 erreurs d'écriture. Lis le message sous le code : il donne la ligne à corriger.",
+                "conceptTitle": "Lire un message d'erreur",
+                "conceptText": "Un message d'erreur n'est pas une punition : il dit où regarder. Corrige une erreur, puis passe à la suivante.",
+                "example": [
+                  {
+                    "t": "for i in range(3):",
+                    "d": 0
+                  },
+                  {
+                    "t": "turn_left()",
+                    "d": 1
+                  }
+                ],
+                "learned": "Tu sais lire un message d'erreur et réparer un programme. Les pros font ça toute la journée !",
+                "hints": [
+                  "Une ligne qui ouvre une boucle finit toujours par deux-points.",
+                  "Une fonction sans nombre garde ses parenthèses : turn_left()",
+                  "Un mot est mal écrit : on dit forward."
+                ],
+                "checks": [
+                  "Garder la boucle for",
+                  "Atteindre la sortie"
+                ],
+                "code": "# 3 erreurs à trouver !\nfor i in range(3)\n    forward(2)\n    turn_left\n    foward(1)\n    turn_right()\n"
+              },
+              "en": {
+                "concept": "Fixing",
+                "name": "Three typos",
+                "sector": "Python",
+                "intro": "Ouch, this code is full of mistakes! Python stops at the first one. Your turn to fix them.",
+                "mission": "This program climbs a 3-step staircase, but it has 3 writing mistakes. Read the message under the code: it gives the line to fix.",
+                "conceptTitle": "Reading an error message",
+                "conceptText": "An error message is not a punishment: it tells you where to look. Fix one mistake, then move on to the next.",
+                "example": [
+                  {
+                    "t": "for i in range(3):",
+                    "d": 0
+                  },
+                  {
+                    "t": "turn_left()",
+                    "d": 1
+                  }
+                ],
+                "learned": "You can read an error message and repair a program. Pros do that all day long!",
+                "hints": [
+                  "A line that opens a loop always ends with a colon.",
+                  "A function without a number keeps its parentheses: turn_left()",
+                  "One word is misspelled: it is forward."
+                ],
+                "checks": [
+                  "Keep the for loop",
+                  "Reach the exit"
+                ],
+                "code": "# 3 mistakes to find!\nfor i in range(3)\n    forward(2)\n    turn_left\n    foward(1)\n    turn_right()\n"
+              }
+            }
+          }
+        },
+        {
+          "code": "PYTHON03",
+          "optimalBlocks": 4,
+          "maxBlocks": 4,
+          "definition": {
+            "conds": [],
+            "worlds": [
+              {
+                "traps": [
+                  2,
+                  5,
+                  8
+                ]
+              }
+            ],
+            "map": [
+              "...c..c..c.E"
+            ],
+            "start": [
+              0,
+              0
+            ],
+            "palette": [
+              "move",
+              "jump",
+              "repeat"
+            ]
+          },
+          "reference": [
+            {
+              "k": "repeat",
+              "n": 3,
+              "body": [
+                {
+                  "k": "move",
+                  "n": 1
+                },
+                {
+                  "k": "jump"
+                }
+              ]
+            },
+            {
+              "k": "move",
+              "n": 2
+            }
+          ],
+          "content": {
+            "num": "03",
+            "color": "#FFD25E",
+            "scene": "world1",
+            "checks": [
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "repeat"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "jump"
+                }
+              },
+              {
+                "rule": {
+                  "type": "maxBlocks",
+                  "max": 4
+                }
+              },
+              {
+                "rule": {
+                  "type": "won"
+                }
+              }
+            ],
+            "i18n": {
+              "fr": {
+                "concept": "for",
+                "name": "La boucle à la main",
+                "sector": "Python",
+                "intro": "Trois pièges, le même geste trois fois… Tu sens venir la boucle ?",
+                "mission": "Écris une boucle for qui avance d'une case puis saute, 3 fois. Après la boucle, avance de 2. Tu as droit à 4 instructions.",
+                "conceptTitle": "L'espace qui change tout",
+                "conceptText": "Les lignes décalées de 4 espaces sont dans la boucle. Une ligne collée à gauche est après la boucle.",
+                "example": [
+                  {
+                    "t": "for i in range(3):",
+                    "d": 0
+                  },
+                  {
+                    "t": "jump()",
+                    "d": 1
+                  },
+                  {
+                    "t": "forward(2)",
+                    "d": 0
+                  }
+                ],
+                "learned": "Tu sais écrire une boucle, et décider ce qui est dedans ou dehors avec l'indentation.",
+                "hints": [
+                  "La première ligne : for i in range(3):",
+                  "La touche Entrée après les deux-points décale la ligne toute seule.",
+                  "Pour sortir de la boucle, efface les 4 espaces : forward(2) doit être collé à gauche."
+                ],
+                "checks": [
+                  "Écrire une boucle for",
+                  "Sauter les pièges",
+                  "4 instructions au maximum",
+                  "Atteindre la sortie"
+                ],
+                "code": "# Écris ta boucle ici\n"
+              },
+              "en": {
+                "concept": "for",
+                "name": "A loop by hand",
+                "sector": "Python",
+                "intro": "Three traps, the same move three times… Can you feel the loop coming?",
+                "mission": "Write a for loop that moves one tile then jumps, 3 times. After the loop, move 2. You get 4 instructions.",
+                "conceptTitle": "The space that changes everything",
+                "conceptText": "Lines shifted by 4 spaces are inside the loop. A line stuck to the left comes after the loop.",
+                "example": [
+                  {
+                    "t": "for i in range(3):",
+                    "d": 0
+                  },
+                  {
+                    "t": "jump()",
+                    "d": 1
+                  },
+                  {
+                    "t": "forward(2)",
+                    "d": 0
+                  }
+                ],
+                "learned": "You can write a loop, and use indentation to choose what goes inside or outside.",
+                "hints": [
+                  "The first line: for i in range(3):",
+                  "Pressing Enter after the colon shifts the line for you.",
+                  "To leave the loop, delete the 4 spaces: forward(2) must stick to the left."
+                ],
+                "checks": [
+                  "Write a for loop",
+                  "Jump over the traps",
+                  "4 instructions at most",
+                  "Reach the exit"
+                ],
+                "code": "# Write your loop here\n"
+              }
+            }
+          }
+        },
+        {
+          "code": "PYTHON04",
+          "optimalBlocks": 6,
+          "maxBlocks": null,
+          "definition": {
+            "conds": [],
+            "worlds": [
+              {
+                "code": 17
+              },
+              {
+                "code": 58
+              },
+              {
+                "code": 203
+              }
+            ],
+            "map": [
+              "####T###",
+              "#..c.D.#",
+              "######.#",
+              "######E#",
+              "########"
+            ],
+            "start": [
+              1,
+              1
+            ],
+            "doorCode": 17,
+            "palette": [
+              "move",
+              "left",
+              "right",
+              "read",
+              "setvar",
+              "open"
+            ]
+          },
+          "reference": [
+            {
+              "k": "read"
+            },
+            {
+              "k": "move",
+              "n": 3
+            },
+            {
+              "k": "open"
+            },
+            {
+              "k": "move",
+              "n": 2
+            },
+            {
+              "k": "right"
+            },
+            {
+              "k": "move",
+              "n": 2
+            }
+          ],
+          "content": {
+            "num": "04",
+            "color": "#FFD25E",
+            "scene": "world1",
+            "checks": [
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "read"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "open"
+                }
+              },
+              {
+                "rule": {
+                  "type": "won"
+                }
+              }
+            ],
+            "i18n": {
+              "fr": {
+                "concept": "Variable",
+                "name": "Ta variable à toi",
+                "sector": "Python",
+                "intro": "Le code de la porte change à chaque fois. Il faut le ranger quelque part… et lui donner un nom !",
+                "mission": "Lis le terminal, garde le code dans une variable, puis ouvre la porte avec. Le nom de la variable, c'est toi qui le choisis.",
+                "conceptTitle": "Nommer une variable",
+                "conceptText": "Un nom, le signe =, puis la valeur à garder. Choisis un nom qui dit ce qu'il y a dedans. Ni espace ni accent !",
+                "example": [
+                  {
+                    "t": "secret = read_terminal()",
+                    "d": 0
+                  },
+                  {
+                    "t": "open_door(secret)",
+                    "d": 0
+                  }
+                ],
+                "learned": "Tu sais créer une variable, lui donner un bon nom et la réutiliser.",
+                "hints": [
+                  "Commence par ranger le code : secret = read_terminal()",
+                  "Bip doit être juste devant la porte pour ouvrir : avance de 3.",
+                  "Le nom entre les parenthèses de open_door doit être exactement le même."
+                ],
+                "checks": [
+                  "Lire le terminal",
+                  "Ouvrir la porte",
+                  "Atteindre la sortie avec tous les codes"
+                ],
+                "code": "# Donne un nom à ta variable, puis =\n\nforward(3)\n"
+              },
+              "en": {
+                "concept": "Variable",
+                "name": "Your very own variable",
+                "sector": "Python",
+                "intro": "The door code changes every time. We need to keep it somewhere… and give it a name!",
+                "mission": "Read the terminal, keep the code in a variable, then open the door with it. You choose the name of the variable.",
+                "conceptTitle": "Naming a variable",
+                "conceptText": "A name, the = sign, then the value to keep. Pick a name that says what is inside. No spaces!",
+                "example": [
+                  {
+                    "t": "secret = read_terminal()",
+                    "d": 0
+                  },
+                  {
+                    "t": "open_door(secret)",
+                    "d": 0
+                  }
+                ],
+                "learned": "You can create a variable, give it a good name and use it again.",
+                "hints": [
+                  "Start by storing the code: secret = read_terminal()",
+                  "Bip must be right in front of the door to open it: move 3.",
+                  "The name inside open_door must be exactly the same."
+                ],
+                "checks": [
+                  "Read the terminal",
+                  "Open the door",
+                  "Reach the exit with every code"
+                ],
+                "code": "# Name your variable, then =\n\nforward(3)\n"
+              }
+            }
+          }
+        },
+        {
+          "code": "PYTHON05",
+          "optimalBlocks": 5,
+          "maxBlocks": 5,
+          "definition": {
+            "conds": [
+              "trapA",
+              "clearA"
+            ],
+            "worlds": [
+              {
+                "traps": [
+                  1,
+                  5
+                ]
+              },
+              {
+                "traps": [
+                  3
+                ]
+              },
+              {
+                "traps": [
+                  1,
+                  3
+                ]
+              }
+            ],
+            "map": [
+              "..c.c.cE"
+            ],
+            "start": [
+              0,
+              0
+            ],
+            "palette": [
+              "move",
+              "jump",
+              "repeat",
+              "cond"
+            ]
+          },
+          "reference": [
+            {
+              "k": "repeat",
+              "n": 3,
+              "body": [
+                {
+                  "k": "cond",
+                  "c": "trapA",
+                  "then": [
+                    {
+                      "k": "jump"
+                    }
+                  ],
+                  "other": [
+                    {
+                      "k": "move",
+                      "n": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "move",
+              "n": 1
+            }
+          ],
+          "content": {
+            "num": "05",
+            "color": "#FFD25E",
+            "scene": "world2",
+            "checks": [
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "cond"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "repeat"
+                }
+              },
+              {
+                "rule": {
+                  "type": "won"
+                }
+              }
+            ],
+            "i18n": {
+              "fr": {
+                "concept": "if / else",
+                "name": "Piège ou pas piège",
+                "sector": "Python",
+                "intro": "Les pièges changent de place à chaque essai. Ton code doit regarder avant d'agir.",
+                "mission": "Répète 3 fois : s'il y a un piège devant, saute ; sinon, avance de 2. Finis par un pas. Attention, == compare, alors que = range.",
+                "conceptTitle": "if, else et les deux-points",
+                "conceptText": "if et else finissent par deux-points, et sont alignés l'un sous l'autre. Ce qu'ils décident est décalé dessous.",
+                "example": [
+                  {
+                    "t": "if ahead() == \"trap\":",
+                    "d": 0
+                  },
+                  {
+                    "t": "jump()",
+                    "d": 1
+                  },
+                  {
+                    "t": "else:",
+                    "d": 0
+                  },
+                  {
+                    "t": "forward(2)",
+                    "d": 1
+                  }
+                ],
+                "learned": "Ton programme prend ses propres décisions, écrites en vrai Python.",
+                "hints": [
+                  "Dans la boucle, tout est décalé de 4 espaces. Dans le if, de 8.",
+                  "La condition : if ahead() == \"trap\": avec deux signes = et des guillemets.",
+                  "Après la boucle, il reste une case jusqu'à la sortie : forward(1), collé à gauche."
+                ],
+                "checks": [
+                  "Écrire un if",
+                  "Écrire une boucle for",
+                  "Réussir dans tous les cas"
+                ],
+                "code": "for i in range(3):\n    # Regarde devant, puis décide\n    forward(2)\n\nforward(1)\n"
+              },
+              "en": {
+                "concept": "if / else",
+                "name": "Trap or no trap",
+                "sector": "Python",
+                "intro": "The traps move on every try. Your code must look before it acts.",
+                "mission": "Repeat 3 times: if there is a trap ahead, jump; otherwise, move 2. Finish with one step. Careful: == compares, while = stores.",
+                "conceptTitle": "if, else and the colon",
+                "conceptText": "if and else end with a colon, and line up one under the other. What they decide is shifted below.",
+                "example": [
+                  {
+                    "t": "if ahead() == \"trap\":",
+                    "d": 0
+                  },
+                  {
+                    "t": "jump()",
+                    "d": 1
+                  },
+                  {
+                    "t": "else:",
+                    "d": 0
+                  },
+                  {
+                    "t": "forward(2)",
+                    "d": 1
+                  }
+                ],
+                "learned": "Your program makes its own decisions, written in real Python.",
+                "hints": [
+                  "Inside the loop, everything is shifted by 4 spaces. Inside the if, by 8.",
+                  "The condition: if ahead() == \"trap\": with two = signs and quotes.",
+                  "After the loop, one tile is left before the exit: forward(1), stuck to the left."
+                ],
+                "checks": [
+                  "Write an if",
+                  "Write a for loop",
+                  "Succeed in every case"
+                ],
+                "code": "for i in range(3):\n    # Look ahead, then decide\n    forward(2)\n\nforward(1)\n"
+              }
+            }
+          }
+        },
+        {
+          "code": "PYTHON06",
+          "optimalBlocks": 6,
+          "maxBlocks": 8,
+          "definition": {
+            "conds": [
+              "wallA",
+              "trapA"
+            ],
+            "worlds": [
+              {
+                "trapsAt": [
+                  [
+                    2,
+                    3
+                  ]
+                ]
+              },
+              {
+                "map": [
+                  "######",
+                  "#E..c#",
+                  "####.#",
+                  "#....#",
+                  "######"
+                ],
+                "start": [
+                  1,
+                  3
+                ],
+                "trapsAt": [
+                  [
+                    3,
+                    1
+                  ]
+                ]
+              },
+              {
+                "map": [
+                  "#####",
+                  "#E.c#",
+                  "###.#",
+                  "###.#",
+                  "###.#",
+                  "#...#",
+                  "#####"
+                ],
+                "start": [
+                  1,
+                  5
+                ],
+                "trapsAt": [
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              }
+            ],
+            "map": [
+              "#####",
+              "#Ec.#",
+              "###.#",
+              "#...#",
+              "#####"
+            ],
+            "start": [
+              1,
+              3
+            ],
+            "palette": [
+              "move",
+              "left",
+              "right",
+              "jump",
+              "loopwhile",
+              "cond"
+            ]
+          },
+          "reference": [
+            {
+              "k": "loopwhile",
+              "c": "notArr",
+              "body": [
+                {
+                  "k": "cond",
+                  "c": "wallA",
+                  "then": [
+                    {
+                      "k": "left"
+                    }
+                  ],
+                  "other": [
+                    {
+                      "k": "cond",
+                      "c": "trapA",
+                      "then": [
+                        {
+                          "k": "jump"
+                        }
+                      ],
+                      "other": [
+                        {
+                          "k": "move",
+                          "n": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "content": {
+            "num": "06",
+            "color": "#FFD25E",
+            "scene": "echo",
+            "checks": [
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "loopwhile"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "cond"
+                }
+              },
+              {
+                "rule": {
+                  "type": "won"
+                }
+              }
+            ],
+            "i18n": {
+              "fr": {
+                "concept": "while / elif",
+                "name": "Le pilote automatique",
+                "sector": "Python",
+                "intro": "Trois couloirs différents, un seul programme. Écrivons un vrai pilote automatique !",
+                "mission": "Tant que Bip n'est pas arrivé : s'il y a un mur, tourne à gauche ; sinon, s'il y a un piège, saute ; sinon, avance d'une case.",
+                "conceptTitle": "elif : sinon, si…",
+                "conceptText": "Quand il y a plus de deux cas, elif ajoute une question. Python prend le premier cas vrai et ignore les autres.",
+                "example": [
+                  {
+                    "t": "if ahead() == \"wall\":",
+                    "d": 0
+                  },
+                  {
+                    "t": "turn_left()",
+                    "d": 1
+                  },
+                  {
+                    "t": "elif ahead() == \"trap\":",
+                    "d": 0
+                  },
+                  {
+                    "t": "jump()",
+                    "d": 1
+                  },
+                  {
+                    "t": "else:",
+                    "d": 0
+                  },
+                  {
+                    "t": "forward(1)",
+                    "d": 1
+                  }
+                ],
+                "learned": "Tu as écrit un robot autonome : il réussit même dans un couloir que tu ne connais pas.",
+                "hints": [
+                  "Tout commence par while not arrived():",
+                  "L'ordre : if pour le mur, elif pour le piège, else pour le reste.",
+                  "if, elif et else sont alignés, à 4 espaces du bord."
+                ],
+                "checks": [
+                  "Écrire un while",
+                  "Écrire un if",
+                  "Réussir dans les trois couloirs"
+                ],
+                "code": "while not arrived():\n    # mur, piège, ou rien ?\n    forward(1)\n"
+              },
+              "en": {
+                "concept": "while / elif",
+                "name": "The autopilot",
+                "sector": "Python",
+                "intro": "Three different corridors, a single program. Let's write a real autopilot!",
+                "mission": "While Bip has not arrived: if there is a wall, turn left; else, if there is a trap, jump; otherwise, move one tile.",
+                "conceptTitle": "elif: else, if…",
+                "conceptText": "When there are more than two cases, elif adds a question. Python takes the first true case and skips the others.",
+                "example": [
+                  {
+                    "t": "if ahead() == \"wall\":",
+                    "d": 0
+                  },
+                  {
+                    "t": "turn_left()",
+                    "d": 1
+                  },
+                  {
+                    "t": "elif ahead() == \"trap\":",
+                    "d": 0
+                  },
+                  {
+                    "t": "jump()",
+                    "d": 1
+                  },
+                  {
+                    "t": "else:",
+                    "d": 0
+                  },
+                  {
+                    "t": "forward(1)",
+                    "d": 1
+                  }
+                ],
+                "learned": "You wrote a self-driving robot: it succeeds even in a corridor you have never seen.",
+                "hints": [
+                  "It all starts with while not arrived():",
+                  "The order: if for the wall, elif for the trap, else for the rest.",
+                  "if, elif and else line up, 4 spaces from the edge."
+                ],
+                "checks": [
+                  "Write a while",
+                  "Write an if",
+                  "Succeed in all three corridors"
+                ],
+                "code": "while not arrived():\n    # wall, trap, or nothing?\n    forward(1)\n"
+              }
+            }
+          }
+        },
+        {
+          "code": "PYTHON07",
+          "optimalBlocks": 8,
+          "maxBlocks": 9,
+          "definition": {
+            "conds": [],
+            "worlds": [
+              {}
+            ],
+            "map": [
+              "      E",
+              "   ...c",
+              " ..c   ",
+              ".c     "
+            ],
+            "start": [
+              0,
+              3
+            ],
+            "palette": [
+              "move",
+              "left",
+              "right",
+              "funcx",
+              "callx",
+              "movex"
+            ]
+          },
+          "reference": [
+            {
+              "k": "funcx",
+              "body": [
+                {
+                  "k": "movex"
+                },
+                {
+                  "k": "left"
+                },
+                {
+                  "k": "move",
+                  "n": 1
+                },
+                {
+                  "k": "right"
+                }
+              ]
+            },
+            {
+              "k": "callx",
+              "n": 1
+            },
+            {
+              "k": "callx",
+              "n": 2
+            },
+            {
+              "k": "callx",
+              "n": 3
+            }
+          ],
+          "content": {
+            "num": "07",
+            "color": "#FFD25E",
+            "scene": "echo",
+            "checks": [
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "funcx"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "callx"
+                }
+              },
+              {
+                "rule": {
+                  "type": "maxBlocks",
+                  "max": 9
+                }
+              },
+              {
+                "rule": {
+                  "type": "won"
+                }
+              }
+            ],
+            "i18n": {
+              "fr": {
+                "concept": "def",
+                "name": "Invente une instruction",
+                "sector": "Python",
+                "intro": "Et si tu créais ta propre instruction ? C'est exactement ce que fait une fonction.",
+                "mission": "L'escalier a des marches de 1, 2 puis 3 cases. Écris une fonction qui monte une marche de n cases, puis appelle-la trois fois.",
+                "conceptTitle": "def, un nom et un paramètre",
+                "conceptText": "Entre les parenthèses, n est une boîte vide : elle prend la valeur donnée à chaque appel. marche(2) met 2 dans n.",
+                "example": [
+                  {
+                    "t": "def marche(n):",
+                    "d": 0
+                  },
+                  {
+                    "t": "forward(n)",
+                    "d": 1
+                  },
+                  {
+                    "t": "marche(2)",
+                    "d": 0
+                  }
+                ],
+                "learned": "Tu sais inventer tes propres instructions et leur donner un paramètre.",
+                "hints": [
+                  "Une marche : avancer de n, tourner à gauche, avancer de 1, tourner à droite.",
+                  "Les appels sont collés à gauche, sous la fonction.",
+                  "Il faut trois appels : 1, puis 2, puis 3."
+                ],
+                "checks": [
+                  "Définir une fonction avec def",
+                  "Appeler ta fonction",
+                  "9 instructions au maximum",
+                  "Atteindre la sortie"
+                ],
+                "code": "def marche(n):\n    forward(n)\n    # à compléter\n\nmarche(1)\n"
+              },
+              "en": {
+                "concept": "def",
+                "name": "Invent an instruction",
+                "sector": "Python",
+                "intro": "What if you made your own instruction? That is exactly what a function does.",
+                "mission": "The staircase has steps of 1, 2 then 3 tiles. Write a function that climbs a step of n tiles, then call it three times.",
+                "conceptTitle": "def, a name and a parameter",
+                "conceptText": "Between the parentheses, n is an empty box: it takes the value given on each call. climb(2) puts 2 into n.",
+                "example": [
+                  {
+                    "t": "def climb(n):",
+                    "d": 0
+                  },
+                  {
+                    "t": "forward(n)",
+                    "d": 1
+                  },
+                  {
+                    "t": "climb(2)",
+                    "d": 0
+                  }
+                ],
+                "learned": "You can invent your own instructions and give them a parameter.",
+                "hints": [
+                  "One step: move n, turn left, move 1, turn right.",
+                  "The calls stick to the left, below the function.",
+                  "You need three calls: 1, then 2, then 3."
+                ],
+                "checks": [
+                  "Define a function with def",
+                  "Call your function",
+                  "9 instructions at most",
+                  "Reach the exit"
+                ],
+                "code": "def climb(n):\n    forward(n)\n    # to complete\n\nclimb(1)\n"
+              }
+            }
+          }
+        },
+        {
+          "code": "PYTHON08",
+          "optimalBlocks": 7,
+          "maxBlocks": 9,
+          "definition": {
+            "conds": [],
+            "worlds": [
+              {
+                "list": [
+                  2,
+                  1,
+                  3
+                ]
+              },
+              {
+                "map": [
+                  "    E ",
+                  "    . ",
+                  "T   . ",
+                  "..c..."
+                ],
+                "start": [
+                  0,
+                  3
+                ],
+                "list": [
+                  1,
+                  1,
+                  2
+                ]
+              },
+              {
+                "map": [
+                  "       E ",
+                  "       . ",
+                  "T      . ",
+                  "....c...."
+                ],
+                "start": [
+                  0,
+                  3
+                ],
+                "list": [
+                  4,
+                  3
+                ]
+              }
+            ],
+            "map": [
+              "      E ",
+              "      . ",
+              "T     . ",
+              "...c...."
+            ],
+            "start": [
+              0,
+              3
+            ],
+            "palette": [
+              "move",
+              "left",
+              "right",
+              "readlist",
+              "foreach",
+              "setr",
+              "addr",
+              "mover"
+            ]
+          },
+          "reference": [
+            {
+              "k": "readlist"
+            },
+            {
+              "k": "setr",
+              "v": 0
+            },
+            {
+              "k": "foreach",
+              "body": [
+                {
+                  "k": "addr"
+                }
+              ]
+            },
+            {
+              "k": "mover"
+            },
+            {
+              "k": "left"
+            },
+            {
+              "k": "move",
+              "n": 3
+            }
+          ],
+          "content": {
+            "num": "08",
+            "color": "#FFD25E",
+            "scene": "dedale",
+            "checks": [
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "readlist"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "foreach"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "addr"
+                }
+              },
+              {
+                "rule": {
+                  "type": "won"
+                }
+              }
+            ],
+            "i18n": {
+              "fr": {
+                "concept": "Liste et total",
+                "name": "Le grand total",
+                "sector": "Python",
+                "intro": "Dernière épreuve : un message plein de nombres. Avec ce que tu sais, tu peux le décoder !",
+                "mission": "Le terminal donne une liste de nombres. Additionne-les tous : le total est le nombre de cases à avancer. Ensuite, tourne à gauche et avance de 3.",
+                "conceptTitle": "Additionner une liste",
+                "conceptText": "On commence avec total = 0. La boucle prend chaque nombre, l'un après l'autre, et l'ajoute au total.",
+                "example": [
+                  {
+                    "t": "total = 0",
+                    "d": 0
+                  },
+                  {
+                    "t": "for n in nombres:",
+                    "d": 0
+                  },
+                  {
+                    "t": "total = total + n",
+                    "d": 1
+                  }
+                ],
+                "learned": "Liste, boucle, variables : tu écris du vrai Python. Bravo !",
+                "hints": [
+                  "Range la liste dans une variable : nombres = read_list()",
+                  "total = 0 doit être avant la boucle, sinon il repart de zéro à chaque tour.",
+                  "forward(total) vient après la boucle, collé à gauche."
+                ],
+                "checks": [
+                  "Lire la liste",
+                  "La parcourir avec for",
+                  "Additionner dans une variable",
+                  "Réussir avec les trois messages"
+                ],
+                "code": "nombres = read_list()\n# Additionne tous les nombres\n"
+              },
+              "en": {
+                "concept": "List and total",
+                "name": "The grand total",
+                "sector": "Python",
+                "intro": "Final challenge: a message full of numbers. With what you know, you can decode it!",
+                "mission": "The terminal gives a list of numbers. Add them all up: the total is how many tiles to move. Then turn left and move 3.",
+                "conceptTitle": "Adding up a list",
+                "conceptText": "Start with total = 0. The loop takes each number, one after the other, and adds it to the total.",
+                "example": [
+                  {
+                    "t": "total = 0",
+                    "d": 0
+                  },
+                  {
+                    "t": "for n in steps:",
+                    "d": 0
+                  },
+                  {
+                    "t": "total = total + n",
+                    "d": 1
+                  }
+                ],
+                "learned": "List, loop, variables: you write real Python. Well done!",
+                "hints": [
+                  "Store the list in a variable: steps = read_list()",
+                  "total = 0 must come before the loop, or it restarts from zero every time.",
+                  "forward(total) comes after the loop, stuck to the left."
+                ],
+                "checks": [
+                  "Read the list",
+                  "Go through it with for",
+                  "Add up in a variable",
+                  "Succeed with all three messages"
+                ],
+                "code": "steps = read_list()\n# Add up all the numbers\n"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "comets",
+      "color": "#FF9BE8",
+      "plan": "family",
+      "free": 1,
+      "written": false,
+      "avatar": "comet",
+      "i18n": {
+        "fr": {
+          "name": "La Nuit des comètes",
+          "text": "Saison 1 : six missions sous une pluie de comètes.",
+          "done": "Tu as traversé la Nuit des comètes !"
+        },
+        "en": {
+          "name": "Night of the Comets",
+          "text": "Season 1: six missions under a comet shower.",
+          "done": "You crossed the Night of the Comets!"
+        }
+      },
+      "missions": [
+        {
+          "code": "COMETE01",
+          "optimalBlocks": 4,
+          "maxBlocks": 5,
+          "definition": {
+            "conds": [],
+            "worlds": [
+              {}
+            ],
+            "map": [
+              "..c.c.c.E"
+            ],
+            "start": [
+              0,
+              0
+            ],
+            "cometsAt": [
+              [
+                2,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                6,
+                0
+              ]
+            ],
+            "palette": [
+              "move",
+              "shield",
+              "repeat"
+            ]
+          },
+          "reference": [
+            {
+              "k": "repeat",
+              "n": 3,
+              "body": [
+                {
+                  "k": "move",
+                  "n": 2
+                },
+                {
+                  "k": "shield"
+                }
+              ]
+            },
+            {
+              "k": "move",
+              "n": 2
+            }
+          ],
+          "content": {
+            "num": "01",
+            "color": "#FF9BE8",
+            "scene": "zenith",
+            "checks": [
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "repeat"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "shield"
+                }
+              },
+              {
+                "rule": {
+                  "type": "won"
+                }
+              }
+            ],
+            "i18n": {
+              "fr": {
+                "concept": "Boucle et bouclier",
+                "name": "Première pluie",
+                "sector": "Nuit des comètes",
+                "intro": "Regarde le ciel : la Nuit des comètes commence ! Elle ne revient que tous les cent ans.",
+                "mission": "Trois cibles roses, trois comètes. Arrête-toi sur chaque cible et lève le bouclier avant qu'elle tombe. Une boucle suffit.",
+                "conceptTitle": "Repérer le rythme",
+                "conceptText": "Avancer de 2, bouclier, avancer de 2, bouclier… Quand un geste revient, une boucle le répète.",
+                "example": [
+                  {
+                    "t": "répéter 3 fois :",
+                    "d": 0
+                  },
+                  {
+                    "t": "avancer(2)",
+                    "d": 1
+                  },
+                  {
+                    "t": "bouclier()",
+                    "d": 1
+                  }
+                ],
+                "learned": "Tu sais suivre le rythme d'une pluie de comètes avec une boucle.",
+                "hints": [
+                  "Les cibles sont toutes les 2 cases.",
+                  "Dans la boucle : avancer(2), puis bouclier().",
+                  "Après la boucle, il reste 2 cases jusqu'à la sortie."
+                ],
+                "checks": [
+                  "Utiliser une boucle",
+                  "Lever le bouclier",
+                  "Atteindre la sortie"
+                ]
+              },
+              "en": {
+                "concept": "Loop and shield",
+                "name": "First shower",
+                "sector": "Night of the Comets",
+                "intro": "Look at the sky: the Night of the Comets is starting! It only comes back every hundred years.",
+                "mission": "Three pink targets, three comets. Stop on each target and raise the shield before it falls. One loop is enough.",
+                "conceptTitle": "Spot the rhythm",
+                "conceptText": "Move 2, shield, move 2, shield… When a move comes back, a loop repeats it.",
+                "example": [
+                  {
+                    "t": "repeat 3 times:",
+                    "d": 0
+                  },
+                  {
+                    "t": "forward(2)",
+                    "d": 1
+                  },
+                  {
+                    "t": "shield()",
+                    "d": 1
+                  }
+                ],
+                "learned": "You can follow the rhythm of a comet shower with a loop.",
+                "hints": [
+                  "There is a target every 2 tiles.",
+                  "Inside the loop: forward(2), then shield().",
+                  "After the loop, 2 tiles are left before the exit."
+                ],
+                "checks": [
+                  "Use a loop",
+                  "Raise the shield",
+                  "Reach the exit"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "code": "COMETE02",
+          "optimalBlocks": 4,
+          "maxBlocks": 5,
+          "definition": {
+            "conds": [
+              "cometA"
+            ],
+            "worlds": [
+              {
+                "cometsAt": [
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    4,
+                    0
+                  ]
+                ]
+              },
+              {
+                "cometsAt": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    6,
+                    0
+                  ]
+                ]
+              },
+              {
+                "cometsAt": [
+                  [
+                    5,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "map": [
+              "..c..c.E"
+            ],
+            "start": [
+              0,
+              0
+            ],
+            "palette": [
+              "move",
+              "shield",
+              "repeat",
+              "cond"
+            ]
+          },
+          "reference": [
+            {
+              "k": "repeat",
+              "n": 7,
+              "body": [
+                {
+                  "k": "move",
+                  "n": 1
+                },
+                {
+                  "k": "cond",
+                  "c": "cometA",
+                  "then": [
+                    {
+                      "k": "shield"
+                    }
+                  ],
+                  "other": []
+                }
+              ]
+            }
+          ],
+          "content": {
+            "num": "02",
+            "color": "#FF9BE8",
+            "scene": "zenith",
+            "checks": [
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "cond"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "repeat"
+                }
+              },
+              {
+                "rule": {
+                  "type": "won"
+                }
+              }
+            ],
+            "i18n": {
+              "fr": {
+                "concept": "Condition",
+                "name": "Ciel imprévisible",
+                "sector": "Nuit des comètes",
+                "intro": "Cette fois, les comètes tombent n'importe où. Impossible de deviner… mais on peut regarder !",
+                "mission": "Avance case par case. Après chaque pas, si une comète arrive, lève le bouclier. Ton programme doit réussir sous trois ciels différents.",
+                "conceptTitle": "Vérifier à chaque pas",
+                "conceptText": "Un si dans une boucle pose la question à chaque tour. Bip réagit seulement quand il le faut.",
+                "example": [
+                  {
+                    "t": "répéter 7 fois :",
+                    "d": 0
+                  },
+                  {
+                    "t": "avancer(1)",
+                    "d": 1
+                  },
+                  {
+                    "t": "si comète :",
+                    "d": 1
+                  },
+                  {
+                    "t": "bouclier()",
+                    "d": 2
+                  }
+                ],
+                "learned": "Ton programme réagit à ce qui arrive, même quand tu ne peux pas le prévoir.",
+                "hints": [
+                  "Avance d'une seule case à la fois, sinon tu dépasses une cible.",
+                  "Le si va dans la boucle, après avancer(1).",
+                  "La sortie est à 7 cases : répète 7 fois."
+                ],
+                "checks": [
+                  "Utiliser un si",
+                  "Utiliser une boucle",
+                  "Réussir sous les trois ciels"
+                ]
+              },
+              "en": {
+                "concept": "Condition",
+                "name": "Unpredictable sky",
+                "sector": "Night of the Comets",
+                "intro": "This time, comets fall anywhere. You cannot guess… but you can look!",
+                "mission": "Move tile by tile. After each step, if a comet is coming, raise the shield. Your program must work under three different skies.",
+                "conceptTitle": "Check at every step",
+                "conceptText": "An if inside a loop asks the question on every turn. Bip only reacts when needed.",
+                "example": [
+                  {
+                    "t": "repeat 7 times:",
+                    "d": 0
+                  },
+                  {
+                    "t": "forward(1)",
+                    "d": 1
+                  },
+                  {
+                    "t": "if comet:",
+                    "d": 1
+                  },
+                  {
+                    "t": "shield()",
+                    "d": 2
+                  }
+                ],
+                "learned": "Your program reacts to what happens, even when you cannot predict it.",
+                "hints": [
+                  "Move only one tile at a time, or you will walk past a target.",
+                  "The if goes inside the loop, after forward(1).",
+                  "The exit is 7 tiles away: repeat 7 times."
+                ],
+                "checks": [
+                  "Use an if",
+                  "Use a loop",
+                  "Succeed under all three skies"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "code": "COMETE03",
+          "optimalBlocks": 6,
+          "maxBlocks": 8,
+          "definition": {
+            "conds": [
+              "cometA",
+              "wallA"
+            ],
+            "worlds": [
+              {
+                "cometsAt": [
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ]
+                ]
+              },
+              {
+                "map": [
+                  "#####",
+                  "#.c.#",
+                  "###.#",
+                  "###.#",
+                  "#E..#",
+                  "#####"
+                ],
+                "start": [
+                  1,
+                  1
+                ],
+                "cometsAt": [
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    2,
+                    4
+                  ]
+                ]
+              }
+            ],
+            "map": [
+              "######",
+              "#..c.#",
+              "####.#",
+              "#E...#",
+              "######"
+            ],
+            "start": [
+              1,
+              1
+            ],
+            "palette": [
+              "move",
+              "right",
+              "left",
+              "shield",
+              "loopwhile",
+              "cond"
+            ]
+          },
+          "reference": [
+            {
+              "k": "loopwhile",
+              "c": "notArr",
+              "body": [
+                {
+                  "k": "cond",
+                  "c": "cometA",
+                  "then": [
+                    {
+                      "k": "shield"
+                    }
+                  ],
+                  "other": []
+                },
+                {
+                  "k": "cond",
+                  "c": "wallA",
+                  "then": [
+                    {
+                      "k": "right"
+                    }
+                  ],
+                  "other": [
+                    {
+                      "k": "move",
+                      "n": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "content": {
+            "num": "03",
+            "color": "#FF9BE8",
+            "scene": "zenith",
+            "checks": [
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "loopwhile"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "shield"
+                }
+              },
+              {
+                "rule": {
+                  "type": "won"
+                }
+              }
+            ],
+            "i18n": {
+              "fr": {
+                "concept": "Tant que",
+                "name": "Le tunnel qui tremble",
+                "sector": "Nuit des comètes",
+                "intro": "On se met à l'abri dans un tunnel ! Euh… il y a des trous dans le plafond.",
+                "mission": "Tant que Bip n'est pas arrivé : si une comète arrive, bouclier. Ensuite, si mur devant, tourne à droite, sinon avance. Deux tunnels, un seul programme.",
+                "conceptTitle": "Deux questions par tour",
+                "conceptText": "D'abord se protéger, ensuite se déplacer. L'ordre compte : si Bip bouge avant de lever le bouclier, il est trop tard.",
+                "example": [
+                  {
+                    "t": "tant que pas arrivé :",
+                    "d": 0
+                  },
+                  {
+                    "t": "si comète :",
+                    "d": 1
+                  },
+                  {
+                    "t": "bouclier()",
+                    "d": 2
+                  },
+                  {
+                    "t": "si mur devant :",
+                    "d": 1
+                  },
+                  {
+                    "t": "droite()",
+                    "d": 2
+                  }
+                ],
+                "learned": "Tu sais donner une priorité : le plus urgent d'abord.",
+                "hints": [
+                  "Commence par tant que pas arrivé.",
+                  "Dedans, deux si : le premier pour la comète, le second pour le mur.",
+                  "avancer(1) va dans le sinon du second si."
+                ],
+                "checks": [
+                  "Utiliser tant que",
+                  "Lever le bouclier",
+                  "Réussir dans les deux tunnels"
+                ]
+              },
+              "en": {
+                "concept": "While",
+                "name": "The shaking tunnel",
+                "sector": "Night of the Comets",
+                "intro": "Let us take cover in a tunnel! Um… there are holes in the ceiling.",
+                "mission": "While Bip has not arrived: if a comet is coming, shield. Then, if there is a wall ahead, turn right, otherwise move. Two tunnels, one program.",
+                "conceptTitle": "Two questions per turn",
+                "conceptText": "First protect yourself, then move. Order matters: if Bip moves before raising the shield, it is too late.",
+                "example": [
+                  {
+                    "t": "while not arrived:",
+                    "d": 0
+                  },
+                  {
+                    "t": "if comet:",
+                    "d": 1
+                  },
+                  {
+                    "t": "shield()",
+                    "d": 2
+                  },
+                  {
+                    "t": "if wall ahead:",
+                    "d": 1
+                  },
+                  {
+                    "t": "turn_right()",
+                    "d": 2
+                  }
+                ],
+                "learned": "You can set a priority: the most urgent thing first.",
+                "hints": [
+                  "Start with while not arrived.",
+                  "Inside, two ifs: the first for the comet, the second for the wall.",
+                  "forward(1) goes in the else of the second if."
+                ],
+                "checks": [
+                  "Use while",
+                  "Raise the shield",
+                  "Succeed in both tunnels"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "code": "COMETE04",
+          "optimalBlocks": 6,
+          "maxBlocks": 7,
+          "definition": {
+            "conds": [
+              "cometA",
+              "droneA"
+            ],
+            "worlds": [
+              {
+                "cometsAt": [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    6,
+                    0
+                  ]
+                ],
+                "drones": [
+                  {
+                    "from": [
+                      5,
+                      0
+                    ],
+                    "to": [
+                      5,
+                      0
+                    ]
+                  }
+                ]
+              },
+              {
+                "cometsAt": [
+                  [
+                    4,
+                    0
+                  ]
+                ],
+                "drones": [
+                  {
+                    "from": [
+                      3,
+                      0
+                    ],
+                    "to": [
+                      3,
+                      0
+                    ]
+                  },
+                  {
+                    "from": [
+                      8,
+                      0
+                    ],
+                    "to": [
+                      8,
+                      0
+                    ]
+                  }
+                ]
+              }
+            ],
+            "map": [
+              ".........E"
+            ],
+            "start": [
+              0,
+              0
+            ],
+            "palette": [
+              "move",
+              "shield",
+              "zap",
+              "loopwhile",
+              "cond"
+            ]
+          },
+          "reference": [
+            {
+              "k": "loopwhile",
+              "c": "notArr",
+              "body": [
+                {
+                  "k": "cond",
+                  "c": "cometA",
+                  "then": [
+                    {
+                      "k": "shield"
+                    }
+                  ],
+                  "other": [
+                    {
+                      "k": "cond",
+                      "c": "droneA",
+                      "then": [
+                        {
+                          "k": "zap"
+                        }
+                      ],
+                      "other": [
+                        {
+                          "k": "move",
+                          "n": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "content": {
+            "num": "04",
+            "color": "#FF9BE8",
+            "scene": "world2",
+            "checks": [
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "zap"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "shield"
+                }
+              },
+              {
+                "rule": {
+                  "type": "allDown"
+                }
+              },
+              {
+                "rule": {
+                  "type": "won"
+                }
+              }
+            ],
+            "i18n": {
+              "fr": {
+                "concept": "Si imbriqués",
+                "name": "Entre deux feux",
+                "sector": "Nuit des comètes",
+                "intro": "Des comètes au-dessus, des drones devant. Quelle soirée !",
+                "mission": "Tant que Bip n'est pas arrivé : si une comète arrive, bouclier ; sinon, si un drone est en vue, zappe-le ; sinon, avance d'une case.",
+                "conceptTitle": "Un si dans un sinon",
+                "conceptText": "Trois cas, trois réponses. Le deuxième si se range dans le sinon du premier : on ne le pose que s'il n'y a pas de comète.",
+                "example": [
+                  {
+                    "t": "si comète :",
+                    "d": 0
+                  },
+                  {
+                    "t": "bouclier()",
+                    "d": 1
+                  },
+                  {
+                    "t": "sinon :",
+                    "d": 0
+                  },
+                  {
+                    "t": "si drone en vue :",
+                    "d": 1
+                  },
+                  {
+                    "t": "zapper()",
+                    "d": 2
+                  }
+                ],
+                "learned": "Tu sais gérer plusieurs dangers, dans le bon ordre.",
+                "hints": [
+                  "La comète est le danger le plus pressé : elle passe en premier.",
+                  "Place le deuxième si dans le sinon du premier.",
+                  "avancer(1) va dans le dernier sinon, quand tout est calme."
+                ],
+                "checks": [
+                  "Zapper",
+                  "Lever le bouclier",
+                  "Neutraliser tous les drones",
+                  "Atteindre la sortie"
+                ]
+              },
+              "en": {
+                "concept": "Nested ifs",
+                "name": "Caught in between",
+                "sector": "Night of the Comets",
+                "intro": "Comets above, drones ahead. What an evening!",
+                "mission": "While Bip has not arrived: if a comet is coming, shield; else, if a drone is in sight, zap it; otherwise, move one tile.",
+                "conceptTitle": "An if inside an else",
+                "conceptText": "Three cases, three answers. The second if goes inside the else of the first: we only ask it when there is no comet.",
+                "example": [
+                  {
+                    "t": "if comet:",
+                    "d": 0
+                  },
+                  {
+                    "t": "shield()",
+                    "d": 1
+                  },
+                  {
+                    "t": "else:",
+                    "d": 0
+                  },
+                  {
+                    "t": "if drone in sight:",
+                    "d": 1
+                  },
+                  {
+                    "t": "zap()",
+                    "d": 2
+                  }
+                ],
+                "learned": "You can handle several dangers, in the right order.",
+                "hints": [
+                  "The comet is the most urgent danger: it comes first.",
+                  "Put the second if inside the else of the first.",
+                  "forward(1) goes in the last else, when all is calm."
+                ],
+                "checks": [
+                  "Zap",
+                  "Raise the shield",
+                  "Take out every drone",
+                  "Reach the exit"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "code": "COMETE05",
+          "optimalBlocks": 10,
+          "maxBlocks": 10,
+          "definition": {
+            "conds": [],
+            "worlds": [
+              {}
+            ],
+            "map": [
+              "    E",
+              "    .",
+              "  c.c",
+              "  .  ",
+              "..c  "
+            ],
+            "start": [
+              0,
+              4
+            ],
+            "cometsAt": [
+              [
+                2,
+                4
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "palette": [
+              "move",
+              "left",
+              "right",
+              "shield",
+              "func",
+              "call"
+            ]
+          },
+          "reference": [
+            {
+              "k": "func",
+              "body": [
+                {
+                  "k": "move",
+                  "n": 2
+                },
+                {
+                  "k": "shield"
+                }
+              ]
+            },
+            {
+              "k": "call"
+            },
+            {
+              "k": "left"
+            },
+            {
+              "k": "call"
+            },
+            {
+              "k": "right"
+            },
+            {
+              "k": "call"
+            },
+            {
+              "k": "left"
+            },
+            {
+              "k": "move",
+              "n": 2
+            }
+          ],
+          "content": {
+            "num": "05",
+            "color": "#FF9BE8",
+            "scene": "echo",
+            "checks": [
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "func"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "call"
+                }
+              },
+              {
+                "rule": {
+                  "type": "won"
+                }
+              }
+            ],
+            "i18n": {
+              "fr": {
+                "concept": "Fonction",
+                "name": "L'escalier de feu",
+                "sector": "Nuit des comètes",
+                "intro": "Toujours le même geste, mais avec des virages entre deux. Une boucle ne suffit plus !",
+                "mission": "Range « avancer de 2 puis bouclier » dans une fonction. Appelle-la avant chaque virage pour monter jusqu'à la sortie. 10 blocs au maximum.",
+                "conceptTitle": "Un geste, un nom",
+                "conceptText": "Une fonction garde un geste en mémoire. Tu l'appelles quand tu veux, même entre deux virages différents.",
+                "example": [
+                  {
+                    "t": "fonction aide() :",
+                    "d": 0
+                  },
+                  {
+                    "t": "avancer(2)",
+                    "d": 1
+                  },
+                  {
+                    "t": "bouclier()",
+                    "d": 1
+                  },
+                  {
+                    "t": "aide()",
+                    "d": 0
+                  }
+                ],
+                "learned": "Tu sais réutiliser un geste là où une boucle ne peut pas aller.",
+                "hints": [
+                  "Dans la fonction : avancer(2), puis bouclier().",
+                  "Le chemin : aide, gauche, aide, droite, aide, gauche.",
+                  "Pour finir, il reste 2 cases sans comète."
+                ],
+                "checks": [
+                  "Créer une fonction",
+                  "L'appeler",
+                  "Atteindre la sortie"
+                ]
+              },
+              "en": {
+                "concept": "Function",
+                "name": "The fire staircase",
+                "sector": "Night of the Comets",
+                "intro": "Always the same move, but with turns in between. A loop is not enough any more!",
+                "mission": "Put “move 2 then shield” in a function. Call it before each turn to climb to the exit. 10 blocks at most.",
+                "conceptTitle": "One move, one name",
+                "conceptText": "A function remembers a move. You call it whenever you want, even between two different turns.",
+                "example": [
+                  {
+                    "t": "function helper():",
+                    "d": 0
+                  },
+                  {
+                    "t": "forward(2)",
+                    "d": 1
+                  },
+                  {
+                    "t": "shield()",
+                    "d": 1
+                  },
+                  {
+                    "t": "helper()",
+                    "d": 0
+                  }
+                ],
+                "learned": "You can reuse a move where a loop cannot go.",
+                "hints": [
+                  "In the function: forward(2), then shield().",
+                  "The path: helper, left, helper, right, helper, left.",
+                  "To finish, 2 tiles are left without comets."
+                ],
+                "checks": [
+                  "Create a function",
+                  "Call it",
+                  "Reach the exit"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "code": "COMETE06",
+          "optimalBlocks": 7,
+          "maxBlocks": 8,
+          "definition": {
+            "conds": [],
+            "worlds": [
+              {
+                "list": [
+                  2,
+                  1,
+                  1
+                ],
+                "cometsAt": [
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    4,
+                    3
+                  ]
+                ]
+              },
+              {
+                "map": [
+                  "T       E",
+                  "        P",
+                  "      F  ",
+                  ".......G "
+                ],
+                "start": [
+                  0,
+                  3
+                ],
+                "list": [
+                  3,
+                  1,
+                  2
+                ],
+                "cometsAt": [
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    6,
+                    3
+                  ]
+                ]
+              },
+              {
+                "map": [
+                  "T    E",
+                  "     P",
+                  "   F  ",
+                  "....G "
+                ],
+                "start": [
+                  0,
+                  3
+                ],
+                "list": [
+                  1,
+                  2
+                ],
+                "cometsAt": [
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ]
+              }
+            ],
+            "map": [
+              "T     E",
+              "      P",
+              "    F  ",
+              ".....G "
+            ],
+            "start": [
+              0,
+              3
+            ],
+            "list": [
+              2,
+              1,
+              1
+            ],
+            "palette": [
+              "move",
+              "left",
+              "right",
+              "shield",
+              "readlist",
+              "foreach",
+              "movex",
+              "activate"
+            ]
+          },
+          "reference": [
+            {
+              "k": "readlist"
+            },
+            {
+              "k": "foreach",
+              "body": [
+                {
+                  "k": "movex"
+                },
+                {
+                  "k": "shield"
+                }
+              ]
+            },
+            {
+              "k": "activate"
+            },
+            {
+              "k": "left"
+            },
+            {
+              "k": "move",
+              "n": 2
+            }
+          ],
+          "content": {
+            "num": "06",
+            "color": "#FF9BE8",
+            "scene": "dedale",
+            "checks": [
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "foreach"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "shield"
+                }
+              },
+              {
+                "rule": {
+                  "type": "has",
+                  "block": "activate"
+                }
+              },
+              {
+                "rule": {
+                  "type": "won"
+                }
+              }
+            ],
+            "i18n": {
+              "fr": {
+                "concept": "Liste et fusée",
+                "name": "La reine des comètes",
+                "sector": "Nuit des comètes",
+                "intro": "La plus grosse comète arrive ! Le terminal connaît tous les points de chute. Vite, à la fusée !",
+                "mission": "Lis le message : chaque nombre est la distance jusqu'à la cible suivante. Avance, protège-toi, recommence. Au bout, active la roue, tourne à gauche et monte dans la fusée.",
+                "conceptTitle": "Suivre un plan écrit",
+                "conceptText": "La liste contient tout le trajet. Pour chaque nombre x, Bip avance de x et lève le bouclier.",
+                "example": [
+                  {
+                    "t": "nombres = lire_message()",
+                    "d": 0
+                  },
+                  {
+                    "t": "pour x dans nombres :",
+                    "d": 0
+                  },
+                  {
+                    "t": "avancer(x)",
+                    "d": 1
+                  },
+                  {
+                    "t": "bouclier()",
+                    "d": 1
+                  }
+                ],
+                "learned": "Liste, boucle, bouclier et fusée : tu as traversé la Nuit des comètes !",
+                "hints": [
+                  "D'abord lire_message(), puis une boucle pour x dans nombres.",
+                  "Dans la boucle : avancer(x), puis bouclier().",
+                  "Après la boucle : activer(), gauche(), puis avancer(2). La fusée fait le reste."
+                ],
+                "checks": [
+                  "Parcourir la liste",
+                  "Lever le bouclier",
+                  "Activer la roue",
+                  "Réussir les trois trajets"
+                ]
+              },
+              "en": {
+                "concept": "List and rocket",
+                "name": "Queen of the comets",
+                "sector": "Night of the Comets",
+                "intro": "The biggest comet is coming! The terminal knows every landing spot. Quick, to the rocket!",
+                "mission": "Read the message: each number is the distance to the next target. Move, protect yourself, start again. At the end, activate the gear, turn left and board the rocket.",
+                "conceptTitle": "Following a written plan",
+                "conceptText": "The list holds the whole route. For each number x, Bip moves x and raises the shield.",
+                "example": [
+                  {
+                    "t": "numbers = read_list()",
+                    "d": 0
+                  },
+                  {
+                    "t": "for x in numbers:",
+                    "d": 0
+                  },
+                  {
+                    "t": "forward(x)",
+                    "d": 1
+                  },
+                  {
+                    "t": "shield()",
+                    "d": 1
+                  }
+                ],
+                "learned": "List, loop, shield and rocket: you crossed the Night of the Comets!",
+                "hints": [
+                  "First read_list(), then a loop for x in numbers.",
+                  "Inside the loop: forward(x), then shield().",
+                  "After the loop: activate(), turn_left(), then forward(2). The rocket does the rest."
+                ],
+                "checks": [
+                  "Go through the list",
+                  "Raise the shield",
+                  "Activate the gear",
+                  "Succeed on all three routes"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

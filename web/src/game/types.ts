@@ -121,6 +121,8 @@ export interface LevelContent {
   example: { t: string; d: number }[]
   learned: string
   hints: string[]
+  /** mission à écrire en Python (sans blocs) : code affiché au départ, avec ou sans erreurs */
+  code?: string
   checks: { t: string; rule: CheckRule }[]
   /** main guide du niveau, une étape après l'autre */
   guide?: GuideStep[]

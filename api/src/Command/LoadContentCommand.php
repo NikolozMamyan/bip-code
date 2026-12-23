@@ -5,6 +5,7 @@ namespace App\Command;
 use App\Entity\Level;
 use App\Repository\UserRepository;
 use App\Service\BadgeService;
+use App\Service\CourseService;
 use App\Repository\LevelRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -22,6 +23,7 @@ final class LoadContentCommand extends Command
         private readonly LevelRepository $levels,
         private readonly UserRepository $users,
         private readonly BadgeService $badges,
+        private readonly CourseService $courses,
         private readonly string $contentDir,
     ) {
         parent::__construct();
@@ -51,6 +53,7 @@ final class LoadContentCommand extends Command
             $this->em->flush();
             $io->writeln(sprintf('%s : %d niveau(x) chargé(s) depuis %s', $track, \count($data['levels']), basename($file)));
         }
+        $io->writeln(sprintf('parcours : %d mission(s) chargée(s)', $this->courses->sync()));
         $io->success('Contenu à jour.');
 
         return Command::SUCCESS;

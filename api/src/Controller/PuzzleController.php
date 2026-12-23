@@ -9,6 +9,7 @@ use App\Entity\Puzzle;
 use App\Entity\SurvivalRun;
 use App\Entity\User;
 use App\Exception\ApiException;
+use App\Service\CourseService;
 use App\Service\DailyService;
 use App\Service\FeatureFlags;
 use App\Service\GameCatalog;
@@ -33,6 +34,7 @@ final class PuzzleController extends AbstractController
         private readonly PuzzleService $puzzles,
         private readonly InfiniteService $infinite,
         private readonly DailyService $daily,
+        private readonly CourseService $courses,
         private readonly FeatureFlags $flags,
         private readonly GameCatalog $catalog,
         private readonly EntityManagerInterface $em,
@@ -42,13 +44,13 @@ final class PuzzleController extends AbstractController
     #[Route('/puzzles/{code}', methods: ['GET'])]
     public function show(string $code, Request $request, #[CurrentUser] User $user): JsonResponse
     {
-        return $this->puzzle($this->puzzles->find($code), $request, $user);
+        return $this->puzzle($this->open($code, $user), $request, $user);
     }
 
     #[Route('/puzzles/{code}/completions', methods: ['POST'])]
     public function complete(string $code, #[MapRequestPayload] CompletionRequest $body, #[CurrentUser] User $user): JsonResponse
     {
-        return $this->json($this->puzzles->complete($user, $this->puzzles->find($code), $body->program));
+        return $this->json($this->puzzles->complete($user, $this->open($code, $user), $body->program));
     }
 
     #[Route('/puzzles/{code}/ranking', methods: ['GET'])]
@@ -161,6 +163,16 @@ final class PuzzleController extends AbstractController
 
     /* ---------- Outils ---------- */
 
+    private function open(string $code, User $user): Puzzle
+    {
+        $puzzle = $this->puzzles->find($code);
+        if ($puzzle->getSource() === 'course') {
+            $this->courses->check($user, $puzzle);
+        }
+
+        return $puzzle;
+    }
+
     private function challenge(DailyChallenge $c, Request $request, User $user): array
     {
         $p = $this->puzzles->present($c->getPuzzle(), $request->getLocale());
@@ -180,7 +192,9 @@ final class PuzzleController extends AbstractController
 
     private function puzzle(Puzzle $p, Request $request, User $user, int $status = 200): JsonResponse
     {
-        return $this->json(['puzzle' => $this->puzzles->present($p, $request->getLocale(), $this->puzzles->resultOf($user, $p))], $status);
+        $course = $p->getSource() === 'course' ? ['course' => $this->courses->describe($p, $request->getLocale())] : [];
+
+        return $this->json(['puzzle' => $this->puzzles->present($p, $request->getLocale(), $this->puzzles->resultOf($user, $p)) + $course], $status);
     }
 
     private function run(SurvivalRun $run, Request $request, User $user): JsonResponse

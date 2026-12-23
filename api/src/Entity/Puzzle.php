@@ -23,7 +23,7 @@ class Puzzle
     #[ORM\Column(length: 12, unique: true)]
     private string $code;
 
-    /** infinite, daily, level, creator */
+    /** infinite, daily, level, creator, course */
     #[ORM\Column(length: 12)]
     private string $source;
 
@@ -95,6 +95,17 @@ class Puzzle
         $this->seed = $seed;
         $this->generatorVersion = $generatorVersion;
         $this->mode = $mode;
+    }
+
+    /** Mission de parcours, relue depuis content/ : seule source dont la définition peut changer. */
+    public function revise(array $definition, array $reference, int $optimalBlocks, ?int $maxBlocks, array $content, int $engineVersion): void
+    {
+        $this->definition = $definition;
+        $this->reference = $reference;
+        $this->optimalBlocks = $optimalBlocks;
+        $this->maxBlocks = $maxBlocks;
+        $this->content = $content;
+        $this->engineVersion = $engineVersion;
     }
 
     public function getId(): ?int { return $this->id; }

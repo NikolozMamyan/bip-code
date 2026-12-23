@@ -26,12 +26,14 @@ final class FeatureFlags implements ResetInterface
         'payments' => false,
         'parents' => false,
         'education' => false,
+        // « Vrai Python » et saisons, avec l'offre Famille (premières missions gratuites)
+        'courses' => false,
         // E-mails d'animation (app:mail:send), aux seuls joueurs qui ont coché la case
         'emails' => true,
     ];
 
     /** Modes construits : les seuls qu'un admin peut allumer ou éteindre. */
-    public const READY = ['daily', 'expeditions', 'infinite', 'arena', 'creator', 'lab', 'home', 'review', 'founder_interest', 'payments', 'parents', 'education', 'emails'];
+    public const READY = ['daily', 'expeditions', 'infinite', 'arena', 'creator', 'lab', 'home', 'review', 'founder_interest', 'payments', 'parents', 'education', 'courses', 'emails'];
 
     /** @var array<string, bool>|null */
     private ?array $all = null;

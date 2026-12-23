@@ -202,6 +202,25 @@ export const DRAW: Record<string, Costume> = {
       </>
     ),
   },
+  comet: {
+    noAntenna: true,
+    back: (p, vol) => (
+      <g className="bip-cape">
+        {vol('M24 51C5 50-6 37-10 13c9 11 20 17 31 20z', p.b)}{vol('M26 47C11 42 2 30 0 9c8 11 16 16 26 20z', p.a)}
+        {line('M-3 25c4 9 10 15 19 19M6 22c3 6 7 10 12 13', '#FFF', 1.2, 0.55)}
+        {vol(spark(-9, 7, 4), p.c)}{vol(spark(-1, 1, 2.6), p.c)}
+      </g>
+    ),
+    torso: (p, vol) => <>{vol(star(30, 44, 4.8), p.c)}{line('M18.5 49.5h5.5M36 49.5h5.5', p.a, 1.8)}</>,
+    top: (p, vol) => (
+      <>
+        {vol('M22 14C17 3 25-8 41-14c-4 6-3 10-4 15 4-2 6-5 7-8 4 9 0 18-7 21z', p.a)}
+        {vol('M27 14c-3-7 1-13 8-17-2 6 2 8 0 17z', p.c)}
+        {vol('M9 21c1-6 7-9.5 21-9.5S50 15 51 21q-6-4-21-4T9 21z', p.b)}{vol(star(30, 13.5, 4), p.c)}
+        {vol(spark(12.5, 11, 2.8), '#FFF')}{vol(spark(49.5, 9, 2.2), '#FFF')}
+      </>
+    ),
+  },
   dragon: {
     noAntenna: true,
     back: (p, vol) => (

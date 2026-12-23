@@ -75,8 +75,8 @@ final class DuelService
     private function own(User $owner, string $code): Puzzle
     {
         $puzzle = $this->puzzleService->find($code);
-        // Le défi du jour a son propre classement : ses solutions ne doivent pas circuler
-        if ($puzzle->getSource() === 'daily' || $this->puzzleService->resultOf($owner, $puzzle) === null) {
+        // Le défi du jour a son propre classement : ses solutions ne doivent pas circuler. Un parcours ne s'ouvre pas par un duel.
+        if (\in_array($puzzle->getSource(), ['daily', 'course'], true) || $this->puzzleService->resultOf($owner, $puzzle) === null) {
             throw new ApiException(422, 'duel_not_solved', 'error.duel_not_solved');
         }
 

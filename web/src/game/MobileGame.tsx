@@ -171,7 +171,7 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
             {paused && <button className="tap pill m-restart" onClick={g.reset}>↺ {t('mobile.reset')}</button>}
             <BlockCount g={g} className="pill" />
             <button className="tap pill m-help" onClick={toggleTall} aria-pressed={tall} aria-label={t('mobile.resize')} title={t('mobile.resize')}><Icon name="focus" size={15} /></button>
-            <button className="tap pill m-help" onClick={onHelp} aria-label={t('intro.help')} title={t('intro.help')}><Icon name="info" size={17} /></button>
+            {!g.written && <button className="tap pill m-help" onClick={onHelp} aria-label={t('intro.help')} title={t('intro.help')}><Icon name="info" size={17} /></button>}
           </span>
         </div>
         <h1 className="sr-only" tabIndex={-1} data-start>{c.name}</h1>
@@ -211,8 +211,8 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
       <div className="m-scroll" id="m-panel" role="tabpanel" aria-labelledby={`m-tab-${tab}`} ref={scrollRef}>
         {tab === 'prog' && (
           <div className="m-col">
-            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={running} actions={g.actions} emptyText={t('mobile.emptyText')} trail={g.trail} errId={g.errId} palette={def.palette} conds={def.conds} breakpoints={g.breakpoints} />
-            {(g.prog.length > 0 || g.canUndo) && (
+            <ProgramList prog={g.prog} target={g.target} activeId={g.frame?.active ?? null} busy={running} actions={g.actions} emptyText={t('mobile.emptyText')} trail={g.trail} errId={g.errId} palette={def.palette} conds={def.conds} breakpoints={g.breakpoints} written={g.written} />
+            {!g.written && (g.prog.length > 0 || g.canUndo) && (
               <div className="m-edit">
                 <UndoRedo g={g} />
                 <ClearButton g={g} />
@@ -242,13 +242,13 @@ export function MobileGame({ g, guest, onAuth, onHelp }: { g: Tutorial; guest: b
         {tab === 'mem' && (
           <div className="m-col">
             <MemoryCard g={g} />
-            <ConsoleCard g={g} />
+            {!g.written && <ConsoleCard g={g} />}
           </div>
         )}
       </div>
 
       {/* Palette toujours visible au-dessus du pouce : tous les blocs du niveau, sans défilement */}
-      {tab === 'prog' && !failed && !running && (
+      {tab === 'prog' && !failed && !running && !g.written && (
         <div className="m-dock">
           {g.target && (
             <div className="m-target">

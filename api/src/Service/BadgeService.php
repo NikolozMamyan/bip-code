@@ -63,6 +63,8 @@ final class BadgeService implements ResetInterface
         // Une mission réussie après 10 jours sans jouer : le cadeau de retour annoncé par e-mail (NewsMail)
         'comeback' => ['kind' => 'milestone', 'rule' => 'comeback', 'days' => 10],
         'recruiter' => ['kind' => 'milestone', 'rule' => 'invites', 'count' => 3],
+        // Saisons (offre Famille) : montrés seulement une fois gagnés, pour ne rien réclamer à ceux qui n'ont pas l'offre
+        'comets' => ['kind' => 'milestone', 'rule' => 'course', 'prefix' => 'COMETE', 'count' => 6],
     ];
 
     /** Apparences de Bip (couleurs puis costumes) : null = disponible tout de suite, sinon le badge qui la débloque. */
@@ -93,6 +95,7 @@ final class BadgeService implements ResetInterface
         'party' => 'ambassador',
         'neon' => 'recruiter',
         'hero' => 'comeback',
+        'comet' => 'comets',
     ];
 
     /**
@@ -117,6 +120,7 @@ final class BadgeService implements ResetInterface
         'party' => ['ocean', 'fiesta'],
         'neon' => ['magenta', 'matrix'],
         'hero' => ['jade', 'midnight'],
+        'comet' => ['ice', 'solar'],
     ];
 
     public function __construct(
@@ -185,6 +189,9 @@ final class BadgeService implements ResetInterface
         $this->preload([$user->getId()]);
         $owned = $this->owned[$user->getId()];
         foreach (self::BADGES as $id => $b) {
+            if (($b['rule'] ?? '') === 'course' && !isset($owned[$id])) {
+                continue;
+            }
             [$current, $target, $at] = match ($b['rule'] ?? 'skill') {
                 'skill' => $this->levelsRule($b['levels'], $bySlug),
                 'levels_done' => [min(\count($mine), $b['count']), $b['count'], $mine ? min(array_map(static fn (LevelProgress $p) => $p->getFirstCompletedAt(), $mine)) : null],
@@ -195,6 +202,7 @@ final class BadgeService implements ResetInterface
                 'stars_all' => [$stars, $maxStars, $latest($mine)],
                 'registered' => [$user->isGuest() ? 0 : 1, 1, $user->getRegisteredAt()],
                 'comeback' => isset($owned[$id]) ? [1, 1, new \DateTimeImmutable($owned[$id])] : $this->comebackRule($user, $b['days']),
+                'course' => [$b['count'], $b['count'], null],
                 'invites' => [min($invites ??= $this->users->inviteStats($user)['active'], $b['count']), $b['count'], null],
             };
             $earned = $target > 0 && $current >= $target;
@@ -217,6 +225,23 @@ final class BadgeService implements ResetInterface
         }
 
         return $out;
+    }
+
+    /** Note comme acquis le badge d'une saison dont toutes les missions sont réussies. */
+    public function secureCourses(User $user): void
+    {
+        $this->preload([$user->getId()]);
+        foreach (self::BADGES as $id => $b) {
+            if (($b['rule'] ?? '') !== 'course' || isset($this->owned[$user->getId()][$id])) {
+                continue;
+            }
+            $done = (int) $this->db->fetchOne("SELECT COUNT(*) FROM puzzle_result r JOIN puzzle p ON p.id = r.puzzle_id WHERE r.user_id = ? AND p.source = 'course' AND p.code LIKE ?", [$user->getId(), $b['prefix'].'%']);
+            if ($done >= $b['count']) {
+                $at = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
+                $this->db->executeStatement('INSERT IGNORE INTO user_badge (user_id, badge, earned_at) VALUES (?, ?, ?)', [$user->getId(), $id, $at]);
+                $this->owned[$user->getId()][$id] = $at;
+            }
+        }
     }
 
     /** @return string[] identifiants des badges obtenus */

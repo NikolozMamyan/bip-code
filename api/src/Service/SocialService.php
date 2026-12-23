@@ -15,9 +15,9 @@ final class SocialService
     public const MAX_FRIENDS = 100;
     /** Tableau => score par joueur. */
     private const BOARDS = [
-        'weekly' => 'SELECT user_id, SUM(amount) AS score FROM xp_event WHERE created_at >= :monday GROUP BY user_id',
+        'weekly' => 'SELECT user_id, SUM(amount) AS score FROM xp_event WHERE created_at >= :monday AND kind <> \'course\' GROUP BY user_id',
         'infinite' => "SELECT r.user_id, COUNT(*) AS score FROM puzzle_result r JOIN puzzle p ON p.id = r.puzzle_id WHERE p.source = 'infinite' GROUP BY r.user_id",
-        'perfect' => 'SELECT user_id, SUM(n) AS score FROM (SELECT user_id, COUNT(*) AS n FROM level_progress WHERE stars = 3 GROUP BY user_id UNION ALL SELECT r.user_id, COUNT(*) FROM puzzle_result r JOIN puzzle p ON p.id = r.puzzle_id WHERE r.stars = 3 AND (p.owner_id IS NULL OR p.owner_id <> r.user_id OR p.source = \'infinite\') GROUP BY r.user_id) x GROUP BY user_id',
+        'perfect' => 'SELECT user_id, SUM(n) AS score FROM (SELECT user_id, COUNT(*) AS n FROM level_progress WHERE stars = 3 GROUP BY user_id UNION ALL SELECT r.user_id, COUNT(*) FROM puzzle_result r JOIN puzzle p ON p.id = r.puzzle_id WHERE r.stars = 3 AND p.source <> \'course\' AND (p.owner_id IS NULL OR p.owner_id <> r.user_id OR p.source = \'infinite\') GROUP BY r.user_id) x GROUP BY user_id',
         'stars' => 'SELECT user_id, SUM(stars) AS score FROM level_progress GROUP BY user_id',
     ];
 

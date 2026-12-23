@@ -140,6 +140,13 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
           </span>
           <span className="home-invite-skin" aria-hidden="true"><BipAvatar avatar="party" size={36} /></span>
         </button>
+        {features?.courses && more && (
+          <button className="tap home-invite home-course" onClick={() => goTo('course')}>
+            <span className="home-course-art" aria-hidden="true"><code>{'>_'}</code></span>
+            <span className="home-invite-text"><b>{t('course.title')}</b><span>{t('course.homeSub')}</span></span>
+            <span className="home-invite-skin" aria-hidden="true"><BipAvatar avatar="comet" size={36} /></span>
+          </button>
+        )}
         {(features?.payments || features?.founder_interest) && more && (
           <button className="tap home-invite home-offers" onClick={() => goTo('offers')}>
             <span className="home-offers-art" aria-hidden="true"><ShipFigure skin="founder" trail="flame" avatar={null} fixed={['reactor']} /></span>

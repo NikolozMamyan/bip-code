@@ -27,6 +27,7 @@
       "advanced": 80
     },
     "duel": 20,
+    "course": 30,
     "duelDailyCap": 100,
     "expedition": 150,
     "streak": {

@@ -7,14 +7,16 @@ import { logEvent } from '../events'
 import { msg, type Msg } from '../i18n/i18n'
 import { useTrans } from '../i18n/useTrans'
 import { SPEEDS } from './blocks'
-import { readDrafts, writeDraft } from './drafts'
+import { readCode, readDrafts, writeCode, writeDraft } from './drafts'
 import { checkRule, countBlocks, programCost, simulate, starsFor, worldDef } from './engine'
 import { blockText, edit, findNode, lineMap, listFor, loopConds, moveNode, newBlock, removeNode, setCond, withIds } from './program'
 import type { ProgramActions } from './ProgramEditor'
 import { dailyQuery, reviewQuery } from '../hub/useProfile'
 import { goTo } from '../hub/useScreen'
 import type { BipMood } from '../hub/BipFigure'
-import { toPython } from './python'
+import { keepIds, parsePython, swapNames, type PyError, type PyNames } from './pyParse'
+import { textOf, toPython } from './python'
+import type { Written } from './PythonEditor'
 import { play } from './sfx'
 import type { SaveState, SayKind } from './StageOverlay'
 import { findsOpen, levelOpen, resumePoint, type TrackId } from './tracks'
@@ -146,8 +148,16 @@ function frameSound(f: Frame, prev: Frame | undefined) {
   if (prev && (f.x !== prev.x || f.y !== prev.y)) play('step')
 }
 
+/** Mission à écrire : le texte gardé sur l'appareil, sinon la solution enregistrée, sinon le code de départ. */
+const openingCode = (puzzle: Puzzle, userId: string) =>
+  readCode(userId, puzzle.slug) ?? (puzzle.result ? textOf(puzzle.result.program) : puzzle.content.code ?? '')
+
 /** Programme affiché à l'ouverture d'un puzzle : brouillon, sinon meilleure solution, sinon programme à corriger. */
 function openingProgram(puzzle: Puzzle, userId: string): Program {
+  if (puzzle.content.code !== undefined) {
+    const res = parsePython(openingCode(puzzle, userId), { ...puzzle.definition, free: true })
+    return res.ok ? keepIds(res.prog, EMPTY) : EMPTY
+  }
   return withIds(readDrafts(userId)[puzzle.slug] ?? puzzle.result?.program ?? puzzle.definition.starter ?? EMPTY)
 }
 
@@ -199,6 +209,10 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
   /** Réplique de Bip quand le joueur bloque (inactif ou échec) ; effacée dès qu'il modifie son programme. */
   const [coach, setCoach] = useState<Msg | null>(null)
   const failsRef = useRef<Record<string, number>>({})
+
+  /** mission à écrire en Python : dernier texte, son erreur éventuelle et les noms choisis par le joueur */
+  const isWritten = puzzle?.content.code !== undefined
+  const [code, setCode] = useState<{ text: string; error: PyError | null; names: PyNames }>(() => ({ text: puzzle && isWritten ? openingCode(puzzle, userId) : '', error: null, names: {} }))
 
   const levels: Level[] = useMemo(() => (puzzle ? [puzzle] : allLevels[track] ?? NO_LEVELS), [puzzle, allLevels, track])
 
@@ -292,7 +306,7 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
       setSave({ state: 'saved', error: '', result })
       writeDraft(userId, v.slug, null)
       if (puzzle) setPuzzleStars((n) => Math.max(n, result.stars))
-      for (const key of ['daily', 'review', 'leaderboard', 'infinite', 'puzzle', 'ranking', 'duel', 'duels', 'board']) {
+      for (const key of ['daily', 'review', 'leaderboard', 'infinite', 'courses', 'puzzle', 'ranking', 'duel', 'duels', 'board']) {
         queryClient.invalidateQueries({ queryKey: [key] })
       }
       // L'accueil est relu pendant la fête : sinon il montrerait d'abord l'ancien niveau et les modes encore fermés
@@ -375,7 +389,7 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
   function travel(way: 'undo' | 'redo') {
     const { past, future } = history[slug] ?? NO_HISTORY
     const to = way === 'undo' ? past.at(-1) : future[0]
-    if (run.running || !to) return
+    if (run.running || !to || isWritten) return
     setHistory((h) => ({ ...h, [slug]: way === 'undo' ? { past: past.slice(0, -1), future: [prog, ...future] } : { past: [...past, prog], future: future.slice(1) } }))
     setProgs((p) => ({ ...p, [slug]: to }))
     setTargets((all) => ({ ...all, [slug]: null }))
@@ -456,12 +470,17 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
   /* ---------- Exécution ---------- */
   function prepare(wi = worldIndex): boolean {
     if (!def) return false
+    // Comme en vrai : une erreur d'écriture, et rien ne se lance
+    if (code.error) {
+      setRun({ ...IDLE, outcome: 'fail', failTitle: msg('py.failTitle', { n: code.error.line }), msg: code.error.msg })
+      return false
+    }
     if (!count) {
       setRun({ ...IDLE, outcome: 'fail', failTitle: msg('game.emptyTitle'), msg: msg('game.emptyMsg') })
       return false
     }
     if (maxBlocks !== null && count > maxBlocks) {
-      setRun({ ...IDLE, outcome: 'fail', failTitle: msg('game.tooManyTitle'), msg: msg('game.tooManyMsg', { count, max: maxBlocks }) })
+      setRun({ ...IDLE, outcome: 'fail', failTitle: msg('game.tooManyTitle'), msg: msg(isWritten ? 'game.tooManyLines' : 'game.tooManyMsg', { count, max: maxBlocks }) })
       return false
     }
     const res = simulate(def, prog, def.worlds[wi] ?? {})
@@ -565,8 +584,8 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
     sayKind = 'run'
   } else if (activeBlock) {
     // En Python, les lignes ne se comptent pas comme les blocs : la ligne est déjà surlignée, Bip dit juste le code
-    say = localStorage.getItem('bipcode.view') === 'python'
-      ? msg('literal', { text: toPython([activeBlock])[0].text })
+    say = isWritten || localStorage.getItem('bipcode.view') === 'python'
+      ? msg('literal', { text: swapNames(toPython([activeBlock])[0].text, code.names) })
       : msg('game.lineSay', { line: lines.get(activeBlock.id) ?? 0, code: blockText(activeBlock) })
     sayKind = 'run'
   }
@@ -590,9 +609,9 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
     })
     return m
   }, [run.frames, run.fi])
-  const box = (tag: string, kind: string) => ([name, val]: [string, string | number]) => ({ name: name === 'result' ? t('code.resultName') : name, val: String(val), tag, kind, before: (trace[name] ?? []).slice(-6, -1) })
+  const box = (tag: string, kind: string) => ([name, val]: [string, string | number]) => ({ name: isWritten ? code.names[name as 'x'] ?? name : name === 'result' ? t('code.resultName') : name, val: String(val), tag, kind, before: (trace[name] ?? []).slice(-6, -1) })
   const mem = frame
-    ? [...(frame.list ? [{ ...box('#FFD25E', 'game.kindList')([LIST, `[${frame.list.join(', ')}]`]), name: t('code.listName') }] : []), ...Object.entries(frame.vars).map(box('#FFD25E', 'game.kindVariable')), ...Object.entries(frame.loops).map(box('#B9A6FF', 'game.kindLoop'))]
+    ? [...(frame.list ? [{ ...box('#FFD25E', 'game.kindList')([LIST, `[${frame.list.join(', ')}]`]), name: isWritten ? code.names.numbers ?? 'numbers' : t('code.listName') }] : []), ...Object.entries(frame.vars).map(box('#FFD25E', 'game.kindVariable')), ...Object.entries(frame.loops).map(box('#B9A6FF', 'game.kindLoop'))]
     : []
   const logLines = frame ? run.log.slice(0, frame.logLen).slice(-60) : []
   // La réussite compte tout de suite, sans attendre la progression relue du serveur
@@ -638,7 +657,8 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
     scenarios: def?.worlds.length ?? 1,
     actions: run.outcome === 'win' && def ? programCost(def, prog) : 0,
     best: Math.min(previousBest ?? count, count),
-    challenge: !config?.features.arena || puzzle?.source === 'daily' || session?.submit ? null : puzzle ? { puzzle: puzzle.slug } : { level: slug },
+    challenge: !config?.features.arena || puzzle?.source === 'daily' || puzzle?.source === 'course' || session?.submit ? null : puzzle ? { puzzle: puzzle.slug } : { level: slug },
+    written: isWritten,
     shareName: puzzle?.source === 'daily' ? session?.title ?? '' : level?.content.name ?? '',
   }
 
@@ -649,11 +669,25 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
   // Humeur de Bip sur le plateau : il danse, s'énerve ou s'endort
   const mood: BipMood = run.outcome === 'win' ? 'happy' : run.outcome === 'fail' || run.outcome === 'partial' ? 'angry' : sleepy ? 'sleep' : ''
 
+  const written: Written | undefined = puzzle && isWritten ? {
+    text: code.text,
+    start: puzzle.content.code ?? '',
+    onText: (text, error, names) => {
+      // Le texte change sans changer le programme (faute de frappe, commentaire) : l'ancien résultat s'efface aussi
+      if (text !== code.text) {
+        writeCode(userId, puzzle.slug, text)
+        if (run.outcome) resetRun()
+      }
+      setCode({ text, error, names })
+    },
+  } : undefined
+
   return {
+    written,
     status, retryLoad, win, trail, errId, mood,
     session, mode, track, tracks, worlds: config?.worlds ?? NO_WORLDS, scene: puzzle?.track ?? world?.scene ?? track, brand: world?.brand ?? '', worldInfo: world,
     allLevels, levels, L, level, def, slug, stars, totalStars, isOpen,
-    undo: () => travel('undo'), redo: () => travel('redo'), canUndo: past > 0 && !run.running, canRedo: future > 0 && !run.running,
+    undo: () => travel('undo'), redo: () => travel('redo'), canUndo: past > 0 && !run.running && !isWritten, canRedo: future > 0 && !run.running && !isWritten,
     prog, breakpoints, target, targetLabel, count, over, maxBlocks,
     world: def?.worlds[worldIndex] ?? {}, worldIndex,
     /** définition telle que jouée dans ce tirage (carte et départ propres au tirage) */

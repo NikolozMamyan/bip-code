@@ -8,6 +8,7 @@ use App\Exception\ApiException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Uid\Uuid;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Achats par Stripe. Un droit ne vient jamais du navigateur : on relit toujours l'état du paiement chez Stripe,
@@ -16,6 +17,8 @@ use Symfony\Component\Uid\Uuid;
 final class PaymentService
 {
     private const SOURCE = 'stripe';
+    /** Images de la page de paiement : Stripe les charge lui-même, il faut donc l'adresse publique, même en local. */
+    private const IMAGES = 'https://playbipcode.com/';
 
     public function __construct(
         private readonly EntityManagerInterface $em,
@@ -23,6 +26,7 @@ final class PaymentService
         private readonly GameCatalog $catalog,
         private readonly FeatureFlags $flags,
         private readonly EventLog $events,
+        private readonly TranslatorInterface $translator,
         #[Autowire('%env(APP_PUBLIC_URL)%')] private readonly string $publicUrl,
         /** Stripe vend à notre place et gère TVA et remboursements (« Managed Payments »), si le compte y a droit. */
         #[Autowire('%env(bool:STRIPE_MANAGED)%')] private readonly bool $managed,
@@ -76,13 +80,28 @@ final class PaymentService
             'metadata' => $meta,
             'success_url' => $this->url('offers/{CHECKOUT_SESSION_ID}'),
             'cancel_url' => $this->url('offers'),
+            // Page de paiement aux couleurs du jeu, quel que soit le réglage du compte Stripe
+            'branding_settings' => [
+                'display_name' => 'Bip·Code',
+                'icon' => ['type' => 'url', 'url' => self::IMAGES.'icon-512.png'],
+                'background_color' => '#1A1744',
+                'button_color' => '#B6F36B',
+                'font_family' => 'nunito',
+                'border_style' => 'pill',
+            ],
+            'custom_text' => ['submit' => ['message' => $this->translator->trans($recurring ? 'payment.note_family' : 'payment.note_once', locale: $locale)]],
             'line_items' => [[
                 'quantity' => 1,
                 'price_data' => [
                     'currency' => strtolower($offer['currency']),
                     'unit_amount' => $offer['price'],
                     'tax_behavior' => 'inclusive',
-                    'product_data' => ['name' => 'Bip·Code · '.GameCatalog::texts($offer, $locale)['name'], 'tax_code' => $offer['taxCode']],
+                    'product_data' => [
+                        'name' => 'Bip·Code · '.GameCatalog::texts($offer, $locale)['name'],
+                        'description' => implode(' · ', GameCatalog::texts($offer, $locale)['items']),
+                        'images' => [self::IMAGES.'og/offre-'.($recurring ? 'famille' : 'fondateur').'.png'],
+                        'tax_code' => $offer['taxCode'],
+                    ],
                 ] + ($recurring ? ['recurring' => ['interval' => $offer['period']]] : []),
             ]],
         ];

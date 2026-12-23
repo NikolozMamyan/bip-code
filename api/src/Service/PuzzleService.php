@@ -27,6 +27,7 @@ final class PuzzleService
         private readonly GameCatalog $catalog,
         private readonly GameClock $clock,
         private readonly EventLog $events,
+        private readonly BadgeService $badges,
     ) {}
 
     public function find(string $code): Puzzle
@@ -167,6 +168,7 @@ final class PuzzleService
                 $source === 'infinite', $source === 'daily' => [['infinite', "puzzle:$code", $xp['infinite'][$puzzle->getDifficulty() - 1], $xp['infiniteDailyCap']]],
                 // Sa propre mission ne rapporte rien à son auteur
                 \in_array($source, ['level', 'creator'], true) && $puzzle->getOwner() !== $user => [['duel', "puzzle:$code", $xp['duel'], $xp['duelDailyCap']]],
+                $source === 'course' => [['course', "puzzle:$code", $xp['course']]],
                 default => [],
             };
             // Un défi d'archive ne compte pas comme « défi du jour » dans les expéditions
@@ -174,11 +176,17 @@ final class PuzzleService
             if ($newBest && !$first) {
                 $tags[] = 'record';
             }
+            $badges = [];
+            if ($source === 'course') {
+                $before = $this->badges->earnedIds($user);
+                $this->badges->secureCourses($user);
+                $badges = array_values(array_diff($this->badges->earnedIds($user), $before));
+            }
             $rewards = $this->rewards->success($user, $source, $code, $tags, $gains);
             match ($source) {
                 'daily' => $this->events->log('daily_challenge_completed', $user, 'daily', $code, $daily?->getTier(), $count),
                 'infinite' => $this->events->log('infinite_level_completed', $user, 'infinite', $code, $puzzle->getMode(), $count),
-                default => $this->events->log('level_completed', $user, $source === 'creator' ? 'creator' : 'arena', $code, $first ? 'first' : 'replay', $count),
+                default => $this->events->log('level_completed', $user, \in_array($source, ['creator', 'course'], true) ? $source : 'arena', $code, $first ? 'first' : 'replay', $count),
             };
 
             return [
@@ -188,7 +196,7 @@ final class PuzzleService
                 'firstCompletion' => $first,
                 'newBest' => $newBest,
                 'best' => ['blocks' => $result->getBlocks(), 'cost' => $result->getCost()],
-                'newBadges' => [],
+                'newBadges' => $badges,
                 'rewards' => $rewards,
             ];
         });

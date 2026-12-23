@@ -69,11 +69,12 @@ final class ProfileController extends AbstractController
             'badges' => $badges,
             'founder' => \in_array('founder', $rights->own($user), true),
             'invite' => ['code' => $accounts->inviteCode($user)] + $users->inviteStats($user),
-            'avatars' => array_map(
+            // Un costume de saison n'apparaît qu'une fois gagné
+            'avatars' => array_values(array_filter(array_map(
                 static fn (string $id, ?string $badge) => ['id' => $id, 'badge' => $badge, 'unlocked' => \in_array($id, $unlocked, true)],
                 array_keys(BadgeService::AVATARS),
                 BadgeService::AVATARS,
-            ),
+            ), static fn (array $a) => $a['unlocked'] || (BadgeService::BADGES[$a['badge']]['rule'] ?? '') !== 'course')),
         ]);
     }
 

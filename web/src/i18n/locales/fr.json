@@ -79,6 +79,10 @@
     "draw": "Tirage {n} / {total} · change à chaque essai",
     "blocks_one": "{count} bloc",
     "blocks_other": "{count} blocs",
+    "lines_one": "{count} instruction",
+    "lines_other": "{count} instructions",
+    "linesMax": "{count} / {max} instructions",
+    "tooManyLines": "Ton programme utilise {count} instructions, le maximum est {max}. Repère ce qui se répète et mets-le dans une boucle.",
     "blocksMax": "{count} / {max} blocs",
     "run": "Exécuter",
     "continue": "Continuer",
@@ -138,6 +142,10 @@
     "starsAria_other": "{count} étoiles sur 3",
     "newBadges_one": "Nouveau badge !",
     "newBadges_other": "{count} nouveaux badges !",
+    "linePerfect_one": "{count} instruction · solution parfaite !",
+    "linePerfect_other": "{count} instructions · solution parfaite !",
+    "lineOptimal_one": "{count} instruction · la solution idéale en utilise {optimal}",
+    "lineOptimal_other": "{count} instructions · la solution idéale en utilise {optimal}",
     "statPerfect_one": "{count} bloc · solution parfaite !",
     "statPerfect_other": "{count} blocs · solution parfaite !",
     "statOptimal_one": "{count} bloc · la solution idéale en utilise {optimal}",
@@ -631,6 +639,7 @@
     "modesLocked_other": "Réussis {count} missions pour ouvrir ces modes"
   },
   "colors": {
+    "comet": "Comète",
     "lime": "Citron vert",
     "sky": "Ciel",
     "coral": "Corail",
@@ -659,6 +668,7 @@
     "mecha": "Super-robot"
   },
   "tints": {
+    "comet": {"base": "violet", "ice": "glace", "solar": "solaire"},
     "cat": { "base": "crème", "tabby": "tigré", "night": "nuit" },
     "astro": { "base": "blanc", "orange": "orange", "comet": "comète" },
     "dj": { "base": "rouge", "laser": "laser", "acid": "acide" },
@@ -678,6 +688,7 @@
     "hero": { "base": "rouge", "jade": "jade", "midnight": "minuit" }
   },
   "badges": {
+    "comets": {"name": "Nuit des comètes", "desc": "Réussis les 6 missions de la saison 1."},
     "first_win": {
       "name": "Premier pas",
       "desc": "Réussis ton tout premier niveau."
@@ -1336,6 +1347,7 @@
       "payments": "Paiements",
       "parents": "Espace parents",
       "education": "Éducation",
+      "courses": "Vrai Python et saisons",
       "review": "Révision",
       "emails": "E-mails d'animation"
     },
@@ -1416,6 +1428,7 @@
     }
   },
   "xp": {
+    "course": "Parcours",
     "adventure": "Mission",
     "record": "Record",
     "daily": "Défi du jour",
@@ -1533,6 +1546,12 @@
     "monthlyDone": "Événement terminé !"
   },
   "py": {
+    "signs": "Signes à insérer",
+    "indentKey": "Décaler de 4 espaces",
+    "restart": "Revenir au code de départ",
+    "failTitle": "Erreur d'écriture, ligne {n}",
+    "reserved": "« {name} » a déjà un autre rôle ici. Choisis un autre nom.",
+    "oneName": "Dans cette mission, « {used} » joue déjà ce rôle. Utilise-le à la place de « {name} ».",
     "line": "Ligne {n} :",
     "ok": "Code correct",
     "kept": "En attendant, Bip garde ta dernière version correcte.",
@@ -1548,6 +1567,7 @@
     "forShape": "Une boucle s'écrit : for i in range(4):",
     "variable": "Je ne connais pas la variable « {name} ». Selon la mission, tu peux utiliser code, numbers, x ou result.",
     "readAlone": "Range le résultat dans une boîte : code = read_terminal()",
+    "noName": "« {name} » n'existe pas encore. Vérifie son orthographe, ou crée-le plus haut avec =.",
     "noArg": "{name}() s'écrit sans rien entre les parenthèses.",
     "parens": "Ajoute des parenthèses : {name}()",
     "didYouMean": "Je ne connais pas « {word} ». Tu voulais dire {near} ?",
@@ -1940,6 +1960,21 @@
     "byBadge": "Badge « {name} »",
     "byLevel": "Niveau {n}",
     "byWorld": "Termine {world}"
+  },
+  "course": {
+    "title": "Vrai Python et saisons",
+    "homeSub": "Du vrai code, et la saison 1",
+    "start": "Commencer",
+    "go": "Continuer",
+    "back": "Retour aux parcours",
+    "free": "Gratuit",
+    "family": "Famille",
+    "progress": "{done} missions réussies sur {total}",
+    "gift": "À gagner : le costume {name}",
+    "giftWon": "Costume {name} gagné ! Il est dans ton profil.",
+    "offer_one": "La première mission est gratuite. La suite est dans l'offre Famille.",
+    "offer_other": "Les {count} premières missions sont gratuites. La suite est dans l'offre Famille.",
+    "seeOffer": "Voir l'offre avec un parent"
   },
   "offers": {
     "title": "Offres",

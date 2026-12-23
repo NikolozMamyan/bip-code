@@ -44,7 +44,7 @@ interface WinProps extends WinInfo {
 /** Écran de victoire : rayons, étoiles qui tombent une à une (avec son), confettis. */
 export function WinOverlay(p: WinProps) {
   const { t } = useTrans()
-  const stat = p.stars === 3 ? t('overlay.statPerfect', { count: p.blockCount }) : t('overlay.statOptimal', { count: p.blockCount, optimal: p.optimal })
+  const stat = p.stars === 3 ? t(p.written ? 'overlay.linePerfect' : 'overlay.statPerfect', { count: p.blockCount }) : t(p.written ? 'overlay.lineOptimal' : 'overlay.statOptimal', { count: p.blockCount, optimal: p.optimal })
 
   useEffect(() => {
     const ids = [0, 1, 2].filter((i) => i < p.stars).map((i) => setTimeout(() => play('star', i), 150 + i * STAR_DELAY))

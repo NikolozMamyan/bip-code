@@ -34,6 +34,7 @@ export const BADGE_LOOK: Record<string, { glyph: string; color: string }> = {
   saved: { glyph: '♥', color: '#FF8FD0' },
   ambassador: { glyph: '+1', color: '#FF8FD0' },
   comeback: { glyph: '⚡', color: '#FF5D73' },
+  comets: { glyph: '☄', color: '#FF9BE8' },
   recruiter: { glyph: '+3', color: '#B9A6FF' },
 }
 

@@ -55,6 +55,8 @@ final class PaymentTest extends ApiTestCase
         self::assertSame(200, $this->api('POST', '/offers/family_yearly/checkout', token: $this->token)[0]);
         $sent = $this->stripe->calls[0][2];
         self::assertSame(['subscription', 3999, 'year', $this->uuid], [$sent['mode'], $sent['line_items'][0]['price_data']['unit_amount'], $sent['line_items'][0]['price_data']['recurring']['interval'], $sent['subscription_data']['metadata']['user']]);
+        self::assertSame('Bip·Code', $sent['branding_settings']['display_name']);
+        self::assertFileExists(__DIR__.'/../../../web/public'.parse_url($sent['line_items'][0]['price_data']['product_data']['images'][0], \PHP_URL_PATH));
         self::assertStringNotContainsString('@', json_encode($sent), 'l\'adresse du joueur ne part pas');
         self::assertSame(['free'], $this->offers()['plans'], 'ouvrir la page ne donne rien');
 
