@@ -22,7 +22,7 @@ export default function App() {
   if (screen === 'certificate' && param) return <Suspense fallback={null}><PublicCertificate key={param} code={param} /></Suspense>
   if (screen === 'portfolio' && param) return <Suspense fallback={null}><PublicPortfolio key={param} code={param} /></Suspense>
   // Liens reçus par e-mail : utilisables connecté ou non
-  if ((screen === 'verify' || screen === 'reset' || screen === 'unsubscribe') && param) return <Suspense fallback={null}><AccountLink kind={screen} token={param} /></Suspense>
+  if ((screen === 'verify' || screen === 'reset' || screen === 'unsubscribe' || screen === 'nudge') && param) return <Suspense fallback={null}><AccountLink kind={screen} token={param} /></Suspense>
   if (screen === 'forgot') return <Suspense fallback={null}><AccountLink kind="forgot" token="" /></Suspense>
   if (status === 'loading') return <BipLoader />
   if (status === 'offline') {

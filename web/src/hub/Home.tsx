@@ -19,6 +19,8 @@ import { useAdventure } from '../game/useAdventure'
 import { resumePoint } from '../game/tracks'
 import { InviteDialog } from './InviteDialog'
 import { NewsInvite } from './NewsInvite'
+import { SaveAsk } from './SaveAsk'
+import { useSaveAsk } from './useSaveAsk'
 import { HomeAlerts } from './HomeAlerts'
 import { HomeBip } from './HomeBip'
 import { CrystalGoal } from './CrystalGoal'
@@ -37,6 +39,7 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
   const { t } = useTrans()
   const { user } = useAuth()
   const { data } = useProfile()
+  const save = useSaveAsk()
   const avatar = user?.avatar ?? 'lime'
   const s = data?.stats
   const skills = data?.badges.filter((b) => b.certificate) ?? []
@@ -158,6 +161,7 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
           </div>
         )}
       </div>
+      {save.ask && !inviting && <SaveAsk ask={save.ask} onClose={save.close} onRegister={() => onAuth('register')} />}
       {inviting && data && <InviteDialog profile={data} onClose={() => setInviting(false)} />}
     </div>
   )

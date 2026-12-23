@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { api } from '../api/client'
 import type { AdminStats, FunnelCounts, VisitorStatus } from '../api/types'
 import { useTrans } from '../i18n/useTrans'
+import { AdminAlerts } from './AdminAlerts'
 import { AdminGame } from './AdminGame'
 import { AdminMissions } from './AdminMissions'
 import { AdminNews } from './AdminNews'
@@ -76,7 +77,7 @@ export function AdminScreen() {
 
         {tab === 'game' && <AdminGame days={days} />}
         {tab === 'missions' && <AdminMissions days={days} />}
-        {tab === 'mails' && <AdminNews />}
+        {tab === 'mails' && <><AdminAlerts /><AdminNews /></>}
         {tab === 'audience' && data && (
           <>
             <div className="adm-funnel">

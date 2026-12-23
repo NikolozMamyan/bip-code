@@ -817,3 +817,16 @@ summary.cert-head::-webkit-details-marker { display: none; }
 @keyframes aim-look { 0%, 42% { transform: rotate(var(--from)); } 60%, 100% { transform: rotate(var(--to)); } }
 @media (max-width: 380px) { .vs-send small, .vs-send svg { display: none; } .vs-send { padding: 4px 6px; } .vs-send b, .vs-zap b { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .aim-cell::before, .aim-target::before, .aim-ghost, .aim-dir, .vs-zap.ready { animation: none; } }
+
+/* Alertes joueurs : réglage de l'admin, et message « garde ta partie » chez l'invité */
+.adm-check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; font-size: 14px; cursor: pointer; }
+.adm-check input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: #B6F36B; }
+.adm-check span { display: grid; gap: 2px; }
+.adm-check small { color: #A9A3D9; font-size: 12.5px; line-height: 1.35; }
+.adm-check:has(:disabled) { opacity: .55; cursor: default; }
+.adm-form.adm-alerts { align-items: start; }
+.save-ask { border-color: #B6F36B; box-shadow: 0 0 0 6px rgba(182, 243, 107, .12), 0 24px 60px rgba(0, 0, 0, .55); }
+.save-ask .intro-title { font-family: inherit; font-size: 23px; line-height: 1.2; text-wrap: balance; }
+.save-ask .bip-avatar { overflow: visible; }
+.save-ask-stars { display: flex; align-items: center; gap: 7px; padding: 5px 14px; border-radius: 20px; background: #3A2F1E; color: #FFD25E; font-weight: 700; }
+.save-ask .link-btn { min-height: 44px; }

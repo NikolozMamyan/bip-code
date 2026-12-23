@@ -319,5 +319,22 @@
   "mail.friendAccepted.title": "Vous êtes amis !",
   "mail.friendAccepted.body": "%rival% a accepté ta demande d'ami.\nRetrouve ton équipe dans la Communauté, et pourquoi pas un petit duel de code ?",
   "mail.friendAccepted.button": "Voir mes amis",
-  "mail.turn.board": "La carte du duel"
+  "mail.turn.board": "La carte du duel",
+  "error.alert_email": "Cette adresse e-mail n'est pas valide.",
+  "mail.footerAdmin": "Alerte réservée à l'équipe de Bip·Code. Elle se règle ou se coupe dans l'admin, onglet E-mails.",
+  "mail.admin.missions": "missions réussies",
+  "mail.admin.stars": "étoiles",
+  "mail.adminPlaying.subject": "%name% est en train de jouer",
+  "mail.adminPlaying.preheader": "Mission « %mission% » réussie, mais pas encore de compte.",
+  "mail.adminPlaying.title": "%name% joue en ce moment",
+  "mail.adminPlaying.body": "Mission « %mission% » réussie à l'instant. Dans le jeu depuis %time% aujourd'hui.\nPas encore de compte : cette partie peut se perdre. Le bouton affiche dans son jeu un message pour la sauvegarder.",
+  "mail.adminPlaying.button": "Lui demander de sauvegarder",
+  "mail.adminJoined.subject": "Nouvelle inscription : %name%",
+  "mail.adminJoined.preheader": "Un joueur de plus a créé son compte.",
+  "mail.adminJoined.title": "%name% vient de s'inscrire !",
+  "mail.adminJoined.body": "Sa partie est sauvegardée. Voici où elle en est :",
+  "mail.adminTest.subject": "Essai : les alertes joueurs marchent",
+  "mail.adminTest.preheader": "Cette adresse recevra les alertes de Bip·Code.",
+  "mail.adminTest.title": "Bien reçu !",
+  "mail.adminTest.body": "Cette adresse recevra les alertes choisies dans l'admin."
 }

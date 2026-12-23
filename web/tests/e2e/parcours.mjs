@@ -1,5 +1,7 @@
 // Parcours qui font mal s'ils cassent, joués comme un joueur dans un vrai Chrome. Lancer : npm run e2e (MySQL démarré).
 import assert from 'node:assert/strict'
+import { createHmac } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { after, afterEach, before, test } from 'node:test'
 import fr from '../../src/i18n/locales/fr.json' with { type: 'json' }
 import { launchBrowser, until } from './browser.mjs'
@@ -996,4 +998,37 @@ test('offres : une mission verrouillée mène à la boutique, une formule, un bo
   await p.see('.offer-back.done .store-buy', t('offers.needAccount'))
   await p.click('.offer-back.done button', t('offers.playNow'))
   await p.see('.course')
+})
+
+test('alertes joueurs : l\'admin règle son adresse, le bouton de l\'e-mail fait apparaître le message chez l\'invité', async () => {
+  const admin = await guest()
+  await account(admin, 'register', 'admin-alertes@example.test', 'Chef')
+  sql("UPDATE `user` SET admin = 1 WHERE display_name = 'Chef'")
+  await admin.open('/#admin')
+  await admin.click('.ui-tabs button, [role="tab"]', t('mailAdmin.tab'))
+  await admin.fill('.adm-alerts input[type="email"]', 'equipe@example.test')
+  await admin.click('.adm-check', t('playerAlerts.onPlay'))
+  await admin.click('.adm-alerts .btn-primary', t('playerAlerts.save'))
+  await admin.see('.adm-alerts .btn-sec', t('playerAlerts.test'))
+
+  const p = await guest('/', { width: 390, height: 844 })
+  await p.see('.home-play')
+  assert.equal(await p.has('.save-ask'), false)
+  // Le lien de l'e-mail, signé comme par le serveur (PlayerAlerts::token)
+  const hex = sql('SELECT LOWER(HEX(uuid)) AS u FROM `user` ORDER BY id DESC LIMIT 1').match(/[0-9a-f]{32}/)[0]
+  const secret = readFileSync(new URL('../../../api/.env.test', import.meta.url), 'utf8').match(/^APP_SECRET='?([^'\r\n]+)/m)[1]
+  const body = `${hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5')}.${Math.floor(Date.now() / 1000) + 3600}`
+  const link = `/#nudge/${body}.${createHmac('sha256', secret).update(`player-nudge:${body}`).digest('hex').slice(0, 32)}`
+  const mail = await visitor(link)
+  await mail.see('.mail-ok', 'Message envoyé')
+  await mail.open(link)
+  await mail.see('[role="status"]', 'demain')
+
+  await p.open('/')
+  await p.see('.save-ask', t('saveAsk.title'))
+  await p.click('.save-ask .store-buy', t('account.saveProgress'))
+  await p.see('.auth-card')
+  await p.open('/')
+  await p.see('.home-play')
+  assert.equal(await p.has('.save-ask'), false, 'une seule fois')
 })

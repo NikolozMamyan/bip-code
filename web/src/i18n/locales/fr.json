@@ -1356,7 +1356,8 @@
       "education": "Éducation",
       "courses": "Vrai Python et saisons",
       "review": "Révision",
-      "emails": "E-mails d'animation"
+      "emails": "E-mails d'animation",
+      "player_alerts": "Alertes joueurs"
     },
     "moderation": "Créations à vérifier",
     "moderationEmpty": "Rien à vérifier.",
@@ -2392,6 +2393,35 @@
     "unsubscribeTitle": "E-mails de Bip",
     "unsubscribeText": "Tu ne recevras plus ce type d'e-mails (les astuces et rappels, ou les alertes de jeu, selon l'e-mail que tu as ouvert). Les e-mails utiles à ton compte (mot de passe oublié…) continueront d'arriver.",
     "unsubscribeSubmit": "Ne plus les recevoir",
-    "unsubscribeOk": "C'est fait : Bip ne t'enverra plus ce type d'e-mails. Tu peux changer d'avis dans le menu de ton compte."
+    "unsubscribeOk": "C'est fait : Bip ne t'enverra plus ce type d'e-mails. Tu peux changer d'avis dans le menu de ton compte.",
+    "nudgeTitle": "Alerte joueur",
+    "nudge": {
+      "sent": "Message envoyé à {name}. Il s'affichera dans son jeu, entre deux missions ou à sa prochaine visite.",
+      "already": "{name} a déjà reçu un message aujourd'hui. Tu pourras recommencer demain.",
+      "registered": "{name} a déjà créé son compte : sa partie est sauvegardée.",
+      "gone": "Cette partie n'existe plus.",
+      "bad": "Ce lien n'est plus valable. Il dure 7 jours."
+    }
+  },
+  "playerAlerts": {
+    "title": "Alertes joueurs",
+    "hint": "Reçois un e-mail quand il se passe quelque chose dans le jeu. {max} alertes par jour au plus.",
+    "email": "Adresse à prévenir (vide : aucune alerte)",
+    "onRegister": "Un joueur s'inscrit",
+    "onRegisterHint": "Son pseudo, ses missions et ses étoiles.",
+    "onPlay": "Un invité est en train de jouer",
+    "onPlayHint": "Après une mission réussie, une fois par jour et par invité. Un bouton lui demande de sauvegarder sa partie.",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "test": "Envoyer un essai",
+    "tested": "Essai envoyé",
+    "testFailed": "L'essai n'est pas parti"
+  },
+  "saveAsk": {
+    "title": "Garde ta partie !",
+    "text": "Tu joues sans compte : si tu changes d'appareil ou vides ton navigateur, tout est perdu. Crée ton compte gratuit, tu gardes tout.",
+    "stars_one": "{count} étoile à garder",
+    "stars_other": "{count} étoiles à garder",
+    "later": "Plus tard"
   }
 }

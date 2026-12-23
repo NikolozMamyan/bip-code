@@ -1356,7 +1356,8 @@
       "education": "Education",
       "courses": "Real Python and seasons",
       "review": "Review",
-      "emails": "Engagement emails"
+      "emails": "Engagement emails",
+      "player_alerts": "Player alerts"
     },
     "moderation": "Creations to review",
     "moderationEmpty": "Nothing to review.",
@@ -2392,6 +2393,35 @@
     "unsubscribeTitle": "Emails from Bip",
     "unsubscribeText": "You will no longer get this type of email (tips and reminders, or game alerts, depending on the email you opened). Emails needed for your account (forgotten password…) will still arrive.",
     "unsubscribeSubmit": "Stop these emails",
-    "unsubscribeOk": "Done: Bip won't send you this type of email anymore. You can change your mind in your account menu."
+    "unsubscribeOk": "Done: Bip won't send you this type of email anymore. You can change your mind in your account menu.",
+    "nudgeTitle": "Player alert",
+    "nudge": {
+      "sent": "Message sent to {name}. It will show in their game, between two missions or on their next visit.",
+      "already": "{name} already got a message today. You can try again tomorrow.",
+      "registered": "{name} already created an account: their progress is saved.",
+      "gone": "This game no longer exists.",
+      "bad": "This link is no longer valid. It lasts 7 days."
+    }
+  },
+  "playerAlerts": {
+    "title": "Player alerts",
+    "hint": "Get an email when something happens in the game. {max} alerts per day at most.",
+    "email": "Address to notify (empty: no alert)",
+    "onRegister": "A player signs up",
+    "onRegisterHint": "Their nickname, missions and stars.",
+    "onPlay": "A guest is playing",
+    "onPlayHint": "After a completed mission, once a day per guest. A button asks them to save their game.",
+    "save": "Save",
+    "saved": "Saved",
+    "test": "Send a test",
+    "tested": "Test sent",
+    "testFailed": "The test was not sent"
+  },
+  "saveAsk": {
+    "title": "Keep your game!",
+    "text": "You are playing without an account: if you change device or clear your browser, everything is lost. Create your free account and keep it all.",
+    "stars_one": "{count} star to keep",
+    "stars_other": "{count} stars to keep",
+    "later": "Later"
   }
 }

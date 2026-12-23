@@ -140,6 +140,9 @@ Toutes les erreurs ont la même forme :
 | GET | `/api/courses` | joueur | – | parcours « Vrai Python » et saisons, avancement ; missions jouées par `/api/puzzles/{code}` |
 | POST | `/api/offers/{id}/checkout` | joueur | – | `{url}` de la page de paiement Stripe |
 | POST | `/api/offers/confirm` | joueur | `{session}` | vérifie le paiement au retour |
+| GET, PUT | `/api/admin/player-alerts` | admin | `{email, onRegister, onPlay}` | alertes joueurs par e-mail ; `POST …/test` envoie un essai |
+| POST | `/api/mail/nudge` | lien signé | `{token}` | demande à un invité de garder sa partie |
+| GET, DELETE | `/api/me/save-ask` | joueur | – | message en attente, puis vu |
 | POST | `/api/offers/portal` | joueur | – | `{url}` pour gérer ou résilier |
 | POST | `/api/stripe/webhook` | public, signé | message de Stripe | 204, ou 400 si la signature est fausse |
 | POST | `/api/track/ping` | — | `{visitorId, human}` | 204 |

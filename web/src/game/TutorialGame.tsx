@@ -2,6 +2,8 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { AuthDialog, type AuthMode } from '../components/AuthDialog'
 import { focusStart } from '../components/focus'
+import { SaveAsk } from '../hub/SaveAsk'
+import { useSaveAsk } from '../hub/useSaveAsk'
 import { useTrans } from '../i18n/useTrans'
 import { DesktopGame } from './DesktopGame'
 import { MobileGame } from './MobileGame'
@@ -33,7 +35,10 @@ export function TutorialGame({ session, startAt }: { session?: PuzzleSession; st
   const [help, setHelp] = useState(false)
   // Mission à écrire : le concept explique la ligne nouvelle, pas la présentation des blocs
   const introItems = g.written ? [] : help ? intro.items : intro.unseen
-  const showIntro = g.status === 'ready' && !story && introItems.length > 0 && (help || (!g.busy && !g.run.outcome))
+  // Entre deux missions seulement : jamais pendant qu'il construit son programme
+  const save = useSaveAsk()
+  const saveAsk = g.status === 'ready' && !story && !authMode && !g.busy && !g.run.outcome && !g.prog.length ? save.ask : null
+  const showIntro = !saveAsk && g.status === 'ready' && !story && introItems.length > 0 && (help || (!g.busy && !g.run.outcome))
   const closeIntro = () => {
     intro.markSeen()
     setHelp(false)
@@ -69,6 +74,7 @@ export function TutorialGame({ session, startAt }: { session?: PuzzleSession; st
       <GameVoice g={g} />
       {story && <WorldStory world={story} onClose={closeStory} />}
       {showIntro && <BlockIntro key={g.slug} items={introItems} onClose={closeIntro} />}
+      {saveAsk && <SaveAsk ask={saveAsk} onClose={save.close} onRegister={() => setAuthMode('register')} />}
       {authMode && (
         <AuthDialog mode={authMode} onClose={() => setAuthMode(null)} onMerged={(n) => setToast(t('game.merged', { count: n }))} />
       )}

@@ -14,6 +14,7 @@ use App\Exception\ApiException;
 use App\Presenter\ApiPresenter;
 use App\Service\AccountMail;
 use App\Service\AccountService;
+use App\Service\PlayerAlerts;
 use App\Service\SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -53,7 +54,7 @@ final class AuthController extends AbstractController
      * et la session en cours reste valide ; sinon elle crée un compte et ouvre une session.
      */
     #[Route('/register', methods: ['POST'])]
-    public function register(Request $request, #[MapRequestPayload] RegisterRequest $body, #[CurrentUser] ?User $current): JsonResponse
+    public function register(Request $request, #[MapRequestPayload] RegisterRequest $body, #[CurrentUser] ?User $current, PlayerAlerts $alerts): JsonResponse
     {
         if ($current !== null && !$current->isGuest()) {
             throw new ApiException(409, 'already_registered', 'error.already_registered');
@@ -66,6 +67,7 @@ final class AuthController extends AbstractController
         $user->setAlertsOptIn($body->newsOptIn);
         $user->setLocale(ApiPresenter::locale($request));
         $this->mail->sendVerification($user);
+        $alerts->joined($user);
 
         if ($current !== null) {
             return $this->json(['user' => $this->presenter->user($user), 'tokens' => null, 'upgradedFromGuest' => true]);

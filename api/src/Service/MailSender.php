@@ -38,6 +38,11 @@ final class MailSender
         return rtrim($this->publicUrl, '/').'/'.$query.'#'.$hash;
     }
 
+    public function text(string $key, string $locale): string
+    {
+        return $this->translator->trans($key, [], null, $locale);
+    }
+
     public function apiUrl(string $path): string
     {
         return rtrim($this->publicUrl, '/').'/api'.$path;
@@ -82,7 +87,7 @@ final class MailSender
         $t = fn (string $key) => $this->translator->trans($key, $params, null, $locale);
         $lines = array_values(array_filter(array_map(trim(...), explode("\n", $t("mail.$kind.body")))));
         $button = $link !== null ? $t("mail.$kind.button") : null;
-        $footer = $t($unsubscribe === null ? 'mail.footer' : (\in_array($kind, NewsMail::ALERTS, true) ? 'mail.footerAlerts' : 'mail.footerNews'));
+        $footer = $t($unsubscribe === null ? (str_starts_with($kind, 'admin') ? 'mail.footerAdmin' : 'mail.footer') : (\in_array($kind, NewsMail::ALERTS, true) ? 'mail.footerAlerts' : 'mail.footerNews'));
         $hero ??= self::HEROES[$kind];
         $email = (new Email())
             ->subject($t("mail.$kind.subject"))

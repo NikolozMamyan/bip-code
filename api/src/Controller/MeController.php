@@ -11,6 +11,7 @@ use App\Repository\LevelProgressRepository;
 use App\Service\AccountMail;
 use App\Service\AccountService;
 use App\Service\BadgeService;
+use App\Service\PlayerAlerts;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -61,6 +62,21 @@ final class MeController extends AbstractController
         $em->flush();
 
         return $this->json(['user' => $this->presenter->user($user)]);
+    }
+
+    /** Message « sauvegarde ta partie » demandé par l'admin ; null s'il n'y en a pas. */
+    #[Route('/save-ask', methods: ['GET'])]
+    public function saveAsk(#[CurrentUser] User $user, PlayerAlerts $alerts): JsonResponse
+    {
+        return $this->json(['ask' => $alerts->pending($user)]);
+    }
+
+    #[Route('/save-ask', methods: ['DELETE'])]
+    public function saveAskSeen(#[CurrentUser] User $user, PlayerAlerts $alerts): JsonResponse
+    {
+        $alerts->seen($user);
+
+        return $this->json(['ask' => null]);
     }
 
     /** Suppression définitive du compte et de toutes ses données (exigée par les stores mobiles). */

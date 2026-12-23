@@ -306,7 +306,7 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
       setSave({ state: 'saved', error: '', result })
       writeDraft(userId, v.slug, null)
       if (puzzle) setPuzzleStars((n) => Math.max(n, result.stars))
-      for (const key of ['daily', 'review', 'leaderboard', 'infinite', 'courses', 'puzzle', 'ranking', 'duel', 'duels', 'board']) {
+      for (const key of ['daily', 'review', 'leaderboard', 'infinite', 'courses', 'puzzle', 'ranking', 'duel', 'duels', 'board', 'save-ask']) {
         queryClient.invalidateQueries({ queryKey: [key] })
       }
       // L'accueil est relu pendant la fête : sinon il montrerait d'abord l'ancien niveau et les modes encore fermés

@@ -588,6 +588,9 @@ export interface NewsPost {
   sent: number
 }
 
+/** Alertes envoyées à l'admin ; `max` : plafond par jour */
+export interface PlayerAlertSettings { email: string; onRegister: boolean; onPlay: boolean; max: number }
+
 export interface AdminNews {
   posts: NewsPost[]
   /** joueurs qui recevraient une nouvelle publiée maintenant */

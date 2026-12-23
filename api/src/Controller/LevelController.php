@@ -7,6 +7,7 @@ use App\Entity\Level;
 use App\Entity\User;
 use App\Presenter\ApiPresenter;
 use App\Repository\LevelRepository;
+use App\Service\PlayerAlerts;
 use App\Service\ProgressService;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -46,7 +47,11 @@ final class LevelController extends AbstractController
         #[MapRequestPayload] CompletionRequest $body,
         #[CurrentUser] User $user,
         ProgressService $progress,
+        PlayerAlerts $alerts,
     ): JsonResponse {
-        return $this->json($progress->complete($user, $level, $body->program));
+        $result = $progress->complete($user, $level, $body->program);
+        $alerts->played($user, $level);
+
+        return $this->json($result);
     }
 }

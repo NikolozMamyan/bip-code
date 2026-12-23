@@ -319,5 +319,22 @@
   "mail.friendAccepted.title": "You are friends!",
   "mail.friendAccepted.body": "%rival% accepted your friend request.\nFind your team in the Community, and why not a little code duel?",
   "mail.friendAccepted.button": "See my friends",
-  "mail.turn.board": "The duel map"
+  "mail.turn.board": "The duel map",
+  "error.alert_email": "This email address is not valid.",
+  "mail.footerAdmin": "Alert for the Bip·Code team only. Change or stop it in the admin, Emails tab.",
+  "mail.admin.missions": "missions completed",
+  "mail.admin.stars": "stars",
+  "mail.adminPlaying.subject": "%name% is playing right now",
+  "mail.adminPlaying.preheader": "Just completed “%mission%” without an account.",
+  "mail.adminPlaying.title": "%name% is playing right now",
+  "mail.adminPlaying.body": "Mission “%mission%” completed just now. In the game since %time% (Paris time) today.\nNo account yet: this progress can be lost. The button shows a message in their game to save it.",
+  "mail.adminPlaying.button": "Ask them to save",
+  "mail.adminJoined.subject": "New sign-up: %name%",
+  "mail.adminJoined.preheader": "One more player created an account.",
+  "mail.adminJoined.title": "%name% just signed up!",
+  "mail.adminJoined.body": "Their progress is saved. Here is where they are:",
+  "mail.adminTest.subject": "Test: player alerts are working",
+  "mail.adminTest.preheader": "This address will receive the Bip·Code alerts.",
+  "mail.adminTest.title": "Received!",
+  "mail.adminTest.body": "This address will receive the alerts chosen in the admin."
 }

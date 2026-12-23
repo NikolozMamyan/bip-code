@@ -7,12 +7,12 @@ import { BipAvatar } from '../hub/BipAvatar'
 import { Icon, IconButton } from '../hub/ui'
 import { useTrans } from '../i18n/useTrans'
 
-type Kind = 'verify' | 'reset' | 'forgot' | 'unsubscribe'
+type Kind = 'verify' | 'reset' | 'forgot' | 'unsubscribe' | 'nudge'
 
-/** Pages ouvertes depuis un e-mail (#verify/JETON, #reset/JETON, #forgot, #unsubscribe/JETON) : connecté ou non, sur n'importe quel appareil. */
+/** Pages ouvertes depuis un e-mail (#verify/JETON, #reset/JETON, #forgot, #unsubscribe/JETON, #nudge/JETON) : connecté ou non, sur n'importe quel appareil. */
 export function AccountLink({ kind, token }: { kind: Kind; token: string }) {
   const { t } = useTrans()
-  const title = { verify: 'mailLink.verifyTitle', reset: 'mailLink.resetTitle', forgot: 'auth.forgotTitle', unsubscribe: 'mailLink.unsubscribeTitle' }[kind]
+  const title = { verify: 'mailLink.verifyTitle', reset: 'mailLink.resetTitle', forgot: 'auth.forgotTitle', unsubscribe: 'mailLink.unsubscribeTitle', nudge: 'mailLink.nudgeTitle' }[kind]
   return (
     <main className="pubcert mail-link">
       <div className="pubcert-tools"><LanguageSwitch /></div>
@@ -24,6 +24,7 @@ export function AccountLink({ kind, token }: { kind: Kind; token: string }) {
         {kind === 'reset' && <Reset token={token} />}
         {kind === 'forgot' && <ForgotForm />}
         {kind === 'unsubscribe' && <Unsubscribe token={token} />}
+        {kind === 'nudge' && <Nudge token={token} />}
       </article>
     </main>
   )
@@ -105,6 +106,29 @@ function Reset({ token }: { token: string }) {
         ? <button type="button" className="hov btn-primary" onClick={() => window.location.replace('#forgot')}>{t('auth.forgotSend')}</button>
         : <button type="submit" className="hov btn-primary" disabled={pending}>{pending ? t('auth.pending') : t('mailLink.resetSubmit')}</button>}
     </form>
+  )
+}
+
+/** Alerte reçue par l'admin : ouvrir le lien suffit, le message part vers le jeu de l'invité (une fois par jour au plus). */
+function Nudge({ token }: { token: string }) {
+  const { t } = useTrans()
+  const [result, setResult] = useState<{ status: 'sent' | 'already' | 'registered' | 'gone' | 'bad'; name: string | null } | null>(null)
+  const sent = useRef(false)
+  useEffect(() => {
+    if (sent.current) return
+    sent.current = true
+    api<NonNullable<typeof result>>('/mail/nudge', { method: 'POST', body: { token } })
+      .then(setResult)
+      .catch((e) => setResult({ status: 'bad', name: e instanceof ApiError && e.status === 400 ? null : t('common.genericError') }))
+  }, [token, t])
+
+  if (!result) return <span className="loader" role="img" aria-label={t('common.loading')} />
+  const ok = result.status === 'sent' || result.status === 'registered'
+  return (
+    <p role="status" className={ok ? 'mail-ok' : result.status === 'bad' ? 'form-error' : 'forgot-text'}>
+      {ok && <Icon name="check" size={20} />}
+      {result.status === 'bad' ? result.name ?? t('mailLink.nudge.bad') : t(`mailLink.nudge.${result.status}`, { name: result.name ?? '' })}
+    </p>
   )
 }
 
