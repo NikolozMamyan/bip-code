@@ -13,7 +13,8 @@
 .course .btn-primary, .course .btn-sec { width: 100%; justify-content: center; }
 .course ol { width: 100%; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .course-mission { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 0; border-radius: 14px; background: rgba(255,255,255,.07); color: #F3F1FF; font: inherit; text-align: left; cursor: pointer; }
-.course-mission:disabled { cursor: default; background: rgba(255,255,255,.03); color: #A9A3D9; }
+.course-mission:disabled { cursor: default; }
+.course-mission.locked { background: rgba(255,255,255,.03); color: #A9A3D9; }
 .course-num { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.12); font-weight: 800; }
 .course-mission.done .course-num { background: var(--c); color: #16123A; }
 .course-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }

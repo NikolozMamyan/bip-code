@@ -1981,17 +1981,15 @@
     "giftWon": "Costume {name} gagné ! Il est dans ton profil.",
     "offer_one": "La première mission est gratuite. La suite est dans l'offre Famille.",
     "offer_other": "Les {count} premières missions sont gratuites. La suite est dans l'offre Famille.",
-    "seeOffer": "Voir l'offre avec un parent"
+    "seeOffer": "Débloquer la suite"
   },
   "offers": {
     "title": "Offres",
-    "intro": "Choisis, puis donne l'écran à un adulte : il paie avec sa carte et c'est activé tout de suite.",
     "introClosed": "Rien n'est encore en vente. Voici ce qui se prépare.",
     "test": "Mode test : aucun vrai paiement, aucune carte n'est débitée.",
     "notYet": "Pas encore en vente.",
     "soon": "En préparation, compris dans l'offre",
     "needAccount": "Créer un compte",
-    "payOnce": "{price}, une seule fois",
     "active": "Offre active",
     "renews": "Actif, prochain paiement le {date}",
     "until": "Résilié, actif jusqu'au {date}",
@@ -2009,13 +2007,26 @@
     "notInterested": "Finalement, ça ne m'intéresse plus",
     "thanks": "C'est noté, merci ! Tu ne t'engages à rien.",
     "allFree": "Tout le reste du jeu est gratuit, sans publicité, pour toujours.",
-    "payYear": "{price} par an",
-    "payMonth": "ou {price} par mois",
-    "renewNote": "Se renouvelle tout seul, s'arrête quand on veut.",
-    "secure": "Paiement par carte, réservé aux adultes, sur la page sécurisée de Stripe.",
-    "terms": "Payer vaut accord avec les conditions de vente. 14 jours pour changer d'avis.",
+    "renewNote": "Renouvellement automatique. Tu arrêtes quand tu veux.",
+    "secure": "Paiement sécurisé par Stripe : carte, Apple Pay ou Google Pay selon ton appareil.",
+    "terms": "Achat réservé aux majeurs. Payer vaut accord avec les conditions de vente. 14 jours pour changer d'avis.",
     "keep": "Crée un compte gratuit pour garder ton achat sur tous tes appareils.",
-    "homeSub": "À montrer à tes parents"
+    "homeSub": "Vrai Python, saison 1 et fusée Fondateur",
+    "headline": "Passe au niveau supérieur",
+    "yearly": "Annuel",
+    "monthly": "Mensuel",
+    "perYear": "par an",
+    "perMonth": "par mois",
+    "once": "paiement unique",
+    "equals": "soit {price} par mois",
+    "save": "-{n} %",
+    "choose": "Ta formule",
+    "subscribeYear": "S'abonner · {price} par an",
+    "subscribeMonth": "S'abonner · {price} par mois",
+    "buy": "Acheter · {price}",
+    "opening": "Ouverture du paiement…",
+    "playNow": "Jouer maintenant",
+    "homeTitle": "Tout débloquer"
   },
   "parents": {
     "title": "Espace parents",
@@ -2060,10 +2071,7 @@
     "alias": "Ton prénom ou un surnom",
     "join": "Montrer mes progrès",
     "followedBy": "{name} suit tes progrès sous le nom « {alias} ».",
-    "leave": "Arrêter",
-    "cardTitle": "Tu as terminé un monde !",
-    "cardText": "Montre à tes parents tout ce que tu sais faire.",
-    "cardYes": "Leur montrer"
+    "leave": "Arrêter"
   },
   "class": {
     "title": "Classes",

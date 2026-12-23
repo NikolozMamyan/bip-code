@@ -966,3 +966,34 @@ test('Vrai Python : écrire, corriger une faute, enchaîner, puis arriver à l\'
   await p.see('.course-offer', t('course.seeOffer'))
   assert.equal(await p.eval(() => document.querySelectorAll('.course-mission.done').length), 2)
 })
+
+test('offres : une mission verrouillée mène à la boutique, une formule, un bouton, puis le merci', async () => {
+  sql("INSERT INTO feature_flag (name, enabled) VALUES ('payments', 1), ('courses', 1), ('parents', 1) ON DUPLICATE KEY UPDATE enabled = 1")
+  const p = await guest('/', { width: 390, height: 844 })
+  await p.see('.home-play')
+  await p.hash('course')
+  await p.click('.course-mission.locked', t('course.family'))
+  await p.see('.offer.main .store-buy', '39,99')
+  await p.click('.store-plan', t('offers.monthly'))
+  await p.see('.offer.main .store-buy', '4,99')
+  // Stripe et la relecture du paiement sont imités : aucun appel ne sort de la page
+  await p.eval(() => {
+    const real = window.fetch
+    window.asked = []
+    window.fetch = async (...a) => {
+      const url = String(a[0]?.url ?? a[0])
+      if (url.endsWith('/checkout')) { window.asked.push(url); return new Promise(() => {}) }
+      if (!url.endsWith('/offers/confirm')) return real(...a)
+      const r = await real(url.replace('/confirm', ''), { ...a[1], method: 'GET', body: undefined })
+      return new Response(JSON.stringify({ ...(await r.json()), plans: ['free', 'family'] }), { headers: { 'Content-Type': 'application/json' } })
+    }
+  })
+  await p.click('.offer.main .store-buy')
+  await p.see('.store-buy[aria-busy="true"]', t('offers.opening'))
+  assert.deepEqual(await p.eval(() => window.asked.map((u) => u.split('/').at(-2))), ['family_monthly'])
+  await p.hash('offers/cs_test_0123456789')
+  await p.see('.offer-back.done', t('offers.backDone'))
+  await p.see('.offer-back.done .store-buy', t('offers.needAccount'))
+  await p.click('.offer-back.done button', t('offers.playNow'))
+  await p.see('.course')
+})

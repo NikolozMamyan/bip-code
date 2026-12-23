@@ -47,7 +47,7 @@ function CourseCard({ course: c, avatar }: { course: Course; avatar: string }) {
       <ol>
         {c.missions.map((m, i) => (
           <li key={m.code}>
-            <button className={`tap course-mission${m.stars ? ' done' : ''}`} disabled={!m.open} onClick={() => goTo('puzzle', m.code)}>
+            <button className={`tap course-mission${m.stars ? ' done' : m.open ? '' : ' locked'}`} disabled={!m.open && (c.access || !m.paid)} onClick={() => (m.open ? goTo('puzzle', m.code) : goTo('offers'))}>
               <span className="course-num">{m.open ? i + 1 : <LockIcon size={16} color="#A9A3D9" />}</span>
               <span className="course-name"><b>{m.name}</b><small>{m.concept}</small></span>
               {m.stars ? <Stars count={m.stars} size={16} /> : !c.access && <small className="course-tag">{t(m.paid ? 'course.family' : 'course.free')}</small>}
@@ -58,7 +58,7 @@ function CourseCard({ course: c, avatar }: { course: Course; avatar: string }) {
       {!c.access && (
         <div className="course-offer">
           <p>{t('course.offer', { count: c.free })}</p>
-          <button className="hov btn-sec" onClick={() => goTo('offers')}>{t('course.seeOffer')}</button>
+          <button className="hov btn-primary" onClick={() => goTo('offers')}>{t('course.seeOffer')}</button>
         </div>
       )}
     </section>

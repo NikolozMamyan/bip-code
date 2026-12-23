@@ -16,10 +16,9 @@ import { play } from '../game/sfx'
 import { useDaily, useProfile, useProgression } from './useProfile'
 import { HomeModes, WeekStrip } from './Today'
 import { useAdventure } from '../game/useAdventure'
-import { resumePoint, trackDone } from '../game/tracks'
+import { resumePoint } from '../game/tracks'
 import { InviteDialog } from './InviteDialog'
 import { NewsInvite } from './NewsInvite'
-import { ParentsCard } from './ParentsCard'
 import { HomeAlerts } from './HomeAlerts'
 import { HomeBip } from './HomeBip'
 import { CrystalGoal } from './CrystalGoal'
@@ -108,7 +107,6 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
 
         {ship.on && !!s?.levelsDone && <CrystalGoal ship={ship} />}
         {!!s?.levelsDone && <NewsInvite />}
-        {features?.parents && <ParentsCard worlds={adv.config?.worlds.filter((w) => trackDone(adv.allLevels[w.id], adv.stars)).length ?? 0} avatar={avatar} />}
         <HomeAlerts enabled={!!s?.levelsDone} />
 
         {s && (
@@ -150,7 +148,7 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
         {(features?.payments || features?.founder_interest) && more && (
           <button className="tap home-invite home-offers" onClick={() => goTo('offers')}>
             <span className="home-offers-art" aria-hidden="true"><ShipFigure skin="founder" trail="flame" avatar={null} fixed={['reactor']} /></span>
-            <span className="home-invite-text"><b>{t('offers.title')}</b><span>{t('offers.homeSub')}</span></span>
+            <span className="home-invite-text"><b>{t('offers.homeTitle')}</b><span>{t('offers.homeSub')}</span></span>
           </button>
         )}
         {(features?.education || features?.parents) && (

@@ -1981,17 +1981,15 @@
     "giftWon": "{name} costume won! It is in your profile.",
     "offer_one": "The first mission is free. The rest is in the Family offer.",
     "offer_other": "The first {count} missions are free. The rest is in the Family offer.",
-    "seeOffer": "See the offer with a parent"
+    "seeOffer": "Unlock the rest"
   },
   "offers": {
     "title": "Offers",
-    "intro": "Choose, then hand the screen to an adult: they pay by card and it's active right away.",
     "introClosed": "Nothing is on sale yet. Here is what's coming.",
     "test": "Test mode: no real payment, no card is charged.",
     "notYet": "Not on sale yet.",
     "soon": "In the works, included in the offer",
     "needAccount": "Create an account",
-    "payOnce": "{price}, one time only",
     "active": "Offer active",
     "renews": "Active, next payment on {date}",
     "until": "Cancelled, active until {date}",
@@ -2009,13 +2007,26 @@
     "notInterested": "I'm no longer interested",
     "thanks": "Noted, thank you! There is no commitment.",
     "allFree": "The rest of the game is free, with no ads, forever.",
-    "payYear": "{price} per year",
-    "payMonth": "or {price} per month",
-    "renewNote": "Renews by itself, stop whenever you like.",
-    "secure": "Card payment, adults only, on Stripe's secure page.",
-    "terms": "By paying, you accept the terms of sale. 14 days to change your mind.",
+    "renewNote": "Renews automatically. Stop whenever you like.",
+    "secure": "Secure payment by Stripe: card, Apple Pay or Google Pay depending on your device.",
+    "terms": "Adults only. By paying, you accept the terms of sale. 14 days to change your mind.",
     "keep": "Create a free account to keep your purchase on all your devices.",
-    "homeSub": "To show your parents"
+    "homeSub": "Real Python, season 1 and the Founder Rocket",
+    "headline": "Take it to the next level",
+    "yearly": "Yearly",
+    "monthly": "Monthly",
+    "perYear": "per year",
+    "perMonth": "per month",
+    "once": "one-time payment",
+    "equals": "that is {price} per month",
+    "save": "-{n}%",
+    "choose": "Your plan",
+    "subscribeYear": "Subscribe · {price} per year",
+    "subscribeMonth": "Subscribe · {price} per month",
+    "buy": "Buy · {price}",
+    "opening": "Opening the payment…",
+    "playNow": "Play now",
+    "homeTitle": "Unlock everything"
   },
   "parents": {
     "title": "Parent area",
@@ -2060,10 +2071,7 @@
     "alias": "Your first name or a nickname",
     "join": "Show my progress",
     "followedBy": "{name} follows your progress under the name “{alias}”.",
-    "leave": "Stop",
-    "cardTitle": "You finished a world!",
-    "cardText": "Show your parents everything you can do.",
-    "cardYes": "Show them"
+    "leave": "Stop"
   },
   "class": {
     "title": "Classes",

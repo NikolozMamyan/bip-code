@@ -12,6 +12,7 @@ import { useTrans } from '../i18n/useTrans'
 import { BipAvatar } from './BipAvatar'
 import { BipFigure } from './BipFigure'
 import { aimBlock, reach, sight, turned, type Aim } from './duelAim'
+import { Confetti } from '../components/Confetti'
 import { ShareButton } from './ShareButton'
 import { useCreateVersus, useVersus, versusLink } from './useArena'
 import { goTo } from './useScreen'
@@ -469,19 +470,6 @@ function Controls({ v, view, cells, aim, onAim, onPlay }: { v: Versus; view: Vie
         {!off && block && <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l15-8.5z" /></svg>}
       </button>
     </section>
-  )
-}
-
-const CONFETTI = ['#B6F36B', '#FFD25E', '#5FD3FF', '#FF7E67', '#B9A6FF', '#FFFFFF']
-
-/** Pluie de confettis de la victoire (une fois). */
-function Confetti() {
-  return (
-    <div className="vs-confetti" aria-hidden="true">
-      {Array.from({ length: 36 }, (_, q) => (
-        <span key={q} className={q % 3 === 0 ? 'round' : ''} style={{ left: `${(q * 37 + 11) % 100}%`, background: CONFETTI[q % CONFETTI.length], animationDelay: `${((q * 7) % 14) / 10}s`, animationDuration: `${2.2 + ((q * 13) % 10) / 10}s`, '--dx': `${((q * 29) % 120) - 60}px` } as CSSProperties} />
-      ))}
-    </div>
   )
 }
 
