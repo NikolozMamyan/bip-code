@@ -9,7 +9,7 @@ import { goTo, type Screen } from './useScreen'
 import { play } from '../game/sfx'
 import { Icon } from './ui'
 
-const MODES = [['daily', 'daily'], ['infinite', 'infinite'], ['creator', 'creator'], ['lab', 'lab'], ['ship', 'home'], ['review', 'review']] as const
+const MODES = [['daily', 'daily'], ['infinite', 'infinite'], ['creator', 'creator'], ['lab', 'lab'], ['review', 'review']] as const
 
 /** Les modes de jeu : une icône et un mot chacun, sur une carte plus ou moins large selon sa place dans le jeu (largeurs dans v2.css).
  * La carte de la galaxie montre le monde en cours, le défi du jour ses étapes, la révision le nombre de missions à revoir.

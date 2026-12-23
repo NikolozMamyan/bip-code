@@ -88,7 +88,7 @@ final class ProgressService
             $gains[] = ['record', "record:$slug:$count", $xp['record']];
             $tags[] = 'record';
         }
-        $rewards = $this->rewards->success($user, 'adventure', $slug, $tags, $gains);
+        $rewards = $this->rewards->success($user, 'adventure', $slug, $tags, $gains, $newBadges);
         $this->events->log('level_completed', $user, 'adventure', $slug, $firstTime ? 'first' : 'replay', $count);
         if ($firstTime && \count($this->progress->findForUser($user)) === 1 && $user->getInvitedBy() !== null) {
             $this->events->log('referral_completed', $user->getInvitedBy(), 'hub');

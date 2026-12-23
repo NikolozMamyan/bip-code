@@ -22,5 +22,7 @@ final class TrackRequest
         #[Assert\Length(max: 5)]
         public readonly ?string $lang = null,
         public readonly bool $newSession = false,
+        /** Un geste (souris, doigt, clavier) a été vu ; absent des anciennes versions du site. */
+        public readonly ?bool $human = null,
     ) {}
 }

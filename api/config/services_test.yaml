@@ -1,0 +1,6 @@
+services:
+    # Aucun test n'appelle Stripe
+    App\Service\StripeClient:
+        class: App\Tests\FakeStripe
+        autowire: true
+        public: true

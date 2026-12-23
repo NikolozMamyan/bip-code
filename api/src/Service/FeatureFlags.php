@@ -18,18 +18,20 @@ final class FeatureFlags implements ResetInterface
         'arena' => true,
         'lab' => true,
         'creator' => true,
-        // Vaisseau : caché le temps d'être retravaillé (2026-12-16), les décorations posées sont gardées
-        'home' => false,
+        // Vaisseau de Bip
+        'home' => true,
         'review' => true,
         'founder_interest' => false,
+        // En vente seulement si une clé Stripe est aussi posée dans .env.local
         'payments' => false,
+        'parents' => false,
         'education' => false,
         // E-mails d'animation (app:mail:send), aux seuls joueurs qui ont coché la case
         'emails' => true,
     ];
 
     /** Modes construits : les seuls qu'un admin peut allumer ou éteindre. */
-    public const READY = ['daily', 'expeditions', 'infinite', 'arena', 'creator', 'lab', 'home', 'review', 'founder_interest', 'education', 'emails'];
+    public const READY = ['daily', 'expeditions', 'infinite', 'arena', 'creator', 'lab', 'home', 'review', 'founder_interest', 'payments', 'parents', 'education', 'emails'];
 
     /** @var array<string, bool>|null */
     private ?array $all = null;

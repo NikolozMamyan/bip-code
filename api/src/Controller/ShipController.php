@@ -33,4 +33,14 @@ final class ShipController extends AbstractController
 
         return $this->show($request, $me);
     }
+
+    #[Route('/purchases', methods: ['POST'])]
+    public function buy(Request $request, #[CurrentUser] User $me): JsonResponse
+    {
+        $this->flags->require('home');
+        $item = $request->toArray()['item'] ?? null;
+        $this->ship->buy($me, \is_string($item) ? $item : '');
+
+        return $this->show($request, $me);
+    }
 }

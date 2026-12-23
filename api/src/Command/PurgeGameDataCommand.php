@@ -10,6 +10,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * À lancer chaque semaine (cron) : missions Infinite jamais réussies de plus de 30 jours et événements de plus de 400 jours.
+ * Retire aussi les visiteurs robots (aucun geste, aucun compte) pas revus depuis 30 jours.
  * Ne touche jamais à une mission réussie, à un défi du jour, ni à une série Survie.
  */
 #[AsCommand(name: 'app:game:purge', description: 'Supprime les missions générées abandonnées et les vieux événements')]
@@ -31,7 +32,8 @@ final class PurgeGameDataCommand extends Command
               AND NOT EXISTS (SELECT 1 FROM duel d WHERE JSON_CONTAINS(d.puzzles, CAST(p.id AS CHAR)))
             SQL, [$ago(30)]);
         $events = $this->db->executeStatement('DELETE FROM game_event WHERE created_at < ?', [$ago(400)]);
-        $output->writeln("$puzzles mission(s) et $events événement(s) supprimés.");
+        $bots = $this->db->executeStatement('DELETE FROM visit WHERE human = 0 AND user_id IS NULL AND mark IS NULL AND last_seen_at < ?', [$ago(30)]);
+        $output->writeln("$puzzles mission(s), $events événement(s) et $bots visite(s) de robots supprimés.");
 
         return Command::SUCCESS;
     }

@@ -4,6 +4,7 @@ import { useReturnFocus } from '../components/focus'
 import { Modal } from '../components/Modal'
 import type { Msg } from '../i18n/i18n'
 import { useTrans } from '../i18n/useTrans'
+import { RepairedShip } from '../hub/RepairedShip'
 import { BadgeMedal } from '../hub/BadgeMedal'
 import { goTo } from '../hub/useScreen'
 import { play } from './sfx'
@@ -124,6 +125,7 @@ export function WinOverlay(p: WinProps) {
             </div>
           </div>
         )}
+        {p.part && <RepairedShip part={p.part.icon} />}
         {p.part && <span className="win-part pop"><Icon name={p.part.icon} size={26} /><span><small>{t('story.repaired')}</small><b>{p.part.name}</b></span></span>}
         {p.found && <span className="win-find"><Icon name="spark" size={22} /><span><small>{t('story.found')}</small>{p.found}</span></span>}
         {p.endText && <span className="win-text win-end">{p.endText}</span>}

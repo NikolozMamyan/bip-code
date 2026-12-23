@@ -2,6 +2,13 @@
   "levelCost": 100,
   "flatLevels": 24,
   "costStep": 10,
+  "crystals": {
+    "star": 5,
+    "daily": 10,
+    "expedition": 30,
+    "world": 50,
+    "worldBadges": ["tutorial", "station", "foundry", "echo", "cargo", "zenith", "dedale"]
+  },
   "xp": {
     "levelFirst": 40,
     "star": 20,

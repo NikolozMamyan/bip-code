@@ -2,6 +2,7 @@
   "offers": [
     {
       "id": "free",
+      "plan": "free",
       "price": 0,
       "currency": "EUR",
       "period": null,
@@ -9,80 +10,106 @@
         "fr": {
           "name": "Gratuit",
           "items": [
-            "Tout ce qui existe aujourd'hui",
-            "L'aventure, Infinite, les défis et l'Arène",
-            "Pour toujours"
-          ]
+            "Toute l'aventure, l'Arène, les défis, le vaisseau"
+          ],
+          "soon": []
         },
         "en": {
           "name": "Free",
           "items": [
-            "Everything available today",
-            "The adventure, Infinite, challenges and the Arena",
-            "Forever"
-          ]
+            "The whole adventure, the Arena, challenges, the ship"
+          ],
+          "soon": []
         }
       }
     },
     {
-      "id": "plus_monthly",
-      "price": 499,
-      "currency": "EUR",
-      "period": "month",
-      "i18n": {
-        "fr": {
-          "name": "Plus, au mois",
-          "items": [
-            "Des missions et décorations en plus, créées pour Plus"
-          ]
-        },
-        "en": {
-          "name": "Plus, monthly",
-          "items": [
-            "Extra missions and decorations made for Plus"
-          ]
-        }
-      }
-    },
-    {
-      "id": "plus_yearly",
+      "id": "family_yearly",
+      "plan": "family",
       "price": 3999,
       "currency": "EUR",
       "period": "year",
+      "taxCode": "txcd_10201004",
       "i18n": {
         "fr": {
-          "name": "Plus, à l'année",
+          "name": "Famille",
           "items": [
-            "La même chose que Plus au mois"
+            "Le suivi complet des progrès, pour les parents",
+            "Une seule offre pour 4 enfants"
+          ],
+          "soon": [
+            "Vrai Python : du bloc au code écrit",
+            "De nouvelles missions et un costume à chaque saison"
           ]
         },
         "en": {
-          "name": "Plus, yearly",
+          "name": "Family",
           "items": [
-            "Same as Plus monthly"
+            "Full progress tracking for parents",
+            "One offer for 4 children"
+          ],
+          "soon": [
+            "Real Python: from blocks to written code",
+            "New missions and a costume every season"
+          ]
+        }
+      }
+    },
+    {
+      "id": "family_monthly",
+      "plan": "family",
+      "price": 499,
+      "currency": "EUR",
+      "period": "month",
+      "taxCode": "txcd_10201004",
+      "i18n": {
+        "fr": {
+          "name": "Famille",
+          "items": [
+            "Le suivi complet des progrès, pour les parents",
+            "Une seule offre pour 4 enfants"
+          ],
+          "soon": [
+            "Vrai Python : du bloc au code écrit",
+            "De nouvelles missions et un costume à chaque saison"
+          ]
+        },
+        "en": {
+          "name": "Family",
+          "items": [
+            "Full progress tracking for parents",
+            "One offer for 4 children"
+          ],
+          "soon": [
+            "Real Python: from blocks to written code",
+            "New missions and a costume every season"
           ]
         }
       }
     },
     {
       "id": "founder",
+      "plan": "founder",
       "price": 999,
       "currency": "EUR",
       "period": "once",
+      "taxCode": "txcd_10201003",
       "i18n": {
         "fr": {
           "name": "Fondateur",
           "items": [
-            "Un badge et une décoration de Fondateur",
-            "Aucun avantage dans les classements"
-          ]
+            "La Fusée Fondateur, introuvable ailleurs",
+            "Le titre de Fondateur et ton pseudo sur le mur"
+          ],
+          "soon": []
         },
         "en": {
           "name": "Founder",
           "items": [
-            "A Founder badge and decoration",
-            "No advantage in the rankings"
-          ]
+            "The Founder Rocket, found nowhere else",
+            "The Founder title and your nickname on the wall"
+          ],
+          "soon": []
         }
       }
     }

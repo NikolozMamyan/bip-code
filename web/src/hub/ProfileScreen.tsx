@@ -67,6 +67,7 @@ export function ProfileScreen() {
           <div className="p-id">
             <h2>{user?.displayName}</h2>
             <span className="p-lvl">{t('hub.level', { n: s?.playerLevel ?? 1 })}</span>
+            {data?.founder && <span className="p-founder">{t('offers.founderTag')}</span>}
             {user?.guest && <span className="guest-tag">{t('hub.guest')}</span>}
             {user && <span className="p-since">{t('hub.since', { date: date(user.createdAt) })}</span>}
           </div>

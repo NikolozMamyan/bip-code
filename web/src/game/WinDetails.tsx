@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { shareText } from '../components/share'
 import type { Rewards } from '../api/types'
 import { useCreateDuel, type Mission } from '../hub/useArena'
+import { Crystal } from '../hub/Crystal'
 import { Icon, type IconName } from '../hub/ui'
 import { useTrans } from '../i18n/useTrans'
 
@@ -48,6 +49,7 @@ export function WinDetails({ info, saving }: { info: WinInfo; saving: boolean })
               {r.items.map((i) => <span key={i.kind}>{t(`xp.${i.kind}`)} +{i.amount}</span>)}
             </div>
           )}
+          {r.crystals > 0 && <span className="win-crystals"><Crystal />{t('shop.gained', { count: r.crystals })}</span>}
           {r.streak.current > 1 && <span className="win-streak">{t('overlay.streak', { count: r.streak.current })}</span>}
           {r.expedition?.justCompleted && <span className="win-streak">{t('overlay.expeditionDone')}</span>}
         </div>

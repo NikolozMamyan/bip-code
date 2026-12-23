@@ -26,8 +26,9 @@ security:
         - { path: ^/api/auth/(guest|login|register|refresh|logout|verify|forgot|reset)$, roles: PUBLIC_ACCESS }
         - { path: ^/api/mail/unsubscribe$, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/levels$, roles: PUBLIC_ACCESS, methods: [GET] }
-        - { path: ^/api/track$, roles: PUBLIC_ACCESS, methods: [POST] }
+        - { path: ^/api/track(/ping)?$, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/events$, roles: PUBLIC_ACCESS, methods: [POST] }
+        - { path: ^/api/stripe/webhook$, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/config$, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/certificates/, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/portfolios/, roles: PUBLIC_ACCESS, methods: [GET] }

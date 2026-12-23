@@ -20,6 +20,11 @@ framework:
             policy: sliding_window
             limit: 120
             interval: '1 hour'
+        # Signal de présence par IP (un par minute et par visiteur : large pour une classe entière)
+        presence:
+            policy: sliding_window
+            limit: 5000
+            interval: '1 hour'
         # Événements de jeu, par joueur (un paquet compte pour son nombre d'événements)
         events:
             policy: sliding_window

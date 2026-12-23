@@ -296,7 +296,7 @@ export function useTutorial(session?: PuzzleSession, startAt?: StartAt) {
         queryClient.invalidateQueries({ queryKey: [key] })
       }
       // L'accueil est relu pendant la fête : sinon il montrerait d'abord l'ancien niveau et les modes encore fermés
-      for (const key of ['progress', 'profile', 'progression']) queryClient.invalidateQueries({ queryKey: [key], refetchType: 'all' })
+      for (const key of ['progress', 'profile', 'progression', 'ship']) queryClient.invalidateQueries({ queryKey: [key], refetchType: 'all' })
       if (config?.features.daily) queryClient.prefetchQuery(dailyQuery(user?.id, locale))
       if (config?.features.review) queryClient.prefetchQuery(reviewQuery(user?.id))
     },

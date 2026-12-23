@@ -414,6 +414,12 @@
 .adm-status { padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; background: #2C2866; color: #C9C4EE; }
 .adm-status.s-player { background: rgba(90,155,240,.18); color: #8DBBFF; }
 .adm-status.s-registered { background: rgba(182,243,107,.16); color: #B6F36B; }
+.adm-status.s-me { background: rgba(255,209,102,.16); color: #FFD166; }
+.adm-online { color: #B6F36B; font-weight: 700; font-size: 13px; }
+.adm-online::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #B6F36B; }
+.adm-off td:not(.adm-actions) { opacity: .65; }
+.adm-actions .adm-chip { padding: 5px 10px; margin-right: 6px; }
+.adm-actions .adm-chip:disabled { opacity: .5; }
 /* Écran Missions : une ligne par mission, dépliée pour voir les joueurs ; orange = quelqu'un n'a pas encore réussi */
 .adm-mission { border-top: 1px solid #231F55; padding: 6px 0; display: flex; flex-direction: column; gap: 8px; }
 .adm-mission-row { display: flex; align-items: center; gap: 10px; }

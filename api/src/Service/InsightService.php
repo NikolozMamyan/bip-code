@@ -2,13 +2,17 @@
 
 namespace App\Service;
 
+use App\Entity\Visit;
 use Doctrine\DBAL\Connection;
 
-/** Statistiques de jeu pour les admins : retour des joueurs, missions, modes. Les comptes admin sont toujours exclus. */
+/** Statistiques de jeu pour les admins : retour des joueurs, missions, modes. Les admins et les joueurs écartés dans l'Audience sont toujours exclus. */
 final class InsightService
 {
     /** Jours de retour observés après l'arrivée. */
     public const DAYS = [1, 3, 7, 14, 30];
+
+    /** SQL (alias u) : ni admin, ni joueur marqué « c'est moi » ou retiré dans l'onglet Audience. */
+    private string $counted = 'COALESCE(u.admin, 0) = 0 AND NOT EXISTS (SELECT 1 FROM visit x WHERE x.user_id = u.id AND x.mark IS NOT NULL)';
 
     public function __construct(private readonly Connection $db, private readonly GameClock $clock, private readonly GameCatalog $catalog) {}
 
@@ -21,11 +25,11 @@ final class InsightService
     public function retention(int $days): array
     {
         $since = $this->since($days);
-        $users = $this->db->fetchAllKeyValue('SELECT id, DATE(created_at) FROM `user` WHERE admin = 0 AND created_at >= ?', [$since]);
+        $users = $this->db->fetchAllKeyValue("SELECT id, DATE(created_at) FROM `user` u WHERE {$this->counted} AND created_at >= ?", [$since]);
         $active = [];
         foreach ($this->db->fetchAllNumeric(
-            'SELECT a.user_id, a.day FROM player_activity a JOIN `user` u ON u.id = a.user_id WHERE u.admin = 0 AND u.created_at >= :s
-             UNION SELECT e.user_id, DATE(e.created_at) FROM game_event e JOIN `user` u ON u.id = e.user_id WHERE u.admin = 0 AND u.created_at >= :s',
+            "SELECT a.user_id, a.day FROM player_activity a JOIN `user` u ON u.id = a.user_id WHERE {$this->counted} AND u.created_at >= :s
+             UNION SELECT e.user_id, DATE(e.created_at) FROM game_event e JOIN `user` u ON u.id = e.user_id WHERE {$this->counted} AND u.created_at >= :s",
             ['s' => $since],
         ) as [$id, $day]) {
             $active[$id][$day] = true;
@@ -71,7 +75,7 @@ final class InsightService
                    COUNT(DISTINCT CASE WHEN e.name = 'hint_used' THEN COALESCE(e.user_id, e.session_id) END) AS hints,
                    COUNT(DISTINCT CASE WHEN e.name = 'level_abandoned' THEN COALESCE(e.user_id, e.session_id) END) AS abandoned
             FROM game_event e LEFT JOIN `user` u ON u.id = e.user_id
-            WHERE e.created_at >= ? AND e.ref IS NOT NULL AND e.mode IN ('adventure', 'daily') AND COALESCE(u.admin, 0) = 0
+            WHERE e.created_at >= ? AND e.ref IS NOT NULL AND e.mode IN ('adventure', 'daily') AND {$this->counted}
             GROUP BY e.mode, e.ref HAVING started > 0 OR completed > 0 ORDER BY started DESC, e.ref LIMIT $limit
             SQL, [$this->since($days)]));
     }
@@ -84,6 +88,8 @@ final class InsightService
     {
         $badge = static fn (string $id) => "SUM(EXISTS (SELECT 1 FROM user_badge b WHERE b.user_id = u.id AND b.badge = '$id'))";
 
+        $state = Visit::STATE;
+
         return array_map(self::ints(...), $this->db->fetchAllAssociative(<<<SQL
             SELECT v.source, COUNT(*) AS visitors, COUNT(u.id) AS players,
                    SUM(EXISTS (SELECT 1 FROM level_progress p WHERE p.user_id = u.id)) AS won,
@@ -94,7 +100,7 @@ final class InsightService
                    COALESCE(SUM(u.created_at < :week), 0) AS eligible7,
                    COALESCE(SUM(u.created_at < :week AND EXISTS (SELECT 1 FROM player_activity a WHERE a.user_id = u.id AND a.day >= DATE(u.created_at) + INTERVAL 7 DAY)), 0) AS back7
             FROM visit v LEFT JOIN `user` u ON u.id = v.user_id
-            WHERE v.first_seen_at >= :since AND COALESCE(u.admin, 0) = 0
+            WHERE v.first_seen_at >= :since AND ($state) IS NULL
             GROUP BY v.source ORDER BY visitors DESC, v.source
             SQL, ['since' => $this->since($days), 'week' => $this->clock->today()->modify('-7 days')->format('Y-m-d 00:00:00')]));
     }
@@ -107,18 +113,18 @@ final class InsightService
     {
         $since = [$this->since($days)];
         $rows = [];
-        foreach ($this->db->fetchAllAssociative(<<<'SQL'
+        foreach ($this->db->fetchAllAssociative(<<<SQL
             SELECT kind AS mode, 0 AS opened, COUNT(*) AS players, SUM(wins) AS wins, SUM(days > 1) AS again, SUM(guest = 0) AS registered
             FROM (SELECT a.kind, a.user_id, u.guest, COUNT(*) AS wins, COUNT(DISTINCT a.day) AS days
                   FROM player_activity a JOIN `user` u ON u.id = a.user_id
-                  WHERE a.created_at >= ? AND u.admin = 0 GROUP BY a.kind, a.user_id, u.guest) x
+                  WHERE a.created_at >= ? AND {$this->counted} GROUP BY a.kind, a.user_id, u.guest) x
             GROUP BY kind
             SQL, $since) as $r) {
             $rows[$r['mode']] = self::ints($r);
         }
-        foreach ($this->db->fetchAllKeyValue(<<<'SQL'
+        foreach ($this->db->fetchAllKeyValue(<<<SQL
             SELECT IF(e.mode = 'arena', 'level', e.mode), COUNT(DISTINCT e.user_id) FROM game_event e JOIN `user` u ON u.id = e.user_id
-            WHERE e.name = 'level_started' AND e.created_at >= ? AND u.admin = 0 AND e.mode IN ('adventure', 'daily', 'infinite', 'arena', 'creator', 'lab')
+            WHERE e.name = 'level_started' AND e.created_at >= ? AND {$this->counted} AND e.mode IN ('adventure', 'daily', 'infinite', 'arena', 'creator', 'lab')
             GROUP BY e.mode
             SQL, $since) as $mode => $opened) {
             $rows[$mode] = ['mode' => $mode, 'opened' => (int) $opened] + ($rows[$mode] ?? ['players' => 0, 'wins' => 0, 'again' => 0, 'registered' => 0]);
@@ -131,9 +137,9 @@ final class InsightService
     /** Raisons d'échec les plus fréquentes. */
     public function failures(int $days): array
     {
-        return array_map(self::ints(...), $this->db->fetchAllAssociative(<<<'SQL'
+        return array_map(self::ints(...), $this->db->fetchAllAssociative(<<<SQL
             SELECT e.detail AS reason, COUNT(*) AS total FROM game_event e LEFT JOIN `user` u ON u.id = e.user_id
-            WHERE e.name = 'program_failed' AND e.created_at >= ? AND e.detail IS NOT NULL AND COALESCE(u.admin, 0) = 0
+            WHERE e.name = 'program_failed' AND e.created_at >= ? AND e.detail IS NOT NULL AND {$this->counted}
             GROUP BY e.detail ORDER BY total DESC LIMIT 12
             SQL, [$this->since($days)]));
     }
@@ -149,12 +155,12 @@ final class InsightService
     {
         $since = $this->since($days);
         $players = [];
-        foreach ($this->db->fetchAllAssociative(<<<'SQL'
+        foreach ($this->db->fetchAllAssociative(<<<SQL
             SELECT e.ref, u.id, u.display_name AS name, u.guest,
                    SUM(e.name = 'program_executed') AS runs, SUM(e.name = 'program_failed') AS fails, MAX(e.created_at) AS last
             FROM game_event e JOIN `user` u ON u.id = e.user_id
             WHERE e.mode = 'adventure' AND e.ref IS NOT NULL AND e.name IN ('level_started', 'program_executed', 'program_failed')
-              AND e.created_at >= ? AND u.admin = 0
+              AND e.created_at >= ? AND {$this->counted}
             GROUP BY e.ref, u.id, u.display_name, u.guest
             SQL, [$since]) as $r) {
             $players[$r['ref']][$r['id']] = [
@@ -162,9 +168,9 @@ final class InsightService
                 'runs' => (int) $r['runs'], 'fails' => (int) $r['fails'], 'last' => (string) $r['last'],
             ];
         }
-        foreach ($this->db->fetchAllAssociative(<<<'SQL'
+        foreach ($this->db->fetchAllAssociative(<<<SQL
             SELECT l.slug AS ref, u.id, u.display_name AS name, u.guest, p.stars, p.updated_at AS last
-            FROM level_progress p JOIN level l ON l.id = p.level_id JOIN `user` u ON u.id = p.user_id WHERE u.admin = 0
+            FROM level_progress p JOIN level l ON l.id = p.level_id JOIN `user` u ON u.id = p.user_id WHERE {$this->counted}
             SQL) as $r) {
             $p = $players[$r['ref']][$r['id']] ?? null;
             if ($p === null && $r['last'] < $since) {

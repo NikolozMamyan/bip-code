@@ -57,6 +57,7 @@ const ICONS = {
   antenna: <path d="M12 12v9M8.5 21h7M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13M12 11.5h.01" />,
   telescope: <path d="M3 14l2.5 4.3L20 10l-3.5-6zM11 15l-3.5 6M12.5 14.5L16 21" />,
   compass: <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
+  crystal: <path d="M12 2.5L20 9l-8 12.5L4 9zM4 9h16M9 9l3 12.5L15 9l-3-6.5z" />,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5h.01" /></>,
 } as const
 export type IconName = keyof typeof ICONS

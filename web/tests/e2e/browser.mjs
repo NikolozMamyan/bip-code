@@ -32,8 +32,9 @@ export async function launchBrowser() {
   if (!exe) throw new Error('Chrome introuvable : indique son chemin dans CHROME_PATH.')
   // Profil jetable : jamais celui de l'utilisateur
   const profile = mkdtempSync(join(tmpdir(), 'bip-e2e-'))
+  // Se présente comme un visiteur ordinaire : le site n'enregistre pas les visites des robots
   const chrome = spawn(exe, [
-    '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--lang=fr-FR', '--accept-lang=fr-FR',
+    '--headless=new', '--disable-blink-features=AutomationControlled', '--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--lang=fr-FR', '--accept-lang=fr-FR',
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank',
   ], { stdio: 'ignore' })
   const portFile = join(profile, 'DevToolsActivePort')

@@ -61,7 +61,6 @@
 .m-arena { --c: #FF8A73; }
 .m-creator { --c: #FF8FD0; }
 .m-lab { --c: #B6F36B; }
-.m-ship { --c: #5FD3FF; }
 .mode-dot { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: #F3F1FF; color: #14102E; font-style: normal; font-size: 12px; font-weight: 700; }
 .home-streak { color: #FFB13B; }
 .home-week { font-size: 13px; color: #C9C4EE; border-radius: 16px; background: rgba(21, 18, 60, .6); padding: 0 12px; }
@@ -181,7 +180,6 @@ button.ln { border: 0; background: none; padding: 0; font: inherit; color: inher
 
 /* Labo, vaisseau, certificat public, classes */
 .home-lab { --c: #B9A6FF; }
-.home-ship { --c: #FFD25E; }
 .home-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
 .bench-tools { display: flex; flex-wrap: wrap; gap: 0 14px; align-items: center; }
 .bench-tools .link-btn { min-height: 28px; padding: 0; font-size: 13px; }
@@ -196,22 +194,6 @@ button.ln { border: 0; background: none; padding: 0; font: inherit; color: inher
 .keys-pop kbd { font: 500 12px 'JetBrains Mono', monospace; color: #B6F36B; }
 .lib-row { display: flex; gap: 6px; }
 .v2-list .lib-remix { width: auto; flex: none; }
-.ship-room { position: relative; flex: none; width: 100%; aspect-ratio: 16 / 10; border-radius: 24px; overflow: hidden; border: 2px solid #3A3577; background: linear-gradient(#211D55 0 68%, #3B3296 68% 70%, #2A2568 70%); }
-.ship-slot { position: absolute; display: grid; place-items: center; padding: 0; border: 2px dashed rgba(185,166,255,.45); border-radius: 18px; background: rgba(13,11,36,.28); color: #C9C4EE; font-size: clamp(28px, 9vw, 60px); cursor: pointer; }
-.ship-slot.full:not(.on, .s-window) { border-color: transparent; background: none; }
-.ship-slot.on { border-color: #B6F36B; border-style: solid; }
-.ship-slot:focus-visible { outline: 3px solid #B6F36B; outline-offset: 2px; }
-.s-window { left: 34%; top: 8%; width: 32%; height: 38%; border-radius: 50%; border-style: solid; background: radial-gradient(#0D0B24, #060514); }
-.s-wall { left: 7%; top: 12%; width: 20%; height: 32%; }
-.s-desk { right: 6%; top: 44%; width: 20%; height: 24%; }
-.s-floor { left: 8%; bottom: 8%; width: 22%; height: 36%; }
-.ship-bip { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); pointer-events: none; }
-.ship-items { align-self: stretch; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
-.ship-item { min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px; border-radius: 16px; border: 2px solid #2C2866; background: #1A1744; color: #F3F1FF; font-size: 13px; text-align: center; }
-.ship-item > span { font-size: 28px; line-height: 1; }
-.ship-item.on { border-color: #B6F36B; }
-.ship-item.locked > span { filter: grayscale(1); opacity: .5; }
-.ship-item small { color: #A9A3D9; font-size: 12px; }
 .ship-trophies { align-self: stretch; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 8px; }
 .ship-trophies li { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 12px; }
 .cert-public { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; padding: 4px 16px 12px; font-size: 13px; }
@@ -331,7 +313,6 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .cert[open] .home-week-chev { transform: rotate(180deg); }
 .cert[open] .cert-head { margin-bottom: 12px; }
 .hub .v2-panel { border-color: transparent; background: rgba(52, 46, 128, .5); }
-.ship-item { border-color: transparent; background: rgba(52, 46, 128, .5); }
 :is(.ui-tab, .ui-row, .ui-tile, .ui-item-main, .ui-icon-btn, .mode, .home-dock button, .creator-tool, .hub-info summary, .ui-fold summary, .home-week summary, .cert-head):focus-visible { outline: 3px solid #B6F36B; outline-offset: 2px; }
 @media (max-width: 560px) {
   .ui-tab { flex-direction: column; gap: 3px; min-height: 56px; font-size: 12px; }

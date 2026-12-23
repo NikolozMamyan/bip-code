@@ -4,7 +4,7 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 
-/** Décoration du vaisseau : emplacement => objet. Les objets possédés se calculent, rien à stocker. */
+/** Apparence du vaisseau : emplacement (skin, trail) => objet. Les objets possédés se calculent, rien à stocker. */
 #[ORM\Entity]
 class ShipLayout
 {

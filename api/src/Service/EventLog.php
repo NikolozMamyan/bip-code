@@ -21,7 +21,7 @@ final class EventLog
     public const SERVER = [
         'account_created', 'guest_created', 'referral_completed', 'tutorial_completed', 'level_completed', 'daily_challenge_completed',
         'weekly_expedition_completed', 'infinite_level_generated', 'infinite_level_completed', 'arena_challenge_created',
-        'arena_challenge_completed', 'creator_level_created', 'creator_level_published', 'cosmetic_equipped', 'premium_interest_clicked',
+        'arena_challenge_completed', 'creator_level_created', 'creator_level_published', 'cosmetic_equipped', 'shop_purchase', 'premium_interest_clicked',
         'checkout_started', 'purchase_completed', 'subscription_started', 'subscription_cancelled',
     ];
 

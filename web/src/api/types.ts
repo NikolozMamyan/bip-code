@@ -104,7 +104,7 @@ export interface Review {
   done: number
 }
 
-export type Feature = 'daily' | 'expeditions' | 'infinite' | 'arena' | 'lab' | 'creator' | 'home' | 'review' | 'founder_interest' | 'payments' | 'education' | 'emails'
+export type Feature = 'daily' | 'expeditions' | 'infinite' | 'arena' | 'lab' | 'creator' | 'home' | 'review' | 'founder_interest' | 'payments' | 'parents' | 'education' | 'emails'
 
 export interface GameConfig {
   features: Record<Feature, boolean>
@@ -150,6 +150,7 @@ export interface Expedition {
 
 export interface Rewards {
   xp: XpLevel & { gained: number; levelUp: boolean }
+  crystals: number
   items: { kind: string; amount: number }[]
   streak: Streak
   expedition: Expedition | null
@@ -238,6 +239,7 @@ export interface Profile {
     players: number
   }
   badges: Badge[]
+  founder: boolean
   invite: { code: string; invited: number; active: number }
   avatars: { id: string; badge: string | null; unlocked: boolean }[]
 }
@@ -308,7 +310,15 @@ export interface AdminStats {
   totals: FunnelCounts
   sources: (FunnelCounts & { source: string })[]
   daily: (FunnelCounts & { day: string })[]
+  online: number
+  /** Robots probables d'avant la détection automatique, encore comptés */
+  oldBots: number
   visitors: {
+    id: number
+    /** Pourquoi il n'est pas compté ; null s'il l'est */
+    state: 'me' | 'hidden' | 'bot' | null
+    admin: boolean
+    online: boolean
     source: string
     medium: string | null
     campaign: string | null
@@ -466,8 +476,10 @@ export interface AdminContest extends Contest { texts: Record<'fr' | 'en', { nam
 
 export interface Project { code: string; name: string; terrain: 'room' | 'maze' | 'vault' | 'depot'; program: Program; updatedAt: string }
 
-export interface ShipItem { id: string; slot: string; icon: string; name: string; unlocked: boolean; unlock: { badge?: string; level?: number } | null }
-export interface Ship { slots: string[]; items: ShipItem[]; layout: Record<string, string> }
+export type ShipSlot = 'skin' | 'trail'
+/** `world` : le skin s'offre en finissant ce monde */
+export interface ShipItem { id: string; slot: ShipSlot; name: string; unlocked: boolean; unlock: { badge?: string; level?: number; world?: string; crystals?: number; plan?: string } | null }
+export interface Ship { slots: ShipSlot[]; items: ShipItem[]; layout: Partial<Record<ShipSlot, string>>; crystals: number }
 
 export interface PublicCertificate { code: string; badge: string; player: string; earnedAt: string | null; stars: number; maxStars: number }
 
@@ -486,9 +498,45 @@ export interface PublicPortfolio {
 
 export interface Offers {
   onSale: boolean
+  /** clé Stripe de test : aucun vrai paiement */
+  test: boolean
   plans: string[]
+  subscription: { offer: string | null; endsAt: string | null; cancelled: boolean } | null
   interested: boolean
-  offers: { id: string; price: number; currency: string; period: 'month' | 'year' | 'once' | null; name: string; items: string[] }[]
+  founders: string[]
+  offers: Offer[]
+}
+/** `soon` : promis mais pas encore prêt, montré à part */
+export interface Offer { id: string; plan: string; price: number; currency: string; period: 'month' | 'year' | 'once' | null; name: string; items: string[]; soon: string[] }
+
+export interface FamilyChild {
+  /** 0 : le compte du parent lui-même */
+  id: number
+  name: string
+  avatar: string
+  missions: number
+  missionsTotal: number
+  stars: number
+  level: number
+  lastDay: string | null
+  /** offre Famille seulement */
+  detail: {
+    days: { day: string; played: boolean }[]
+    newMissions: number
+    worlds: { id: string; name: string; color: string; done: number; total: number }[]
+    skills: string[]
+    skillsTotal: number
+    review: { level: string; skill: string | null; reasons: ReviewReason[] }[]
+    lastMission: string | null
+  } | null
+}
+export interface Family {
+  detailed: boolean
+  max: number
+  maxFamily: number
+  code: string | null
+  children: FamilyChild[]
+  followedBy: { id: number; name: string; alias: string }[]
 }
 
 export interface School { id: number; name: string; seats: number; endsAt: string | null; open: boolean; used: number; teachers: number }

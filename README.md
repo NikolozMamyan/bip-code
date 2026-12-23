@@ -129,7 +129,19 @@ Toutes les erreurs ont la même forme :
 | GET | `/api/me/profile` | oui | — | `{user, stats, badges, invite, avatars}` |
 | GET | `/api/community/leaderboard` | oui | — | `{players, me, total}` |
 | POST | `/api/track` | facultative | `{visitorId, source, device, …}` | 204 (mesure d'audience) |
-| GET | `/api/admin/stats?days=30` | admin | — | `{days, totals, sources, daily, visitors}` |
+| GET | `/api/admin/stats?days=30` | admin | — | `{days, totals, sources, daily, online, oldBots, visitors}` |
+| PATCH | `/api/admin/visits/{id}` | admin | `{mark: "me" \| "hidden" \| null}` | `{id, mark}` |
+| POST | `/api/admin/visits/bots` | admin | — | `{count}` |
+| POST | `/api/ship/purchases` | joueur | `{item}` | le vaisseau, avec `crystals` ; 422 s'il manque des cristaux |
+| GET | `/api/family` | joueur | – | enfants suivis, code famille, et qui me suit |
+| POST | `/api/family/code` | compte | – | crée ou change le code famille |
+| POST | `/api/family/join` | joueur | `{code, alias}` | l'enfant rejoint son parent |
+| DELETE | `/api/family/members/{id}` | parent ou enfant | – | arrête le suivi |
+| POST | `/api/offers/{id}/checkout` | joueur | – | `{url}` de la page de paiement Stripe |
+| POST | `/api/offers/confirm` | joueur | `{session}` | vérifie le paiement au retour |
+| POST | `/api/offers/portal` | joueur | – | `{url}` pour gérer ou résilier |
+| POST | `/api/stripe/webhook` | public, signé | message de Stripe | 204, ou 400 si la signature est fausse |
+| POST | `/api/track/ping` | — | `{visitorId, human}` | 204 |
 | GET | `/api/me/progress?track=tutorial` | oui | — | `{progress[], totalStars, tutorialCompletedAt}` |
 | GET | `/api/levels?track=tutorial` | — | — | `{track, levels[]}` |
 | POST | `/api/levels/{slug}/completions` | oui | `{program}` | `{stars, blockCount, firstCompletion, newBest, trackCompleted, totalStars, newBadges}` |

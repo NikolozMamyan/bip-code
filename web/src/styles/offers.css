@@ -1,0 +1,54 @@
+/* Offres et espace parents */
+.offer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; align-items: start; }
+.offer-test { margin: 0; padding: 10px 14px; border-radius: 14px; background: #FFD25E; color: #1B1840; font-size: 14px; font-weight: 600; }
+.hub .offer { gap: 14px; }
+.hub .offer.main { background: linear-gradient(160deg, #3B4A2E, rgba(52, 46, 128, .6) 60%); border-color: #B6F36B; }
+.hub .offer.founder { background: linear-gradient(160deg, #57431F, rgba(52, 46, 128, .6) 60%); }
+.offer > .btn-primary, .offer > .btn-sec { align-self: stretch; }
+.offer > small { align-self: center; color: #C9C4EE; font-size: 13px; }
+.offer-foot { margin: 0; text-align: center; color: #C9C4EE; font-size: 14px; }
+.home .home-offers { background: #4A3A1C; border-color: #FFD25E; }
+.home-offers .home-invite-text span { color: #FFE7A8; }
+.home-offers-art { flex: none; width: 92px; }
+.home-offers-art svg { display: block; width: 100%; height: auto; }
+.offer > .btn-sec { justify-content: center; }
+.offer-head { align-self: stretch; display: flex; align-items: center; justify-content: space-between; flex-direction: row-reverse; min-height: 64px; }
+.offer .offer-head h2 { font-size: 24px; }
+.offer-art { display: flex; align-items: flex-end; }
+.offer-art.ship { width: 130px; }
+.offer-art.ship svg { width: 100%; height: auto; }
+.offer-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; font-size: 15px; line-height: 1.35; }
+.offer-list li { display: flex; gap: 8px; }
+.offer-list .ico { color: #B6F36B; margin-top: 1px; }
+.offer-list.soon { color: #C9C4EE; }
+.offer-list.soon .ico { color: #FFD25E; }
+.offer-soon { font-size: 14px; color: #FFD25E; }
+.v2-panel .offer-mine { display: flex; align-items: center; gap: 8px; color: #B6F36B; font-weight: 600; }
+.offer-wall ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.offer-wall li { padding: 5px 12px; border-radius: 12px; background: #57431F; color: #FFE7A8; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+
+.parent-head { display: flex; align-items: center; gap: 14px; }
+.parent-child { gap: 16px; }
+.parent-child > * { align-self: stretch; }
+.parent-child > .link-btn { align-self: flex-start; min-height: 32px; font-size: 14px; }
+.parent-stats { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.parent-stats li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 14px; background: rgba(13, 11, 36, .45); font-size: 13px; color: #C9C4EE; }
+.parent-stats b { display: flex; align-items: center; gap: 5px; font-size: 19px; color: #F3F1FF; }
+.parent-block { display: grid; gap: 9px; }
+.parent-block h3 { margin: 0; font-size: 15px; }
+.parent-week { margin: 0; padding: 0; list-style: none; display: flex; gap: 6px; }
+.parent-week li { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: rgba(13, 11, 36, .45); color: #A9A3D9; font-size: 14px; font-weight: 600; }
+.parent-week li.on { background: #B6F36B; color: #14240A; }
+.v2-panel .parent-tip { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #25304A; color: #F3F1FF; font-size: 15px; line-height: 1.4; }
+.parent-tip .ico { color: #5FD3FF; }
+.parent-world { display: grid; grid-template-columns: minmax(0, 9em) 1fr auto; align-items: center; gap: 10px; font-size: 14px; }
+.parent-world i { height: 10px; border-radius: 5px; background: rgba(13, 11, 36, .6); overflow: hidden; }
+.parent-world em { display: block; height: 100%; border-radius: 5px; background: var(--c); }
+.parent-skills { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; }
+.parent-skills li { display: flex; align-items: center; gap: 6px; }
+.parent-review { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; color: #C9C4EE; }
+.parent-review b { color: #F3F1FF; }
+.v2-panel .parent-code { font: 700 28px/1.2 'JetBrains Mono', monospace; letter-spacing: 4px; color: #FFD25E; user-select: all; }
+.parent-join { display: grid; gap: 12px; justify-items: start; max-width: 360px; }
+.parent-join p, .parent-by { margin: 0; font-size: 14px; color: #C9C4EE; }
+.p-founder { font-size: 12px; font-weight: 700; color: #3A2705; background: #FFD25E; border-radius: 8px; padding: 3px 8px; }

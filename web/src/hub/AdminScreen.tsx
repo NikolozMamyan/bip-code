@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api } from '../api/client'
 import type { AdminStats, FunnelCounts, VisitorStatus } from '../api/types'
@@ -19,12 +19,18 @@ export function AdminScreen() {
   const { t, locale } = useTrans()
   const [tab, setTab] = useTab<'audience' | 'game' | 'missions' | 'mails'>('admin', 'audience')
   const [days, setDays] = useState(30)
-  const [filter, setFilter] = useState<VisitorStatus | 'all'>('all')
+  const [filter, setFilter] = useState<VisitorStatus | 'all' | 'excluded'>('all')
   const [copied, setCopied] = useState('')
   const { data, isError, refetch, isFetching } = useQuery({
     queryKey: ['admin-stats', days],
     queryFn: () => api<AdminStats>(`/admin/stats?days=${days}`),
+    refetchInterval: tab === 'audience' && 60_000,
   })
+  const queryClient = useQueryClient()
+  const onSuccess = () => queryClient.invalidateQueries({ queryKey: ['admin-stats'] })
+  const mark = useMutation({ mutationFn: (v: { id: number; mark: 'me' | 'hidden' | null }) => api(`/admin/visits/${v.id}`, { method: 'PATCH', body: { mark: v.mark } }), onSuccess })
+  const sweep = useMutation({ mutationFn: () => api('/admin/visits/bots', { method: 'POST' }), onSuccess })
+  const busy = mark.isPending || sweep.isPending
 
   const when = (d: string) => new Date(d).toLocaleString(locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
   const copy = (source: string) => {
@@ -41,7 +47,10 @@ export function AdminScreen() {
     { key: 'registered', n: c.registered, of: c.visitors },
   ]
   const max = Math.max(1, ...(data?.daily.map((d) => d.visitors) ?? []))
-  const visitors = data?.visitors.filter((v) => filter === 'all' || v.status === filter) ?? []
+  const visitors = data?.visitors.filter((v) => {
+    const excluded = v.state === 'bot' || v.state === 'hidden'
+    return filter === 'excluded' ? excluded : !excluded && (filter === 'all' || v.status === filter)
+  }) ?? []
 
   return (
     <div className="hub admin">
@@ -136,31 +145,48 @@ export function AdminScreen() {
             </section>
 
             <section className="adm-card">
-              <h2>{t('admin.visitors')}</h2>
+              <h2>{t('admin.visitors')} <span className="adm-online">{t('admin.onlineCount', { n: data.online })}</span></h2>
               <div className="adm-chips">
-                {(['all', 'prospect', 'player', 'registered'] as const).map((f) => (
+                {(['all', 'prospect', 'player', 'registered', 'excluded'] as const).map((f) => (
                   <button key={f} className={`tap adm-chip${f === filter ? ' on' : ''}`} onClick={() => setFilter(f)}>{t(`admin.filter.${f}`)}</button>
                 ))}
               </div>
+              {filter === 'excluded' && (
+                <>
+                  <p className="adm-hint">{t('admin.excludedHint')}</p>
+                  {data.oldBots > 0 && <div><button className="tap adm-chip" disabled={busy} onClick={() => sweep.mutate()}>{t('admin.sweep', { n: data.oldBots })}</button></div>}
+                </>
+              )}
+              {(mark.isError || sweep.isError) && <p className="adm-hint" role="alert">{t('admin.markError')}</p>}
               {visitors.length === 0 ? <p className="adm-empty">{t('admin.empty')}</p> : (
                 <div className="adm-table-wrap">
                   <table className="adm-table">
                     <thead>
-                      <tr><th>{t('admin.col.arrived')}</th><th>{t('admin.col.source')}</th><th>{t('admin.col.status')}</th><th>{t('admin.col.player')}</th><th>{t('admin.col.levels')}</th><th>{t('admin.col.visits')}</th><th>{t('admin.col.lastSeen')}</th></tr>
+                      <tr><th>{t('admin.col.lastSeen')}</th><th>{t('admin.col.arrived')}</th><th>{t('admin.col.source')}</th><th>{t('admin.col.status')}</th><th>{t('admin.col.player')}</th><th>{t('admin.col.levels')}</th><th>{t('admin.col.visits')}</th><th>{t('admin.col.actions')}</th></tr>
                     </thead>
                     <tbody>
-                      {visitors.map((v, i) => (
-                        <tr key={i}>
+                      {visitors.map((v) => (
+                        <tr key={v.id} className={v.state ? 'adm-off' : undefined}>
+                          <td>{v.online ? <span className="adm-online">{t('admin.online')}</span> : when(v.lastSeenAt)}</td>
                           <td>{when(v.firstSeenAt)}</td>
                           <td>
                             <span className="adm-src">{v.source}</span>
                             {(v.campaign || (v.referrer && v.referrer !== v.source)) && <small className="adm-sub">{v.campaign ?? v.referrer}</small>}
                           </td>
-                          <td><span className={`adm-status s-${v.status}`}>{t(`admin.status.${v.status}`)}</span></td>
+                          <td><span className={`adm-status s-${v.status}`}>{t(`admin.status.${v.status}`)}</span>{v.state && <> <span className={`adm-status s-${v.state}`}>{t(`admin.state.${v.state}`)}</span></>}</td>
                           <td>{v.displayName ?? '–'} <small>{t(`admin.device.${v.device}`)}</small></td>
                           <td>{v.displayName ? <>{v.levels} <small>★ {v.stars}</small></> : '–'}</td>
                           <td>{v.sessions}</td>
-                          <td>{when(v.lastSeenAt)}</td>
+                          <td className="adm-actions">
+                            {v.state === 'bot' || v.state === 'hidden'
+                              ? <button className="tap adm-chip" disabled={busy} onClick={() => mark.mutate({ id: v.id, mark: null })}>{t('admin.restore')}</button>
+                              : (
+                                <>
+                                  {!v.admin && <button className={`tap adm-chip${v.state === 'me' ? ' on' : ''}`} aria-pressed={v.state === 'me'} disabled={busy} onClick={() => mark.mutate({ id: v.id, mark: v.state === 'me' ? null : 'me' })}>{t('admin.itsMe')}</button>}
+                                  <button className="tap adm-chip" aria-label={t('admin.remove')} title={t('admin.remove')} disabled={busy} onClick={() => mark.mutate({ id: v.id, mark: 'hidden' })}>✕</button>
+                                </>
+                              )}
+                          </td>
                         </tr>
                       ))}
                     </tbody>

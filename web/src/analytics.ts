@@ -93,13 +93,42 @@ function visitorId(): string | null {
   }
 }
 
+const GESTURES = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel'] as const
+const PING_MS = 60_000
+let human = false
+let watching = false
+let tracked: Promise<unknown> = Promise.resolve()
+
+/** Signal de présence, sans jeton : il ne doit jamais renouveler ni fermer la session du joueur. */
+function ping(id: string) {
+  if (document.visibilityState !== 'visible') return
+  tracked.then(() => fetch('/api/track/ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitorId: id, human }) })).catch(() => {})
+}
+
+/** « En ligne » tant que la page est visible ; le premier geste distingue une personne d'un robot. */
+function watchPresence(id: string) {
+  if (watching) return
+  watching = true
+  const onGesture = (e: Event) => {
+    if (!e.isTrusted) return
+    GESTURES.forEach((g) => window.removeEventListener(g, onGesture, true))
+    human = true
+    ping(id)
+  }
+  GESTURES.forEach((g) => window.addEventListener(g, onGesture, { capture: true, passive: true }))
+  document.addEventListener('visibilitychange', () => ping(id))
+  setInterval(() => ping(id), PING_MS)
+}
+
 /** Envoie la visite (une fois par compte connu) ; le serveur rattache le compte courant au visiteur. */
 export function trackVisit(userId: string | null) {
+  if (navigator.webdriver) return
   const key = userId ?? '-'
   const id = visitorId()
   if (!id || key === lastSent) return
   lastSent = key
   const device = /iPad|Tablet/i.test(navigator.userAgent) ? 'tablet' : /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'mobile' : 'desktop'
-  api('/track', { method: 'POST', body: { visitorId: id, ...attribution, device, lang: getLocale(), newSession } }).catch(() => {})
+  tracked = api('/track', { method: 'POST', body: { visitorId: id, ...attribution, device, lang: getLocale(), newSession, human } }).catch(() => {})
   newSession = false
+  watchPresence(id)
 }

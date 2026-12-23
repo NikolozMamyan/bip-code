@@ -25,6 +25,8 @@ final class AccountService
         private readonly UserPasswordHasherInterface $hasher,
         private readonly TranslatorInterface $translator,
         private readonly EventLog $events,
+        private readonly CrystalService $crystals,
+        private readonly PaymentService $payments,
     ) {}
 
     public function createGuest(): User
@@ -119,7 +121,7 @@ final class AccountService
         ['xp_event', 'user_id'], ['user_badge', 'user_id'], ['player_activity', 'user_id'], ['puzzle_result', 'user_id'],
         ['survival_run', 'user_id'], ['game_event', 'user_id'], ['visit', 'user_id'], ['puzzle', 'owner_id'],
         ['duel', 'owner_id'], ['duel_player', 'user_id'], ['friendship', 'requester_id'], ['friendship', 'addressee_id'], ['puzzle_report', 'user_id'],
-        ['ship_layout', 'user_id'], ['project', 'user_id'], ['certificate_share', 'user_id'], ['portfolio', 'user_id'], ['puzzle_collection', 'owner_id'], ['contest_entry', 'user_id'], ['premium_interest', 'user_id'], ['entitlement', 'user_id'], ['class_student', 'user_id'], ['mail_log', 'user_id'], ['versus', 'player_a_id'], ['versus', 'player_b_id'], ['help_request', 'asker_id'], ['help_request', 'helper_id'],
+        ['ship_layout', 'user_id'], ['shop_purchase', 'user_id'], ['project', 'user_id'], ['certificate_share', 'user_id'], ['portfolio', 'user_id'], ['puzzle_collection', 'owner_id'], ['contest_entry', 'user_id'], ['premium_interest', 'user_id'], ['entitlement', 'user_id'], ['family_member', 'user_id'], ['class_student', 'user_id'], ['mail_log', 'user_id'], ['versus', 'player_a_id'], ['versus', 'player_b_id'], ['help_request', 'asker_id'], ['help_request', 'helper_id'],
     ];
 
     private function merge(User $guest, User $account): int
@@ -136,6 +138,9 @@ final class AccountService
         foreach (self::OWNED as [$table, $column]) {
             $db->executeStatement("UPDATE IGNORE $table SET $column = :a WHERE $column = :g", $ids);
         }
+        $this->crystals->forgiveDebt($account);
+        // L'enfant invité s'est connecté au compte de son propre parent
+        $db->executeStatement('DELETE m FROM family_member m JOIN family f ON f.id = m.family_id WHERE f.owner_id = m.user_id AND m.user_id = ?', [$account->getId()]);
         // L'invité et le compte étaient amis, ou avaient un ami commun dans les deux sens
         $db->executeStatement('DELETE FROM friendship WHERE requester_id = addressee_id');
         $db->executeStatement('DELETE f FROM friendship f JOIN friendship g ON g.requester_id = f.addressee_id AND g.addressee_id = f.requester_id WHERE f.requester_id = :a AND (g.accepted > f.accepted OR (g.accepted = f.accepted AND g.id < f.id))', ['a' => $account->getId()]);
@@ -179,6 +184,7 @@ final class AccountService
 
     public function delete(User $user): void
     {
+        $this->payments->cancelAll($user);
         // Une classe suivie à plusieurs reste à ses autres enseignants ; sinon elle part avec le compte
         $db = $this->em->getConnection();
         $db->executeStatement(<<<'SQL'

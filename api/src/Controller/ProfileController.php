@@ -12,6 +12,7 @@ use App\Service\AccountService;
 use App\Service\ActivityService;
 use App\Exception\ApiException;
 use App\Service\BadgeService;
+use App\Service\EntitlementService;
 use App\Service\HelpService;
 use App\Service\VersusService;
 use App\Service\XpService;
@@ -40,7 +41,7 @@ final class ProfileController extends AbstractController
     ) {}
 
     #[Route('/me/profile', methods: ['GET'])]
-    public function profile(#[CurrentUser] User $user, LevelRepository $levels, AccountService $accounts, UserRepository $users): JsonResponse
+    public function profile(#[CurrentUser] User $user, LevelRepository $levels, AccountService $accounts, UserRepository $users, EntitlementService $rights): JsonResponse
     {
         $mine = $this->progress->findForUser($user);
         $badges = $this->badges->secure($user, $mine);
@@ -66,6 +67,7 @@ final class ProfileController extends AbstractController
                 'players' => $this->progress->countPlayers(),
             ],
             'badges' => $badges,
+            'founder' => \in_array('founder', $rights->own($user), true),
             'invite' => ['code' => $accounts->inviteCode($user)] + $users->inviteStats($user),
             'avatars' => array_map(
                 static fn (string $id, ?string $badge) => ['id' => $id, 'badge' => $badge, 'unlocked' => \in_array($id, $unlocked, true)],

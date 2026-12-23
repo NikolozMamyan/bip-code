@@ -15,7 +15,9 @@ import { BipAvatar } from './BipAvatar'
 import { HubTop } from './HubTop'
 import { Icon, IconButton } from './ui'
 import { useMedia } from './useMedia'
+import { ShipFigure } from './ShipFigure'
 import { useProfile } from './useProfile'
+import { useShip } from './useShip'
 import { goTo } from './useScreen'
 
 /** Place des mondes : la route serpente, de haut en bas sur téléphone, de gauche à droite sur grand écran (en %). */
@@ -38,6 +40,7 @@ export function MapScreen({ param }: { param: string }) {
   const { t } = useTrans()
   const { user } = useAuth()
   const adv = useAdventure()
+  const ship = useShip()
   const here = useRef<HTMLLIElement>(null)
   const ready = adv.loaded && !!adv.progress
   const places: Place[] = (ready ? adv.config?.worlds ?? [] : []).map((w) => {
@@ -82,6 +85,7 @@ export function MapScreen({ param }: { param: string }) {
                   </li>
                 ))}
               </ul>
+              {ship.on && <button className="tap map-ship-go" onClick={() => goTo('ship')} aria-label={t('ship.open', { n: ship.fixed.length, total: places.length })}><Icon name="steps" size={20} /></button>}
             </section>
             <div className="map-road" style={wide ? { minWidth: places.length * STEP_WIDE } : { height: places.length * STEP }}>
               <svg className="map-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -99,7 +103,9 @@ export function MapScreen({ param }: { param: string }) {
                         <WorldArt id={p.id} live={p.id === at} />
                         {!p.open && <span className="map-lock"><LockIcon size={22} color="#E6E2FF" /></span>}
                         {p.complete && <span className="map-fixed"><Icon name={p.part} size={18} /></span>}
-                        {p.id === at && <BipAvatar avatar={user?.avatar ?? 'lime'} size={50} className="map-bip" />}
+                        {p.id === at && (ship.on
+                          ? <ShipFigure skin={ship.skin} trail={ship.trail} avatar={user?.avatar} fixed={ship.fixed} live className="map-my-ship" />
+                          : <BipAvatar avatar={user?.avatar ?? 'lime'} size={50} className="map-bip" />)}
                       </span>
                       <b>{p.name}</b>
                       <span className="sr-only">. {p.open ? t('map.progress', { done: p.done, total: p.total }) : t('picker.locked')}</span>

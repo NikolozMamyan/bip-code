@@ -16,11 +16,16 @@ import { play } from '../game/sfx'
 import { useDaily, useProfile, useProgression } from './useProfile'
 import { HomeModes, WeekStrip } from './Today'
 import { useAdventure } from '../game/useAdventure'
-import { resumePoint } from '../game/tracks'
+import { resumePoint, trackDone } from '../game/tracks'
 import { InviteDialog } from './InviteDialog'
 import { NewsInvite } from './NewsInvite'
+import { ParentsCard } from './ParentsCard'
 import { HomeAlerts } from './HomeAlerts'
 import { HomeBip } from './HomeBip'
+import { CrystalGoal } from './CrystalGoal'
+import { ShipFigure } from './ShipFigure'
+import { HomeShip } from './HomeShip'
+import { useShip } from './useShip'
 import { useEffect, useState, type CSSProperties } from 'react'
 
 /** Missions réussies avant d'ouvrir les autres modes : un débutant les voit sous cadenas et commence par l'aventure. */
@@ -49,7 +54,8 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
 
   // La page s'affiche d'un coup, une fois tout reçu. Si une réponse tarde trop, on montre ce qu'on a.
   const daily = useDaily(features?.daily !== false)
-  const complete = !!data && !!progression && adv.loaded && !!adv.progress && (!more || !features?.daily || !!daily.data || daily.isError)
+  const ship = useShip()
+  const complete = !!data && !!progression && !ship.pending && adv.loaded && !!adv.progress && (!more || !features?.daily || !!daily.data || daily.isError)
   const [shown, setShown] = useState(complete)
   const [waited] = useState(!complete)
   if (complete && !shown) setShown(true)
@@ -82,10 +88,11 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
       </header>
 
       <div className="home-main">
-        <div className="home-hero">
+        <div className={`home-hero${ship.on ? ' with-ship' : ''}`}>
           <span className="home-ring" aria-hidden="true" />
           <HomeBip avatar={avatar} />
           <span className="home-pedestal" aria-hidden="true" />
+          {ship.on && <HomeShip ship={ship} />}
         </div>
         <div className="home-xp" title={t('hub.xpHint')}>
           <span className="home-xp-lvl">{s?.playerLevel ?? 1}</span>
@@ -99,7 +106,9 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
           {s && <span className="home-play-sub">{t('hub.missions', { done: s.levelsDone, total: s.levelsTotal })}</span>}
         </button>
 
+        {ship.on && !!s?.levelsDone && <CrystalGoal ship={ship} />}
         {!!s?.levelsDone && <NewsInvite />}
+        {features?.parents && <ParentsCard worlds={adv.config?.worlds.filter((w) => trackDone(adv.allLevels[w.id], adv.stars)).length ?? 0} avatar={avatar} />}
         <HomeAlerts enabled={!!s?.levelsDone} />
 
         {s && (
@@ -131,10 +140,16 @@ export function Home({ onAuth }: { onAuth: (m: AuthMode) => void }) {
           </span>
           <span className="home-invite-skin" aria-hidden="true"><BipAvatar avatar="party" size={36} /></span>
         </button>
-        {(features?.education || features?.founder_interest) && (
+        {(features?.payments || features?.founder_interest) && more && (
+          <button className="tap home-invite home-offers" onClick={() => goTo('offers')}>
+            <span className="home-offers-art" aria-hidden="true"><ShipFigure skin="founder" trail="flame" avatar={null} fixed={['reactor']} /></span>
+            <span className="home-invite-text"><b>{t('offers.title')}</b><span>{t('offers.homeSub')}</span></span>
+          </button>
+        )}
+        {(features?.education || features?.parents) && (
           <div className="home-more">
             {features.education && <button className="link-btn" onClick={() => goTo('class')}>{t('class.title')}</button>}
-            {features.founder_interest && <button className="link-btn" onClick={() => goTo('offers')}>{t('offers.title')}</button>}
+            {features.parents && <button className="link-btn" onClick={() => goTo('parents')}>{t('parents.title')}</button>}
           </div>
         )}
       </div>

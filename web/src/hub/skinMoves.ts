@@ -1,6 +1,6 @@
 import type { Sfx } from '../game/sfx'
 
-export type Glyph = 'spark' | 'star' | 'note' | 'smoke' | 'bubble' | 'petal' | 'confetti' | 'flame' | 'coin' | 'bolt' | 'paw'
+export type Glyph = 'spark' | 'star' | 'note' | 'smoke' | 'bubble' | 'petal' | 'confetti' | 'flame' | 'coin' | 'bolt' | 'paw' | 'heart'
 /** Trajet des particules : éclat tout autour, montée, pluie, souffle vers la droite. */
 export type Flow = 'burst' | 'rise' | 'rain' | 'breath'
 /** `act` : geste (keyframes `do-…` de hub.css), au toucher et en danse de victoire. `trail` : traces laissées sur le plateau. */
@@ -38,6 +38,7 @@ export const GLYPHS: Record<Glyph, string> = {
   smoke: 'M-6 1a3.5 3.5 0 0 1 3-4 4 4 0 0 1 7 1 3 3 0 0 1 0 6h-7a3 3 0 0 1-3-3z',
   bubble: 'M-4.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0zM-3.2 0a3.2 3.2 0 0 1 3.2-3.2v1.2a2 2 0 0 0-2 2z',
   petal: 'M0-5C4-3 4 2 0 5-4 2-4-3 0-5z',
+  heart: 'M0 5.5C-7 1-6-5-2.8-5-1.2-5 0-3.5 0-2.5 0-3.5 1.2-5 2.8-5 6-5 7 1 0 5.5z',
   confetti: 'M-2-3.5h4v7h-4z',
   flame: 'M0-7C1-3 5-2 4.5 2A4.5 4.5 0 0 1-4.5 2C-4.5-.5-2-1.5-2-4-1-3.5-.3-2.5 0-1.5.8-3 .8-5 0-7z',
   coin: 'M-4 0a4 4.5 0 1 0 8 0a4 4.5 0 1 0-8 0zM-1-2.5h2v5h-2z',

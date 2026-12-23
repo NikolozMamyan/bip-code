@@ -26,7 +26,7 @@ final class AdminTest extends ApiTestCase
         self::assertSame(200, $status);
         self::assertSame(['infinite', 'off'], [$data['log'][0]['target'], $data['log'][0]['detail']]);
         self::assertSame(404, $this->api('GET', '/infinite', token: $t)[0]);
-        self::assertSame(422, $this->api('PATCH', '/admin/flags/payments', ['enabled' => true], $t)[0]);
+        self::assertSame(422, $this->api('PATCH', '/admin/flags/inconnu', ['enabled' => true], $t)[0]);
         self::assertSame(422, $this->api('PATCH', '/admin/flags/daily', ['enabled' => 'yes'], $t)[0]);
     }
 
@@ -165,5 +165,65 @@ final class AdminTest extends ApiTestCase
 
         $this->api('PATCH', '/admin/missions/tuto-saut/guide', ['enabled' => false], $t);
         self::assertSame(200, $get($etag)[0], 'guide coupé : la liste change tout de suite');
+    }
+
+    public function testVisitorsCanBeSortedAndBotsAreNotCounted(): void
+    {
+        $track = function (array $body, ?string $token = null): string {
+            $id = Uuid::v4()->toRfc4122();
+            self::assertSame(204, $this->api('POST', '/track', ['visitorId' => $id] + $body, $token)[0]);
+
+            return $id;
+        };
+        $player = $this->guest();
+        $track(['source' => 'tiktok', 'human' => true]);
+        $bot = $track(['human' => false]);
+        $track(['source' => 'reddit', 'human' => true], $player);
+        $track([]);
+        $admin = $this->guest();
+        $this->db->executeStatement('UPDATE `user` SET admin = 1 ORDER BY id DESC LIMIT 1');
+        $track(['source' => 'chez-moi', 'human' => true], $admin);
+        $this->client->request('POST', '/api/track', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_USER_AGENT' => 'Mozilla/5.0 (compatible; Googlebot/2.1)'], content: json_encode(['visitorId' => Uuid::v4()->toRfc4122()]));
+        self::assertSame(5, (int) $this->db->fetchOne('SELECT COUNT(*) FROM visit'), 'robot déclaré : jamais enregistré');
+
+        $stats = fn (): array => $this->api('GET', '/admin/stats', token: $admin)[1];
+        $row = fn (string $source): array => array_values(array_filter($stats()['visitors'], static fn (array $v) => $v['source'] === $source))[0];
+        $data = $stats();
+        self::assertSame([3, 3, 1], [$data['totals']['visitors'], $data['online'], $data['oldBots']]);
+        self::assertSame(['me', true, true], [$row('chez-moi')['state'], $row('chez-moi')['admin'], $row('chez-moi')['online']]);
+
+        // Anciens robots, puis un geste : recompté tout seul
+        self::assertSame(['count' => 1], $this->api('POST', '/admin/visits/bots', token: $admin)[1]);
+        self::assertSame(2, $stats()['totals']['visitors']);
+        self::assertSame(204, $this->api('POST', '/track/ping', ['visitorId' => $bot, 'human' => true])[0]);
+        self::assertSame(3, $stats()['totals']['visitors']);
+
+        // « C'est moi » suit le compte sur un autre appareil et sort aussi des statistiques de jeu
+        $this->win($player, 'tuto-pas', 'move:4');
+        $insights = fn (): array => $this->api('GET', '/admin/insights', token: $admin)[1];
+        self::assertSame(1, $insights()['modes'][0]['players']);
+        $id = $row('reddit')['id'];
+        self::assertSame(200, $this->api('PATCH', "/admin/visits/$id", ['mark' => 'me'], $admin)[0]);
+        $track(['source' => 'telephone', 'human' => true], $player);
+        self::assertSame(['me', 'me', 2], [$row('reddit')['state'], $row('telephone')['state'], $stats()['totals']['visitors']]);
+        self::assertSame([], $insights()['modes']);
+        $this->api('PATCH', "/admin/visits/$id", ['mark' => null], $admin);
+        self::assertSame([null, null], [$row('reddit')['state'], $row('telephone')['state']]);
+
+        // Retirer ne supprime pas le compte
+        $this->api('PATCH', "/admin/visits/$id", ['mark' => 'hidden'], $admin);
+        self::assertSame(['hidden', 3], [$row('reddit')['state'], $stats()['totals']['visitors']]);
+        self::assertSame(200, $this->api('GET', '/me', token: $player)[0]);
+
+        self::assertSame(422, $this->api('PATCH', "/admin/visits/$id", ['mark' => 'x'], $admin)[0]);
+        self::assertSame(404, $this->api('PATCH', '/admin/visits/999999999', ['mark' => 'me'], $admin)[0]);
+        self::assertSame(403, $this->api('PATCH', "/admin/visits/$id", ['mark' => 'me'], $player)[0]);
+
+        // Plus en ligne après quelques minutes ; un robot pas revu depuis 30 jours disparaît, lui seul
+        $this->db->executeStatement('UPDATE visit SET last_seen_at = DATE_SUB(NOW(), INTERVAL 40 DAY)');
+        self::assertSame(0, $stats()['online']);
+        $before = (int) $this->db->fetchOne('SELECT COUNT(*) FROM visit');
+        $this->command(['command' => 'app:game:purge']);
+        self::assertSame($before - 1, (int) $this->db->fetchOne('SELECT COUNT(*) FROM visit'));
     }
 }

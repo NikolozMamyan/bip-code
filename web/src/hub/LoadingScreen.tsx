@@ -4,6 +4,8 @@ import { play } from '../game/sfx'
 import { useTrans } from '../i18n/useTrans'
 import { avatarColor } from './avatars'
 import { BipAvatar } from './BipAvatar'
+import { ShipFigure } from './ShipFigure'
+import { useShip } from './useShip'
 
 const DURATION = 3200
 const TIPS = 10
@@ -17,6 +19,9 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
   const [stepIdx, setStepIdx] = useState(0)
   const [ready, setReady] = useState(false)
   const avatar = user?.avatar ?? 'lime'
+  const ship = useShip()
+  // Décidé à l'arrivée : l'image ne change pas en cours de route
+  const [flying] = useState(ship.on)
 
   useEffect(() => {
     const ids = Array.from({ length: STEPS - 1 }, (_, i) => setTimeout(() => setStepIdx(i + 1), ((i + 1) * DURATION) / STEPS))
@@ -47,15 +52,19 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
   }, [ready, onDone])
 
   return (
-    <div className={`loading-screen${ready ? ' out' : ''}`} style={{ '--av': avatarColor(avatar), '--dur': `${DURATION}ms` } as CSSProperties} onClick={() => setReady(true)} role="status">
+    <div className={`loading-screen${flying ? ' fly' : ''}${ready ? ' out' : ''}`} style={{ '--av': avatarColor(avatar), '--dur': `${DURATION}ms` } as CSSProperties} onClick={() => setReady(true)} role="status">
       <div className="ls-stars" aria-hidden="true" />
       <div className="ls-warp" aria-hidden="true">
-        {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--a': `${i * 20}deg`, animationDelay: `${(i % 6) * 0.18}s` } as CSSProperties} />)}
+        {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--a': `${i * 20}deg`, '--i': i, animationDelay: `${(i % 6) * 0.18}s` } as CSSProperties} />)}
       </div>
-      <div className="ls-bip">
-        <span className="ls-orbit" aria-hidden="true"><i /><i /><i /></span>
-        <BipAvatar avatar={avatar} size={110} className="home-bip" />
-      </div>
+      {flying
+        ? <div className="ls-ship"><ShipFigure skin={ship.skin} trail={ship.trail} avatar={avatar} fixed={ship.fixed} live /></div>
+        : (
+          <div className="ls-bip">
+            <span className="ls-orbit" aria-hidden="true"><i /><i /><i /></span>
+            <BipAvatar avatar={avatar} size={110} className="home-bip" />
+          </div>
+        )}
       <div className="ls-tip pop">
         <span className="ls-tip-kicker">{t(tip % 2 ? 'loading.didYouKnow' : 'loading.tipTitle')}</span>
         <p>{t(`loading.tips.${tip}`)}</p>
