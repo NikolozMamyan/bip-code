@@ -42,7 +42,7 @@ export function HomeModes({ features, missing, world }: { features: Record<strin
             <i>VS</i>
             <span className="r"><BipAvatar avatar="pink" size={50} /></span>
           </span>
-          <b>{t('versus.homeTitle')}<small>{t('versus.homeText')}</small></b>
+          <b>{t('versus.homeTitle')}{!invited && !myTurns && <small>{t('versus.homeText')}</small>}</b>
           {!locked && <span className="arena-card-go">{t(invited ? 'versus.homeInvited' : myTurns ? 'versus.homePlay' : 'versus.homeCta')}</span>}
           {!locked && myTurns > 0 && <i className="mode-dot" role="img" aria-label={t('versus.yourTurns', { count: myTurns })}>{myTurns}</i>}
         </button>

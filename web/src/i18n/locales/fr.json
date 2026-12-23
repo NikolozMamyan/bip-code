@@ -1598,14 +1598,15 @@
     "title": "Alertes",
     "helpAsked": "{name} t'a demandé de l'aide sur « {title} » : le début de ton programme l'a mis sur la piste !",
     "helpGiven": "Astuce de {name} pour « {title} » : son programme commence par {code}",
-    "duelPostponed": "{name} n'a pas encore répondu : ton duel est reporté. On te prévient dès qu'il arrive !",
-    "duelWaiting": "{name} t'attend en duel ! Marque ta présence.",
+    "duelPostponed": "{name} n'a pas encore répondu à ton duel",
+    "duelsPostponed": "{n} duels attendent une réponse",
+    "duelWaiting": "{name} t'attend en duel !",
     "befriend": "Devenir amis",
     "noThanks": "Non merci",
     "ok": "Super !",
     "tryIt": "Essayer",
     "here": "Je suis là !",
-    "see": "Voir"
+    "hide": "Retirer de l'accueil (le duel reste dans l'Arène)"
   },
   "community": {
     "myRank": "Ta place : {rank}e",
@@ -1732,7 +1733,6 @@
     "ruleKo": "{lives} vies chacun : 3 zaps reçus, c'est perdu.",
     "gotIt": "C'est parti !",
     "bot": "Entraîne-toi contre Bip-Bot",
-    "botShort": "Bip-Bot",
     "botMeanwhile": "En attendant, joue contre Bip-Bot",
     "robot": "robot",
     "then": "Puis regarde",

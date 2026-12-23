@@ -757,6 +757,11 @@ summary.cert-head::-webkit-details-marker { display: none; }
 .home-alert p { margin: 0; font-size: 14px; line-height: 1.35; }
 .home-alert.k-helpAsked, .home-alert.k-helpGiven { border-color: rgba(255, 210, 94, .55); }
 .home-alert.k-duelWaiting, .home-alert.k-duelPostponed { border-color: rgba(255, 126, 182, .55); }
+.home-alert.slim { display: flex; gap: 8px; padding: 4px 4px 4px 10px; }
+.home-alert.slim p { flex: 1; min-width: 0; }
+.home-alert-go { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; line-height: 1.3; text-align: left; cursor: pointer; }
+.home-alert-x { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: #C9C4EE; cursor: pointer; }
+.home-alert-x:hover { background: rgba(255, 255, 255, .1); color: #fff; }
 .home-alert-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .cm-btn.cm-ok { background: #B6F36B; color: #1B2A0A; box-shadow: 0 3px 0 #5E8A22; }
 .ps-help { width: 100%; justify-content: center; display: flex; align-items: center; gap: 8px; min-height: 46px; }

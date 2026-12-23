@@ -290,7 +290,8 @@ type Who = { displayName: string; avatar: string }
 export type Alert =
   | { kind: 'helpAsked'; id: number; from: Who; title: string; friendId: number | null }
   | { kind: 'helpGiven'; id: number; from: Who; title: string; block: Block }
-  | { kind: 'duelPostponed' | 'duelWaiting'; code: string; from: Who | null }
+  | { kind: 'duelPostponed'; code: string; from: Who | null }
+  | { kind: 'duelWaiting'; code: string; from: Who | null }
 
 export interface Leaderboard {
   players: LeaderboardEntry[]

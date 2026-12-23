@@ -1598,14 +1598,15 @@
     "title": "Alerts",
     "helpAsked": "{name} asked for your help on “{title}”: the start of your program put them on the right track!",
     "helpGiven": "Tip from {name} for “{title}”: their program starts with {code}",
-    "duelPostponed": "{name} hasn't answered yet: your duel is postponed. We'll let you know when they show up!",
-    "duelWaiting": "{name} is waiting for you in a duel! Show you're here.",
+    "duelPostponed": "{name} hasn't answered your duel yet",
+    "duelsPostponed": "{n} duels are waiting for an answer",
+    "duelWaiting": "{name} is waiting for you in a duel!",
     "befriend": "Become friends",
     "noThanks": "No thanks",
     "ok": "Great!",
     "tryIt": "Try it",
     "here": "I'm here!",
-    "see": "See"
+    "hide": "Remove from home (the duel stays in the Arena)"
   },
   "community": {
     "myRank": "Your rank: #{rank}",
@@ -1732,7 +1733,6 @@
     "ruleKo": "{lives} lives each: take 3 zaps and you lose.",
     "gotIt": "Let's go!",
     "bot": "Practice against Bip-Bot",
-    "botShort": "Bip-Bot",
     "botMeanwhile": "Meanwhile, play against Bip-Bot",
     "robot": "robot",
     "then": "Then face",
